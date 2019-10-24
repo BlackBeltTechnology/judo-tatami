@@ -8,23 +8,9 @@ operation String toJAXRSPath() : String {
     return self.replace("\\.__UnboundServices", "").replace("[__#\\.]", "/").replace("[^0-9a-zA-Z_/]", "/").replace("\\$", "/");
 }
 
-@cached
-operation ASM!EOperation getFullOperationMethodName() : String {
-	return (asmUtils.getPackageFQName(self.eContainingClass.ePackage) + "." + self.name).replaceAll("\\.", "__");
-}
-
-@cached
-operation ASM!EOperation getFullOperationPath() : String {
-	return (asmUtils.getPackageFQName(self.eContainingClass.ePackage) + "." + self.name).replaceAll("\\.", "/");
-}
-
 /*
  DTO
  */
-@cached
-operation getAllDTOs(): Collection {
-	return ASM!EClass.all.select(class | asmUtils.getExtensionAnnotationListByName(class, "exposedBy").notEmpty() and (not asmUtils.isEntityType(class) or asmUtils.isMappedTransferObjectType(class)));
-}
 
 operation genDto(dto : ASM!EClass) {
 	var t = TemplateFactory.load("Dto.java.egl");
@@ -34,88 +20,13 @@ operation genDto(dto : ASM!EClass) {
 }
 
 @cached
-operation ASM!EClass getDtoPackageName() : String {
-	return "rest." + asmUtils.getPackageFQName(self.ePackage);
-}
-
-@cached
 operation ASM!EClass getDtoTypeName() : String {
-	return self.getDtoPackageName() + "." + self.name.normalizeName();
-}
-
-@cached
-operation ASM!EClass idType() : String {
-	return "java.util.UUID";
+	return asmUtils.getDtoPackageName(self,"rest.") + "." + self.name.normalizeName();
 }
 
 @cached
 operation ASM!EClass getDtoJavaFileName() : String {
-	return self.getDtoPackageName().replaceAll("\\.", "/") + "/" + self.name.normalizeName() + ".java";
-}
-
-operation String safeName() : String {
-	if (self == "class") {
-		return "clazz";
-	} else if (Set{
-	    "identifier",
-		"abstract", "assert", "boolean", "break", "byte", "case", "catch", "char",
-		"continue", "default", "do", "double", "else", "enum", "exports", "extends",
-		"final", "finally", "float", "for", "if", "implements", "import", "instanceof",
-		 "long", "module", "native", "new", "package", "private", "protected",
-		 "public", "requires", "return", "short", "static", "strictfp", "super",
-		 "switch", "synchronized", "this", "throw", "throws", "transitent", "try",
-		 "void", "volatile", "while", "true", "null", "false", "var", "const", "goto" }.contains(self)) {
-		return self + "_";
-	} else if (self == "Class") {
-		return "Clazz";
-	} else {
-		return self;
-	}
-}
-
-operation ASM!ENamedElement setterName() : String {
-	return "set" + self.name.firstToUpperCase().safeName();
-}
-
-operation ASM!ENamedElement getterName() : String {
-	return "get" + self.name.firstToUpperCase().safeName();
-}
-
-@cached
-operation ASM!EParameter getTypeDefinition() : String {
-	if (self.many) {
-		return "List<" + self.eType.instanceClass.name + ">";
-	} else if (self.eType.instanceClass.isDefined()) {
-		return self.eType.instanceClass.name;
-	} else {
-		return "Integer";
-	}
-}
-
-@cached
-operation ASM!EAttribute getTypeDefinition() : String {
-
-	if (self.upperBound == -1) {
-		return "List<" + self.eType.instanceClass.name + ">";
-	} else if (self.eType.instanceClass.isDefined()) {
-		return self.eType.instanceClass.name;
-	} else {
-		return "Integer";
-	}
-}
-
-@cached
-operation ASM!EReference getTypeDefinition() : String {
-	if (self.upperBound == -1) {
-		return "List<" + self.getBareTypeDefinition() + ">";
-	} else {
-		return self.getBareTypeDefinition();
-	}
-}
-
-@cached
-operation ASM!EReference getBareTypeDefinition() : String {
-	return self.eReferenceType.getDtoPackageName() + "." + self.eReferenceType.name;
+	return asmUtils.getDtoPackageName(self,"rest.").replaceAll("\\.", "/") + "/" + self.name.normalizeName() + ".java";
 }
 
 /*

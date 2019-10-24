@@ -3,23 +3,23 @@
   out.setContentType("Java");
 %]
 
-package [%= dto.getDtoPackageName() + dto.getClassPackage().toLowerCase() %];
+package [%= asmUtils.getDtoPackageName(dto,"sdk.") + dto.getClassPackage().toLowerCase() %];
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 public interface [%= dto.getClassName() %] {
 	
-	public [%= dto.idType() %] get__identifier();
+	public [%= asmUtils.idType() %] get__identifier();
 	
 	[% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
-	public [%= field.getTypeDefinition() %] [%= field.getterName() %]();
+	public [%= asmUtils.getTypeDefinition(field,"sdk.") %] [%= asmUtils.getterName(field) %]();
 	[% } %]
 	
-	public void set__identifier([%= dto.idType() %] __identifier);
+	public void set__identifier([%= asmUtils.idType() %] __identifier);
 	
 	[% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
-	public void [%= field.setterName() %]([%= field.getTypeDefinition() %] [%= field.name.firstToLowerCase().safeName() %]);
+	public void [%= asmUtils.setterName(field) %]([%= asmUtils.getTypeDefinition(field,"sdk.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %]);
 	[% } %]
 		
 }

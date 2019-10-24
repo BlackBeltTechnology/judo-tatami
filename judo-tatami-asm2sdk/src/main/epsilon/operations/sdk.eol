@@ -1,44 +1,11 @@
 @cached
 operation String normalizeName() : String {
-	return self.replace("__", "\\$");
-}
-
-@cached
-operation ASM!EOperation getFullOperationPath() : String {
-	return (asmUtils.getPackageFQName(self.eContainingClass.ePackage) + "." + self.name).replaceAll("\\.", "/");
-}
-
-@cached
-operation ASM!EAttribute getTypeDefinition() : String {	
-	if (self.upperBound == -1) {
-		return "List<" + self.eType.instanceClass.name + ">";
-	} else {
-		return self.eType.instanceClass.name;
-	}
-}
-
-@cached
-operation ASM!EReference getBareTypeDefinition() : String {	
-	return self.eReferenceType.getDtoPackageName() + "." + self.eReferenceType.name;
-}
-
-
-@cached
-operation ASM!EReference getTypeDefinition() : String {	
-	if (self.upperBound == -1) {
-		return "List<" + self.getBareTypeDefinition() + ">";
-	} else {
-		return self.getBareTypeDefinition();
-	}
+	return self.replace("__", "\\.");
 }
 
 /*
  DTO
  */
-@cached
-operation getAllDTOs(): Collection {
- return ASM!EClass.all.select(class | asmUtils.getExtensionAnnotationListByName(class, "exposedBy").notEmpty() and (not asmUtils.isEntityType(class) or asmUtils.isMappedTransferObjectType(class)));
-}
 
 operation genDtoInterface(dto : ASM!EClass) {
 var template = TemplateFactory.load("DtoInterface.java.egl");
@@ -55,32 +22,22 @@ template.reset();
 }
 
 @cached
-operation ASM!EClass idType() : String {
-	return "java.util.UUID";
-}
-
-@cached
-operation ASM!EClass getDtoPackageName() : String {
-	return "sdk." + asmUtils.getPackageFQName(self.ePackage);
-}
-
-@cached
 operation ASM!EClass getDtoTypeName() : String {
-	return self.getDtoPackageName() + "." + self.name;
+	return asmUtils.getDtoPackageName(self,"sdk.") + "." + self.name.normalizeName();
 }
 
 @cached
 operation ASM!EClass getDtoJavaFileName() : String {
-	return self.getDtoPackageName().replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + ".java";
+	return asmUtils.getDtoPackageName(self,"sdk.").replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + ".java";
 }
 
 @cached
 operation ASM!EClass getDtoInterfaceJavaFileName() : String {
-	return self.getDtoPackageName().replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + "Interface" + ".java";
+	return asmUtils.getDtoPackageName(self,"sdk.").replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + "Interface" + ".java";
 }
 @cached
 operation ASM!EClass getDtoFactoryJavaFileName() : String {
-	return self.getDtoPackageName().replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + "Factory" + ".java";
+	return asmUtils.getDtoPackageName(self,"sdk.").replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + "Factory" + ".java";
 }
 
 operation ASM!EClass getClassName() : String {
@@ -88,20 +45,7 @@ operation ASM!EClass getClassName() : String {
 }
 
 operation ASM!EClass getClassPackage() : String {
-    /*var str : String;
-    for(s : String in self.name.split("__")) {
-       str += "." + s;
-    }
-    return str.replace("." + self.getClassName(),"");*/
     return ("." + self.name.replaceAll("__",".")).replace("." + self.getClassName(),"");
-}
-
-operation ASM!ENamedElement setterName() : String {
-	return "set" + self.name.firstToUpperCase().safeName();
-}
-
-operation ASM!ENamedElement getterName() : String {
-	return "get" + self.name.firstToUpperCase().safeName();
 }
 
 //Unbound Services
@@ -144,7 +88,7 @@ operation ASM!EClass getExposedMappedTransferObjectPackageName(ap: ASM!EClass) :
 
 @cached
 operation ASM!EClass getExposedMappedTransferObjectClassName() : String {
-	return self.name.replace("__","\\.");
+	return self.name.normalizeName();
 }
 
 operation ASM!EClass getExposedMappedTransferObjectJavaFileName(ap: ASM!EClass, opname: String) : String {
@@ -154,24 +98,4 @@ operation ASM!EClass getExposedMappedTransferObjectJavaFileName(ap: ASM!EClass, 
 
 operation ASM!EClass getExposedMappedTransferObjectScrXmlFileName(ap: ASM!EClass) : String {
 	return "OSGI-INF/" + self.getExposedMappedTransferObjectPackageName(ap) + "." + self.getExposedMappedTransferObjectClassName() + ".xml";
-}
-
-operation String safeName() : String {
-	if (self == "class") {
-		return "clazz";
-	} else if (Set{
-	    "identifier",
-		"abstract", "assert", "boolean", "break", "byte", "case", "catch", "char",
-		"continue", "default", "do", "double", "else", "enum", "exports", "extends", 
-		"final", "finally", "float", "for", "if", "implements", "import", "instanceof",
-		 "long", "module", "native", "new", "package", "private", "protected",
-		 "public", "requires", "return", "short", "static", "strictfp", "super",
-		 "switch", "synchronized", "this", "throw", "throws", "transitent", "try",
-		 "void", "volatile", "while", "true", "null", "false", "var", "const", "goto" }.contains(self)) {
-		return self + "_";
-	} else if (self == "Class") {
-		return "Clazz";
-	} else {
-		return self;
-	}	
 }

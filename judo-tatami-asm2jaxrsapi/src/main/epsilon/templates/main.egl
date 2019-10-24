@@ -7,7 +7,7 @@ var outputScrXmls = new Set();
 executionContext.getContext().put("outputJavaClasses", outputJavaClasses);
 executionContext.getContext().put("outputScrXmls", outputScrXmls);
 
-for (dto in getAllDTOs()) {
+for (dto in asmUtils.getAllDTOs()) {
 	genDto(dto);
 	outputJavaClasses.add(dto.getDtoJavaFileName());
 }
