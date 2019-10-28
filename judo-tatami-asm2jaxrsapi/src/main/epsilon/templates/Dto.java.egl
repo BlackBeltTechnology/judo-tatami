@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
 
 public class [%= dto.name.normalizeName() %] {
-	private [%= asmUtils.idType() %] __identifier;
+	private java.util.UUID __identifier;
     [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
 	private [%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
 	[% } %]
@@ -24,7 +24,7 @@ public class [%= dto.name.normalizeName() %] {
     }
 
 	// Getters
-	public [%= asmUtils.idType() %] get__identifier() {
+	public java.util.UUID get__identifier() {
 		return this.__identifier;
 	}
     [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
@@ -34,7 +34,7 @@ public class [%= dto.name.normalizeName() %] {
 	[% } %]
 
 	// Setters
-	public void set__identifier([%= asmUtils.idType() %] __identifier) {
+	public void set__identifier(java.util.UUID __identifier) {
 		this.__identifier = __identifier;
 	}
     [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
@@ -69,7 +69,7 @@ public class [%= dto.name.normalizeName() %] {
 	public static [%= dto.name.normalizeName() %] fromMap(Map<String, Object> map) {
 		[%= dto.name.normalizeName() %]Builder builder = [%= dto.name.normalizeName().firstToLowerCase() %]Builder();
 		if (map.containsKey("__identifier")) {
-			builder.__identifier(([%= asmUtils.idType() %])map.get("__identifier"));
+			builder.__identifier((java.util.UUID)map.get("__identifier"));
 		}
 	    [% for (attr in dto.eAllAttributes) { %]
 	    if (map.containsKey("[%= attr.name %]")) {
@@ -79,7 +79,7 @@ public class [%= dto.name.normalizeName() %] {
 	    [% for (ref in dto.eAllReferences) { %]
 	    if (map.containsKey("[%= ref.name %]")) {
 	    	[% if (ref.many) { %]
-		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %](([%= asmUtils.getTypeDefinition(ref,"rest.") %]) ((List) map.get("[%= ref.name %]")).stream().map(i -> [%= asmUtils.getBareTypeDefinition(ref,"rest.") %].fromMap((Map<String, Object>) i)).collect(Collectors.toList()));
+		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %](([%= asmUtils.getTypeDefinition(ref,"rest.") %]) ((List) map.get("[%= ref.name %]")).stream().map(i -> [%= asmUtils.getDtoPackageName(ref.eReferenceType, "rest.") + "." + ref.eReferenceType.name %].fromMap((Map<String, Object>) i)).collect(Collectors.toList()));
 	    	[% } else { %]
 		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %]([%= asmUtils.getTypeDefinition(ref,"rest.") %].fromMap((Map<String, Object>) map.get("[%= ref.name %]")));
 			[% } %]
@@ -98,7 +98,7 @@ public class [%= dto.name.normalizeName() %] {
 	}
 
 	public static class [%= dto.name.normalizeName() %]Builder {
-		private [%= asmUtils.idType() %] __identifier;
+		private java.util.UUID __identifier;
         [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
         private [%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
         [% } %]
@@ -106,7 +106,7 @@ public class [%= dto.name.normalizeName() %] {
 		[%= dto.name.normalizeName() %]Builder() {
 		}
 
-		public [%= dto.name.normalizeName() %]Builder __identifier([%= asmUtils.idType() %] __identifier) {
+		public [%= dto.name.normalizeName() %]Builder __identifier(java.util.UUID __identifier) {
 			this.__identifier = __identifier;
 			return this;
 		}

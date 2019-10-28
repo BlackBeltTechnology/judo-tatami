@@ -6,7 +6,7 @@ var outputScrXmls = new Set();
 
 executionContext.getContext().put("outputJavaClasses", outputJavaClasses);
 
-for (dto in asmUtils.getAllDTOs()) {
+for (dto in ASM!EClass.all.select(c | c.eAnnotations.exists(a | asmUtils.getResolvedExposedBy(a).present) and (asmUtils.getMappedEntityType(c).present or (not asmUtils.getMappedEntityType(c).present and not asmUtils.isEntityType(c).present)))) {
 	//DTO interface
 	genDtoInterface(dto);
 	outputJavaClasses.add(dto.getDtoJavaFileName());

@@ -10,13 +10,13 @@ import java.util.stream.Collectors;
 
 public interface [%= dto.getClassName() %] {
 	
-	public [%= asmUtils.idType() %] get__identifier();
+	public java.util.UUID get__identifier();
 	
 	[% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
 	public [%= asmUtils.getTypeDefinition(field,"sdk.") %] [%= asmUtils.getterName(field) %]();
 	[% } %]
 	
-	public void set__identifier([%= asmUtils.idType() %] __identifier);
+	public void set__identifier(java.util.UUID __identifier);
 	
 	[% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
 	public void [%= asmUtils.setterName(field) %]([%= asmUtils.getTypeDefinition(field,"sdk.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %]);
