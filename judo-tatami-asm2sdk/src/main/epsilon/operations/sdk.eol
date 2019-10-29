@@ -41,6 +41,32 @@ operation ASM!EClass getClassPackage() : String {
     return ("." + self.name.replaceAll("__",".")).replace("." + self.getClassName(),"");
 }
 
+@cached
+operation ASM!EAttribute getTypeDefinition() : String {
+
+	if (self.upperBound == -1) {
+		return "List<" + self.eType.instanceClass.name + ">";
+	} else if (self.eType.instanceClass.isDefined()) {
+		return self.eType.instanceClass.name;
+	} else {
+		return "Integer";
+	}
+}
+
+@cached
+operation ASM!EReference getTypeDefinition() : String {
+	if (self.upperBound == -1) {
+		return "List<" + self.getBareTypeDefinition() + ">";
+	} else {
+		return self.getBareTypeDefinition();
+	}
+}
+
+@cached
+operation ASM!EReference getBareTypeDefinition() : String {
+	return "sdk." + asmUtils.getPackageFQName(self.ePackage) + "." + self.eReferenceType.name;
+}
+
 //Unbound Services
 operation genUnboundServiceInterface(ap : ASM!EClass, op : ASM!EOperation) {
 	var t = TemplateFactory.load("Service.java.egl");
