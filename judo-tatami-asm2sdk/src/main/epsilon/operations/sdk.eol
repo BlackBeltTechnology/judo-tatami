@@ -10,40 +10,33 @@ operation String normalizeName() : String {
 operation genDtoInterface(dto : ASM!EClass) {
 var template = TemplateFactory.load("DtoInterface.java.egl");
 template.populate("dto", dto);
-template.generate(dto.getDtoJavaFileName());
+template.generate(dto.getDtoJavaFileName(""));
 template.reset();
 }
 
 operation genDtoFactory(dto : ASM!EClass) {
 var template = TemplateFactory.load("DtoFactory.java.egl");
 template.populate("dto", dto);
-template.generate(dto.getDtoFactoryJavaFileName());
+template.generate(dto.getDtoJavaFileName("Factory"));
 template.reset();
 }
 
 @cached
 operation ASM!EClass getDtoTypeName() : String {
-	return asmUtils.getDtoPackageName(self,"sdk.") + "." + self.name.normalizeName();
+	return "sdk." + asmUtils.getPackageFQName(self.ePackage) + "." + self.name.normalizeName();
 }
 
 @cached
-operation ASM!EClass getDtoJavaFileName() : String {
-	return asmUtils.getDtoPackageName(self,"sdk.").replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + ".java";
+operation ASM!EClass getDtoJavaFileName(classifier : String) : String {
+	return ("sdk." + asmUtils.getPackageFQName(self.ePackage)).replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + classifier  + ".java";
 }
 
 @cached
-operation ASM!EClass getDtoInterfaceJavaFileName() : String {
-	return asmUtils.getDtoPackageName(self,"sdk.").replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + "Interface" + ".java";
-}
-@cached
-operation ASM!EClass getDtoFactoryJavaFileName() : String {
-	return asmUtils.getDtoPackageName(self,"sdk.").replaceAll("\\.", "/") + "/" + self.getClassPackage().toLowerCase().replaceAll("\\.", "/") + "/" + self.getClassName() + "Factory" + ".java";
-}
-
 operation ASM!EClass getClassName() : String {
     return self.name.split("__")[self.name.split("__").size() - 1];
 }
 
+@cached
 operation ASM!EClass getClassPackage() : String {
     return ("." + self.name.replaceAll("__",".")).replace("." + self.getClassName(),"");
 }
@@ -51,26 +44,10 @@ operation ASM!EClass getClassPackage() : String {
 //Unbound Services
 operation genUnboundServiceInterface(ap : ASM!EClass, op : ASM!EOperation) {
 	var t = TemplateFactory.load("Service.java.egl");
-    t.populate("packagePath", ap.getUnboundServicePackageName());
+    t.populate("packagePath", "sdk." + asmUtils.getClassifierFQName(ap) + ".unboundservices");
     t.populate("operation", op.getName());
-    t.generate(ap.getUnboundServiceJavaFileName(op.getName()));
+    t.generate(("sdk." + asmUtils.getClassifierFQName(ap) + ".unboundservices").replaceAll("\\.", "/") + "/" + op.getName().firstToUpperCase() + ".java");
     t.reset();
-}
-
-operation ASM!EClass getUnboundServicePackageName() : String {
-	return "sdk." + asmUtils.getClassifierFQName(self) + "." + self.getUnboundServiceClassName().toLowerCase();
-}
-
-operation ASM!EClass getUnboundServiceClassName() : String {
-	return "UnboundServices";
-}
-
-operation ASM!EClass getUnboundServiceJavaFileName(opname: String) : String {
-	return self.getUnboundServicePackageName().replaceAll("\\.", "/") + "/" + opname.firstToUpperCase() + ".java";
-}
-
-operation ASM!EClass getUnboundServiceScrXmlFileName() : String {
-	return "OSGI-INF/" + self.getUnboundServicePackageName() + "." + self.getUnboundServiceClassName() + ".xml";
 }
 
 //Bound Services
@@ -83,19 +60,10 @@ operation genExposedMappedTransferObjectInterface(boundOperationClass : ASM!ECla
 }
 
 operation ASM!EClass getExposedMappedTransferObjectPackageName(ap: ASM!EClass) : String {
-	return "sdk." + asmUtils.getClassifierFQName(ap) + "." + asmUtils.getPackageFQName(self.ePackage) + "." + self.getExposedMappedTransferObjectClassName().toLowerCase();
-}
-
-@cached
-operation ASM!EClass getExposedMappedTransferObjectClassName() : String {
-	return self.name.normalizeName();
+	return "sdk." + asmUtils.getClassifierFQName(ap) + "." + asmUtils.getPackageFQName(self.ePackage) + "." + self.name.normalizeName().toLowerCase();
 }
 
 operation ASM!EClass getExposedMappedTransferObjectJavaFileName(ap: ASM!EClass, opname: String) : String {
 	return self.getExposedMappedTransferObjectPackageName(ap)
 		.replaceAll("\\.", "/") + "/" + opname.firstToUpperCase() + ".java";
-}
-
-operation ASM!EClass getExposedMappedTransferObjectScrXmlFileName(ap: ASM!EClass) : String {
-	return "OSGI-INF/" + self.getExposedMappedTransferObjectPackageName(ap) + "." + self.getExposedMappedTransferObjectClassName() + ".xml";
 }

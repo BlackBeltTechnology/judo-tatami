@@ -2,7 +2,7 @@
   import "../operations/jaxrs.eol";
   out.setContentType("Java");
 %]
-package [%= asmUtils.getDtoPackageName(dto,"rest.") %];
+package [%= "rest." + asmUtils.getPackageFQName(dto.ePackage) %];
 
 import java.util.List;
 import java.util.Map;
@@ -79,7 +79,7 @@ public class [%= dto.name.normalizeName() %] {
 	    [% for (ref in dto.eAllReferences) { %]
 	    if (map.containsKey("[%= ref.name %]")) {
 	    	[% if (ref.many) { %]
-		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %](([%= asmUtils.getTypeDefinition(ref,"rest.") %]) ((List) map.get("[%= ref.name %]")).stream().map(i -> [%= asmUtils.getDtoPackageName(ref.eReferenceType, "rest.") + "." + ref.eReferenceType.name %].fromMap((Map<String, Object>) i)).collect(Collectors.toList()));
+		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %](([%= asmUtils.getTypeDefinition(ref,"rest.") %]) ((List) map.get("[%= ref.name %]")).stream().map(i -> [%= "rest." + asmUtils.getPackageFQName(ref.eReferenceType.ePackage) + "." + ref.eReferenceType.name %].fromMap((Map<String, Object>) i)).collect(Collectors.toList()));
 	    	[% } else { %]
 		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %]([%= asmUtils.getTypeDefinition(ref,"rest.") %].fromMap((Map<String, Object>) map.get("[%= ref.name %]")));
 			[% } %]

@@ -7,8 +7,8 @@ var outputScrXmls = new Set();
 executionContext.getContext().put("outputJavaClasses", outputJavaClasses);
 executionContext.getContext().put("outputScrXmls", outputScrXmls);
 
-for (dto in ASM!EClass.all.select(c | c.eAnnotations.exists(a | asmUtils.getResolvedExposedBy(a).present) and (asmUtils.getMappedEntityType(c).present or (not asmUtils.getMappedEntityType(c).present and not asmUtils.isEntityType(c).present)))) {
-	genDto(dto);
+for (dto in ASM!EClass.all.select(c | c.eAnnotations.exists(a | asmUtils.getResolvedExposedBy(a).isPresent()) and (asmUtils.getMappedEntityType(c).isPresent() or (not asmUtils.getMappedEntityType(c).isPresent() and not asmUtils.isEntityType(c))))) {
+    genDto(dto);
 	outputJavaClasses.add(dto.getDtoJavaFileName());
 }
 
@@ -22,9 +22,9 @@ for (ap in asmUtils.getAllAccessPoints()) {
 	// Unbound service
     if (exposedServices.size() > 0) {
 		genUnboundService(ap, exposedServices);
-		outputJavaClasses.add(ap.getUnboundServiceJavaFileName());
-		outputScrXmls.add(ap.getUnboundServiceScrXmlFileName());
-		apServiceInstances.put("unboundService", ap.getUnboundServicePackageName() + "." + ap.getUnboundServiceClassName());
+		outputJavaClasses.add("rest." + asmUtils.getClassifierFQName(ap).replaceAll("\\.", "/") + "/UnboundServices.java");
+		outputScrXmls.add("OSGI-INF/" + "rest." + asmUtils.getClassifierFQName(ap) + ".UnboundServices.xml");
+		apServiceInstances.put("unboundService", "rest." + asmUtils.getClassifierFQName(ap) + ".UnboundServices");
     }
 	
     var boundOperations = ASM!EOperation.all.select(op | asmUtils.isBound(op) and asmUtils.getAccessPointsOfOperation(op).contains(ap));
@@ -36,14 +36,14 @@ for (ap in asmUtils.getAllAccessPoints()) {
     for (boundOperationClass in boundOperationClasses) {
 		genExposedMappedTransferObject(boundOperationClass, ap, boundOperations.select(op | op.eContainer == boundOperationClass));
 		outputJavaClasses.add(boundOperationClass.getExposedMappedTransferObjectJavaFileName(ap));
-		outputScrXmls.add(boundOperationClass.getExposedMappedTransferObjectScrXmlFileName(ap));
-		apServiceInstances.put((boundOperationClass.getExposedMappedTransferObjectPackageName(ap) + "." + boundOperationClass.getExposedMappedTransferObjectClassName()).replaceAll("\\.", "_"),
-			boundOperationClass.getExposedMappedTransferObjectPackageName(ap) + "." + boundOperationClass.getExposedMappedTransferObjectClassName());		
+		outputScrXmls.add("OSGI-INF/" + boundOperationClass.getExposedMappedTransferObjectPackageName(ap) + "." + boundOperationClass.name.normalizeName() + ".xml");
+		apServiceInstances.put((boundOperationClass.getExposedMappedTransferObjectPackageName(ap) + "." + boundOperationClass.name.normalizeName()).replaceAll("\\.", "_"),
+			boundOperationClass.getExposedMappedTransferObjectPackageName(ap) + "." + boundOperationClass.name.normalizeName());		
     }
     
     // Generate ApplicationConfigs
     genApplication(ap, apServiceInstances);
-	outputJavaClasses.add(ap.getApplicationConfigJavaFileName());
-	outputScrXmls.add(ap.getApplicationConfigScrXmlFileName());
+	outputJavaClasses.add("rest." + asmUtils.getClassifierFQName(ap).replaceAll("\\.", "/") + "/ApplicationConfig.java");
+	outputScrXmls.add("OSGI-INF/" + "rest." + asmUtils.getClassifierFQName(ap) + ".ApplicationConfig.xml");
 }
 %]

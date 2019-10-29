@@ -9,5 +9,5 @@ package [%= packagePath %];
 
 public interface [%= op.name.firstToUpperCase() %] {
 
-    public [% if(op.eType.isUndefined()) { %]void[% } else if(op.many) { %]Collection<[%= op.eType.getDtoTypeName()%]>[% } else { %][%= op.eType.getDtoTypeName() %][% } %] [%= op.name %]([% for (p in op.eParameters) { %][%= asmUtils.getDtoPackageName(p.eType,"sdk.") + p.eType.getClassPackage().toLowerCase() + "." + p.eType.getClassName() %] [%= asmUtils.safeName(p.name.firstToLowerCase()) %][% if (hasMore) { %], [% } %][% } %]);
+    public [% if(op.eType.isUndefined()) { %]void[% } else if(op.many) { %]Collection<[%= op.eType.getDtoTypeName()%]>[% } else { %][%= op.eType.getDtoTypeName() %][% } %] [%= op.name %]([% for (p in op.eParameters) { %][%= "sdk." + asmUtils.getPackageFQName(p.eType.ePackage) + p.eType.getClassPackage().toLowerCase() + "." + p.eType.getClassName() %] [%= asmUtils.safeName(p.name.firstToLowerCase()) %][% if (hasMore) { %], [% } %][% } %]);
 }

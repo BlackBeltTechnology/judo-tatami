@@ -3,7 +3,7 @@
   out.setContentType("Java");
 %]
 
-package [%= asmUtils.getDtoPackageName(dto,"sdk.") + dto.getClassPackage().toLowerCase() %];
+package [%= "sdk." + asmUtils.getPackageFQName(dto.ePackage) + dto.getClassPackage().toLowerCase() %];
 
 
 public class [%= dto.getClassName() %]Factory {

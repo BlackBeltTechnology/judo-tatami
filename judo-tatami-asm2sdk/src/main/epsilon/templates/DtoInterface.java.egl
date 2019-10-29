@@ -3,7 +3,7 @@
   out.setContentType("Java");
 %]
 
-package [%= asmUtils.getDtoPackageName(dto,"sdk.") + dto.getClassPackage().toLowerCase() %];
+package [%= "sdk." + asmUtils.getPackageFQName(dto.ePackage) + dto.getClassPackage().toLowerCase() %];
 
 import java.util.List;
 import java.util.stream.Collectors;
