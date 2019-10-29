@@ -12,11 +12,11 @@ import java.util.stream.Collectors;
 public class [%= dto.name.normalizeName() %] {
 	private java.util.UUID __identifier;
     [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
-	private [%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
+	private [%= field.getTypeDefinition() %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
 	[% } %]
 
     @java.beans.ConstructorProperties({"__identifier"[% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %], "[%= asmUtils.safeName(field.name.firstToLowerCase()) %]"[% } %]})
-    [%= dto.name.normalizeName() %](java.util.UUID __identifier[% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %], [%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %][% } %]) {
+    [%= dto.name.normalizeName() %](java.util.UUID __identifier[% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %], [%= field.getTypeDefinition() %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %][% } %]) {
 		this.__identifier = __identifier;
         [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
         this.[%= asmUtils.safeName(field.name.firstToLowerCase()) %] = [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
@@ -28,7 +28,7 @@ public class [%= dto.name.normalizeName() %] {
 		return this.__identifier;
 	}
     [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
-	public [%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.getterName(field) %]() {
+	public [%= field.getTypeDefinition() %] [%= asmUtils.getterName(field) %]() {
 		return this.[%= asmUtils.safeName(field.name.firstToLowerCase()) %];
 	}
 	[% } %]
@@ -38,7 +38,7 @@ public class [%= dto.name.normalizeName() %] {
 		this.__identifier = __identifier;
 	}
     [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
-	public void [%= asmUtils.setterName(field) %]([%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %]) {
+	public void [%= asmUtils.setterName(field) %]([%= field.getTypeDefinition() %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %]) {
 		this.[%= asmUtils.safeName(field.name.firstToLowerCase()) %] = [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
 	}
 	[% } %]
@@ -73,15 +73,15 @@ public class [%= dto.name.normalizeName() %] {
 		}
 	    [% for (attr in dto.eAllAttributes) { %]
 	    if (map.containsKey("[%= attr.name %]")) {
-			builder.[%= asmUtils.safeName(attr.name.firstToLowerCase()) %](([%= asmUtils.getTypeDefinition(attr,"rest.") %]) map.get("[%= attr.name %]"));
+			builder.[%= asmUtils.safeName(attr.name.firstToLowerCase()) %](([%= attr.getTypeDefinition() %]) map.get("[%= attr.name %]"));
 		}
 		[% } %]
 	    [% for (ref in dto.eAllReferences) { %]
 	    if (map.containsKey("[%= ref.name %]")) {
 	    	[% if (ref.many) { %]
-		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %](([%= asmUtils.getTypeDefinition(ref,"rest.") %]) ((List) map.get("[%= ref.name %]")).stream().map(i -> [%= "rest." + asmUtils.getPackageFQName(ref.eReferenceType.ePackage) + "." + ref.eReferenceType.name %].fromMap((Map<String, Object>) i)).collect(Collectors.toList()));
+		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %](([%= ref.getTypeDefinition() %]) ((List) map.get("[%= ref.name %]")).stream().map(i -> [%= "rest." + asmUtils.getPackageFQName(ref.eReferenceType.ePackage) + "." + ref.eReferenceType.name %].fromMap((Map<String, Object>) i)).collect(Collectors.toList()));
 	    	[% } else { %]
-		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %]([%= asmUtils.getTypeDefinition(ref,"rest.") %].fromMap((Map<String, Object>) map.get("[%= ref.name %]")));
+		    builder.[%= asmUtils.safeName(ref.name.firstToLowerCase()) %]([%= ref.getTypeDefinition() %].fromMap((Map<String, Object>) map.get("[%= ref.name %]")));
 			[% } %]
 	    }
 		[% } %]
@@ -100,7 +100,7 @@ public class [%= dto.name.normalizeName() %] {
 	public static class [%= dto.name.normalizeName() %]Builder {
 		private java.util.UUID __identifier;
         [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
-        private [%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
+        private [%= field.getTypeDefinition() %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
         [% } %]
 
 		[%= dto.name.normalizeName() %]Builder() {
@@ -111,7 +111,7 @@ public class [%= dto.name.normalizeName() %] {
 			return this;
 		}
         [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
-		public [%= dto.name.normalizeName() %]Builder [%= asmUtils.safeName(field.name.firstToLowerCase()) %]([%= asmUtils.getTypeDefinition(field,"rest.") %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %]) {
+		public [%= dto.name.normalizeName() %]Builder [%= asmUtils.safeName(field.name.firstToLowerCase()) %]([%= field.getTypeDefinition() %] [%= asmUtils.safeName(field.name.firstToLowerCase()) %]) {
 			this.[%= asmUtils.safeName(field.name.firstToLowerCase()) %] = [%= asmUtils.safeName(field.name.firstToLowerCase()) %];
 			return this;
 		}

@@ -64,7 +64,7 @@ operation ASM!EReference getTypeDefinition() : String {
 
 @cached
 operation ASM!EReference getBareTypeDefinition() : String {
-	return "sdk." + asmUtils.getPackageFQName(self.ePackage) + "." + self.eReferenceType.name;
+	return "sdk." + asmUtils.getPackageFQName(self.eReferenceType.ePackage) + "." + self.eReferenceType.name;
 }
 
 //Unbound Services

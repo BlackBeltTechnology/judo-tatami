@@ -4,10 +4,6 @@ operation String toOpenAPIPath() : String {
     var result = self
             .replace("\\.__UnboundServices", "")
             .replace("[__#\\.]", "/")
-//            .replaceAll("//", "/")
-//            .replaceAll("//", "/")
-//            .replaceAll("//", "/")
-//            .replaceAll("//", "/")
             .replace("[^0-9a-zA-Z_/]", "_");
     return result;
 }

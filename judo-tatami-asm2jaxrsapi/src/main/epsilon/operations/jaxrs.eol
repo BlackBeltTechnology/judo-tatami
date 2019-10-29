@@ -52,7 +52,7 @@ operation ASM!EReference getTypeDefinition() : String {
 
 @cached
 operation ASM!EReference getBareTypeDefinition() : String {
-	return "rest." + asmUtils.getPackageFQName(self.ePackage) + "." + self.eReferenceType.name;
+	return "rest." + asmUtils.getPackageFQName(self.eReferenceType.ePackage) + "." + self.eReferenceType.name;
 }
 
 /*
