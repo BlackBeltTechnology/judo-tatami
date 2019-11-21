@@ -317,7 +317,7 @@ public class JaxRSITest {
         ServiceReference reference = bundleContext.getServiceReference(Semaphore.class);
         if (reference == null) {
 
-            assertBundleStarted(bundleContext, "northwind-asm2jaxrsapi");
+
 
             dispatcher = new Dispatcher() {
                 @Override
@@ -342,7 +342,11 @@ public class JaxRSITest {
             };
             bundleContext.registerService(Dispatcher.class, dispatcher, null);
 
+            log.log(LOG_INFO, "==============================================\nBEFORE\n==============================================");
             waitWebPage(BASE_URL + "/?_wadl");
+            log.log(LOG_INFO, "==============================================\nAFTER WAIT\n==============================================");
+            assertBundleStarted(bundleContext, "northwind-asm2jaxrsapi");
+            log.log(LOG_INFO, "==============================================\nAFTER ASSERT\n==============================================");
             bundleContext.registerService(Semaphore.class, new Semaphore(), null);
         }
     }
