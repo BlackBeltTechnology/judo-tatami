@@ -31,6 +31,9 @@
    <feature id="hu.blackbelt.judo.meta.jql.feature">
       <category name="site"/>
    </feature>
+   <feature id="hu.blackbelt.judo.meta.jql.ide.feature">
+      <category name="site"/>
+   </feature>
    <feature id="hu.blackbelt.judo.meta.measure.feature">
       <category name="site"/>
    </feature>

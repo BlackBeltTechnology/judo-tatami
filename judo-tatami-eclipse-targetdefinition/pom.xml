@@ -131,6 +131,10 @@
 		                            <token>(hu.blackbelt.judo.meta.jql.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
 		                            <value>$1${judo-meta-jql-version}"/&gt;</value>
 		                        </replacement>
+								<replacement>
+									<token>(hu.blackbelt.judo.meta.jql.ide.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+									<value>$1${judo-meta-jql-version}"/&gt;</value>
+								</replacement>
 		                        <replacement>
 		                            <token>(judo-meta-jql\/)(.*)(\"\/&gt;)</token>
 		                            <value>$1${judo-meta-jql-version}"/&gt;</value>
