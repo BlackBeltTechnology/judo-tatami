@@ -2,7 +2,6 @@ package org.judo.tatami.workflow;
 
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.psm.runtime.PsmModel.PsmValidationException;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
@@ -31,7 +30,7 @@ public class EsmDefaultWorkflowWithCalculatedUriTest {
     public static final String ESM_MODEL = MODEL_NAME + "-esm.model";
 
     @Test
-    void testDefaultWorkflowWithCalculatedUri() throws URISyntaxException, IOException, PsmValidationException, EsmModel.EsmValidationException {
+    void testDefaultWorkflowWithCalculatedUri() throws URISyntaxException, IOException, EsmModel.EsmValidationException {
         final EsmModel esmModel = loadEsmModel(esmLoadArgumentsBuilder()
                 .name(MODEL_NAME)
                 .file(new File(TARGET_CLASSES, ESM_MODEL))
