@@ -1,26 +1,21 @@
 package hu.blackbelt.judo.tatami.workflow;
 
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.List;
-
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI;
-import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI;
-import hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms;
-import hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK;
-import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
-import hu.blackbelt.judo.tatami.psm2measure.Psm2Measure;
-import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.List;
 
 import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI.calculateAsm2JaxrsapiTemplateScriptURI;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.calculateAsm2OpenapiTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.calculateAsm2RdbmsModelURI;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.calculateAsm2RdbmsTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.calculateAsm2SDKTemplateScriptURI;
+import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.calculatePsm2AsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.calculatePsm2MeasureTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
@@ -35,6 +30,15 @@ public class DefaultWorkflowSetupParameters {
 	private PsmModel psmModel;
 	
 	private URI psmModelSourceURI;
+
+	/**
+	 * When EsmModel is defined esmModelURI is ignored.
+	 */
+	private EsmModel esmModel;
+
+	private URI esmModelSourceURI;
+
+	private URI esm2PsmModelTransformationScriptURI;
 
 	@NonNull
 	private URI psm2AsmModelTransformationScriptURI;
@@ -65,6 +69,9 @@ public class DefaultWorkflowSetupParameters {
 
 	@NonNull
 	private List<String> dialectList;
+
+	@Builder.Default
+	private Boolean ignoreEsm2Psm = false;
 
 	@Builder.Default
 	private Boolean ignorePsm2Asm = false;
@@ -98,6 +105,7 @@ public class DefaultWorkflowSetupParameters {
 
 	public static DefaultWorkflowSetupParametersBuilder addTransformerCalculatedUris(DefaultWorkflowSetupParametersBuilder builder) throws URISyntaxException {
 		return builder
+				.esm2PsmModelTransformationScriptURI(calculateEsm2PsmTransformationScriptURI())
 				.psm2AsmModelTransformationScriptURI(calculatePsm2AsmTransformationScriptURI())
 				.psm2MeasureModelTransformationScriptURI(calculatePsm2MeasureTransformationScriptURI())
 				.asm2jaxrsapiModelTransformationScriptURI(calculateAsm2JaxrsapiTemplateScriptURI())
