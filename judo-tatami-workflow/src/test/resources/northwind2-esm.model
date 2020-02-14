@@ -291,13 +291,14 @@
       <generalizations xmi:id="_JYnRoeq1EemUZMITjXqp8w" target="_JYnRpeq1EemUZMITjXqp8w"/>
       <generalizations xmi:id="_JYnRouq1EemUZMITjXqp8w" target="_JYnRjeq1EemUZMITjXqp8w"/>
       <mapping xmi:id="_JYnRpOq1EemUZMITjXqp8w" target="_JYnRneq1EemUZMITjXqp8w" filter=""/>
+      <operations name="ship" customImplementation="false" body="// do nothing" binding=""/>
     </elements>
     <elements xsi:type="structure:EntityType" xmi:id="_JYnRpeq1EemUZMITjXqp8w" name="OnlineOrder">
       <attributes xsi:type="structure:DataMember" xmi:id="_JYnRpuq1EemUZMITjXqp8w" name="webshopUrl" dataType="_A5EFMIN4EeiLE-B2bbL0fg" required="true"/>
       <generalizations xmi:id="_JYnRqeq1EemUZMITjXqp8w" target="_JYnRrOq1EemUZMITjXqp8w"/>
       <mapping xmi:id="_JYnRq-q1EemUZMITjXqp8w" target="_JYnRpeq1EemUZMITjXqp8w" filter=""/>
     </elements>
-    <elements xsi:type="structure:EntityType" xmi:id="_JYnRrOq1EemUZMITjXqp8w" name="Order">
+    <elements xsi:type="structure:EntityType" xmi:id="_JYnRrOq1EemUZMITjXqp8w" name="Order" abstract="true">
       <relations xsi:type="structure:TwoWayRelationMember" xmi:id="_JYnRreq1EemUZMITjXqp8w" name="customer" target="_JYmqeeq1EemUZMITjXqp8w" defaultExpression="" rangeExpression="" partner="_JYmqeuq1EemUZMITjXqp8w"/>
       <relations xsi:type="structure:TwoWayRelationMember" xmi:id="_JYnRruq1EemUZMITjXqp8w" name="employee" target="_JYmqgOq1EemUZMITjXqp8w" defaultExpression="" rangeExpression="" partner="_JYmqgeq1EemUZMITjXqp8w"/>
       <relations xsi:type="structure:TwoWayRelationMember" xmi:id="_JYnRr-q1EemUZMITjXqp8w" name="shipper" target="_JYofyuq1EemUZMITjXqp8w" defaultExpression="" rangeExpression="" partner="_JYofy-q1EemUZMITjXqp8w" primary="true"/>
@@ -313,7 +314,7 @@
       <attributes xsi:type="structure:DataMember" name="totalPrice" dataType="_VDVVQIUcEeipmMyz9cMCRA" required="true" binding="//@elements.2/@elements.12/@attributes.6" dataMemberType="PROPERTY" getterExpression="self.orderDetails!sum(od | od.price)"/>
       <attributes xsi:type="structure:DataMember" name="totalWeight" dataType="_h2iYkB1XEemwg4NgOjaKeA" binding="//@elements.2/@elements.12/@attributes.7" dataMemberType="PROPERTY" getterExpression="self.orderDetails!sum(od | od.weight)"/>
       <mapping xmi:id="_JYn4neq1EemUZMITjXqp8w" target="_JYnRrOq1EemUZMITjXqp8w" filter=""/>
-      <operations name="ship" customImplementation="false" body="/* TODO */" modifier="ABSTRACT" binding=""/>
+      <operations name="ship" customImplementation="false" body="" modifier="ABSTRACT" binding=""/>
       <operations name="shipAll" customImplementation="false" body="/* TODO */" modifier="STATIC" binding=""/>
     </elements>
     <elements xsi:type="structure:EntityType" xmi:id="_JYn4nuq1EemUZMITjXqp8w" name="OrderDetail">

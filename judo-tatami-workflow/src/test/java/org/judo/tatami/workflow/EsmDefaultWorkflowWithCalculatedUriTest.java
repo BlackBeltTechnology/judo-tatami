@@ -1,6 +1,5 @@
 package org.judo.tatami.workflow;
 
-import com.google.common.collect.ImmutableList;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
@@ -12,9 +11,14 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.loadEsmModel;
+import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave.saveModels;
+import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowValidate.validateModels;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
@@ -25,9 +29,12 @@ public class EsmDefaultWorkflowWithCalculatedUriTest {
 
     private WorkReport workReport;
 
-    public static final String MODEL_NAME = "northwind";
+    public static final String MODEL_NAME = "northwind2";
     public static final String TARGET_CLASSES = "target/test-classes";
-    public static final String ESM_MODEL = MODEL_NAME + "-esm.model";
+    public static final String ESM_MODEL = "northwind2-esm.model";
+
+    public static final File TARGET_TEST_CLASSES = new File("target/test-classes");
+    public static final List<String> DIALECT_LIST = new ArrayList<>(Arrays.asList("hsqldb", "oracle"));
 
     @Test
     void testDefaultWorkflowWithCalculatedUri() throws URISyntaxException, IOException, EsmModel.EsmValidationException {
@@ -41,8 +48,10 @@ public class EsmDefaultWorkflowWithCalculatedUriTest {
                         DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters())
                         .esmModel(esmModel)
                         .modelName(MODEL_NAME)
-                        .dialectList(ImmutableList.of("hsqldb", "oracle")));
+                        .dialectList(DIALECT_LIST));
         workReport = defaultWorkflow.startDefaultWorkflow();
+        saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES, DIALECT_LIST);
+        validateModels(defaultWorkflow.getTransformationContext(), DIALECT_LIST);
         assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
     }
 }

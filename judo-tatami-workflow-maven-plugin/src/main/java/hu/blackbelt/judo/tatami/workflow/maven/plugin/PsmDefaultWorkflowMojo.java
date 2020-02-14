@@ -1,11 +1,6 @@
 package hu.blackbelt.judo.tatami.workflow.maven.plugin;
 
-import hu.blackbelt.judo.meta.asm.runtime.AsmModel.AsmValidationException;
-import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LiquibaseValidationException;
-import hu.blackbelt.judo.meta.measure.runtime.MeasureModel.MeasureValidationException;
-import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.OpenapiValidationException;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.RdbmsValidationException;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
 import hu.blackbelt.judo.tatami.workflow.PsmDefaultWorkflow;
@@ -136,6 +131,9 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "ignoreScript2Operation", defaultValue = "false")
 	private Boolean ignoreScript2Operation = false;
+
+	@Parameter(property = "validateModels", defaultValue = "false")
+	private Boolean validateModels = false;
 
 	@Parameter(property = "psmGeneratorClassName")
 	private String psmGeneratorClassName;
@@ -273,6 +271,7 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 					.rdbms2LiquibaseModelTransformationScriptURI(rdbms2liquibaseModelScriptRootResolved)
 					.modelName(modelName)
 					.dialectList(dialectList)
+					.validateModels(validateModels)
 					.asm2RdbmsModelTransformationModelURI(asm2rdbmsModelModelRootResolved)
 					.asm2sdkModelTransformationScriptURI(asm2sdkModelScriptRootResolved)
 					.asm2jaxrsapiModelTransformationScriptURI(asm2jaxrsapiModelScriptRootResolved);
@@ -296,7 +295,7 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 		// ------------ //
 		try {
 			defaultWorkflow.startDefaultWorkflow();
-		} catch (IllegalStateException e) {
+		} catch (RuntimeException e) {
 			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
 		}
 
@@ -306,8 +305,7 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 		destination.mkdirs();
 		try {
 			DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
-		} catch (AsmValidationException | IOException | MeasureValidationException | RdbmsValidationException
-				| OpenapiValidationException | LiquibaseValidationException | IllegalStateException e) {
+		} catch (RuntimeException e) {
 			throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
 		}
 	}

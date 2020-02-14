@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 
+import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -102,6 +103,17 @@ public class DefaultWorkflowSetupParameters {
 
 	@Builder.Default
 	private Boolean ignoreScript2Operation = false;
+
+	@Builder.Default
+	private Boolean validateModels = false;
+
+	@Builder.Default
+	private Boolean saveModels = false;
+
+	@Builder.Default
+	private Boolean deleteSavedModelsOnExit = false;
+
+	private File targetDirectory;
 
 	public static DefaultWorkflowSetupParametersBuilder addTransformerCalculatedUris(DefaultWorkflowSetupParametersBuilder builder) throws URISyntaxException {
 		return builder

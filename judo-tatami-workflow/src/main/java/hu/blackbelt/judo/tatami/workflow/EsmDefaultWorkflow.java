@@ -64,13 +64,13 @@ public class EsmDefaultWorkflow extends PsmDefaultWorkflow {
         if (!parameters.getIgnoreEsm2Psm()) {
             verifier.isClassExists(PsmModel.class);
             verifier.isClassExists(Esm2PsmTransformationTrace.class);
-
-            super.verify();
         }
 
         if (!verifier.isAllExists()) {
             throw new IllegalStateException("One or more models are missing for the transformation context.");
         }
+
+        super.verify();
     }
 
     @Override

@@ -45,6 +45,7 @@ import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilde
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
 import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.OPERATION_OUTPUT;
+import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowValidate.validateModels;
 import static java.util.Optional.of;
 import static java.util.Optional.ofNullable;
 
@@ -208,8 +209,13 @@ public class PsmDefaultWorkflow {
 				verifier.isKeyExists(InputStream.class, OPERATION_OUTPUT);
 			}
 		}
+
 		if (!verifier.isAllExists()) {
 			throw new IllegalStateException("One or more models are missing for the transformation context.");
+		}
+
+		if (parameters.getValidateModels()) {
+			validateModels(transformationContext, parameters.getDialectList());
 		}
 	}
 
