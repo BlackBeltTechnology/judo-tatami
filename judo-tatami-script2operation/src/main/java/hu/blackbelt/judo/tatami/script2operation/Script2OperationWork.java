@@ -1,11 +1,15 @@
 package hu.blackbelt.judo.tatami.script2operation;
 
+import com.google.common.io.ByteStreams;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.Optional;
 
@@ -40,5 +44,18 @@ public class Script2OperationWork extends AbstractTransformationWork {
 
 		getTransformationContext().put(OPERATION_OUTPUT, script2OperationBundle);
 
+		if (configuration.isSaveOutputModel()) {
+			byte[] bytes = ByteStreams.toByteArray(script2OperationBundle);
+
+			final File outputFile = new File(configuration.getTargetDirectory(), asmModel.get().getName() + "-operation-" + asmModel.get().getVersion() + ".jar");
+			if (configuration.isDeleteOutputModelOnExit()) {
+				outputFile.deleteOnExit();
+			}
+			new FileOutputStream(outputFile).write(bytes);
+
+			getTransformationContext().put(OPERATION_OUTPUT, new ByteArrayInputStream(bytes));
+		} else {
+			getTransformationContext().put(OPERATION_OUTPUT, script2OperationBundle);
+		}
 	}
 }

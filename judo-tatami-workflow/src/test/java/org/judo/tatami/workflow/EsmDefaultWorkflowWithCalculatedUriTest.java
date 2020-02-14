@@ -17,8 +17,6 @@ import java.util.List;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.loadEsmModel;
-import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave.saveModels;
-import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowValidate.validateModels;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
@@ -34,7 +32,7 @@ public class EsmDefaultWorkflowWithCalculatedUriTest {
     public static final String ESM_MODEL = "northwind2-esm.model";
 
     public static final File TARGET_TEST_CLASSES = new File("target/test-classes");
-    public static final List<String> DIALECT_LIST = new ArrayList<>(Arrays.asList("hsqldb", "oracle"));
+    public static final List<String> DIALECT_LIST = new ArrayList<>(Arrays.asList("hsqldb", "oracle", "postgresql"));
 
     @Test
     void testDefaultWorkflowWithCalculatedUri() throws URISyntaxException, IOException, EsmModel.EsmValidationException {
@@ -46,12 +44,15 @@ public class EsmDefaultWorkflowWithCalculatedUriTest {
         defaultWorkflow = new EsmDefaultWorkflow(
                 DefaultWorkflowSetupParameters.addTransformerCalculatedUris(
                         DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters())
+                        .validateModels(true)
+                        .saveModels(true)
+                        .targetDirectory(TARGET_TEST_CLASSES)
                         .esmModel(esmModel)
                         .modelName(MODEL_NAME)
                         .dialectList(DIALECT_LIST));
         workReport = defaultWorkflow.startDefaultWorkflow();
-        saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES, DIALECT_LIST);
-        validateModels(defaultWorkflow.getTransformationContext(), DIALECT_LIST);
+        //saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES, DIALECT_LIST);
+        //validateModels(defaultWorkflow.getTransformationContext(), DIALECT_LIST);
         assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
     }
 }

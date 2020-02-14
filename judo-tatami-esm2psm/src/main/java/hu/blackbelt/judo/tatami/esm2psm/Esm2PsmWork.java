@@ -42,21 +42,25 @@ public class Esm2PsmWork extends AbstractTransformationWork {
                 getLog(),
                 configuration.getTransformationScriptRoot());
 
-        if (configuration.isValidate()) {
-            validatePsm(getLog(), psmModel, calculatePsmValidationScriptURI());
-        }
+        getTransformationContext().put(esm2PsmTransformationTrace);
 
         if (configuration.isSaveOutputModel()) {
-            final File file = new File(configuration.getTargetDirectory(), psmModel.getName() + "-psm-" + psmModel.getVersion() + ".model");
+            final File outputFile = new File(configuration.getTargetDirectory(), psmModel.getName() + "-psm-" + psmModel.getVersion() + ".model");
+            final File traceFile = new File(configuration.getTargetDirectory(), psmModel.getName() + "-esm2psm-" + psmModel.getVersion() + ".model");
             if (configuration.isDeleteOutputModelOnExit()) {
-                file.deleteOnExit();
+                outputFile.deleteOnExit();
+                traceFile.deleteOnExit();
             }
 
             psmModel.savePsmModel(psmSaveArgumentsBuilder()
-                    .file(file)
+                    .file(outputFile)
                     .build());
+
+            esm2PsmTransformationTrace.save(traceFile);
         }
 
-        getTransformationContext().put(esm2PsmTransformationTrace);
+        if (configuration.isValidate()) {
+            validatePsm(getLog(), psmModel, calculatePsmValidationScriptURI());
+        }
     }
 }

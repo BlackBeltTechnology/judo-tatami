@@ -11,7 +11,12 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.File;
 import java.util.Optional;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static hu.blackbelt.judo.meta.expression.adapters.asm.ExpressionEpsilonValidatorOnAsm.validateExpressionOnAsm;
+import static hu.blackbelt.judo.meta.expression.runtime.ExpressionEpsilonValidator.calculateExpressionValidationScriptURI;
+import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.SaveArguments.expressionSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.buildExpressionModel;
+import static hu.blackbelt.judo.tatami.asm2expression.Asm2Expression.executeAsm2Expression;
 
 @Slf4j
 public class Asm2ExpressionWork extends AbstractTransformationWork {
@@ -30,22 +35,29 @@ public class Asm2ExpressionWork extends AbstractTransformationWork {
 	public void execute() throws Exception {
 
 		Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
-		asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
+		checkArgument(asmModel.isPresent(), "ASM Model does not found in transformation context");
 
 		Optional<MeasureModel> measureModel = getTransformationContext().getByClass(MeasureModel.class);
 
-		File temporaryDirectory = File.createTempFile(Asm2Expression.class.getName(), asmModel.get().getName());
-		if (temporaryDirectory.exists()) {
-			temporaryDirectory.delete();
-		}
-		temporaryDirectory.deleteOnExit();
-		temporaryDirectory.mkdir();
-
-		ExpressionModel
-				expressionModel = getTransformationContext().getByClass(ExpressionModel.class)
+		ExpressionModel expressionModel = getTransformationContext().getByClass(ExpressionModel.class)
 				.orElseGet(() -> buildExpressionModel().name(asmModel.get().getName()).build());
 		getTransformationContext().put(expressionModel);
 
-		Asm2Expression.executeAsm2Expression(asmModel.get(), measureModel.orElse(null), expressionModel);
+		executeAsm2Expression(asmModel.get(), measureModel.orElse(null), expressionModel);
+
+		if (configuration.isSaveOutputModel()) {
+			final File outputFile = new File(configuration.getTargetDirectory(), expressionModel.getName() + "-expression-" + expressionModel.getVersion() + ".model");
+			if (configuration.isDeleteOutputModelOnExit()) {
+				outputFile.deleteOnExit();
+			}
+
+			expressionModel.saveExpressionModel(expressionSaveArgumentsBuilder()
+					.file(outputFile)
+					.build());
+		}
+
+		if (configuration.isValidate()) {
+			validateExpressionOnAsm(getLog(), asmModel.get(), measureModel.get(), expressionModel, calculateExpressionValidationScriptURI());
+		}
 	}
 }

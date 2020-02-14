@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.File;
 import java.util.Optional;
 
+import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.SaveArguments.scriptSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
 
@@ -48,5 +49,21 @@ public class Asm2ScriptWork extends AbstractTransformationWork {
 		getTransformationContext().put(scriptModel);
 
 		executeAsm2Script(asmModel.get(), measureModel.orElse(null), scriptModel);
+
+		if (configuration.isSaveOutputModel()) {
+			final File outputFile = new File(configuration.getTargetDirectory(), scriptModel.getName() + "-script-" + scriptModel.getVersion() + ".model");
+			if (configuration.isDeleteOutputModelOnExit()) {
+				outputFile.deleteOnExit();
+			}
+
+			scriptModel.saveScriptModel(scriptSaveArgumentsBuilder()
+					.file(outputFile)
+					.build());
+		}
+
+		if (configuration.isValidate()) {
+			// TODO - not implemented yet
+			//validateScript(getLog(), scriptModel, calculateExpressionValidationScriptURI());
+		}
 	}
 }

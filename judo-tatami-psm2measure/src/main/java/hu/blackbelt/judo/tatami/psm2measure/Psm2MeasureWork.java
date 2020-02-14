@@ -10,9 +10,13 @@ import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkCon
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.File;
 import java.net.URI;
 import java.util.Optional;
 
+import static hu.blackbelt.judo.meta.measure.runtime.MeasureEpsilonValidator.calculateMeasureValidationScriptURI;
+import static hu.blackbelt.judo.meta.measure.runtime.MeasureEpsilonValidator.validateMeasure;
+import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.SaveArguments.measureSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureModel;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
@@ -57,5 +61,23 @@ public class Psm2MeasureWork extends AbstractTransformationWork {
 
 		getTransformationContext().put(psm2measureTransformationTrace);
 
+		if (configuration.isSaveOutputModel()) {
+			final File outputFile = new File(configuration.getTargetDirectory(), measureModel.getName() + "-measure-" + measureModel.getVersion() + ".model");
+			final File traceFile = new File(configuration.getTargetDirectory(), measureModel.getName() + "-psm2meausre-" + measureModel.getVersion() + ".model");
+			if (configuration.isDeleteOutputModelOnExit()) {
+				outputFile.deleteOnExit();
+				traceFile.deleteOnExit();
+			}
+
+			measureModel.saveMeasureModel(measureSaveArgumentsBuilder()
+					.file(outputFile)
+					.build());
+
+			psm2measureTransformationTrace.save(traceFile);
+		}
+
+		if (configuration.isValidate()) {
+			validateMeasure(getLog(), measureModel, calculateMeasureValidationScriptURI());
+		}
 	}
 }

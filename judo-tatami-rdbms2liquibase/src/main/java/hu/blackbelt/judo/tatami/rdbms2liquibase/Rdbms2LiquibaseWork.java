@@ -9,9 +9,13 @@ import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkCon
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.File;
 import java.net.URI;
 import java.util.Optional;
 
+import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseEpsilonValidator.calculateLiquibaseValidationScriptURI;
+import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseEpsilonValidator.validateLiquibase;
+import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiquibaseModel;
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
@@ -61,6 +65,21 @@ public class Rdbms2LiquibaseWork extends AbstractTransformationWork {
 		Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(rdbmsModel.get(), liquibaseModel,
 				(Log) getTransformationContext().get(Log.class).orElseGet(() -> new Slf4jLog(log)),
 				configuration.getTransformationScriptRoot(), dialect);
+
+		if (configuration.isSaveOutputModel()) {
+			final File outputFile = new File(configuration.getTargetDirectory(), liquibaseModel.getName() + "-liquibase-" + dialect + "-" + liquibaseModel.getVersion() + ".model");
+			if (configuration.isDeleteOutputModelOnExit()) {
+				outputFile.deleteOnExit();
+			}
+
+			liquibaseModel.saveLiquibaseModel(liquibaseSaveArgumentsBuilder()
+					.file(outputFile)
+					.build());
+		}
+
+		if (configuration.isValidate()) {
+			validateLiquibase(getLog(), liquibaseModel, calculateLiquibaseValidationScriptURI());
+		}
 	}
 
 }

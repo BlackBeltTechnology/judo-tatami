@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.tatami.asm2jaxrsapi;
 
+import com.google.common.io.ByteStreams;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
@@ -8,7 +9,9 @@ import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkCon
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.Optional;
@@ -52,8 +55,19 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
 		
 		checkState(asm2JAXRSBundle != null, "No InputStream created");
 
-		getTransformationContext().put(JAXRSAPI_OUTPUT, asm2JAXRSBundle);
+		if (configuration.isSaveOutputModel()) {
+			byte[] bytes = ByteStreams.toByteArray(asm2JAXRSBundle);
 
+			final File outputFile = new File(configuration.getTargetDirectory(), asmModel.get().getName() + "-jaxrs-" + asmModel.get().getVersion() + ".jar");
+			if (configuration.isDeleteOutputModelOnExit()) {
+				outputFile.deleteOnExit();
+			}
+			new FileOutputStream(outputFile).write(bytes);
+
+			getTransformationContext().put(JAXRSAPI_OUTPUT, new ByteArrayInputStream(bytes));
+		} else {
+			getTransformationContext().put(JAXRSAPI_OUTPUT, asm2JAXRSBundle);
+		}
 	}
 
 }

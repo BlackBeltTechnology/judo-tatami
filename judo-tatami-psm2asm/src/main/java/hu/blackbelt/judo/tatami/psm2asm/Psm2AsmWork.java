@@ -10,9 +10,13 @@ import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkCon
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.File;
 import java.net.URI;
 import java.util.Optional;
 
+import static hu.blackbelt.judo.meta.asm.runtime.AsmEpsilonValidator.calculateAsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.asm.runtime.AsmEpsilonValidator.validateAsm;
+import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.SaveArguments.asmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
@@ -54,5 +58,24 @@ public class Psm2AsmWork extends AbstractTransformationWork {
 				configuration.getTransformationScriptRoot());
 
 		getTransformationContext().put(psm2AsmTransformationTrace);
+
+		if (configuration.isSaveOutputModel()) {
+			final File outputFile = new File(configuration.getTargetDirectory(), asmModel.getName() + "-asm-" + asmModel.getVersion() + ".model");
+			final File traceFile = new File(configuration.getTargetDirectory(), asmModel.getName() + "-psm2asm-" + asmModel.getVersion() + ".model");
+			if (configuration.isDeleteOutputModelOnExit()) {
+				outputFile.deleteOnExit();
+				traceFile.deleteOnExit();
+			}
+
+			asmModel.saveAsmModel(asmSaveArgumentsBuilder()
+					.file(outputFile)
+					.build());
+
+			psm2AsmTransformationTrace.save(traceFile);
+		}
+
+		if (configuration.isValidate()) {
+			validateAsm(getLog(), asmModel, calculateAsmValidationScriptURI());
+		}
 	}
 }
