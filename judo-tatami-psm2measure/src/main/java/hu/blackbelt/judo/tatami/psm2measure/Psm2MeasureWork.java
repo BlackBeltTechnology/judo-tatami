@@ -6,26 +6,31 @@ import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.core.ThrowingConsumer;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
 import java.util.Optional;
 
+import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureModel;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
-import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureModel;
 
 @Slf4j
 public class Psm2MeasureWork extends AbstractTransformationWork {
 
 	public static final String PSM_VALIDATION_SCRIPT_URI = "psmValidationScriptUri";
 	
-	final URI transformationScriptRoot;
-	
 	public Psm2MeasureWork(TransformationContext transformationContext, URI transformationScriptRoot) {
-		super(transformationContext);
-		this.transformationScriptRoot = transformationScriptRoot;
+		this(AbstractTransformationWorkConfiguration.builder()
+				.transformationContext(transformationContext)
+				.transformationScriptRoot(transformationScriptRoot)
+				.build());
+	}
+
+	public Psm2MeasureWork(AbstractTransformationWorkConfiguration configuration) {
+		super(configuration);
 	}
 
 	@Override
@@ -48,7 +53,7 @@ public class Psm2MeasureWork extends AbstractTransformationWork {
 				psmModel.get(),
 				measureModel,
 				getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot);
+				configuration.getTransformationScriptRoot());
 
 		getTransformationContext().put(psm2measureTransformationTrace);
 

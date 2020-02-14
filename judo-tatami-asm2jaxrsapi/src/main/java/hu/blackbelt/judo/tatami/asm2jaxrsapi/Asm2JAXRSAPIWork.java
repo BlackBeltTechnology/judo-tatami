@@ -1,31 +1,35 @@
 package hu.blackbelt.judo.tatami.asm2jaxrsapi;
 
-import static com.google.common.base.Preconditions.checkState;
-import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI.executeAsm2JAXRSAPIGeneration;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.Optional;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
-import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI;
-import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
-import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
-import lombok.extern.slf4j.Slf4j;
+import static com.google.common.base.Preconditions.checkState;
+import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI.executeAsm2JAXRSAPIGeneration;
 
 @Slf4j
 public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
 	
 	public static final String JAXRSAPI_OUTPUT = "asm2JAXRSAPI:output";
 
-	final URI transformationScriptRoot;
-
 	public Asm2JAXRSAPIWork(TransformationContext transformationContext, URI transformationScriptRoot) {
-		super(transformationContext);
-		this.transformationScriptRoot = transformationScriptRoot;
+		this(AbstractTransformationWorkConfiguration.builder()
+				.transformationContext(transformationContext)
+				.transformationScriptRoot(transformationScriptRoot)
+				.build());
+	}
+
+	public Asm2JAXRSAPIWork(AbstractTransformationWorkConfiguration configuration) {
+		super(configuration);
 	}
 
 	@Override
@@ -43,7 +47,7 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
 
 		InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(asmModel.get(),
 				getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot,
+				configuration.getTransformationScriptRoot(),
 				temporaryDirectory);
 		
 		checkState(asm2JAXRSBundle != null, "No InputStream created");

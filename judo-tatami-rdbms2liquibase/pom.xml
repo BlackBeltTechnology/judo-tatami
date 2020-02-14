@@ -78,11 +78,19 @@
 						<id>execute-northwind-test-model-from-general</id>
 						<configuration>
 							<ignorePsm2Asm>false</ignorePsm2Asm>
+							<ignorePsm2Measure>true</ignorePsm2Measure>
+							<ignoreAsm2Openapi>true</ignoreAsm2Openapi>
 							<ignoreAsm2Rdbms>false</ignoreAsm2Rdbms>
+							<ignoreRdbms2Liquibase>true</ignoreRdbms2Liquibase>
+							<ignoreAsm2sdk>true</ignoreAsm2sdk>
+							<ignoreAsm2jaxrsapi>true</ignoreAsm2jaxrsapi>
+							<ignoreAsm2Expression>true</ignoreAsm2Expression>
+							<ignoreAsm2Script>true</ignoreAsm2Script>
+							<ignoreScript2Operation>true</ignoreScript2Operation>
 						</configuration>
 					</execution>
 				</executions>
-				<dependencies>
+				<!--dependencies>
 					<dependency>
 						<groupId>hu.blackbelt.judo.tatami</groupId>
 						<artifactId>judo-tatami-psm2asm</artifactId>
@@ -93,7 +101,7 @@
 						<artifactId>judo-tatami-asm2rdbms</artifactId>
 						<version>${project.version}</version>
 					</dependency>
-				</dependencies>
+				</dependencies-->
 			</plugin>
 		</plugins>
 	</build>

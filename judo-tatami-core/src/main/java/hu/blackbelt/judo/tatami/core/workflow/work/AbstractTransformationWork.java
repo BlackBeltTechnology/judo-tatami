@@ -1,25 +1,26 @@
 package hu.blackbelt.judo.tatami.core.workflow.work;
 
-
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@RequiredArgsConstructor
 public abstract class AbstractTransformationWork implements Work {
 
-    TransformationContext transformationContext;
-
-    public AbstractTransformationWork(TransformationContext transformationContext) {
-        this.transformationContext = transformationContext;
-    }
+    @NonNull
+    protected final AbstractTransformationWorkConfiguration configuration;
 
     public abstract void execute() throws Exception;
 
     public String getName() {
-        return this.getClass().getName() + " - " + transformationContext.getModelName();
+        return this.getClass().getName() + " - " + configuration.getTransformationContext().getModelName();
     }
 
     public TransformationContext getTransformationContext() {
-        return transformationContext;
+        return configuration.getTransformationContext();
     }
 
     public WorkReport call() {
@@ -29,5 +30,9 @@ public abstract class AbstractTransformationWork implements Work {
         } catch (Exception e) {
             return new DefaultWorkReport(WorkStatus.FAILED, e);
         }
+    }
+
+    protected Log getLog() {
+        return getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log));
     }
 }

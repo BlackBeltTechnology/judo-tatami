@@ -1,33 +1,37 @@
 package hu.blackbelt.judo.tatami.rdbms2liquibase;
 
-import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiquibaseModel;
-import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
-import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
-import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
 import java.util.Optional;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
-import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
-import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
-import lombok.extern.slf4j.Slf4j;
+import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiquibaseModel;
+import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
+import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
+import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
 
 @Slf4j
 public class Rdbms2LiquibaseWork extends AbstractTransformationWork {
 
-	final URI transformationScriptRoot;
-	
 	private String dialect;
 
 	public Rdbms2LiquibaseWork(TransformationContext transformationContext, URI transformationScriptRoot,
-			String dialect) {
+							   String dialect) {
+		this(AbstractTransformationWorkConfiguration.builder()
+				.transformationContext(transformationContext)
+				.transformationScriptRoot(transformationScriptRoot)
+				.build(), dialect);
+	}
 
-		super(transformationContext);
-		this.transformationScriptRoot = transformationScriptRoot;
+	public Rdbms2LiquibaseWork(AbstractTransformationWorkConfiguration configuration, String dialect) {
+		super(configuration);
 		this.dialect = dialect;
 	}
 
@@ -56,7 +60,7 @@ public class Rdbms2LiquibaseWork extends AbstractTransformationWork {
 
 		Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(rdbmsModel.get(), liquibaseModel,
 				(Log) getTransformationContext().get(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot, dialect);
+				configuration.getTransformationScriptRoot(), dialect);
 	}
 
 }

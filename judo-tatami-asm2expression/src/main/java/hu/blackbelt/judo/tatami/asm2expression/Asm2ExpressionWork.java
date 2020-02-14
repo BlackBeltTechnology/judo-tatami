@@ -1,23 +1,29 @@
 package hu.blackbelt.judo.tatami.asm2expression;
 
+import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
-import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
-import lombok.extern.slf4j.Slf4j;
-import java.util.Optional;
-
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
-
-import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.buildExpressionModel;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
+import java.util.Optional;
+
+import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.buildExpressionModel;
 
 @Slf4j
 public class Asm2ExpressionWork extends AbstractTransformationWork {
 
 	public Asm2ExpressionWork(TransformationContext transformationContext) {
-		super(transformationContext);
+		this(AbstractTransformationWorkConfiguration.builder()
+				.transformationContext(transformationContext)
+				.build());
+	}
+
+	public Asm2ExpressionWork(AbstractTransformationWorkConfiguration configuration) {
+		super(configuration);
 	}
 
 	@Override

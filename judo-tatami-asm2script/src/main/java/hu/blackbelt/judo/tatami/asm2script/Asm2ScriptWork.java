@@ -1,24 +1,30 @@
 package hu.blackbelt.judo.tatami.asm2script;
 
+import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
-import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
-import lombok.extern.slf4j.Slf4j;
-import java.util.Optional;
-
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.File;
+import java.util.Optional;
 
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
-
-import java.io.File;
 
 @Slf4j
 public class Asm2ScriptWork extends AbstractTransformationWork {
 
 	public Asm2ScriptWork(TransformationContext transformationContext) {
-		super(transformationContext);
+		this(AbstractTransformationWorkConfiguration.builder()
+				.transformationContext(transformationContext)
+				.build());
+	}
+
+	public Asm2ScriptWork(AbstractTransformationWorkConfiguration configuration) {
+		super(configuration);
 	}
 
 	@Override

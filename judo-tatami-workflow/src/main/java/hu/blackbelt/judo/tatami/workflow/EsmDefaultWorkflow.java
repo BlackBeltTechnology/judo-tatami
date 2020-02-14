@@ -36,8 +36,10 @@ public class EsmDefaultWorkflow extends PsmDefaultWorkflow {
     @Override
     protected void configure() {
         if (!parameters.getIgnoreEsm2Psm()) {
-            Esm2PsmWork esm2PsmWork = new Esm2PsmWork(transformationContext,
-                    parameters.getEsm2PsmModelTransformationScriptURI());
+            Esm2PsmWork esm2PsmWork = new Esm2PsmWork(configurationBuilder()
+                    .transformationContext(transformationContext)
+                    .transformationScriptRoot(parameters.getEsm2PsmModelTransformationScriptURI())
+                    .build());
             esmWorks.add(esm2PsmWork);
 
             super.configure();

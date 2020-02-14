@@ -2,16 +2,15 @@ package hu.blackbelt.judo.tatami.script2operation;
 
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
-import lombok.extern.slf4j.Slf4j;
-import java.util.Optional;
-
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.InputStream;
+import java.util.Optional;
 
 import static com.google.common.base.Preconditions.checkState;
 import static hu.blackbelt.judo.tatami.script2operation.Script2Operation.executeScript2OperationGeneration;
-
-import java.io.File;
-import java.io.InputStream;
 
 @Slf4j
 public class Script2OperationWork extends AbstractTransformationWork {
@@ -20,7 +19,13 @@ public class Script2OperationWork extends AbstractTransformationWork {
 
 
 	public Script2OperationWork(TransformationContext transformationContext) {
-		super(transformationContext);
+		this(AbstractTransformationWorkConfiguration.builder()
+				.transformationContext(transformationContext)
+				.build());
+	}
+
+	public Script2OperationWork(AbstractTransformationWorkConfiguration configuration) {
+		super(configuration);
 	}
 
 	@Override

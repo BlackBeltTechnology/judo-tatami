@@ -5,25 +5,30 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWorkConfiguration;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
 import java.util.Optional;
 
-import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
 import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.buildOpenapiModel;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
 
 @Slf4j
 public class Asm2OpenAPIWork extends AbstractTransformationWork {
 
     public static final String ASM_VALIDATION_SCRIPT_URI = "AsmValidationScriptUri";
 
-    final URI transformationScriptRoot;
-
     public Asm2OpenAPIWork(TransformationContext transformationContext, URI transformationScriptRoot) {
-        super(transformationContext);
-        this.transformationScriptRoot = transformationScriptRoot;
+        this(AbstractTransformationWorkConfiguration.builder()
+                .transformationContext(transformationContext)
+                .transformationScriptRoot(transformationScriptRoot)
+                .build());
+    }
+
+    public Asm2OpenAPIWork(AbstractTransformationWorkConfiguration configuration) {
+        super(configuration);
     }
 
     @Override
@@ -39,7 +44,7 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
                 asmModel.get(),
                 openapiModel,
                 getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-                transformationScriptRoot);
+                configuration.getTransformationScriptRoot());
 
         getTransformationContext().put(asm2OpenapiTransformationTrace);
     }
