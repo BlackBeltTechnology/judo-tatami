@@ -81,6 +81,10 @@
 							<ignoreScript2Operation>false</ignoreScript2Operation>
 							<modelName>northwind</modelName>
 							<dialectList>hsqldb,oracle</dialectList>
+							<validateModels>true</validateModels>
+							<saveModels>true</saveModels>
+							<deleteSavedModelsOnExit>true</deleteSavedModelsOnExit>
+							<targetDirectory>/tmp</targetDirectory>
 						</configuration>
 					</execution>
 

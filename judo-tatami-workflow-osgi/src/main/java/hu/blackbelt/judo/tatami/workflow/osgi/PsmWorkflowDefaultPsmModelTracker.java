@@ -89,6 +89,10 @@ public class PsmWorkflowDefaultPsmModelTracker extends AbstractModelTracker<PsmM
         psmWorkflowProcessProperties.put(PROP_WORKFLOW_PROCESS_PSM_MODEL_TARGET, "(name=" + psmModel.getName() + ")");
         psmWorkflowProcessProperties.put(this.getClass().getName(), "true");
         psmWorkflowProcessProperties.put("sqlDialect", config.sqlDialect());
+        psmWorkflowProcessProperties.put("validateModels", config.validateModels());
+        psmWorkflowProcessProperties.put("saveModels", config.saveModels());
+        psmWorkflowProcessProperties.put("deleteSavedModelsOnExit", config.deleteSavedModelsOnExit());
+        psmWorkflowProcessProperties.put("targetDirectory", config.targetDirectory());
 
         for (String keyName : Collections.list(componentContext.getProperties().keys())) {
             if (keyName.startsWith("ignore")) {

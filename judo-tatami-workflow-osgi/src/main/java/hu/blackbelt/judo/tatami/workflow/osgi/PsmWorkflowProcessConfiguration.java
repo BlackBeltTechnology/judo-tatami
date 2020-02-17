@@ -41,5 +41,15 @@ public @interface PsmWorkflowProcessConfiguration {
     @AttributeDefinition
     boolean ignoreScript2Operation() default false;
 
+    @AttributeDefinition
+    boolean validateModels() default false;
 
+    @AttributeDefinition
+    boolean saveModels() default false;
+
+    @AttributeDefinition
+    boolean deleteSavedModelsOnExit() default false;
+
+    @AttributeDefinition
+    String targetDirectory();
 }

@@ -135,6 +135,15 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "validateModels", defaultValue = "false")
 	private Boolean validateModels = false;
 
+	@Parameter(property = "saveModels", defaultValue = "false")
+	private Boolean saveModels = false;
+
+	@Parameter(property = "deleteSavedModelsOnExit", defaultValue = "false")
+	private Boolean deleteSavedModelsOnExit = false;
+
+	@Parameter(property = "targetDirectory")
+	private File targetDirectory;
+
 	@Parameter(property = "psmGeneratorClassName")
 	private String psmGeneratorClassName;
 
@@ -264,6 +273,10 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 					.ignorePsm2Measure(ignorePsm2Measure)
 					.ignoreScript2Operation(ignoreScript2Operation)
 					.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+					.validateModels(validateModels)
+					.saveModels(saveModels)
+					.deleteSavedModelsOnExit(deleteSavedModelsOnExit)
+					.targetDirectory(targetDirectory)
 					.psm2AsmModelTransformationScriptURI(psm2asmModelScriptRootResolved)
 					.psm2MeasureModelTransformationScriptURI(psm2measureModelScriptRootResolved)
 					.asm2RdbmsModelTransformationScriptURI(asm2rdbmsModelScriptRootResolved)

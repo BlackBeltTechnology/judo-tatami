@@ -15,6 +15,7 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
@@ -63,6 +64,10 @@ public class PsmWorkflowProcess {
         workflowSetupParameters.ignoreRdbms2Liquibase(config.ignoreRdbms2Liquibase());
         workflowSetupParameters.ignoreScript2Operation(config.ignoreScript2Operation());
 
+        workflowSetupParameters.validateModels(config.validateModels());
+        workflowSetupParameters.saveModels(config.saveModels());
+        workflowSetupParameters.deleteSavedModelsOnExit(config.deleteSavedModelsOnExit());
+        workflowSetupParameters.targetDirectory(new File(config.targetDirectory()));
 
         PsmDefaultWorkflow defaultWorkflow = new PsmDefaultWorkflow(workflowSetupParameters);
 
