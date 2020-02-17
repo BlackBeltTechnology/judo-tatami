@@ -67,7 +67,9 @@ public class PsmWorkflowProcess {
         workflowSetupParameters.validateModels(config.validateModels());
         workflowSetupParameters.saveModels(config.saveModels());
         workflowSetupParameters.deleteSavedModelsOnExit(config.deleteSavedModelsOnExit());
-        workflowSetupParameters.targetDirectory(new File(config.targetDirectory()));
+        if (config.targetDirectory() != null) {
+            workflowSetupParameters.targetDirectory(new File(config.targetDirectory()));
+        }
 
         PsmDefaultWorkflow defaultWorkflow = new PsmDefaultWorkflow(workflowSetupParameters);
 
