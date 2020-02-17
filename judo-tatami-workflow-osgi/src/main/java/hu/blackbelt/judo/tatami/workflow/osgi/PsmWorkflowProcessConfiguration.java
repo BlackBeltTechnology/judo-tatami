@@ -50,6 +50,6 @@ public @interface PsmWorkflowProcessConfiguration {
     @AttributeDefinition
     boolean deleteSavedModelsOnExit() default false;
 
-    @AttributeDefinition
+    @AttributeDefinition(required = false)
     String targetDirectory();
 }
