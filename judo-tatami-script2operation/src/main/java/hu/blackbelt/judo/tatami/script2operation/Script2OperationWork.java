@@ -35,10 +35,10 @@ public class Script2OperationWork extends AbstractTransformationWork {
 	@Override
 	public void execute() throws Exception {
 
-		Optional<ScriptModel> asmModel = getTransformationContext().getByClass(ScriptModel.class);
-		asmModel.orElseThrow(() -> new IllegalArgumentException("Script Model does not found in transformation context"));
+		Optional<ScriptModel> scriptModel = getTransformationContext().getByClass(ScriptModel.class);
+		scriptModel.orElseThrow(() -> new IllegalArgumentException("Script Model does not found in transformation context"));
 
-		InputStream script2OperationBundle = executeScript2OperationGeneration(asmModel.get());
+		InputStream script2OperationBundle = executeScript2OperationGeneration(scriptModel.get());
 
 		checkState(script2OperationBundle != null, "No InputStream created");
 
@@ -47,7 +47,7 @@ public class Script2OperationWork extends AbstractTransformationWork {
 		if (configuration.isSaveOutputModel()) {
 			byte[] bytes = ByteStreams.toByteArray(script2OperationBundle);
 
-			final File outputFile = new File(configuration.getTargetDirectory(), asmModel.get().getName() + "-operation-" + asmModel.get().getVersion() + ".jar");
+			final File outputFile = new File(configuration.getTargetDirectory(), scriptModel.get().getName() + "-operation-" + scriptModel.get().getVersion() + ".jar");
 			if (configuration.isDeleteOutputModelOnExit()) {
 				outputFile.deleteOnExit();
 			}
