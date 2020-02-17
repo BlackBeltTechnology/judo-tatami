@@ -81,10 +81,6 @@
 							<ignoreScript2Operation>false</ignoreScript2Operation>
 							<modelName>northwind</modelName>
 							<dialectList>hsqldb,oracle</dialectList>
-							<validateModels>true</validateModels>
-							<saveModels>true</saveModels>
-							<deleteSavedModelsOnExit>true</deleteSavedModelsOnExit>
-							<targetDirectory>/tmp</targetDirectory>
 						</configuration>
 					</execution>
 
@@ -95,10 +91,27 @@
 							<goal>psm-default-workflow</goal>
 						</goals>
 						<configuration>
-							<psmModelFile>${basedir}/target/classes/northwind-psm.model/</psmModelFile>
+							<psmModelFile>${basedir}/target/classes/northwind-psm.model</psmModelFile>
 							<destination>${basedir}/target/classes/file</destination>
 							<modelName>northwind</modelName>
 							<dialectList>hsqldb,oracle</dialectList>
+						</configuration>
+					</execution>
+
+					<execution>
+						<id>execute-esm-test-model-from-file</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>esm-default-workflow</goal>
+						</goals>
+						<configuration>
+							<esmModelFile>${basedir}/src/test/resources/northwind-esm.model</esmModelFile>
+							<modelName>northwind</modelName>
+							<dialectList>hsqldb,oracle</dialectList>
+							<validateModels>true</validateModels>
+							<saveModels>true</saveModels>
+							<deleteSavedModelsOnExit>true</deleteSavedModelsOnExit>
+							<targetDirectory>${basedir}/target</targetDirectory>
 						</configuration>
 					</execution>
 				</executions>

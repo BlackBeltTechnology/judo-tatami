@@ -312,14 +312,16 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
 		}
 
-		// ------------------ //
-		// Save models/traces //
-		// ------------------ //
-		destination.mkdirs();
-		try {
-			DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
-		} catch (RuntimeException e) {
-			throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
+		if (destination != null) {
+			// ------------------ //
+			// Save models/traces //
+			// ------------------ //
+			destination.mkdirs();
+			try {
+				DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
+			} catch (RuntimeException e) {
+				throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
+			}
 		}
 	}
 
