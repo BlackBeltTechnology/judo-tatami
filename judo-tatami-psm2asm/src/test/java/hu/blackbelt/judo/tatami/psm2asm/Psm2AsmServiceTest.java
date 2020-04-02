@@ -500,12 +500,10 @@ public class Psm2AsmServiceTest {
 				.withImplementation(newOperationBodyBuilder().withBody("return input")).build();
 
 		e1.getOperations().addAll(ImmutableList.of(boundOp1, boundOp2));
-		
-		BoundOperation boundAbstract = newBoundOperationBuilder().withName("abstract")
-				.withAbstract_(true)
-				.withInstanceRepresentation(pt)
-				.build();
-		
+
+		BoundOperation boundAbstract = newBoundOperationBuilder().withName("abstract").withAbstract_(true)
+				.withInstanceRepresentation(pt).build();
+
 		p.getOperations().addAll(ImmutableList.of(boundAbstract));
 
 		BoundTransferOperation boundTransferOp1 = newBoundTransferOperationBuilder().withName("createRel")
@@ -536,143 +534,137 @@ public class Psm2AsmServiceTest {
 
 		psmModel.addContent(model);
 
-		transform("testTransferObject");
+		transform("testOperation");
 
 		final EClass asmE1 = asmUtils.all(EClass.class).filter(c -> c.getName().equals(e1.getName())).findAny().get();
 		final EClass asmT1 = asmUtils.all(EClass.class).filter(c -> c.getName().equals(t1.getName())).findAny().get();
-		final EClass asmType = asmUtils.all(EClass.class).filter(c -> c.getName().equals(type.getName())).findAny().get();
+		final EClass asmType = asmUtils.all(EClass.class).filter(c -> c.getName().equals(type.getName())).findAny()
+				.get();
 
 		final Optional<EOperation> asmBoundOp1 = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(boundOp1.getName())).findAny();
 		assertTrue(asmBoundOp1.isPresent());
 		assertThat(asmBoundOp1.get().getEContainingClass(), IsEqual.equalTo(asmE1));
-		assertThat(asmBoundOp1.get().getLowerBound(), IsEqual.equalTo(boundOp1.getOutput().getCardinality().getLower()));
-		assertThat(asmBoundOp1.get().getUpperBound(), IsEqual.equalTo(boundOp1.getOutput().getCardinality().getUpper()));
+		assertThat(asmBoundOp1.get().getLowerBound(),
+				IsEqual.equalTo(boundOp1.getOutput().getCardinality().getLower()));
+		assertThat(asmBoundOp1.get().getUpperBound(),
+				IsEqual.equalTo(boundOp1.getOutput().getCardinality().getUpper()));
 		assertThat(asmBoundOp1.get().getEType(), IsEqual.equalTo(asmType));
 
-		final EAnnotation asmBoundOp1Annotation = asmBoundOp1.get()
-				.getEAnnotation(OUTPUTPARAMETERNAME_SOURCE);
+		final EAnnotation asmBoundOp1Annotation = asmBoundOp1.get().getEAnnotation(OUTPUTPARAMETERNAME_SOURCE);
 		assertThat(asmBoundOp1Annotation, IsNull.notNullValue());
 		assertThat(asmBoundOp1Annotation.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundOp1Annotation.getDetails().containsKey("value"));
 		assertTrue(asmBoundOp1Annotation.getDetails().get("value").equals(boundOp1.getOutput().getName()));
-		
-		final EAnnotation asmBoundOp1Annotation2 = asmBoundOp1.get()
-				.getEAnnotation(INSTANCEREPRESENTATION_SOURCE);
+
+		final EAnnotation asmBoundOp1Annotation2 = asmBoundOp1.get().getEAnnotation(INSTANCEREPRESENTATION_SOURCE);
 		assertThat(asmBoundOp1Annotation2, IsNull.notNullValue());
 		assertThat(asmBoundOp1Annotation2.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundOp1Annotation2.getDetails().containsKey("value"));
 		assertTrue(asmBoundOp1Annotation2.getDetails().get("value").equals(asmUtils.getClassifierFQName(asmT1)));
-		
-		final EAnnotation asmBoundOp1Annotation3 = asmBoundOp1.get()
-				.getEAnnotation(BOUND_SOURCE);
+
+		final EAnnotation asmBoundOp1Annotation3 = asmBoundOp1.get().getEAnnotation(BOUND_SOURCE);
 		assertThat(asmBoundOp1Annotation3, IsNull.notNullValue());
 		assertThat(asmBoundOp1Annotation3.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundOp1Annotation3.getDetails().containsKey("value"));
 		assertTrue(asmBoundOp1Annotation3.getDetails().get("value").equals(String.valueOf(true)));
-		
-		final Optional<EParameter> asmInput = asmUtils.all(EParameter.class)
-				.filter(c -> c.getName().equals(boundOp1.getInput().getName()) && 
-							c.getEOperation().equals(asmBoundOp1.get())).findAny();
+
+		final Optional<EParameter> asmInput = asmUtils.all(EParameter.class).filter(
+				c -> c.getName().equals(boundOp1.getInput().getName()) && c.getEOperation().equals(asmBoundOp1.get()))
+				.findAny();
 		assertTrue(asmInput.isPresent());
 		assertThat(asmInput.get().getLowerBound(), IsEqual.equalTo(boundOp1.getInput().getCardinality().getLower()));
 		assertThat(asmInput.get().getUpperBound(), IsEqual.equalTo(boundOp1.getInput().getCardinality().getUpper()));
 		assertThat(asmInput.get().getEType(), IsEqual.equalTo(asmType));
-		
-		final EAnnotation asmOutputAnnotation = asmBoundOp1.get()
-				.getEAnnotation(OUTPUTPARAMETERNAME_SOURCE);
+
+		final EAnnotation asmOutputAnnotation = asmBoundOp1.get().getEAnnotation(OUTPUTPARAMETERNAME_SOURCE);
 		assertThat(asmOutputAnnotation, IsNull.notNullValue());
 		assertThat(asmOutputAnnotation.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmOutputAnnotation.getDetails().containsKey("value"));
 		assertTrue(asmOutputAnnotation.getDetails().get("value").equals(boundOp1.getOutput().getName()));
-		
+
 		final Optional<EOperation> asmBoundAbstract = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(boundAbstract.getName())).findAny();
 		assertTrue(asmBoundAbstract.isPresent());
-		
-		final EAnnotation asmBoundAbstractAnnotation = asmBoundAbstract.get()
-				.getEAnnotation(ABSTRACT_SOURCE);
+
+		final EAnnotation asmBoundAbstractAnnotation = asmBoundAbstract.get().getEAnnotation(ABSTRACT_SOURCE);
 		assertThat(asmBoundAbstractAnnotation, IsNull.notNullValue());
 		assertThat(asmBoundAbstractAnnotation.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundAbstractAnnotation.getDetails().containsKey("value"));
 		assertTrue(asmBoundAbstractAnnotation.getDetails().get("value").equals(String.valueOf(true)));
-		
+
 		final Optional<EOperation> asmBoundOp2 = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(boundOp2.getName())).findAny();
 		assertTrue(asmBoundOp2.isPresent());
-				
-		final EAnnotation asmBoundOp2Annotation = asmBoundOp2.get()
-				.getEAnnotation(SCRIPT_SOURCE);
+
+		final EAnnotation asmBoundOp2Annotation = asmBoundOp2.get().getEAnnotation(SCRIPT_SOURCE);
 		assertThat(asmBoundOp2Annotation, IsNull.notNullValue());
 		assertThat(asmBoundOp2Annotation.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundOp2Annotation.getDetails().containsKey("body"));
 		assertTrue(asmBoundOp2Annotation.getDetails().get("body").equals(boundOp2.getImplementation().getBody()));
-	
+
 		final Optional<EOperation> asmBoundTr1 = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(boundTransferOp1.getName())).findAny();
 		assertTrue(asmBoundTr1.isPresent());
 		assertThat(asmBoundTr1.get().getEContainingClass(), IsEqual.equalTo(asmT1));
-		assertThat(asmBoundTr1.get().getLowerBound(), IsEqual.equalTo(boundTransferOp1.getOutput().getCardinality().getLower()));
-		assertThat(asmBoundTr1.get().getUpperBound(), IsEqual.equalTo(boundTransferOp1.getOutput().getCardinality().getUpper()));
+		assertThat(asmBoundTr1.get().getLowerBound(),
+				IsEqual.equalTo(boundTransferOp1.getOutput().getCardinality().getLower()));
+		assertThat(asmBoundTr1.get().getUpperBound(),
+				IsEqual.equalTo(boundTransferOp1.getOutput().getCardinality().getUpper()));
 		assertThat(asmBoundTr1.get().getEType(), IsEqual.equalTo(asmType));
-		
-		final EAnnotation asmBoundTr1Annotation = asmBoundTr1.get()
-				.getEAnnotation(BINDING_SOURCE);
+
+		final EAnnotation asmBoundTr1Annotation = asmBoundTr1.get().getEAnnotation(BINDING_SOURCE);
 		assertThat(asmBoundTr1Annotation, IsNull.notNullValue());
 		assertThat(asmBoundTr1Annotation.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundTr1Annotation.getDetails().containsKey("value"));
 		assertTrue(asmBoundTr1Annotation.getDetails().get("value").equals(boundOp1.getName()));
-		
-		final EAnnotation asmBoundTr1Annotation2 = asmBoundTr1.get()
-				.getEAnnotation(STATEFUL_SOURCE);
+
+		final EAnnotation asmBoundTr1Annotation2 = asmBoundTr1.get().getEAnnotation(STATEFUL_SOURCE);
 		assertThat(asmBoundTr1Annotation2, IsNull.notNullValue());
 		assertThat(asmBoundTr1Annotation2.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundTr1Annotation2.getDetails().containsKey("value"));
 		assertTrue(asmBoundTr1Annotation2.getDetails().get("value").equals(String.valueOf(true)));
-	
-		final EAnnotation asmBoundTr1Annotation3 = asmBoundTr1.get()
-				.getEAnnotation(BOUND_SOURCE);
+
+		final EAnnotation asmBoundTr1Annotation3 = asmBoundTr1.get().getEAnnotation(BOUND_SOURCE);
 		assertThat(asmBoundTr1Annotation3, IsNull.notNullValue());
 		assertThat(asmBoundTr1Annotation3.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmBoundTr1Annotation3.getDetails().containsKey("value"));
 		assertTrue(asmBoundTr1Annotation3.getDetails().get("value").equals(String.valueOf(true)));
-	
-		final EReference asmTR1 = asmUtils.all(EReference.class)
-				.filter(r -> r.getName().equals(ownerRel.getName())).findAny().get();
-		final EAnnotation asmBoundTr1Annotation4 = asmBoundTr1.get()
-				.getEAnnotation(BEHAVIOUR_SOURCE);
+
+		final EReference asmTR1 = asmUtils.all(EReference.class).filter(r -> r.getName().equals(ownerRel.getName()))
+				.findAny().get();
+		final EAnnotation asmBoundTr1Annotation4 = asmBoundTr1.get().getEAnnotation(BEHAVIOUR_SOURCE);
 		assertThat(asmBoundTr1Annotation4, IsNull.notNullValue());
 		assertThat(asmBoundTr1Annotation4.getDetails().size(), IsEqual.equalTo(2));
 		assertTrue(asmBoundTr1Annotation4.getDetails().containsKey("type"));
 		assertTrue(asmBoundTr1Annotation4.getDetails().get("type").equals("create"));
 		assertTrue(asmBoundTr1Annotation4.getDetails().containsKey("owner"));
 		assertTrue(asmBoundTr1Annotation4.getDetails().get("owner").equals(asmUtils.getReferenceFQName(asmTR1)));
-	
+
 		final Optional<EOperation> asmUnboundInit = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(unbound2Init.getName())).findAny();
 		assertTrue(asmUnboundInit.isPresent());
 		assertThat(asmUnboundInit.get().getEContainingClass(), IsEqual.equalTo(asmT1));
-		
-		final EAnnotation asmUnboundInitAnnotation1 = asmUnboundInit.get()
-				.getEAnnotation(STATEFUL_SOURCE);
+
+		final EAnnotation asmUnboundInitAnnotation1 = asmUnboundInit.get().getEAnnotation(STATEFUL_SOURCE);
 		assertThat(asmUnboundInitAnnotation1, IsNull.notNullValue());
 		assertThat(asmUnboundInitAnnotation1.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmUnboundInitAnnotation1.getDetails().containsKey("value"));
-		assertTrue(asmUnboundInitAnnotation1.getDetails().get("value").equals(String.valueOf(unbound2Init.getImplementation().isStateful())));
-		
-		final EAnnotation asmUnboundInitAnnotation2 = asmUnboundInit.get()
-				.getEAnnotation(SCRIPT_SOURCE);
+		assertTrue(asmUnboundInitAnnotation1.getDetails().get("value")
+				.equals(String.valueOf(unbound2Init.getImplementation().isStateful())));
+
+		final EAnnotation asmUnboundInitAnnotation2 = asmUnboundInit.get().getEAnnotation(SCRIPT_SOURCE);
 		assertThat(asmUnboundInitAnnotation2, IsNull.notNullValue());
 		assertThat(asmUnboundInitAnnotation2.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmUnboundInitAnnotation2.getDetails().containsKey("body"));
-		assertTrue(asmUnboundInitAnnotation2.getDetails().get("body").equals(unbound2Init.getImplementation().getBody()));
-	
-		final EAnnotation asmUnboundInitAnnotation3 = asmUnboundInit.get()
-				.getEAnnotation(INITIALIZER_SOURCE);
+		assertTrue(
+				asmUnboundInitAnnotation2.getDetails().get("body").equals(unbound2Init.getImplementation().getBody()));
+
+		final EAnnotation asmUnboundInitAnnotation3 = asmUnboundInit.get().getEAnnotation(INITIALIZER_SOURCE);
 		assertThat(asmUnboundInitAnnotation3, IsNull.notNullValue());
 		assertThat(asmUnboundInitAnnotation3.getDetails().size(), IsEqual.equalTo(1));
 		assertTrue(asmUnboundInitAnnotation3.getDetails().containsKey("value"));
 		assertTrue(asmUnboundInitAnnotation3.getDetails().get("value").equals(String.valueOf(true)));
-	
+
 	}
 }
