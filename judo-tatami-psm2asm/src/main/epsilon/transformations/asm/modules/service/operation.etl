@@ -153,7 +153,7 @@ rule CreateBoundOperationAnnotation
 }
 
 @greedy
-rule CreateBindingAnnotationForBoundOperation
+rule CreateBindingAnnotationForBoundTransferOperation
     transform s : JUDOPSM!BoundTransferOperation
     to t : ASM!EAnnotation {
         t.source = asmUtils.getAnnotationUri("binding");
