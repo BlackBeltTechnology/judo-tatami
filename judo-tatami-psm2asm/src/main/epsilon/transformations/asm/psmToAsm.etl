@@ -1,9 +1,9 @@
 import "modules/accessPoint.etl";
 import "modules/derived.etl";
 import "modules/data.etl";
-import "modules/operation.etl";
+import "modules/service/operation.etl";
 import "modules/namespace.etl";
-import "modules/transferObject.etl";
+import "modules/service/transferObject.etl";
 import "modules/type.etl";
 
 post {

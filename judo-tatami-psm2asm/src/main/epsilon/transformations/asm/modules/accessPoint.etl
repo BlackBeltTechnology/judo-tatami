@@ -1,5 +1,5 @@
 import "../utils/_importUtils.eol";
-import "operation.etl";
+import "service/operation.etl";
 
 rule CreateAccessPointAnnotation
     transform s : JUDOPSM!AccessPoint
