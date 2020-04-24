@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>hu.blackbelt.judo.tatami</groupId>
     <artifactId>judo-tatami-parent</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>JUDO Tatami parent</name>
@@ -52,60 +52,54 @@
         <epsilon-version>1.5.1</epsilon-version>
         <tycho-version>1.4.0</tycho-version>
 
-        <epsilon-runtime-version>1.2.1</epsilon-runtime-version>
-        <epsilon-runtime-eclipse-version>1.2.0</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-version>1.2.2</epsilon-runtime-version>
 
-        <emf-genmodel-generator-version>1.0.0</emf-genmodel-generator-version>
-        <judo-genmodel-generator-version>1.0.0.20200213_091429_17e20f6_develop</judo-genmodel-generator-version>
-
-        <p2-swagger-version>1.0.1</p2-swagger-version>
-
-        <judo-framework-version>2.0.0.20200204_212320_d428bdd_develop</judo-framework-version>
+        <judo-framework-version>2.0.0.20200317_004924_414e55d_1_0_beta1</judo-framework-version>
 
         <!-- Model versions -->
-        <judo-meta-rdbms-version>1.0.0.20200224_223837_862dcbd_develop</judo-meta-rdbms-version>
+        <judo-meta-rdbms-version>1.0.0.20200423_074431_12be781_develop</judo-meta-rdbms-version>
         <judo-meta-rdbms-import-range>[1.0,1.1)</judo-meta-rdbms-import-range>
 
-        <judo-meta-esm-version>1.1.0.20200302_160745_b1f9633_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.1.0.20200406_123515_2898b51_develop</judo-meta-esm-version>
         <judo-meta-esm-import-range>[1.0,1.1)</judo-meta-esm-import-range>
 
-        <judo-meta-psm-version>1.0.0.20200224_221736_6e65a30_develop</judo-meta-psm-version>
+        <judo-meta-psm-version>1.1.0.20200406_124222_728e3fc_develop</judo-meta-psm-version>
         <judo-meta-psm-import-range>[1.0,1.1)</judo-meta-psm-import-range>
 
-        <judo-meta-jql-version>1.0.0.20200224_223129_7311db3_develop</judo-meta-jql-version>
+        <judo-meta-jql-version>1.0.1.20200403_152428_8c86f5e_develop</judo-meta-jql-version>
         <judo-meta-jql-import-range>[1.0,1.1)</judo-meta-jql-import-range>
 
-        <judo-meta-jcl-version>1.0.0.20200225_074334_ab5be14_develop</judo-meta-jcl-version>
+        <judo-meta-jcl-version>1.0.1.20200403_160145_e1da907_develop</judo-meta-jcl-version>
         <judo-meta-jcl-import-range>[1.0,1.1)</judo-meta-jcl-import-range>
 
-        <judo-meta-script-version>1.0.0.20200303_121536_4e6fd19_develop</judo-meta-script-version>
+        <judo-meta-script-version>1.0.1.20200406_143638_827ec8d_develop</judo-meta-script-version>
         <judo-meta-script-import-range>[1.0,1.1)</judo-meta-script-import-range>
 
-        <judo-meta-asm-version>1.0.0.20200224_223128_c9bab3f_develop</judo-meta-asm-version>
+        <judo-meta-asm-version>1.1.0.20200403_164144_e150e23_develop</judo-meta-asm-version>
         <judo-meta-asm-import-range>[1.0,1.1)</judo-meta-asm-import-range>
 
-        <judo-meta-expression-version>1.0.0.20200302_202319_9dc50a7_develop</judo-meta-expression-version>
+	<judo-meta-expression-version>1.0.1.20200409_103159_afe6621_develop</judo-meta-expression-version>
         <judo-meta-expression-import-range>[1.0,1.1)</judo-meta-expression-import-range>
 
-        <judo-meta-measure-version>1.0.0.20200224_223808_f8131d8_develop</judo-meta-measure-version>
+        <judo-meta-measure-version>1.0.0.20200319_194527_b89d3f7_1_0_beta1</judo-meta-measure-version>
         <judo-meta-measure-import-range>[1.0,1.1)</judo-meta-measure-import-range>
 
-        <judo-meta-liquibase-version>1.0.0.20200224_223132_e886519_develop</judo-meta-liquibase-version>
+        <judo-meta-liquibase-version>1.0.0.20200319_194412_26a6940_1_0_beta1</judo-meta-liquibase-version>
         <judo-meta-liquibase-import-range>[1.0,1.1)</judo-meta-liquibase-import-range>
 
-        <judo-meta-openapi-version>1.0.0.20200224_223845_219ab2b_develop</judo-meta-openapi-version>
+        <judo-meta-openapi-version>1.0.0.20200319_195100_b90e148_1_0_beta1</judo-meta-openapi-version>
         <judo-meta-openapi-import-range>[1.0,1.1)</judo-meta-openapi-import-range>
 
-        <judo-dao-api-version>1.0.0.20200228_205257_ff7b104_develop</judo-dao-api-version>
-        <judo-dispatcher-api-version>1.0.0.20200220_093445_2d714d1_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.0.0.20200303_122840_ef5f2b6_develop</judo-script-codegen-version>
-        <judo-jql-ide-eclipse-version>1.0.0.20200302_203432_d95bec0_develop</judo-jql-ide-eclipse-version>
-        <judo-jcl-ide-eclipse-version>1.0.0.20200303_134931_0e55cd7_develop</judo-jcl-ide-eclipse-version>
+        <judo-dao-api-version>1.0.0</judo-dao-api-version>
+        <judo-dispatcher-api-version>1.0.0</judo-dispatcher-api-version>
+        <judo-script-codegen-version>1.0.0.20200409_112230_d02e61f_develop</judo-script-codegen-version>
 
         <structured-map-proxy-version>1.0.0</structured-map-proxy-version>
+        <judo-operation-utils-version>1.0.0.20200406_135516_fa52b58_develop</judo-operation-utils-version>
+
 
         <!-- We use older version of plugin to avoid chicked egg problem -->
-        <judo-tatami-maven-plugin-version>1.0.0.20200224_215551_ee7e960c_plugin</judo-tatami-maven-plugin-version>
+        <judo-tatami-maven-plugin-version>1.1.0.20200406_094553_c429dcce_develop</judo-tatami-maven-plugin-version>
 
         <!-- Xtend / Xcore -->
         <emf-version>2.18.0</emf-version>
@@ -128,10 +122,10 @@
         <osgi-utils-version>1.0.7</osgi-utils-version>
         <bouncycastle-karaf-features-version>1.61.2</bouncycastle-karaf-features-version>
         <tinybundles-karaf-features-version>1.0.0</tinybundles-karaf-features-version>
-        <google-karaf-features-version>1.0.3</google-karaf-features-version>
+        <google-karaf-features-version>1.0.4</google-karaf-features-version>
         <eclipse-emf-karaf-features-version>1.0.0</eclipse-emf-karaf-features-version>
-        <eclipse-epsilon-karaf-features-version>1.0.2</eclipse-epsilon-karaf-features-version>
-        <eclipse-xtext-karaf-features-version>1.0.0</eclipse-xtext-karaf-features-version>
+        <eclipse-epsilon-karaf-features-version>1.0.3</eclipse-epsilon-karaf-features-version>
+        <eclipse-xtext-karaf-features-version>1.0.1</eclipse-xtext-karaf-features-version>
         <antlr-karaf-features-version>1.0.1</antlr-karaf-features-version>
         <apache-commons-karaf-features-version>1.0.5</apache-commons-karaf-features-version>
         <apache-poi-karaf-features-version>1.0.2</apache-poi-karaf-features-version>
@@ -354,6 +348,18 @@
                 <version>${judo-dispatcher-api-version}</version>
             </dependency>
 
+            <dependency>
+                <groupId>hu.blackbelt</groupId>
+                <artifactId>structured-map-proxy</artifactId>
+                <version>${structured-map-proxy-version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>hu.blackbelt.judo</groupId>
+                <artifactId>judo-operation-utils</artifactId>
+                <version>${judo-operation-utils-version}</version>
+            </dependency>
+
             <!--dependency>
                 <groupId>hu.blackbelt.judo.meta</groupId>
                 <artifactId>judo-meta-psm-jql-extract-runtime</artifactId>
@@ -456,91 +462,85 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-core</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-workflow</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2expression</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2script</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2jaxrsapi</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2openapi</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2rdbms</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2sdk</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-script2operation</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-itest</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-esm2psm</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-psm2asm</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
-
-            <!--dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-psm2jql</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
-            </dependency-->
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-psm2measure</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-rdbms2liquibase</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
@@ -788,110 +788,6 @@
                 <module>judo-tatami-karaf-kar</module>
             </modules>
         </profile>
-
-		<profile>
-            <id>modules-eclipse</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
-            <modules>
-                <module>judo-tatami-eclipse-site</module>
-                <module>judo-tatami-eclipse-targetdefinition</module>
-                <module>judo-tatami-eclipse-feature</module>
-            </modules>
-
-            <build>
-      			<plugins>
-                    <plugin>
-                        <groupId>org.eclipse.tycho</groupId>
-                        <artifactId>tycho-maven-plugin</artifactId>
-                        <version>${tycho-version}</version>
-                        <extensions>true</extensions>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.eclipse.tycho</groupId>
-                        <artifactId>target-platform-configuration</artifactId>
-                        <version>${tycho-version}</version>
-                        <configuration>
-                            <target>
-                                <artifact>
-                                    <groupId>hu.blackbelt.judo.tatami</groupId>
-                                    <artifactId>hu.blackbelt.judo.tatami.eclipse.targetdefinition</artifactId>
-                                    <version>${project.version}</version>
-                                </artifact>
-                            </target>
-                            <environments>
-                                <environment>
-                                    <os>linux</os>
-                                    <ws>gtk</ws>
-                                    <arch>x86</arch>
-                                </environment>
-                                <environment>
-                                    <os>linux</os>
-                                    <ws>gtk</ws>
-                                    <arch>x86_64</arch>
-                                </environment>
-                                <environment>
-                                    <os>win32</os>
-                                    <ws>win32</ws>
-                                    <arch>x86</arch>
-                                </environment>
-                                <environment>
-                                    <os>win32</os>
-                                    <ws>win32</ws>
-                                    <arch>x86_64</arch>
-                                </environment>
-                                <environment>
-                                    <os>macosx</os>
-                                    <ws>cocoa</ws>
-                                    <arch>x86_64</arch>
-                                </environment>
-                            </environments>
-                        </configuration>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.eclipse.tycho</groupId>
-                        <artifactId>tycho-versions-plugin</artifactId>
-                        <version>${tycho-version}</version>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.eclipse.tycho</groupId>
-                        <artifactId>tycho-surefire-plugin</artifactId>
-                        <version>${tycho-version}</version>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.eclipse.tycho.extras</groupId>
-                        <artifactId>tycho-source-feature-plugin</artifactId>
-                        <version>${tycho-version}</version>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.eclipse.tycho</groupId>
-                        <artifactId>tycho-source-plugin</artifactId>
-                        <version>${tycho-version}</version>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.eclipse.tycho</groupId>
-                        <artifactId>tycho-p2-plugin</artifactId>
-                        <version>${tycho-version}</version>
-                        <executions>
-                            <execution>
-                                <id>attach-p2-metadata</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>p2-metadata</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-		        </plugins>
-      		</build>
-    	</profile>
 
         <profile>
             <id>sign-artifacts</id>
