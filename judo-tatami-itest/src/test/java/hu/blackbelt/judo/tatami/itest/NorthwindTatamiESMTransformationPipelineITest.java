@@ -67,7 +67,7 @@ public class NorthwindTatamiESMTransformationPipelineITest extends TatamiESMTran
     private InputStream getEsmModelBundle() throws FileNotFoundException {
         return bundle()
                 .add("model/" + NORTHWIND + ".judo-meta-esm",
-                        new FileInputStream(new File(testTargetDir(getClass()).getAbsolutePath(), "northwind-esm.model")))
+                        new FileInputStream(new File(testTargetDir(getClass()).getAbsolutePath(), "/northwind-esm/northwind-esm.model")))
                 .set(Constants.BUNDLE_MANIFESTVERSION, "2")
                 .set(Constants.BUNDLE_SYMBOLICNAME, NORTHWIND + "-model")
                 //set( Constants.IMPORT_PACKAGE, "meta/psm;version=\"" + getConfiguration(META_PSM_IMPORT_RANGE) +"\"")
@@ -78,19 +78,6 @@ public class NorthwindTatamiESMTransformationPipelineITest extends TatamiESMTran
     @Override
     public String getAppName() {
         return NORTHWIND;
-    }
-
-    @Test
-    public void saveModels() throws Exception {
-        log.log(LOG_INFO, "==============================================");
-        log.log(LOG_INFO, "== RUNNING TEST SAVE MODELS");
-        log.log(LOG_INFO, "==============================================");
-
-        super.saveModels();
-
-        log.log(LOG_INFO, "==============================================");
-        log.log(LOG_INFO, "== STOPPING TEST SAVE MODELS");
-        log.log(LOG_INFO, "==============================================");
     }
 
     @Test
@@ -116,7 +103,7 @@ public class NorthwindTatamiESMTransformationPipelineITest extends TatamiESMTran
         assertThat(orderRdbmsObjectList.stream()
                 .filter(RdbmsTable.class::isInstance)
                 .map(RdbmsTable.class::cast)
-                .findFirst().get().getSqlName(), equalTo("T_ENTTS_ORDER"));
+                .findFirst().get().getSqlName(), equalTo("T_ENTITS_ORDER"));
 
         log.log(LOG_INFO, "==============================================");
         log.log(LOG_INFO, "== STOPPING TEST TRACE METHOD");
