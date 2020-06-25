@@ -31,7 +31,6 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 @Slf4j
-@Disabled
 class ExpressionValidationOnPsmWorkTest {
 
 	public static final String NORTHWIND = "northwind";
