@@ -30,6 +30,7 @@ import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2Measur
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+@Disabled
 @Slf4j
 class ExpressionValidationOnPsmWorkTest {
 
