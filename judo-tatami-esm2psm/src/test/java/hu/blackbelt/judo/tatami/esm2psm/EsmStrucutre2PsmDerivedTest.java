@@ -30,10 +30,14 @@ import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newPackageBuilder;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
@@ -99,12 +103,16 @@ public class EsmStrucutre2PsmDerivedTest {
     }
 
     private void transform() throws Exception {
+    	assertTrue(esmModel.isValid());
+    	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
         // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(
                 esmModel,
                 psmModel,
                 new Slf4jLog(log),
                 calculateEsm2PsmTransformationScriptURI());
+        assertTrue(psmModel.isValid());
+        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
     }
 
     @Test
@@ -116,7 +124,7 @@ public class EsmStrucutre2PsmDerivedTest {
         DataMember member = newDataMemberBuilder().withName("dataProperty")
                 .withDataType(string)
                 .withGetterExpression("exp")
-                .withDataMemberType(DataMemberType.PROPERTY)
+                .withMemberType(MemberType.DERIVED)
                 .build();
         member.setBinding(member);
 
@@ -153,7 +161,7 @@ public class EsmStrucutre2PsmDerivedTest {
 
         DataMember member = newDataMemberBuilder().withName("member")
                 .withDataType(string)
-                .withDataMemberType(DataMemberType.PROPERTY)
+                .withMemberType(MemberType.DERIVED)
                 .withGetterExpression("self.member")
                 .build();
 
@@ -217,7 +225,7 @@ public class EsmStrucutre2PsmDerivedTest {
 
         StringType string = newStringTypeBuilder().withName("str").withMaxLength(256).build();
 
-        DataMember member = newDataMemberBuilder().withName("member").withDataMemberType(DataMemberType.ATTRIBUTE)
+        DataMember member = newDataMemberBuilder().withName("member").withMemberType(MemberType.TRANSIENT)
                 .withDataType(string)
                 .withDefaultExpression("self.member")
                 .build();
@@ -259,8 +267,9 @@ public class EsmStrucutre2PsmDerivedTest {
         EntityType target = newEntityTypeBuilder().withName("target").build();
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
-        OneWayRelationMember navigationProperty = newOneWayRelationMemberBuilder().withName("navigationProperty").withContainment(false)
-                .withRelationMemberType(RelationMemberType.PROPERTY)
+        OneWayRelationMember navigationProperty = newOneWayRelationMemberBuilder().withName("navigationProperty")
+        		.withRelationKind(RelationKind.ASSOCIATION)
+        		.withMemberType(MemberType.DERIVED)
                 .withGetterExpression("exp")
                 .withLower(1)
                 .withUpper(3)
@@ -304,7 +313,7 @@ public class EsmStrucutre2PsmDerivedTest {
         navigationTarget.setMapping(newMappingBuilder().withTarget(navigationTarget).build());
 
         OneWayRelationMember navigationProperty = newOneWayRelationMemberBuilder().withName("navigationProperty")
-        		.withRelationMemberType(RelationMemberType.PROPERTY)
+        		.withMemberType(MemberType.DERIVED)
                 .withGetterExpression("exp").withLower(1).withUpper(3).withTarget(navigationTarget)
                 .build();
 
@@ -345,7 +354,7 @@ public class EsmStrucutre2PsmDerivedTest {
         navigationTarget.setMapping(newMappingBuilder().withTarget(navigationTarget).build());
 
         OneWayRelationMember navigationProperty1 = newOneWayRelationMemberBuilder().withName("navigationProperty1")
-        		.withRelationMemberType(RelationMemberType.PROPERTY)
+        		.withMemberType(MemberType.DERIVED)
                 .withGetterExpression("self.navigationProperty.target")
                 .withRangeExpression("self.navigationProperty.target")
                 .withLower(1)
@@ -353,8 +362,8 @@ public class EsmStrucutre2PsmDerivedTest {
                 .withTarget(navigationTarget)
                 .build();
 
-        EntityType target = newEntityTypeBuilder().withName("entityType")
-                .build();
+        EntityType target = newEntityTypeBuilder().withName("entityType").build();
+        target.setMapping(newMappingBuilder().withTarget(target).build());
 
         TransferObjectType container = newTransferObjectTypeBuilder().withName("container")
                 .withMapping(newMappingBuilder().withTarget(target).build())
@@ -433,7 +442,7 @@ public class EsmStrucutre2PsmDerivedTest {
         navigationTarget.setMapping(newMappingBuilder().withTarget(navigationTarget).build());
         
         OneWayRelationMember navigationProperty = newOneWayRelationMemberBuilder().withName("navigationProperty")
-        		.withRelationMemberType(RelationMemberType.PROPERTY)
+        		.withMemberType(MemberType.DERIVED)
                 .withGetterExpression("self.navigationProperty.target")
                 .withDefaultExpression("self.navigationProperty.target")
                 .withLower(1).withUpper(3)
@@ -554,7 +563,8 @@ public class EsmStrucutre2PsmDerivedTest {
         EntityType target = newEntityTypeBuilder().withName("target").build();
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
-        OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment").withContainment(true)
+        OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment")
+        		.withRelationKind(RelationKind.COMPOSITION)
                 .withDefaultExpression("defaultExpression")
                 .withLower(1)
                 .withUpper(3)
@@ -599,9 +609,10 @@ public class EsmStrucutre2PsmDerivedTest {
         EntityType target = newEntityTypeBuilder().withName("target").build();
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
-        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd").withContainment(false)
+        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
+        		.withRelationKind(RelationKind.ASSOCIATION)
                 .withDefaultExpression("defaultExpression")
-                .withReverseCascadeDelete(true)
+                .withReverseCascadeDelete(false)
                 .withLower(1)
                 .withUpper(3)
                 .withTarget(target)
@@ -645,7 +656,9 @@ public class EsmStrucutre2PsmDerivedTest {
         EntityType target = newEntityTypeBuilder().withName("target").build();
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
-        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd").withContainment(false).withRelationMemberType(RelationMemberType.PROPERTY)
+        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
+        		.withRelationKind(RelationKind.ASSOCIATION)
+        		.withMemberType(MemberType.DERIVED)
                 .withGetterExpression("getterExpression")
                 .withDefaultExpression("defaultExpression")
                 .withLower(1)
@@ -690,7 +703,8 @@ public class EsmStrucutre2PsmDerivedTest {
         EntityType target = newEntityTypeBuilder().withName("target").build();
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
-        OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment").withContainment(true)
+        OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment")
+        		.withRelationKind(RelationKind.COMPOSITION)
                 .withRangeExpression("rangeExpression")
                 .withLower(1)
                 .withUpper(3)
@@ -731,9 +745,10 @@ public class EsmStrucutre2PsmDerivedTest {
         EntityType target = newEntityTypeBuilder().withName("target").build();
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
-        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd").withContainment(false)
+        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
+        		.withRelationKind(RelationKind.ASSOCIATION)
                 .withRangeExpression("rangeExpression")
-                .withReverseCascadeDelete(true)
+                .withReverseCascadeDelete(false)
                 .withLower(1)
                 .withUpper(3)
                 .withTarget(target)
@@ -773,11 +788,12 @@ public class EsmStrucutre2PsmDerivedTest {
         EntityType target = newEntityTypeBuilder().withName("target").build();
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
-        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd").withContainment(false)
-        		.withRelationMemberType(RelationMemberType.PROPERTY)
+        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
+        		.withRelationKind(RelationKind.ASSOCIATION)
+        		.withMemberType(MemberType.DERIVED)
                 .withGetterExpression("getterExpresssion")
                 .withRangeExpression("rangeExpression")
-                .withReverseCascadeDelete(true)
+                .withReverseCascadeDelete(false)
                 .withLower(1)
                 .withUpper(3)
                 .withTarget(target)

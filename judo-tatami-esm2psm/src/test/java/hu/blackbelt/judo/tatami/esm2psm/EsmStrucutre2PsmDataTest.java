@@ -1,6 +1,8 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntitySequenceBuilder;
@@ -11,6 +13,8 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTwoWayRelationMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
+import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
@@ -44,13 +48,13 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.DataMemberType;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.EntitySequence;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.Generalization;
 import hu.blackbelt.judo.meta.esm.structure.NamespaceSequence;
 import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
-import hu.blackbelt.judo.meta.esm.structure.RelationMemberType;
+import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TwoWayRelationMember;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
@@ -115,13 +119,17 @@ public class EsmStrucutre2PsmDataTest {
     }
 
     private void transform() throws Exception {
+    	assertTrue(esmModel.isValid());
+    	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+    
         // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(
                 esmModel,
                 psmModel,
                 new Slf4jLog(log),
                 calculateEsm2PsmTransformationScriptURI());
-
+        assertTrue(psmModel.isValid());
+        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
     }
 
     @Test
@@ -172,7 +180,7 @@ public class EsmStrucutre2PsmDataTest {
         testName = "CreateAttribute";
 
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
-        DataMember attribute = newDataMemberBuilder().withName("attribute").withDataMemberType(DataMemberType.ATTRIBUTE).withDataType(string)
+        DataMember attribute = newDataMemberBuilder().withName("attribute").withMemberType(MemberType.STORED).withDataType(string)
                 .build();
         attribute.setBinding(attribute);
 
@@ -212,8 +220,8 @@ public class EsmStrucutre2PsmDataTest {
                 .withTarget(target)
                 .build());
 
-        OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment").withRelationMemberType(RelationMemberType.RELATION)
-        		.withContainment(true).withAggregation(true)
+        OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment").withMemberType(MemberType.STORED)
+        		.withRelationKind(RelationKind.COMPOSITION)
                 .withLower(1).withUpper(3).withTarget(target)
                 .build();
         containment.setBinding(containment);
@@ -254,8 +262,10 @@ public class EsmStrucutre2PsmDataTest {
                 .withTarget(target)
                 .build());
 
-        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd").withRelationMemberType(RelationMemberType.RELATION)
-        		.withContainment(false).withReverseCascadeDelete(true)
+        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
+        		.withMemberType(MemberType.STORED)
+        		.withRelationKind(RelationKind.ASSOCIATION)
+        		.withReverseCascadeDelete(false)
                 .withLower(1).withUpper(3)
                 .withTarget(target)
                 .build();
@@ -286,7 +296,7 @@ public class EsmStrucutre2PsmDataTest {
         assertTrue(psmAssociationEnd.getCardinality().getLower() == associationEnd.getLower());
         assertTrue(psmAssociationEnd.getCardinality().getUpper() == associationEnd.getUpper());
         assertTrue(psmAssociationEnd.getTarget().equals(psmTarget));
-        assertTrue(((hu.blackbelt.judo.meta.psm.data.AssociationEnd)psmAssociationEnd).isReverseCascadeDelete());
+        assertFalse(((hu.blackbelt.judo.meta.psm.data.AssociationEnd)psmAssociationEnd).isReverseCascadeDelete());
     }
 
     @Test
@@ -356,7 +366,8 @@ public class EsmStrucutre2PsmDataTest {
         EntitySequence entitySequence = newEntitySequenceBuilder().withName("eSequence").withInitialValue(1).withIncrement(2).build();
 
         EntityType entityType = newEntityTypeBuilder().withName("entityType").withSequences(entitySequence).build();
-
+        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());	
+        
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(entityType))

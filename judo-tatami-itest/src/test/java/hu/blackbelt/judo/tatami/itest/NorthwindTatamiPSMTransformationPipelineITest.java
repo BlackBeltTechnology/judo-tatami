@@ -62,7 +62,7 @@ public class NorthwindTatamiPSMTransformationPipelineITest extends TatamiPSMTran
     private InputStream getPsmModelBundle() throws FileNotFoundException {
         return bundle()
                 .add("model/" + DEMO + ".judo-meta-psm",
-                        new FileInputStream(new File(testTargetDir(getClass()).getAbsolutePath(), "northwind-psm.model")))
+                        new FileInputStream(new File(testTargetDir(getClass()).getAbsolutePath(), "northwind-psm/northwind-psm.model")))
                 .set(Constants.BUNDLE_MANIFESTVERSION, "2")
                 .set(Constants.BUNDLE_SYMBOLICNAME, DEMO + "-model")
                 //set( Constants.IMPORT_PACKAGE, "meta/psm;version=\"" + getConfiguration(META_PSM_IMPORT_RANGE) +"\"")
@@ -73,19 +73,6 @@ public class NorthwindTatamiPSMTransformationPipelineITest extends TatamiPSMTran
     @Override
     public String getAppName() {
         return DEMO;
-    }
-
-    @Test
-    public void saveModels() throws Exception {
-        log.log(LOG_INFO, "==============================================");
-        log.log(LOG_INFO, "== RUNNING TEST SAVE MODELS");
-        log.log(LOG_INFO, "==============================================");
-
-        super.saveModels();
-
-        log.log(LOG_INFO, "==============================================");
-        log.log(LOG_INFO, "== STOPPING TEST SAVE MODELS");
-        log.log(LOG_INFO, "==============================================");
     }
 
     @Test
@@ -111,7 +98,7 @@ public class NorthwindTatamiPSMTransformationPipelineITest extends TatamiPSMTran
         assertThat(orderRdbmsObjectList.stream()
                 .filter(RdbmsTable.class::isInstance)
                 .map(RdbmsTable.class::cast)
-                .findFirst().get().getSqlName(), equalTo("T_ENTTS_ORDER"));
+                .findFirst().get().getSqlName(), equalTo("T_ENTITS_ORDER"));
 
         log.log(LOG_INFO, "==============================================");
         log.log(LOG_INFO, "== STOPPING TEST TRACE METHOD");
@@ -153,6 +140,8 @@ public class NorthwindTatamiPSMTransformationPipelineITest extends TatamiPSMTran
             log.log(LOG_ERROR, "EXCEPTION: ", e);
         }
         assertNotNull(response);
+        log.log(LOG_INFO, "~~~~~~~~~~~~~ response: ");
+        log.log(LOG_INFO, String.valueOf(response.getStatus()));
 
         log.log(LOG_INFO, "==============================================");
         log.log(LOG_INFO, "== STOPPING TEST REST METHOD");

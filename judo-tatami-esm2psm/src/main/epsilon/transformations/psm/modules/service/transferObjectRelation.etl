@@ -11,7 +11,7 @@ rule CreateTransferObjectRelation
     extends CreateNamedElement {
     
       t.target = s.target.getPSMTransferObjectTypeEquivalent();
-      t.embedded = s.aggregation;
+      t.embedded = s.isAggregation();
       
       t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
       t.defaultValue = s.equivalent("CreateStaticNavigationForTransferObjectRelationDefaultValue");
@@ -31,9 +31,13 @@ rule CreateTransferObjectRelationFromRelationOrProperty
     extends CreateTransferObjectRelation {
       guard: s.eContainer.isKindOf(ESM!TransferObjectType) 
             and not s.eContainer.isTypeOf(ESM!EntityType)
-            and s.relationMemberType <> ESM!RelationMemberType#BOUND
+            and s.memberType <> ESM!MemberType#MAPPED
 
-      t.binding = s.equivalent("CreateNavigationPropertyForTransferObjectRelationBinding");
+      if(s.eContainer.isMapped()) {
+      	t.binding = s.equivalent("CreateNavigationPropertyForTransferObjectRelationBinding");
+      } else {
+      	t.binding = s.equivalent("CreateStaticNavigationForExposedGraph");
+      }
         
       log.debug("Created TransferObjectRelation (from OneWayRelationMember): [" + t.name + "] into [" + t.eContainer.name + "]");
 }
@@ -42,12 +46,10 @@ rule CreateTransferObjectRelationFromBoundToOneWayRelationMember
     transform s: ESM!OneWayRelationMember
     to t: JUDOPSM!TransferObjectRelation
     extends CreateTransferObjectRelation {
-      guard: s.eContainer.isKindOf(ESM!TransferObjectType) 
-            and not s.eContainer.isTypeOf(ESM!EntityType)
-            and s.relationMemberType == ESM!RelationMemberType#BOUND
+      guard: s.memberType == ESM!MemberType#MAPPED
             and s.binding.isKindOf(ESM!OneWayRelationMember)
             
-      if (s.binding.relationMemberType = ESM!RelationMemberType#RELATION and s.binding.containment) {
+      if (s.binding.memberType = ESM!MemberType#STORED and s.binding.isComposition()) {
         t.binding = s.binding.equivalent("CreateContainment");
 	        if (s.isCreateAllowed()) {
 	            t.embeddedCreate = true;
@@ -60,9 +62,9 @@ rule CreateTransferObjectRelationFromBoundToOneWayRelationMember
 	        if (s.isDeleteAllowed()) {
 	            t.embeddedDelete = true;
 	        }
-      } else if (s.binding.relationMemberType = ESM!RelationMemberType#RELATION and not s.binding.containment) {
+      } else if (s.binding.memberType = ESM!MemberType#STORED and not s.binding.isComposition()) {
         t.binding = s.binding.equivalent("CreateAssociationEndWithoutPartner");
-      } else if (s.binding.relationMemberType = ESM!RelationMemberType#PROPERTY) {
+      } else if (s.binding.memberType = ESM!MemberType#DERIVED) {
         t.binding = s.binding.equivalent("CreateNavigationProperty");
       }
      
@@ -73,9 +75,7 @@ rule CreateTransferObjectRelationFromBoundToTwoWayRelationMember
     transform s: ESM!OneWayRelationMember
     to t: JUDOPSM!TransferObjectRelation
     extends CreateTransferObjectRelation {
-      guard: s.eContainer.isKindOf(ESM!TransferObjectType) 
-            and not s.eContainer.isTypeOf(ESM!EntityType)
-            and s.relationMemberType = ESM!RelationMemberType#BOUND
+      guard: s.memberType == ESM!MemberType#MAPPED
             and s.binding.isKindOf(ESM!TwoWayRelationMember)
             
         t.binding = s.binding.equivalent("CreateAssociationEndWithPartner");
@@ -102,7 +102,7 @@ rule CreateTransferObjectRelationForDefaultTransferObjectType
       s.eContainer.equivalent("CreateDefaultMappedTransferObjectTypeForEntity").relations.add(t);
       t.defaultValue = s.equivalent("CreateStaticNavigationForTransferObjectRelationDefaultValue");
       t.range = s.equivalent("CreateNavigationPropertyForTransferObjectRelationRange");
-      t.embedded = s.aggregation;
+      t.embedded = s.isAggregation();
       
 //      t.get = s.equivalent("CreateGetOperationForTransferObjectRelation");
 //      t.create = s.equivalent("CreateCreateOperationForTransferObjectRelation");
@@ -116,10 +116,11 @@ rule CreateTransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationM
     transform s: ESM!OneWayRelationMember
     to t: JUDOPSM!TransferObjectRelation
     extends CreateTransferObjectRelationForDefaultTransferObjectType {
-      guard: s.eContainer.isKindOf(ESM!EntityType)
-           and s.relationMemberType == ESM!RelationMemberType#RELATION
-           and s.containment
+      guard: s.memberType == ESM!MemberType#STORED
+           and s.isComposition()
            
+      t.embedded = s.isComposition();
+      
       if (s.isCreateAllowed()) {
           t.embeddedCreate = true;
       }
@@ -139,11 +140,9 @@ rule CreateTransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationM
     transform s: ESM!OneWayRelationMember
     to t: JUDOPSM!TransferObjectRelation
     extends CreateTransferObjectRelationForDefaultTransferObjectType {
-      guard: s.eContainer.isKindOf(ESM!EntityType)
-           and s.relationMemberType == ESM!RelationMemberType#RELATION
-           and not s.containment
+      guard: s.memberType == ESM!MemberType#STORED
+           and not s.isComposition()
            
-      t.embedded = s.aggregation;
       t.binding = s.equivalent("CreateAssociationEndWithoutPartner");
       
       log.debug("Created TransferObjectRelationFromTwoWayRelationMember: [" + t.name + "] into [" + t.eContainer.name + "]");
@@ -154,7 +153,7 @@ rule CreateTransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationM
     to t: JUDOPSM!TransferObjectRelation
     extends CreateTransferObjectRelationForDefaultTransferObjectType {
       guard: s.eContainer.isKindOf(ESM!EntityType)
-           and s.relationMemberType == ESM!RelationMemberType#PROPERTY
+           and s.memberType == ESM!MemberType#DERIVED
            
       t.binding = s.equivalent("CreateNavigationProperty");
       
@@ -165,7 +164,6 @@ rule CreateTransferObjectRelationForDefaultTransferObjectTypeFromTwoWayRelationM
     transform s: ESM!TwoWayRelationMember
     to t: JUDOPSM!TransferObjectRelation
     extends CreateTransferObjectRelationForDefaultTransferObjectType {
-      guard: s.eContainer.isKindOf(ESM!EntityType)
       
       t.binding = s.equivalent("CreateAssociationEndWithPartner");
       

@@ -22,6 +22,18 @@ rule CreateMappedEntityTypeAnnotationOnMappedTransferObject
         mappedEntityType.value = asmUtils.getClassifierFQName(s.entityType.equivalent("CreateEntityClass"));
         t.details.add(mappedEntityType);
 
+        if (s.filter.isDefined()) {
+            var filter = new ASM!EStringToStringMapEntry;
+            filter.key = "filter";
+            filter.value = s.filter.expression;
+            t.details.add(filter);
+
+            var filterDialect = new ASM!EStringToStringMapEntry;
+            filterDialect.key = "filter.dialect";
+            filterDialect.value = s.filter.dialect.asString();
+            t.details.add(filterDialect);
+        }
+
         s.equivalent("CreateMappedTransferObject").eAnnotations.add(t);
     }
 
@@ -58,6 +70,19 @@ rule CreateReferenceClassForEntityType
 			t.eSuperTypes.add(super.equivalent("CreateReferenceClassForEntityType"));
 	  }
       s.getNamespace().asmEquivalent().eClassifiers.add(t);
+}
+
+rule CreateAnnotationOnReferenceClassForEntityType
+    transform s : JUDOPSM!EntityType
+    to t : ASM!EAnnotation {
+        t.source = asmUtils.getAnnotationUri("referenceHolder");
+
+        var referenceHolder = new ASM!EStringToStringMapEntry;
+        referenceHolder.key = "value";
+        referenceHolder.value = "true";
+        t.details.add(referenceHolder);
+
+        s.equivalent("CreateReferenceClassForEntityType").eAnnotations.add(t);
 }
 
 @abstract
@@ -136,7 +161,7 @@ rule AddMeasuredTransferAttributeConstraints
 rule CreateTransferObjectAttributeBindingAnnotation
 	transform s : JUDOPSM!TransferAttribute
 	to t : ASM!EAnnotation {
-		guard: s.isPrimitive() and s.binding.isDefined()
+		guard: s.isPrimitive() and s.binding.isDefined() and not s.binding.isKindOf(JUDOPSM!StaticData)
 		
 		t.source = asmUtils.getAnnotationUri("binding");
 		
@@ -151,7 +176,7 @@ rule CreateTransferObjectAttributeBindingAnnotation
 rule CreateTransferObjectRelationBindingAnnotation
 	transform s : JUDOPSM!TransferObjectRelation
 	to t : ASM!EAnnotation {
-		guard: s.binding.isDefined()
+		guard: s.binding.isDefined() and not s.binding.isKindOf(JUDOPSM!StaticNavigation)
 		
 		t.source = asmUtils.getAnnotationUri("binding");
 		

@@ -7,10 +7,10 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.DataMemberType;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
-import hu.blackbelt.judo.meta.esm.structure.RelationMemberType;
+import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.structure.TwoWayRelationMember;
 import hu.blackbelt.judo.meta.esm.type.StringType;
@@ -37,10 +37,14 @@ import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newPackageBuilder;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
@@ -102,9 +106,13 @@ public class EsmStructure2PsmServiceTest {
 	}
 
 	private void transform() throws Exception {
+		assertTrue(esmModel.isValid());
+    	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
 		// Make transformation which returns the trace with the serialized URI's
 		esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel, psmModel, new Slf4jLog(log),
 				calculateEsm2PsmTransformationScriptURI());
+		assertTrue(psmModel.isValid());
+        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
 	}
 
 	@Test
@@ -114,6 +122,7 @@ public class EsmStructure2PsmServiceTest {
 		// attributes
 		StringType stringType = newStringTypeBuilder().withName("stringType").withMaxLength(255).build();
 		DataMember dataMemberBasic = newDataMemberBuilder().withName("transferAttributeBasic").withRequired(false)
+				.withMemberType(MemberType.TRANSIENT)
 				.withIdentifier(false).withDataType(stringType).build();
 
 		// relation targets
@@ -129,18 +138,18 @@ public class EsmStructure2PsmServiceTest {
 
 		// relations
 		OneWayRelationMember oneWayRelationContainmentTargetingUnmapped = newOneWayRelationMemberBuilder()
-				.withName("transferRelationAggregationTargetingUnmapped").withAggregation(true).withContainment(false)
-				.withLower(1).withUpper(1).withRelationMemberType(RelationMemberType.RELATION)
+				.withName("transferRelationAggregationTargetingUnmapped").withRelationKind(RelationKind.AGGREGATION)
+				.withLower(1).withUpper(1).withMemberType(MemberType.TRANSIENT)
 				.withTarget(targetUnmappedTransferObjectType).build();
 
 		OneWayRelationMember oneWayRelationContainmentTargetingMapped = newOneWayRelationMemberBuilder()
-				.withName("transferRelationContainmentTargetingMapped").withContainment(false).withAggregation(true)
-				.withLower(1).withUpper(1).withRelationMemberType(RelationMemberType.RELATION)
+				.withName("transferRelationContainmentTargetingMapped").withRelationKind(RelationKind.AGGREGATION)
+				.withLower(1).withUpper(1).withMemberType(MemberType.TRANSIENT)
 				.withTarget(targetMappedTransferObjectType).build();
 
 		OneWayRelationMember oneWayRelationBasicTargetingEntity = newOneWayRelationMemberBuilder()
-				.withName("transferRelationBasicTargetingEntity").withContainment(false).withAggregation(false)
-				.withLower(1).withUpper(1).withRelationMemberType(RelationMemberType.RELATION)
+				.withName("transferRelationBasicTargetingEntity").withRelationKind(RelationKind.AGGREGATION)
+				.withLower(1).withUpper(1).withMemberType(MemberType.TRANSIENT)
 				.withTarget(targetEntityType).build();
 
 		// Unmapped TransferObjectType
@@ -253,7 +262,7 @@ public class EsmStructure2PsmServiceTest {
 		assertTrue(psmTransferObjectRelationBasicTargetingEntity.isPresent());
 		assertTrue(psmTransferObjectRelationBasicTargetingEntity.get().getTarget()
 				.equals(psmDefaultTransferObjectOfTargetEntityType.get()));
-		assertFalse(psmTransferObjectRelationBasicTargetingEntity.get().isEmbedded());
+		assertTrue(psmTransferObjectRelationBasicTargetingEntity.get().isEmbedded());
 		assertTrue(psmUnmappedTransferObject.get().getRelations()
 				.contains(psmTransferObjectRelationBasicTargetingEntity.get()));
 	}
@@ -267,41 +276,41 @@ public class EsmStructure2PsmServiceTest {
 		targetEntityType.setMapping(newMappingBuilder().withTarget(targetEntityType).build());
 
 		OneWayRelationMember oneWayRelationContainment = newOneWayRelationMemberBuilder()
-				.withName("transferRelationContainment").withContainment(true).withAggregation(true).withLower(1)
-				.withUpper(1).withRelationMemberType(RelationMemberType.RELATION).withTarget(targetEntityType).build();
+				.withName("transferRelationContainment").withRelationKind(RelationKind.COMPOSITION).withLower(1)
+				.withUpper(1).withMemberType(MemberType.STORED).withTarget(targetEntityType).build();
 		oneWayRelationContainment.setBinding(oneWayRelationContainment);
 		
 		OneWayRelationMember oneWayRelationAggregation = newOneWayRelationMemberBuilder()
-				.withName("oneWayRelationAggregation").withContainment(false).withAggregation(true).withLower(1)
-				.withUpper(1).withRelationMemberType(RelationMemberType.RELATION).withTarget(targetEntityType).build();
+				.withName("oneWayRelationAggregation").withRelationKind(RelationKind.AGGREGATION).withLower(1)
+				.withUpper(1).withMemberType(MemberType.STORED).withTarget(targetEntityType).build();
 		oneWayRelationAggregation.setBinding(oneWayRelationAggregation);
 
 		OneWayRelationMember oneWayRelationBasic = newOneWayRelationMemberBuilder().withName("transferRelationBasic")
-				.withContainment(false).withAggregation(false).withLower(1).withUpper(1)
-				.withRelationMemberType(RelationMemberType.RELATION).withTarget(targetEntityType).build();
+				.withRelationKind(RelationKind.ASSOCIATION).withLower(1).withUpper(1)
+				.withMemberType(MemberType.STORED).withTarget(targetEntityType).build();
 		oneWayRelationBasic.setBinding(oneWayRelationBasic);
 
 		OneWayRelationMember oneWayRelationWithProperty = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBinding").withContainment(false).withAggregation(false).withLower(1)
-				.withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY)
+				.withName("transferRelationWithBinding").withRelationKind(RelationKind.ASSOCIATION).withLower(1)
+				.withUpper(1).withMemberType(MemberType.DERIVED)
 				.withGetterExpression("self.transferRelationWithBinding.target").withTarget(targetEntityType).build();
 		oneWayRelationWithProperty.setBinding(oneWayRelationWithProperty);
 
 		OneWayRelationMember oneWayRelationWithPropertyWithDefault = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBindingWithDefault").withContainment(false).withLower(1)
-				.withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY).withGetterExpression("expr")
+				.withName("transferRelationWithBindingWithDefault").withRelationKind(RelationKind.ASSOCIATION).withLower(1)
+				.withUpper(1).withMemberType(MemberType.DERIVED).withGetterExpression("expr")
 				.withTarget(targetEntityType).withDefaultExpression("expr").build();
 		oneWayRelationWithPropertyWithDefault.setBinding(oneWayRelationWithPropertyWithDefault);
 
 		OneWayRelationMember oneWayRelationWithPropertyWithRange = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBindingWithRange").withContainment(false).withLower(1)
-				.withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY).withGetterExpression("expr")
+				.withName("transferRelationWithBindingWithRange").withRelationKind(RelationKind.ASSOCIATION).withLower(1)
+				.withUpper(1).withMemberType(MemberType.DERIVED).withGetterExpression("expr")
 				.withTarget(targetEntityType).withRangeExpression("expr").build();
 		oneWayRelationWithPropertyWithRange.setBinding(oneWayRelationWithPropertyWithRange);
 
 		OneWayRelationMember oneWayRelationWithPropertyWithDefaultAndRange = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBindingWithDefaultAndRange").withContainment(false)
-				.withLower(1).withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY)
+				.withName("transferRelationWithBindingWithDefaultAndRange").withRelationKind(RelationKind.ASSOCIATION)
+				.withLower(1).withUpper(1).withMemberType(MemberType.DERIVED)
 				.withGetterExpression("expr").withTarget(targetEntityType).withDefaultExpression("expr")
 				.withRangeExpression("expr").build();
 		oneWayRelationWithPropertyWithDefaultAndRange
@@ -442,12 +451,12 @@ public class EsmStructure2PsmServiceTest {
 
 		DataMember dataMemberBasic = newDataMemberBuilder().withName("transferAttributeBasic").withRequired(false)
 				.withIdentifier(false).withDataType(stringType)
-				.withDataMemberType(DataMemberType.ATTRIBUTE)
+				.withMemberType(MemberType.STORED)
 				.build();
 		dataMemberBasic.setBinding(dataMemberBasic);
 
 		DataMember dataMemberWithProperty = newDataMemberBuilder().withName("transferAttributeWithBinding")
-				.withRequired(false).withDataMemberType(DataMemberType.PROPERTY).withIdentifier(false)
+				.withRequired(false).withMemberType(MemberType.DERIVED).withIdentifier(false)
 				.withDataType(stringType).withGetterExpression("expr")
 				.build();
 		dataMemberWithProperty.setBinding(dataMemberWithProperty);
@@ -528,56 +537,65 @@ public class EsmStructure2PsmServiceTest {
 				.withMapping(newMappingBuilder().withTarget(entityType).withFilter("expr").build()).build();
 
 		OneWayRelationMember oneWayRelationBasic = newOneWayRelationMemberBuilder().withName("transferRelationBasic")
-				.withContainment(false).withAggregation(false).withLower(1).withUpper(1)
-				.withRelationMemberType(RelationMemberType.RELATION)
+				.withRelationKind(RelationKind.AGGREGATION)
+				.withLower(1).withUpper(1)
+				.withMemberType(MemberType.TRANSIENT)
 				.withTarget(targetEntityType)
 				.build();
 
 		OneWayRelationMember oneWayRelationBasicTargetingMapped = newOneWayRelationMemberBuilder()
-				.withName("transferRelationBasicTargetingMapped").withContainment(false).withLower(1).withUpper(1)
+				.withName("transferRelationBasicTargetingMapped")
+				.withRelationKind(RelationKind.AGGREGATION)
+				.withLower(1).withUpper(1)
+				.withMemberType(MemberType.TRANSIENT)
 				.withTarget(targetMappedTransferObjectType)
 				.build();
 
 		OneWayRelationMember oneWayRelationWithProperty = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBinding").withContainment(false).withLower(1).withUpper(1)
-				.withRelationMemberType(RelationMemberType.PROPERTY)
+				.withName("transferRelationWithBinding").withRelationKind(RelationKind.ASSOCIATION).withLower(1).withUpper(1)
+				.withMemberType(MemberType.DERIVED)
 				.withGetterExpression("self.oneWayRelationWithProperty.target").withTarget(targetEntityType)
 				.build();
 
 		OneWayRelationMember oneWayRelationWithPropertyWithDefault = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBindingWithSetterWithDefault").withContainment(false).withLower(1)
-				.withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY).withGetterExpression("expr")
+				.withName("transferRelationWithBindingWithSetterWithDefault").withRelationKind(RelationKind.ASSOCIATION).withLower(1)
+				.withUpper(1).withMemberType(MemberType.DERIVED).withGetterExpression("expr")
 				.withTarget(targetEntityType).withDefaultExpression("expr").build();
 
 		OneWayRelationMember oneWayRelationWithPropertyWithRange = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBindingWithSetterWithRange").withContainment(false).withLower(1)
-				.withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY).withGetterExpression("expr")
+				.withName("transferRelationWithBindingWithSetterWithRange").withRelationKind(RelationKind.ASSOCIATION).withLower(1)
+				.withUpper(1).withMemberType(MemberType.DERIVED).withGetterExpression("expr")
 				.withTarget(targetEntityType)
 				.withRangeExpression("expr").build();
 
 		OneWayRelationMember oneWayRelationWithPropertyWithDefaultAndRange = newOneWayRelationMemberBuilder()
-				.withName("transferRelationWithBindingWithSetterWithDefaultAndRange").withContainment(false)
-				.withLower(1).withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY)
+				.withName("transferRelationWithBindingWithSetterWithDefaultAndRange").withRelationKind(RelationKind.ASSOCIATION)
+				.withLower(1).withUpper(1).withMemberType(MemberType.DERIVED)
 				.withGetterExpression("expr").withTarget(targetEntityType).withDefaultExpression("expr")
 				.withRangeExpression("expr").build();
 
 		OneWayRelationMember oneWayRelationWithPropertyWithDefaultAndRangeTargetingMapped = newOneWayRelationMemberBuilder()
 				.withName("transferRelationWithBindingWithSetterWithDefaultAndRangeTargetingMapped")
-				.withContainment(false).withLower(1).withUpper(1).withRelationMemberType(RelationMemberType.PROPERTY)
+				.withRelationKind(RelationKind.ASSOCIATION).withLower(1).withUpper(1).withMemberType(MemberType.DERIVED)
 				.withGetterExpression("expr").withTarget(targetMappedTransferObjectType).withDefaultExpression("expr")
 				.withRangeExpression("expr").build();
 
 		// MappedTransferObjectTypes
 		TransferObjectType mappedTransferObjectType = newTransferObjectTypeBuilder()
 				.withName("mappedTransferObjectType").withMapping(newMappingBuilder().withTarget(entityType).build())
-				.withRelations(ImmutableList.of(oneWayRelationBasicTargetingMapped,
-						oneWayRelationWithPropertyWithDefaultAndRangeTargetingMapped, oneWayRelationBasic,
+				.withRelations(ImmutableList.of(
+						oneWayRelationBasicTargetingMapped,
+						oneWayRelationWithPropertyWithDefaultAndRangeTargetingMapped,
+						oneWayRelationBasic,
 						oneWayRelationWithProperty,
 						oneWayRelationWithPropertyWithDefaultAndRange,
-						oneWayRelationWithPropertyWithDefault, oneWayRelationWithPropertyWithRange))
+						oneWayRelationWithPropertyWithDefault,
+						oneWayRelationWithPropertyWithRange
+						))
 				.build();
 		Package servicePackage = newPackageBuilder().withName("service")
-				.withElements(ImmutableList.of(mappedTransferObjectType, targetMappedTransferObjectType)).build();
+				.withElements(ImmutableList.of(
+						mappedTransferObjectType, targetMappedTransferObjectType)).build();
 		Package entitiesPackage = newPackageBuilder().withName("entities")
 				.withElements(ImmutableList.of(entityType, targetEntityType)).build();
 		Model model = newModelBuilder().withName("Model")
@@ -716,16 +734,17 @@ public class EsmStructure2PsmServiceTest {
 
 		DataMember dataMemberBasic = newDataMemberBuilder().withName("transferAttributeBasic").withRequired(false)
 				.withIdentifier(false).withDataType(stringType)
+				.withMemberType(MemberType.TRANSIENT)
 				.build();
 		// property
 		DataMember dataMemberWithProperty = newDataMemberBuilder().withName("transferAttributeWithBinding")
-				.withRequired(false).withDataMemberType(DataMemberType.PROPERTY).withIdentifier(false)
+				.withRequired(false).withMemberType(MemberType.DERIVED).withIdentifier(false)
 				.withDataType(stringType).withGetterExpression("expr")
 				.build();
 
 		DataMember dataMemberWithPropertyAndDefault = newDataMemberBuilder()
 				.withName("transferAttributeWithBindingAndSetterAndDefault").withRequired(false)
-				.withDataMemberType(DataMemberType.PROPERTY).withIdentifier(false).withDataType(stringType)
+				.withMemberType(MemberType.DERIVED).withIdentifier(false).withDataType(stringType)
 				.withGetterExpression("expr").withDefaultExpression("expr").build();
 
 		TransferObjectType mappedTransferObjectType = newTransferObjectTypeBuilder()
@@ -869,7 +888,7 @@ public class EsmStructure2PsmServiceTest {
 		// grandparent
 		DataMember dataMemberOfGrandparent = newDataMemberBuilder().withName("inheritedAttributeFromGrandparent")
 				.withRequired(false).withIdentifier(false).withDataType(stringType)
-
+				.withMemberType(MemberType.TRANSIENT)
 				.build();
 
 		TransferObjectType grandparentMappedTransferObjectType = newTransferObjectTypeBuilder()
@@ -880,7 +899,7 @@ public class EsmStructure2PsmServiceTest {
 		// parent
 		DataMember dataMemberOfParent = newDataMemberBuilder().withName("inheritedAttributeFromParent")
 				.withRequired(false).withIdentifier(false).withDataType(stringType)
-
+				.withMemberType(MemberType.TRANSIENT)
 				.build();
 
 		TransferObjectType parentMappedTransferObjectType = newTransferObjectTypeBuilder()
