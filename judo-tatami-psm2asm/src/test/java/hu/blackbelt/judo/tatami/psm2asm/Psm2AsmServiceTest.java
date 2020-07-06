@@ -4,8 +4,6 @@ import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.SaveArguments.asmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
-import static hu.blackbelt.judo.meta.psm.accesspoint.util.builder.AccesspointBuilders.newAccessPointBuilder;
-import static hu.blackbelt.judo.meta.psm.accesspoint.util.builder.AccesspointBuilders.newExposedGraphBuilder;
 import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.newAssociationEndBuilder;
 import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.newAttributeBuilder;
 import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.newBoundOperationBuilder;
@@ -26,6 +24,7 @@ import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.ne
 import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.newTransferOperationBehaviourBuilder;
 import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.newUnboundOperationBuilder;
 import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.newUnmappedTransferObjectTypeBuilder;
+import static hu.blackbelt.judo.meta.psm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardinalityBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCustomTypeBuilder;
@@ -59,9 +58,8 @@ import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
+import hu.blackbelt.judo.meta.psm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
-import hu.blackbelt.judo.meta.psm.accesspoint.AccessPoint;
-import hu.blackbelt.judo.meta.psm.accesspoint.ExposedGraph;
 import hu.blackbelt.judo.meta.psm.data.AssociationEnd;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
 import hu.blackbelt.judo.meta.psm.data.BoundOperation;
@@ -76,6 +74,7 @@ import hu.blackbelt.judo.meta.psm.service.BoundTransferOperation;
 import hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType;
 import hu.blackbelt.judo.meta.psm.service.TransferAttribute;
 import hu.blackbelt.judo.meta.psm.service.TransferObjectRelation;
+import hu.blackbelt.judo.meta.psm.service.TransferObjectType;
 import hu.blackbelt.judo.meta.psm.service.TransferOperationBehaviourType;
 import hu.blackbelt.judo.meta.psm.service.UnboundOperation;
 import hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType;
@@ -473,9 +472,14 @@ public class Psm2AsmServiceTest {
 		StaticNavigation sn = newStaticNavigationBuilder().withName("sel").withTarget(e1)
 				.withGetterExpression(newReferenceExpressionTypeBuilder().withExpression("model::e1"))
 				.withCardinality(newCardinalityBuilder().withLower(0).withUpper(-1).build()).build();
-		ExposedGraph owner = newExposedGraphBuilder().withName("eg").withMappedTransferObjectType(t1)
-				.withCardinality(newCardinalityBuilder().withLower(0).withUpper(-1).build()).withSelector(sn).build();
-		AccessPoint ap = newAccessPointBuilder().withName("ap").withExposedGraphs(owner).build();
+		TransferObjectRelation owner = newTransferObjectRelationBuilder().withName("eg")
+				.withTarget(t1)
+				.withCardinality(newCardinalityBuilder().withLower(0).withUpper(-1).build()).build();
+		ActorType actorType = newActorTypeBuilder().withName("actor").build();
+		TransferObjectType ap = newUnmappedTransferObjectTypeBuilder().withName("ap")
+				.withActorType(actorType)
+				.withRelations(owner).build();
+		actorType.setTransferObjectType(ap);
 
 		TransferObjectRelation ownerRel = newTransferObjectRelationBuilder().withName("owner").withTarget(type)
 				.withCardinality(newCardinalityBuilder().withLower(0).withUpper(-1).build()).build();
@@ -530,7 +534,7 @@ public class Psm2AsmServiceTest {
 		t1.getOperations().addAll(ImmutableList.of(boundTransferOp1, unbound1, unbound2Init));
 
 		Model model = newModelBuilder().withName("M")
-				.withElements(ImmutableList.of(e1, e2, e3, t1, type, t3, ct, pt, ch, p, sn, ap)).build();
+				.withElements(ImmutableList.of(e1, e2, e3, t1, type, t3, ct, pt, ch, p, sn, ap, actorType)).build();
 
 		psmModel.addContent(model);
 
