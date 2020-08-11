@@ -55,6 +55,7 @@ rule CreateDataPropertyForTransferAttributeBinding
     to t : JUDOPSM!DataProperty
     extends CreatePrimitiveTypedElement {
         guard: s.eContainer.isKindOf(ESM!TransferObjectType)
+        	and s.eContainer.mapping.isDefined()
             and not s.eContainer.isKindOf(ESM!EntityType) 
             and s.memberType == ESM!MemberType#DERIVED
             and s.getterExpression.isDefined() and s.getterExpression.trim().length() > 0
