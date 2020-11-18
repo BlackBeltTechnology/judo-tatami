@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 @ApplicationPath("[%= restPath %]")
-public class ApplicationConfig extends Application {
+public class [%= className %] extends Application {
 
     private final Map<String, Object> properties = new TreeMap();
 
