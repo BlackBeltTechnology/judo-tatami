@@ -1,6 +1,10 @@
 operation UI!ui::Table calculateActions(application : UI!ui::Application, preview : Boolean) {
 	var relationType = self.getRelationType();
 	var classType = self.getTargetClassType();
+	
+	var pageDefinition = self.getPageDefinition();
+	var isChangeable = not ((relationType.relationKind == UI!ui::data::RelationKind#COMPOSITION or relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION)
+	               and (pageDefinition.pageType == UI!ui::PageType#VIEW or pageDefinition.pageType == UI!ui::PageType#OPERATION_OUTPUT));
 
 	if (relationType.isDefined()) {
 		if (preview) {
@@ -19,43 +23,47 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
 			}
 		}
 
-		if (classType.getIsClassBehaviourTypeDeletable()) {
-			self.rowActions.add(new UI!ui::DeleteAction());	
-		}
-	
-		if (classType.getIsClassBehaviourTypeUpdatable()) {
-			if (preview) {
-				var editAction = new UI!ui::EditAction();
-				editAction.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
-				self.rowActions.add(editAction);
-			} else {
-				var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
-				if (page.isDefined()) {
-					log.debug(" ========= TABLE DEF: EDIT: " + relationType.name + " - " + page.name);
-				    var editAction = new UI!ui::EditAction();
-					editAction.target = page;
-					self.rowActions.add(editAction);
-				} else {
-					log.warn("No update page defined for: " + self.name  + " - " + relationType.eContainer.name + "." + relationType.name);
-				}
-			}
-		}
-		
-		if (relationType.getIsRelationBehaviourTypeRemovable()) {
-			self.rowActions.add(new UI!ui::RemoveAction());
-		}
-		
-		if (relationType.getIsRelationBehaviourTypeUnsetable()) {
-			self.rowActions.add(new UI!ui::UnsetAction());
-		}
-		
-		if (not self.isTablePage() and
-				(relationType.getIsRelationBehaviourTypeCreatable() or
-				relationType.getIsRelationBehaviourTypeSetable() or
-				relationType.getIsRelationBehaviourTypeAddable())
-			) {
-			self.createRelationActionButtonsForTable(application, preview);
-		}
+	    if (isChangeable) {
+	        if (classType.getIsClassBehaviourTypeDeletable()) {
+	            self.rowActions.add(new UI!ui::DeleteAction()); 
+	        }
+	    
+	        if (classType.getIsClassBehaviourTypeUpdatable()) {
+	            if (preview) {
+	                var editAction = new UI!ui::EditAction();
+	                editAction.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
+	                self.rowActions.add(editAction);
+	            } else {
+	                var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
+	                if (page.isDefined()) {
+	                    log.debug(" ========= TABLE DEF: EDIT: " + relationType.name + " - " + page.name);
+	                    var editAction = new UI!ui::EditAction();
+	                    editAction.target = page;
+	                    self.rowActions.add(editAction);
+	                } else {
+	                    log.warn("No update page defined for: " + self.name  + " - " + relationType.eContainer.name + "." + relationType.name);
+	                }
+	            }
+	        }
+	        
+	        if (relationType.getIsRelationBehaviourTypeRemovable()) {
+	            self.rowActions.add(new UI!ui::RemoveAction());
+	        }
+	        
+	        if (relationType.getIsRelationBehaviourTypeUnsetable()) {
+	            self.rowActions.add(new UI!ui::UnsetAction());
+	        }
+	        
+	        if (not self.isTablePage() and
+	                (relationType.getIsRelationBehaviourTypeCreatable() or
+	                relationType.getIsRelationBehaviourTypeSetable() or
+	                relationType.getIsRelationBehaviourTypeAddable())
+	            ) {
+	            self.createRelationActionButtonsForTable(application, preview);
+	        }
+	    
+	    }
+
 	}
 	// TODO: Handling Input/Output operation parameters.
 }
@@ -66,9 +74,12 @@ operation UI!ui::Table createRelationActionButtonsForTable(application : UI!ui::
 	var tableContainer : UI!ui::Flex = self.eContainer();
 	var tableIndex : Integer = tableContainer.children.indexOf(self);
 	
-	var buttonGroup : UI!ui::Flex = createHorizontalFlex("instanceActions", self.col);
+	var buttonGroup : UI!ui::Flex = createHorizontalFlex("instanceActions", self.col, 1d);
+	buttonGroup.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+	buttonGroup.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+	buttonGroup.stretch = UI!ui::Stretch#BOTH;
 
-	if (tableContainer.children.size() == 2 and tableContainer.children.get(0).isKindOf(UI!ui::Text)) {
+	if (tableContainer.children.size() == 2 and tableContainer.children.get(0).isKindOf(UI!ui::Label)) {
 		tableContainer.children.add(1, buttonGroup);
 	} else if (tableContainer.children.size() == 1 and tableContainer.children.get(0).isKindOf(UI!ui::Table)) {
 		tableContainer.children.add(0, buttonGroup);
@@ -78,7 +89,7 @@ operation UI!ui::Table createRelationActionButtonsForTable(application : UI!ui::
 	
 	if (relationType.getIsRelationBehaviourTypeCreatable()) {
 		if (preview) {
-			var button : UI!ui::Button = createButton("create", "CREATE", 2, new UI!ui::CreateAction());
+			var button : UI!ui::Button = createButton("create", "CREATE", 2d, new UI!ui::CreateAction());
 		    button.action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
 		    button.action.dataElement = relationType;
 		    buttonGroup.children.add(button);
@@ -86,7 +97,7 @@ operation UI!ui::Table createRelationActionButtonsForTable(application : UI!ui::
 			var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#CREATE and p.getRelationType() == relationType);
 			if (page.isDefined()) {
 				log.debug(" ========= PAGE DEF: CREATE: " + relationType.eContainer.name + "." + relationType.name + " - " + page.name);
-			    var button : UI!ui::Button = createButton("create", "CREATE", 2, new UI!ui::CreateAction());
+			    var button : UI!ui::Button = createButton("create", "CREATE", 2d, new UI!ui::CreateAction());
 			    button.action.target = page;
 			    button.action.dataElement = relationType;
 			    buttonGroup.children.add(button);
@@ -97,13 +108,13 @@ operation UI!ui::Table createRelationActionButtonsForTable(application : UI!ui::
 	}
 	
 	if (relationType.getIsRelationBehaviourTypeSetable()) {
-		var button : UI!ui::Button = createButton("set", "SET", 2, new UI!ui::SetAction());
+		var button : UI!ui::Button = createButton("set", "SET", 2d, new UI!ui::SetAction());
 	    button.action.dataElement = relationType;
 	    buttonGroup.children.add(button);
 	}
 
 	if (relationType.getIsRelationBehaviourTypeAddable()) {
-		var button : UI!ui::Button = createButton("add", "ADD", 2, new UI!ui::AddAction());
+		var button : UI!ui::Button = createButton("add", "ADD", 2d, new UI!ui::AddAction());
 		button.action.dataElement = relationType;
 		buttonGroup.children.add(button);
 	}
@@ -119,23 +130,58 @@ operation UI!ui::Table isTablePage() : Boolean {
 operation UI!ui::Table wrapAndLabelTable() {
 	var tableContainer : UI!ui::Container = self.eContainer();
 	var tableIndex : Integer = tableContainer.children.indexOf(self);
-	var wrapper = createVerticalFlex(self.name, self.col);
+	var wrapper = createVerticalFlex(self.name, self.col, self.row + 1d);
+	
+	if (tableContainer.direction == UI!ui::Axis#HORIZONTAL) {
+		if (tableContainer.crossAxisAlignment == UI!ui::CrossAxisAlignment#START) {
+			wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+		} else if (tableContainer.crossAxisAlignment == UI!ui::CrossAxisAlignment#END) {
+			wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#END;
+		} else {
+			wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#CENTER;
+		}
+		wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+	} else {
+		if (tableContainer.mainAxisAlignment == UI!ui::MainAxisAlignment#START) {
+			wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+		} else if (tableContainer.mainAxisAlignment == UI!ui::MainAxisAlignment#END) {
+			wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#END;
+		} else {
+			wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#CENTER;
+		}
+		wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+	}
+	
+	wrapper.stretch = self.stretch;
+	self.stretch = UI!ui::Stretch#HORIZONTAL;
+	
+	if (not self.dataElement.isCollection or self.row < 2d) {
+		self.row = 2d;
+	}
+	
+	if (self.dataElement.isCollection) {
+		self.stretch = UI!ui::Stretch#BOTH;
+	}
+
 	wrapper.children.add(self);
 	tableContainer.children.add(tableIndex, wrapper);
 	
 	if (not self.isTablePage() and (self.label.isDefined() or self.icon.isDefined())) {
 		var tableIndex : Integer = wrapper.children.indexOf(self);
-		var label : UI!ui::Text = new UI!ui::Text();
+		var label : UI!ui::Label = new UI!ui::Label();
+		label.row = 1d;
+		label.col = self.col;
+		label.stretch = self.stretch;
 		label.name = self.name.anchor("Label");
 
 		if (self.label.isDefined()) {
 			label.label = self.label;
 		}
 		
-		if (self.icon.isDefined()) {
-			var icon : UI!ui::Icon = new UI!ui::Icon;
+		if (self.icon.isDefined() and self.icon.trim().length() > 0) {
+			var icon : UI!ui::Icon = new UI!ui::Icon();
 			icon.name = self.icon;
-			label.leadingIcon = icon;
+			label.icon = icon;
 		}
 		
 		wrapper.children.add(tableIndex, label);

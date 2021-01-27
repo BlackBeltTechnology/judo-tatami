@@ -2,13 +2,13 @@ package hu.blackbelt.judo.tatami.ui2client.flutter;
 
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.internal.lang3.StringUtils;
-import hu.blackbelt.judo.meta.ui.Flex;
-import hu.blackbelt.judo.meta.ui.VisualElement;
+import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
 import lombok.SneakyThrows;
 import lombok.extern.java.Log;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +27,7 @@ public class FlutterHelper {
         context.registerFunction("className", FlutterHelper.class.getDeclaredMethod("className", new Class[]{String.class}));
         context.registerFunction("baseUrl", FlutterHelper.class.getDeclaredMethod("baseUrl", new Class[]{String.class}));
         context.registerFunction("modelName", FlutterHelper.class.getDeclaredMethod("modelName", new Class[]{String.class}));
+        context.registerFunction("modelNameVariable", FlutterHelper.class.getDeclaredMethod("modelNameVariable", new Class[]{String.class}));
         context.registerFunction("modelPackage", FlutterHelper.class.getDeclaredMethod("modelPackage", new Class[]{String.class}));
         context.registerFunction("packageName", FlutterHelper.class.getDeclaredMethod("packageName", new Class[]{String.class}));
         context.registerFunction("variable", FlutterHelper.class.getDeclaredMethod("variable", new Class[]{String.class}));
@@ -38,17 +39,31 @@ public class FlutterHelper {
         context.registerFunction("mainAxisSize", FlutterHelper.class.getDeclaredMethod("mainAxisSize", new Class[]{Flex.class}));
         context.registerFunction("dartType", FlutterHelper.class.getDeclaredMethod("dartType", new Class[]{DataType.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
+        context.registerFunction("multiplyCol", FlutterHelper.class.getDeclaredMethod("multiplyCol", new Class[]{Double.class}));
+        context.registerFunction("validatableFlagNeed", FlutterHelper.class.getDeclaredMethod("validatableFlagNeed", new Class[]{RelationType.class}));
+        context.registerFunction("isEnumType", FlutterHelper.class.getDeclaredMethod("isEnumType", new Class[]{DataType.class}));
+        context.registerFunction("isTimestampType", FlutterHelper.class.getDeclaredMethod("isTimestampType", new Class[]{DataType.class}));
+        context.registerFunction("isBooleanDataType", FlutterHelper.class.getDeclaredMethod("isBooleanDataType", new Class[]{DataType.class}));
+        context.registerFunction("isDateType", FlutterHelper.class.getDeclaredMethod("isDateType", new Class[]{DataType.class}));
+        context.registerFunction("isInputWidgetMapNeed", FlutterHelper.class.getDeclaredMethod("isInputWidgetMapNeed", new Class[]{PageDefinition.class}));
+        context.registerFunction("isValidateHere", FlutterHelper.class.getDeclaredMethod("isValidateHere", new Class[]{PageDefinition.class}));
+        context.registerFunction("getInputWidgets", FlutterHelper.class.getDeclaredMethod("getInputWidgets", new Class[]{Container.class}));
+        context.registerFunction("safe", FlutterHelper.class.getDeclaredMethod("safe", new Class[]{String.class, String.class}));
+
     }
 
     public static void registerHandlebars(Handlebars handlebars) {
         handlebars.registerHelpers(FlutterHelper.class);
     }
 
+    public static boolean isBooleanDataType (DataType dataType) {
+        return dataType instanceof BooleanType;
+    }
     public static boolean isTransientAttribute (AttributeType attributeType) {
         return MemberType.TRANSIENT == attributeType.getMemberType();
     }
 
-   public static String mainAxisSize(Flex flex) {
+    public static String mainAxisSize(Flex flex) {
         return flex.getMainAxisSize().getLiteral().toLowerCase();
     }
 
@@ -181,6 +196,13 @@ public class FlutterHelper {
                 .findFirst().get());
     }
 
+    public static String modelNameVariable(String fqName) {
+        String[] splitted = fqName.split("::");
+        return StringUtils.uncapitalize(fqClass(stream(splitted)
+                .map(s -> StringUtils.capitalize(s))
+                .findFirst().get()));
+    }
+
     public static String modelPackage(String fqName) {
         String[] splitted = fqName.split("::");
         return path(stream(splitted)
@@ -212,9 +234,76 @@ public class FlutterHelper {
             return "DateTime";
         } else if (dataType instanceof StringType) {
             return "String";
+        } else if (dataType instanceof EnumerationType) {
+            return className(dataType.getName());
         } else {
             return "String";
         }
     }
+
+    public static boolean validatableFlagNeed (RelationType relationType) {
+        return relationType.getIsRelationKindComposition() || relationType.getIsRelationKindAggregation() || relationType.getTarget().getRelations()
+                .stream()
+                .anyMatch(
+                        relationTypeElement -> relationTypeElement.getIsRelationKindAggregation() || relationTypeElement.getIsRelationKindComposition()
+                );
+    }
+
+    public static boolean isEnumType (DataType type) {
+        return type instanceof EnumerationType;
+    }
+
+    public static boolean isTimestampType (DataType type) {
+        return type instanceof TimestampType;
+    }
+
+    public static boolean isDateType (DataType type) {
+        return type instanceof DateType;
+    }
+
+    public static boolean isInputWidgetMapNeed (PageDefinition page) {
+        return page.getIsPageTypeUpdate() || page.getIsPageTypeCreate() || page.getIsPageTypeCustom() || page.getIsPageTypeOperationInput() ;
+    }
+
+    public static String multiplyCol(Double col) {
+        return String.valueOf(Math.round(col * 100));
+    }
+
+    public static List<VisualElement> getInputWidgets(Container container) {
+        List<VisualElement> children = container.getChildren();
+
+        List<VisualElement> inputList = new ArrayList<VisualElement>();
+
+        for (VisualElement element : children ) {
+            if (element instanceof Container ) {
+                getInputWidgetsFromContainers((Container) element, inputList);
+            } else if (element instanceof Input) {
+                inputList.add(element);
+            }
+
+        }
+        return inputList;
+    }
+
+    public static boolean isValidateHere(PageDefinition page){
+        return !page.getIsPageTypeUpdate() && !page.getIsPageTypeView() && !page.getIsPageTypeOperationOutput();
+    }
+
+    public static void getInputWidgetsFromContainers(Container container, List<VisualElement> inputList) {
+        List<VisualElement> children = container.getChildren();
+
+        for (VisualElement element : children ) {
+            if (element instanceof Container ) {
+                getInputWidgetsFromContainers((Container) element, inputList);
+            } else if (element instanceof Input) {
+                inputList.add(element);
+            }
+        }
+    }
+
+    public static String safe(String input, String defaultValue) {
+        return input == null || "".equals(input.trim()) ? defaultValue : input;
+    }
+
 
 }

@@ -3,7 +3,8 @@
 Observer(
     builder: (_) => JudoInputText(
         key: UniqueKey(),
-        col: {{ col }},
+        col: {{ multiplyCol col }},
+        row: {{ row }},
         disabled: {{ disabled }},
         icon: Icon(Icons.{{ this.leadingIcon.name }}),
         label: '{{ label }}',
@@ -14,7 +15,9 @@ Observer(
 {{/if}}
 {{#if page.isPageTypeCreate}}
 JudoInputText(
-    col: {{ col }},
+    key: inputWidgetKeyMap['{{ name }}'],
+    col: {{ multiplyCol col }},
+    row: {{ row }},
     disabled: {{ disabled }},
     icon: Icon(Icons.{{ this.leadingIcon.name }}),
     label: '{{ label }}',
@@ -24,7 +27,9 @@ JudoInputText(
 {{/if}}
 {{#if page.isPageTypeOperationInput}}
 JudoInputText(
-    col: {{ col }},
+    key: inputWidgetKeyMap['{{ name }}'],
+    col: {{ multiplyCol col }},
+    row: {{ row }},
     disabled: {{ disabled }},
     icon: Icon(Icons.{{ this.leadingIcon.name }}),
     label: '{{ label }}',
@@ -34,7 +39,9 @@ JudoInputText(
 {{/if}}
 {{#if page.isPageTypeUpdate}}
 JudoInputText(
-    col: {{ col }},
+    key: inputWidgetKeyMap['{{ name }}'],
+    col: {{ multiplyCol col }},
+    row: {{ row }},
     disabled: {{ disabled }},
     icon: Icon(Icons.{{ this.leadingIcon.name }}),
     label: '{{ label }}',

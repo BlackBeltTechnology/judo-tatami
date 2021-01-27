@@ -27,7 +27,7 @@ rule CreateGetterExpressionForStaticData
 }
 
 @lazy
-rule CreateGetterExpressionForStaticDataAsTransferAttributeDefaultValue
+rule CreateGetterExpressionForTransferAttributeDefaultValue
     transform s : ESM!DataMember
        to t: JUDOPSM!DataExpressionType {
      t.expression = s.defaultExpression;
@@ -60,10 +60,19 @@ rule CreateGetterExpressionForTransferObjectRelationDefault
 
 @lazy
 @greedy
-rule CreateGetterExpressionForTransferObjectRelationRange
+rule CreateGetterExpressionForTransferObjectRelationDerivedRange
     transform s : ESM!RelationFeature
     to t : JUDOPSM!ReferenceExpressionType {
         t.expression = s.rangeExpression;
+        log.debug("Created Reference Expression Type for Transfer Object Relation Range: " + s.name);
+}
+
+@lazy
+@greedy
+rule CreateGetterExpressionForTransferObjectRelationAnyRange
+    transform s : ESM!RelationFeature
+    to t : JUDOPSM!ReferenceExpressionType {
+        t.expression = esmUtils.getNamespaceElementFQName(s.target.mapping.target);
         log.debug("Created Reference Expression Type for Transfer Object Relation Range: " + s.name);
 }
 
@@ -73,6 +82,14 @@ rule CreateGetterExpressionForTransferObjectRelationBinding
     to t : JUDOPSM!ReferenceExpressionType {
         t.expression = s.getterExpression;
         log.debug("Created Reference Expression Type for Transfer Object Relation Binding: " + s.name);
+}
+
+@lazy
+rule CreateGetterExpressionForAccessTransferObjectRelationWithBinding
+    transform s : ESM!Access
+    to t : JUDOPSM!ReferenceExpressionType {
+        t.expression = s.getterExpression;
+        log.debug("Created Reference Expression Type for access Transfer Object Relation With Binding: " + s.name);
 }
 
 @greedy
@@ -90,4 +107,12 @@ rule CreateGetterExpressionForStaticDataAsTransferAttributeBinding
        to t: JUDOPSM!DataExpressionType {
      t.expression = s.getterExpression;
      log.debug("Created Data Expression Type for Static Data for Transfer Attribute Binding: " + s.name);
+}
+
+@lazy
+rule CreateFilterExpressionForMappedActorType
+    transform s : ESM!ActorType
+       to t: JUDOPSM!LogicalExpressionType {
+     t.expression = s.isActiveExpression;
+     log.debug("Created Logical Expression Type for Mapped Actor Type filter: " + s.name);
 }

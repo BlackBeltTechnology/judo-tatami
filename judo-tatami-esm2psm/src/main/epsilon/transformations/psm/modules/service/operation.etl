@@ -131,6 +131,31 @@ rule CreateParameter
 }
 
 @greedy
+rule CreateGetMetadataOperationForActorType
+    transform s : ESM!ActorType
+    to t : JUDOPSM!UnboundOperation {
+        t.name = "_metadata";
+        t.behaviour = new JUDOPSM!TransferOperationBehaviour;
+        t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#GET_METADATA;
+        t.behaviour.owner = s.getPSMEquivalent();
+
+        s.getPSMEquivalent().operations.add(t);
+}
+
+@greedy
+rule CreateGetMetadataOperationOutputParameterForActorType
+    transform s : ESM!ActorType
+    to t : JUDOPSM!Parameter {
+        t.name = "output";
+        t.type = s.equivalent("CreateMetadataType");
+        t.cardinality = new JUDOPSM!Cardinality;
+        t.cardinality.lower = 0;
+        t.cardinality.upper = 1;
+
+        s.equivalent("CreateGetMetadataOperationForActorType").output = t;
+}
+
+@greedy
 rule CreateGetPrincipalOperationForActorType
     transform s : ESM!ActorType
     to t : JUDOPSM!UnboundOperation {
@@ -157,50 +182,6 @@ rule CreateGetPrincipalOperationOutputParameterForActorType
         t.cardinality.upper = 1;
 
         s.equivalent("CreateGetPrincipalOperationForActorType").output = t;
-}
-
-@greedy
-rule CreateMapPrincipalOperationForActoryType
-    transform s : ESM!ActorType
-    to t : JUDOPSM!UnboundOperation {
-        guard: s.principal.isDefined()
-
-        t.name = "_map_principal";
-        t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#MAP_PRINCIPAL;
-        t.behaviour.owner = s.getPSMEquivalent();
-        
-        s.getPSMEquivalent().operations.add(t);
-}
-
-@greedy
-rule CreateMapPrincipalOperationInputParameterForActorType
-    transform s : ESM!ActorType
-    to t : JUDOPSM!Parameter {
-        guard: s.principal.isDefined() and s.realm.isDefined() and s.realm.trim() <> ''
-
-        t.name = "input";
-        t.type = s.getPSMEquivalent();
-        t.cardinality = new JUDOPSM!Cardinality;
-        t.cardinality.lower = 0;
-        t.cardinality.upper = 1;
-
-        s.equivalent("CreateMapPrincipalOperationForActoryType").input = t;
-}
-
-@greedy
-rule CreateMapPrincipalOperationOutputParameterForActorType
-    transform s : ESM!ActorType
-    to t : JUDOPSM!Parameter {
-        guard: s.principal.isDefined() and s.principal.isDefined()
-
-        t.name = "output";
-        t.type = s.principal.getPSMTransferObjectTypeEquivalent();
-        t.cardinality = new JUDOPSM!Cardinality;
-        t.cardinality.lower = 0;
-        t.cardinality.upper = 1;
-
-        s.equivalent("CreateMapPrincipalOperationForActoryType").output = t;
 }
 
 @greedy
@@ -269,7 +250,7 @@ rule CreateListUnboundOperation
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#LIST;
 
-	    t.behaviour.owner = s.equivalent("CreateTransferObjectRelationFromAccess");
+	    t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
         t.input.name = "input";
@@ -353,7 +334,7 @@ rule CreateCreateUnboundOperationForAccess
         t.name = "_createInstance" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#CREATE_INSTANCE;
-        t.behaviour.owner = s.equivalent("CreateTransferObjectRelationFromAccess");
+        t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
         t.input.name = "input";
@@ -437,7 +418,7 @@ rule CreateValidateCreateUnboundOperationForAccess
         t.name = "_validateCreateInstance" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#VALIDATE_CREATE;
-        t.behaviour.owner = s.equivalent("CreateTransferObjectRelationFromAccess");
+        t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
         t.input.name = "input";
@@ -815,7 +796,7 @@ rule CreateGetRangeReferenceTransferOperationForRelationFeature
 
         t.input = new JUDOPSM!Parameter;
         t.input.name = "input";
-        t.input.type = s.eContainer.equivalent("CreateGetRangeInputType");
+        t.input.type = s.equivalent("CreateGetRangeInputType");
         t.input.cardinality = new JUDOPSM!Cardinality;
         t.input.cardinality.lower = 0;
         t.input.cardinality.upper = 1;
@@ -834,6 +815,7 @@ rule CreateGetRangeReferenceTransferOperationForRelationFeature
 rule CreateGetTemplateTransferOperation
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!UnboundOperation {
+        guard: esmUtils.isGetTemplateSupported(s)
 
         t.name = "_getTemplate" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;

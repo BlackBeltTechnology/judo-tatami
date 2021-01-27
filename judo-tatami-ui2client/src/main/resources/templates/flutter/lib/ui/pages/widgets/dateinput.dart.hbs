@@ -3,9 +3,9 @@
 Observer(
     builder: (_) => JudoDateInput(
         key: UniqueKey(),
-        col: {{ col }},
+        col: {{ multiplyCol col }},
+        row: {{ row }},
         disabled: {{ disabled }},
-        use24HourFormat: true,
         initialDate: target{{ className page.dataElement.target.name }}Store.{{ attributeType.name }},
         label: '{{ label }}',
         icon: Icon(Icons.{{ this.leadingIcon.name }}),
@@ -16,8 +16,9 @@ Observer(
 {{#if page.isPageTypeCreate}}
 Observer(
     builder: (_) => JudoDateInput(
-        key: UniqueKey(),
-        col: {{ col }},
+        key: inputWidgetKeyMap['{{ name }}'],
+        col: {{ multiplyCol col }},
+        row: {{ row }},
         disabled: {{ disabled }},
         initialDate: target{{ className page.dataElement.target.name }}Store.{{ attributeType.name }},
         label: '{{ label }}',
@@ -32,10 +33,11 @@ Observer(
 {{#if page.isPageTypeUpdate}}
 Observer(
     builder: (_) => JudoDateInput(
-        key: UniqueKey(),
-        col: {{ col }},
+        key: inputWidgetKeyMap['{{ name }}'],
+        col: {{ multiplyCol col }},
+        row: {{ row }},
         disabled: {{ disabled }},
-        initialDate: target{{ className page.dataElement.target.name }}Store.{{ attributeType.name }}
+        initialDate: target{{ className page.dataElement.target.name }}Store.{{ attributeType.name }},
         label: '{{ label }}',
         icon: Icon(Icons.{{ this.leadingIcon.name }}),
         onChanged: (value) => target{{ className page.dataElement.target.name }}Store.set{{ className attributeType.name }}(value),

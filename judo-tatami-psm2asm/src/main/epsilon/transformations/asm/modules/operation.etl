@@ -60,18 +60,34 @@ rule CreateFaultParameter
 }
 
 @greedy
+rule CreateCustomImplementationAnnotationOnOperation
+    transform s : JUDOPSM!TransferOperation
+    to t : ASM!EAnnotation {
+        guard: s.implementation.isDefined()
+
+        t.source = asmUtils.getAnnotationUri("customImplementation");
+
+		var customImplementation = new ASM!EStringToStringMapEntry;
+        customImplementation.key = "value";
+        customImplementation.value = s.implementation.customImplementation.asString();
+        t.details.add(customImplementation);
+
+        s.asmEquivalent().eAnnotations.add(t);
+}
+
+@greedy
 rule CreateStatefulAnnotationOnOperation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
         guard: s.implementation.isDefined()
 
         t.source = asmUtils.getAnnotationUri("stateful");
-		
-		var stateful = new ASM!EStringToStringMapEntry;
+
+        var stateful = new ASM!EStringToStringMapEntry;
         stateful.key = "value";
         stateful.value = s.implementation.stateful.asString();
         t.details.add(stateful);
-        
+
         s.asmEquivalent().eAnnotations.add(t);
 }
 
@@ -114,7 +130,7 @@ rule CreateStatefulAnnotationOnOperationWithBehaviour
                 stateful.value = "false";
             case JUDOPSM!TransferOperationBehaviourType#GET_PRINCIPAL:
                 stateful.value = "false";
-            case JUDOPSM!TransferOperationBehaviourType#MAP_PRINCIPAL:
+            case JUDOPSM!TransferOperationBehaviourType#GET_METADATA:
                 stateful.value = "false";
             default:
                 stateful.value = "true";
@@ -283,7 +299,7 @@ rule AddBehaviourAnnotation
             case JUDOPSM!TransferOperationBehaviourType#GET_RANGE: typeEntry.value = "getReferenceRange";
             case JUDOPSM!TransferOperationBehaviourType#GET_TEMPLATE: typeEntry.value = "getTemplate";
             case JUDOPSM!TransferOperationBehaviourType#GET_PRINCIPAL: typeEntry.value = "getPrincipal";
-            case JUDOPSM!TransferOperationBehaviourType#MAP_PRINCIPAL: typeEntry.value = "mapPrincipal";
+            case JUDOPSM!TransferOperationBehaviourType#GET_METADATA: typeEntry.value = "getMetadata";
         }
         t.details.add(typeEntry);
         
@@ -294,7 +310,7 @@ rule AddBehaviourAnnotation
                 ownerEntry.value = asmUtils.getClassifierFQName(s.behaviour.owner.asmEquivalent());
             case JUDOPSM!TransferOperationBehaviourType#GET_PRINCIPAL:
                 ownerEntry.value = asmUtils.getClassifierFQName(s.behaviour.owner.asmEquivalent());
-            case JUDOPSM!TransferOperationBehaviourType#MAP_PRINCIPAL:
+            case JUDOPSM!TransferOperationBehaviourType#GET_METADATA:
                 ownerEntry.value = asmUtils.getClassifierFQName(s.behaviour.owner.asmEquivalent());
             case JUDOPSM!TransferOperationBehaviourType#REFRESH:
                 ownerEntry.value = asmUtils.getClassifierFQName(s.behaviour.owner.asmEquivalent());
@@ -310,4 +326,21 @@ rule AddBehaviourAnnotation
         t.details.add(ownerEntry);
         
         s.asmEquivalent().eAnnotations.add(t); 
+
+        if (s.isKindOf(JUDOPSM!BoundTransferOperation)) {
+            var bindingAnnotation = new ASM!EAnnotation();
+            bindingAnnotation.source = asmUtils.getAnnotationUri("behaviour");
+
+            var bindingTypeEntry = new ASM!EStringToStringMapEntry;
+            bindingTypeEntry.key = "type";
+            bindingTypeEntry.value = typeEntry.value;
+            bindingAnnotation.details.add(bindingTypeEntry);
+
+            var bindingOwnerEntry = new ASM!EStringToStringMapEntry;
+            bindingOwnerEntry.key = "owner";
+            bindingOwnerEntry.value = ownerEntry.value;
+            bindingAnnotation.details.add(bindingOwnerEntry);
+
+            s.binding.asmEquivalent().eAnnotations.add(bindingAnnotation);
+        }
 }

@@ -1,7 +1,5 @@
 import "../../operations/_importAll.eol";
 
-import "modules/namespace/namespace.etl";
-import "modules/type/type.etl";
 import "modules/accesspoint/application.etl";
 import "modules/accesspoint/pageDefinition.etl";
 import "modules/accesspoint/navigation.etl";
@@ -63,8 +61,20 @@ post {
 		desktop.`default` = true;
 
 	}
+	
+    for (application : UI!ui::Application in UI!ui::Application.all()) {
+        application.removeUnexposedElements();
+    }
+	
+	var optionals = UI!ui::data::ClassType.all().select(c | c.isOptional);
+    for (classType : UI!ui::data::ClassType in optionals) {
+        classType.setRelationTargetsOptional();
+    }
+    
+    for (application : UI!ui::Application in UI!ui::Application.all()) {
+        application.setIsForCreateOrUpdateTypeFlag();
+    }
 }
-
 
 /*
 

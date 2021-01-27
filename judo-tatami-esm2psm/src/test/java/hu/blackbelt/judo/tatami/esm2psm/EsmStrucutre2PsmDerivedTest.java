@@ -6,6 +6,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.psm.derived.NavigationProperty;
@@ -111,17 +112,17 @@ public class EsmStrucutre2PsmDerivedTest {
     }
 
     private void transform() throws Exception {
-    	
-    	log.info(esmModel.getDiagnosticsAsString());
-    	assertTrue(esmModel.isValid());
-    	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+
+        log.info(esmModel.getDiagnosticsAsString());
+        assertTrue(esmModel.isValid());
+        validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
         // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(
                 esmModel,
                 psmModel,
                 new Slf4jLog(log),
                 calculateEsm2PsmTransformationScriptURI());
-        
+
         log.info(psmModel.getDiagnosticsAsString());
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
@@ -207,7 +208,7 @@ public class EsmStrucutre2PsmDerivedTest {
         testName = "CreateStaticData";
 
         StringType string = newStringTypeBuilder().withName("str").withMaxLength(256).build();
-        
+
         StaticData staticData = newStaticDataBuilder().withName("StaticData")
                 .withDataType(string)
                 .withGetterExpression("exp")
@@ -241,7 +242,7 @@ public class EsmStrucutre2PsmDerivedTest {
                 .withDataType(string)
                 .withDefaultExpression("self.member")
                 .build();
-        
+
         TransferObjectType container = newTransferObjectTypeBuilder().withName("container")
                 .withAttributes(member).build();
 
@@ -280,14 +281,14 @@ public class EsmStrucutre2PsmDerivedTest {
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
         OneWayRelationMember navigationProperty = newOneWayRelationMemberBuilder().withName("navigationProperty")
-        		.withRelationKind(RelationKind.ASSOCIATION)
-        		.withMemberType(MemberType.DERIVED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withMemberType(MemberType.DERIVED)
                 .withGetterExpression("exp")
                 .withLower(0)
                 .withUpper(-1)
                 .withTarget(target)
                 .build();
-        navigationProperty.setBinding(navigationProperty);        
+        navigationProperty.setBinding(navigationProperty);
 
         EntityType entityType = newEntityTypeBuilder().withName("entityType")
                 .withRelations(navigationProperty).build();
@@ -325,7 +326,7 @@ public class EsmStrucutre2PsmDerivedTest {
         navigationTarget.setMapping(newMappingBuilder().withTarget(navigationTarget).build());
 
         OneWayRelationMember navigationProperty = newOneWayRelationMemberBuilder().withName("navigationProperty")
-        		.withMemberType(MemberType.DERIVED)
+                .withMemberType(MemberType.DERIVED)
                 .withGetterExpression("exp").withLower(0).withUpper(-1).withTarget(navigationTarget)
                 .build();
 
@@ -359,63 +360,6 @@ public class EsmStrucutre2PsmDerivedTest {
     }
 
     @Test
-    void testCreateNavigationPropertyForTransferObjectRelationRange() throws Exception {
-        testName = "CreateNavigationPropertyForTransferObjectRelationRange";
-
-        EntityType navigationTarget = newEntityTypeBuilder().withName("target").build();
-        navigationTarget.setMapping(newMappingBuilder().withTarget(navigationTarget).build());
-
-        OneWayRelationMember navigationProperty1 = newOneWayRelationMemberBuilder().withName("navigationProperty1")
-        		.withMemberType(MemberType.DERIVED)
-                .withGetterExpression("self.navigationProperty.target")
-                .withRangeExpression("self.navigationProperty.target")
-                .withLower(0)
-                .withUpper(-1)
-                .withTarget(navigationTarget)
-                .build();
-
-        EntityType target = newEntityTypeBuilder().withName("entityType").build();
-        target.setMapping(newMappingBuilder().withTarget(target).build());
-
-        TransferObjectType container = newTransferObjectTypeBuilder().withName("container")
-                .withMapping(newMappingBuilder().withTarget(target).build())
-                .withRelations(ImmutableList.of(navigationProperty1)).build();
-
-        final Model model = newModelBuilder()
-                .withName("TestModel")
-                .withElements(ImmutableList.of(navigationTarget, target, container))
-                .build();
-
-        esmModel.addContent(model);
-        transform();
-
-        final hu.blackbelt.judo.meta.psm.data.EntityType psmTarget = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
-                .filter(e -> e.getName().equals(target.getName())).findAny().get();
-        final List<hu.blackbelt.judo.meta.psm.derived.NavigationProperty> psmNavigationProperties = psmTarget.getAllNavigationProperties();
-        final hu.blackbelt.judo.meta.psm.data.EntityType psmNavigationTarget = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
-                .filter(e -> e.getName().equals(navigationTarget.getName())).findAny().get();
-
-        assertTrue(psmNavigationProperties.size() == 2);
-
-        String psmName1 = "_" + navigationProperty1.getName() + "_range_TestModel_container";
-        String psmBindingName = "_" + navigationProperty1.getName() + "_TestModel_container";
-
-        final Optional<hu.blackbelt.judo.meta.psm.derived.NavigationProperty> psmNavigationPropertyAsRange1 = psmNavigationProperties.stream().filter(p -> p.getName().equals(psmName1)).findAny();
-        final Optional<hu.blackbelt.judo.meta.psm.derived.NavigationProperty> psmNavigationPropertyBinding = psmNavigationProperties.stream().filter(p -> p.getName().equals(psmBindingName)).findAny();
-
-        assertTrue(psmNavigationPropertyAsRange1.isPresent());
-        assertThat(psmNavigationPropertyAsRange1.get().getGetterExpression().getExpression(), IsEqual.equalTo(navigationProperty1.getRangeExpression()));
-        assertNull(psmNavigationPropertyAsRange1.get().getSetterExpression());
-        assertThat(psmNavigationPropertyAsRange1.get().getTarget(), IsEqual.equalTo(psmNavigationTarget));
-        assertTrue(psmNavigationPropertyAsRange1.get().getCardinality().getLower() == 0);
-        assertTrue(psmNavigationPropertyAsRange1.get().getCardinality().getUpper() == -1);
-
-        assertTrue(psmNavigationPropertyBinding.isPresent());
-        assertThat(psmNavigationPropertyBinding.get().getGetterExpression().getExpression(), IsEqual.equalTo(navigationProperty1.getGetterExpression()));
-        assertThat(psmNavigationPropertyBinding.get().getTarget(), IsEqual.equalTo(psmNavigationTarget));
-    }
-
-    @Test
     void testCreateStaticNavigation() throws Exception {
         testName = "CreateStaticNavigation";
 
@@ -433,7 +377,7 @@ public class EsmStrucutre2PsmDerivedTest {
                 .build();
 
         esmModel.addContent(model);
-        
+
         transform();
 
         final Optional<hu.blackbelt.judo.meta.psm.derived.StaticNavigation> psmStaticNavigation = allPsm(hu.blackbelt.judo.meta.psm.derived.StaticNavigation.class).findAny();
@@ -447,57 +391,12 @@ public class EsmStrucutre2PsmDerivedTest {
     }
 
     @Test
-    void testCreateStaticNavigationForTransferObjectRelationDefault() throws Exception {
-        testName = "CreateStaticNavigationForTransferObjectRelationDefault";
-
-        EntityType navigationTarget = newEntityTypeBuilder().withName("target").build();
-        navigationTarget.setMapping(newMappingBuilder().withTarget(navigationTarget).build());
-        
-        OneWayRelationMember navigationProperty = newOneWayRelationMemberBuilder().withName("navigationProperty")
-        		.withMemberType(MemberType.DERIVED)
-        		.withRelationKind(RelationKind.AGGREGATION)
-                .withGetterExpression("self.navigationProperty.target")
-                .withDefaultExpression("self.navigationProperty.target")
-                .withLower(0).withUpper(-1)
-                .withTarget(navigationTarget)
-                .build();
-
-        TransferObjectType container = newTransferObjectTypeBuilder().withName("container")
-                .withRelations(navigationProperty).build();
-
-        final Model model = newModelBuilder()
-                .withName("TestModel")
-                .withElements(ImmutableList.of(navigationTarget, container))
-                .build();
-
-        esmModel.addContent(model);
-        
-        transform();
-
-        final Optional<hu.blackbelt.judo.meta.psm.derived.StaticNavigation> psmStaticNavigationAsDefault = allPsm(hu.blackbelt.judo.meta.psm.derived.StaticNavigation.class).findAny();
-        final hu.blackbelt.judo.meta.psm.data.EntityType psmNavigationTarget = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
-                .filter(e -> e.getName().equals(navigationTarget.getName())).findAny().get();
-        final hu.blackbelt.judo.meta.psm.namespace.Model psmModel = allPsm(hu.blackbelt.judo.meta.psm.namespace.Model.class).findAny().get();
-
-        assertTrue(psmStaticNavigationAsDefault.isPresent());
-
-        String psmName = "_" + navigationProperty.getName() + "_default_container";
-        assertThat(psmStaticNavigationAsDefault.get().getName(), IsEqual.equalTo(psmName));
-
-        assertThat(psmStaticNavigationAsDefault.get().eContainer(), IsEqual.equalTo(psmModel));
-        assertThat(psmStaticNavigationAsDefault.get().getTarget(), IsEqual.equalTo(psmNavigationTarget));
-
-        assertThat(psmStaticNavigationAsDefault.get().getGetterExpression().getExpression(), IsEqual.equalTo(navigationProperty.getDefaultExpression()));
-        assertNull(psmStaticNavigationAsDefault.get().getSetterExpression());
-    }
-
-    @Test
     void testCreateDataPropertyForEntityTypeDefaultTransferObjectTypeTransferAttributeDefaultAttribute() throws Exception {
         testName = "CreateDataPropertyForEntityTypeDefaultTransferObjectTypeTransferAttributeDefault";
 
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
         DataMember attribute = newDataMemberBuilder().withName("attribute").withDataType(string)
-        		.withMemberType(MemberType.STORED).withDefaultExpression("exp").build();
+                .withMemberType(MemberType.STORED).withDefaultExpression("exp").build();
         attribute.setBinding(attribute);
 
         EntityType entityType = newEntityTypeBuilder().withName("entityType").withAttributes(attribute).build();
@@ -509,63 +408,22 @@ public class EsmStrucutre2PsmDerivedTest {
                 .build();
 
         esmModel.addContent(model);
-        
+
         transform();
 
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
         assertTrue(psmEntityType.getAttributes().size() == 1);
 
-        String psmDataPropertyName = "_" + attribute.getName() + "_default_entityType";
+        String psmDataPropertyName = "_" + attribute.getName() + "_default_" + EsmUtils.getNamespaceElementFQName(entityType).replace("::","_");
 
-        final Namespace namespaceOfPsmEntityType = (Namespace) psmEntityType.eContainer();
-        final Optional<hu.blackbelt.judo.meta.psm.derived.StaticData> psmDataProperty = namespaceOfPsmEntityType.getElements().stream()
+        final Optional<hu.blackbelt.judo.meta.psm.derived.DataProperty> psmDataProperty = psmEntityType.getDataProperties().stream()
                 .filter(e -> psmDataPropertyName.equals(e.getName()))
-                .map(e -> (hu.blackbelt.judo.meta.psm.derived.StaticData) e)
                 .findAny();
 
         assertTrue(psmDataProperty.isPresent());
         assertTrue(psmDataProperty.get().getName().equals(psmDataPropertyName));
         assertThat(psmDataProperty.get().getGetterExpression().getExpression(), IsEqual.equalTo(attribute.getDefaultExpression()));
-        assertNull(psmDataProperty.get().getSetterExpression());
-    }
-
-    @Test
-    void testCreateDataPropertyForEntityTypeDefaultTransferObjectTypeTransferAttributeDefaultDataProperty() throws Exception {
-        testName = "CreateDataPropertyForEntityTypeDefaultTransferObjectTypeTransferAttributeDefault";
-
-        StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
-        DataMember dataProperty = newDataMemberBuilder().withName("attribute").withDataType(string).withMemberType(MemberType.DERIVED)
-                .withGetterExpression("getterExpression")
-                .withDefaultExpression("defaultExpression")
-                .build();
-        dataProperty.setBinding(dataProperty);
-
-        EntityType entityType = newEntityTypeBuilder().withName("entityType").withAttributes(dataProperty).build();
-        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
-
-        final Model model = newModelBuilder()
-                .withName("TestModel")
-                .withElements(ImmutableList.of(entityType, string))
-                .build();
-
-        esmModel.addContent(model);
-        transform();
-
-        final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
-                .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
-        assertTrue(psmEntityType.getDataProperties().size() == 1);
-
-        String psmDataPropertyName = "_" + dataProperty.getName() + "_default_entityType";
-
-        final Namespace namespaceOfPsmEntityType = (Namespace) psmEntityType.eContainer();
-        final Optional<hu.blackbelt.judo.meta.psm.derived.StaticData> psmDataProperty = namespaceOfPsmEntityType.getElements().stream()
-                .filter(e -> psmDataPropertyName.equals(e.getName()))
-                .map(e -> (hu.blackbelt.judo.meta.psm.derived.StaticData) e)
-                .findAny();
-
-        assertTrue(psmDataProperty.isPresent());
-        assertThat(psmDataProperty.get().getGetterExpression().getExpression(), IsEqual.equalTo(dataProperty.getDefaultExpression()));
         assertNull(psmDataProperty.get().getSetterExpression());
     }
 
@@ -577,7 +435,7 @@ public class EsmStrucutre2PsmDerivedTest {
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
         OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment")
-        		.withRelationKind(RelationKind.COMPOSITION)
+                .withRelationKind(RelationKind.COMPOSITION)
                 .withDefaultExpression("defaultExpression")
                 .withLower(1)
                 .withUpper(-1)
@@ -601,12 +459,10 @@ public class EsmStrucutre2PsmDerivedTest {
 
         assertTrue(psmEntityType.getRelations().size() == 1);
 
-        String psmNavigationPropertyName = "_" + containment.getName() + "_default_entityType";
+        String psmNavigationPropertyName = "_" + containment.getName() + "_default_" + EsmUtils.getNamespaceElementFQName(entityType).replace("::", "_");
 
-        final Namespace namespaceOfPsmEntityType = (Namespace) psmEntityType.eContainer();
-        final Optional<hu.blackbelt.judo.meta.psm.derived.StaticNavigation> psmNavigationProperty = namespaceOfPsmEntityType.getElements().stream()
+        final Optional<hu.blackbelt.judo.meta.psm.derived.NavigationProperty> psmNavigationProperty = psmEntityType.getNavigationProperties().stream()
                 .filter(e -> psmNavigationPropertyName.equals(e.getName()))
-                .map(e -> (hu.blackbelt.judo.meta.psm.derived.StaticNavigation) e)
                 .findAny();
 
         assertTrue(psmNavigationProperty.isPresent());
@@ -623,7 +479,7 @@ public class EsmStrucutre2PsmDerivedTest {
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
         OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
-        		.withRelationKind(RelationKind.ASSOCIATION)
+                .withRelationKind(RelationKind.ASSOCIATION)
                 .withDefaultExpression("defaultExpression")
                 .withReverseCascadeDelete(false)
                 .withLower(1)
@@ -648,12 +504,10 @@ public class EsmStrucutre2PsmDerivedTest {
 
         assertTrue(psmEntityType.getRelations().size() == 1);
 
-        String psmNavigationPropertyName = "_" + associationEnd.getName() + "_default_entityType";
+        String psmNavigationPropertyName = "_" + associationEnd.getName() + "_default_" + EsmUtils.getNamespaceElementFQName(entityType).replace("::", "_");
 
-        final Namespace namespaceOfPsmEntityType = (Namespace) psmEntityType.eContainer();
-        final Optional<hu.blackbelt.judo.meta.psm.derived.StaticNavigation> psmNavigationProperty = namespaceOfPsmEntityType.getElements().stream()
+        final Optional<hu.blackbelt.judo.meta.psm.derived.NavigationProperty> psmNavigationProperty = psmEntityType.getNavigationProperties().stream()
                 .filter(e -> psmNavigationPropertyName.equals(e.getName()))
-                .map(e -> (hu.blackbelt.judo.meta.psm.derived.StaticNavigation) e)
                 .findAny();
 
         assertTrue(psmNavigationProperty.isPresent());
@@ -661,54 +515,7 @@ public class EsmStrucutre2PsmDerivedTest {
         assertThat(psmNavigationProperty.get().getGetterExpression().getExpression(), IsEqual.equalTo(associationEnd.getDefaultExpression()));
         assertNull(psmNavigationProperty.get().getSetterExpression());
     }
-
-    @Test
-    void testCreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationDefaultNavigationProperty() throws Exception {
-        testName = "CreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationDefault";
-
-        EntityType target = newEntityTypeBuilder().withName("target").build();
-        target.setMapping(newMappingBuilder().withTarget(target).build());
-
-        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
-        		.withRelationKind(RelationKind.ASSOCIATION)
-        		.withMemberType(MemberType.DERIVED)
-                .withGetterExpression("getterExpression")
-                .withDefaultExpression("defaultExpression")
-                .withLower(0)
-                .withUpper(-1)
-                .withTarget(target)
-                .build();
-        associationEnd.setBinding(associationEnd);
-
-        EntityType entityType = newEntityTypeBuilder().withName("entityType").withRelations(associationEnd).build();
-        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
-
-        final Model model = newModelBuilder()
-                .withName("TestModel")
-                .withElements(ImmutableList.of(entityType, target))
-                .build();
-
-        esmModel.addContent(model);
-        transform();
-
-        final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
-                .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
-
-        assertTrue(psmEntityType.getNavigationProperties().size() == 1);
-
-        String psmNavigationPropertyName = "_" + associationEnd.getName() + "_default_entityType";
-
-        final Namespace namespaceOfPsmEntityType = (Namespace) psmEntityType.eContainer();
-        final Optional<hu.blackbelt.judo.meta.psm.derived.StaticNavigation> psmNavigationProperty = namespaceOfPsmEntityType.getElements().stream()
-                .filter(e -> psmNavigationPropertyName.equals(e.getName()))
-                .map(e -> (hu.blackbelt.judo.meta.psm.derived.StaticNavigation) e)
-                .findAny();
-
-        assertTrue(psmNavigationProperty.isPresent());
-        assertThat(psmNavigationProperty.get().getGetterExpression().getExpression(), IsEqual.equalTo(associationEnd.getDefaultExpression()));
-        assertNull(psmNavigationProperty.get().getSetterExpression());
-    }
-
+    
     @Test
     void testCreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRangeContainment() throws Exception {
         testName = "CreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRange";
@@ -717,7 +524,8 @@ public class EsmStrucutre2PsmDerivedTest {
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
         OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment")
-        		.withRelationKind(RelationKind.COMPOSITION)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withRangeType(RangeType.DERIVED)
                 .withRangeExpression("rangeExpression")
                 .withLower(1)
                 .withUpper(-1)
@@ -739,16 +547,8 @@ public class EsmStrucutre2PsmDerivedTest {
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
 
-        assertTrue(psmEntityType.getRelations().size() == 1);
-        assertTrue(psmEntityType.getNavigationProperties().size() == 1);
-
-        final NavigationProperty psmNavigationProperty = psmEntityType.getNavigationProperties().get(0);
-
-        String psmNavigationPropertyName = "_" + containment.getName() + "_range_TestModel_entityType";
-
-        assertTrue(psmNavigationProperty.getName().equals(psmNavigationPropertyName));
-        assertThat(psmNavigationProperty.getGetterExpression().getExpression(), IsEqual.equalTo(containment.getRangeExpression()));
-        assertNull(psmNavigationProperty.getSetterExpression());
+        assertEquals(1, psmEntityType.getRelations().size());
+        assertTrue(psmEntityType.getNavigationProperties().isEmpty());
     }
 
     @Test
@@ -759,7 +559,8 @@ public class EsmStrucutre2PsmDerivedTest {
         target.setMapping(newMappingBuilder().withTarget(target).build());
 
         OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
-        		.withRelationKind(RelationKind.ASSOCIATION)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withRangeType(RangeType.DERIVED)
                 .withRangeExpression("rangeExpression")
                 .withReverseCascadeDelete(false)
                 .withLower(1)
@@ -795,49 +596,6 @@ public class EsmStrucutre2PsmDerivedTest {
     }
 
     @Test
-    void testCreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRangeNavigationProperty() throws Exception {
-        testName = "CreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRange";
-
-        EntityType target = newEntityTypeBuilder().withName("target").build();
-        target.setMapping(newMappingBuilder().withTarget(target).build());
-
-        OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
-        		.withRelationKind(RelationKind.ASSOCIATION)
-        		.withMemberType(MemberType.DERIVED)
-                .withGetterExpression("getterExpresssion")
-                .withRangeExpression("rangeExpression")
-                .withReverseCascadeDelete(false)
-                .withLower(0)
-                .withUpper(-1)
-                .withTarget(target)
-                .build();
-        associationEnd.setBinding(associationEnd);
-
-        EntityType entityType = newEntityTypeBuilder().withName("entityType").withRelations(associationEnd).build();
-        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
-
-        final Model model = newModelBuilder()
-                .withName("TestModel")
-                .withElements(ImmutableList.of(entityType, target))
-                .build();
-
-        esmModel.addContent(model);
-        transform();
-
-        final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
-                .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
-
-        assertTrue(psmEntityType.getNavigationProperties().size() == 2);
-
-        final Optional<NavigationProperty> psmNavigationProperty = psmEntityType.getNavigationProperties().stream()
-                .filter(p -> p.getName().equals("_" + associationEnd.getName() + "_range_TestModel_entityType")).findAny();
-
-        assertTrue(psmNavigationProperty.isPresent());
-        assertThat(psmNavigationProperty.get().getGetterExpression().getExpression(), IsEqual.equalTo(associationEnd.getRangeExpression()));
-        assertNull(psmNavigationProperty.get().getSetterExpression());
-    }
-
-    @Test
     void testCreateNavigationPropertyFromTwoWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRangeAssociationEndWithPartner() throws Exception {
         testName = "CreateNavigationPropertyFromTwoWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRange";
 
@@ -850,6 +608,7 @@ public class EsmStrucutre2PsmDerivedTest {
                 .withLower(1)
                 .withUpper(1)
                 .withTarget(target)
+                .withRangeType(RangeType.DERIVED)
                 .withRangeExpression("rangeExpression")
                 .build();
 
@@ -857,6 +616,7 @@ public class EsmStrucutre2PsmDerivedTest {
                 .withLower(1)
                 .withUpper(1)
                 .withTarget(entityType)
+                .withRangeType(RangeType.DERIVED)
                 .withRangeExpression("rangeExpression")
                 .build();
 
@@ -897,28 +657,28 @@ public class EsmStrucutre2PsmDerivedTest {
         assertThat(psmNavigationProperty2.getGetterExpression().getExpression(), IsEqual.equalTo(associationEnd2.getRangeExpression()));
         assertNull(psmNavigationProperty2.getSetterExpression());
     }
-    
+
     @Test
     void testCreateTransferAttributeAndRelationsFromDerived() throws Exception {
 
-    	StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
-        
+        StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+
         EntityType entityB = newEntityTypeBuilder().withName("entityB").build();
         entityB.setMapping(newMappingBuilder().withTarget(entityB).build());
         EntityType entityD = newEntityTypeBuilder().withName("entityD").build();
         entityD.setMapping(newMappingBuilder().withTarget(entityD).build());
-        
+
         TransferObjectType transferA = newTransferObjectTypeBuilder().withName("transferA").build();
-        
+
         TransferObjectType transferB = newTransferObjectTypeBuilder().withName("transferB").build();
         transferB.setMapping(newMappingBuilder().withTarget(entityB).build());
-        
+
         transferB.getGeneralizations().add(newGeneralizationBuilder().withTarget(transferA).build());
-        
+
         TransferObjectType ap = newTransferObjectTypeBuilder()
         		.withName("ap").build();
         
-        hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor = newActorTypeBuilder().withName("actor").withPrincipal(ap).build();
+        hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor = newActorTypeBuilder().withName("actor").withPrincipal(ap).withManaged(false).build();
     	useTransferObjectType(ap).withActorType(actor).build();
 
         OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("relation")
@@ -933,12 +693,12 @@ public class EsmStrucutre2PsmDerivedTest {
                 .withGetterExpression("TestModel::entityD")
                 .build();
         transferA.getRelations().add(relation);
-        
+
         DataMember member = newDataMemberBuilder().withName("member")
-        		.withDataType(string)
-        		.withMemberType(MemberType.DERIVED)
-        		.withGetterExpression("hello")
-        		.build();
+                .withDataType(string)
+                .withMemberType(MemberType.DERIVED)
+                .withGetterExpression("hello")
+                .build();
         transferA.getAttributes().add(member);
 
         final Model model = newModelBuilder()
@@ -952,72 +712,70 @@ public class EsmStrucutre2PsmDerivedTest {
         final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmTransferA = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
                 .filter(e -> e.getName().equals(transferA.getName())).findAny();
         assertTrue(psmTransferA.isPresent());
-        
+
         final Optional<TransferObjectRelation> psmTransferObjectRelation = allPsm(TransferObjectRelation.class)
-						.filter(r -> relation.getName().equals(r.getName()) && r.eContainer().equals(psmTransferA.get())).findAny();
-		assertTrue(psmTransferObjectRelation.isPresent());
-		assertNotNull(psmTransferObjectRelation.get().getBinding());
-		assertTrue(psmTransferObjectRelation.get().getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.StaticNavigation);
-		hu.blackbelt.judo.meta.psm.derived.StaticNavigation staticNavigation = (hu.blackbelt.judo.meta.psm.derived.StaticNavigation)psmTransferObjectRelation.get().getBinding();
-		assertTrue(staticNavigation.getGetterExpression().getExpression().equals(relation.getGetterExpression()));
-		
-		final Optional<UnboundOperation> psmPrincipal = allPsm(UnboundOperation.class).filter(o -> o.getName().equals("_principal")).findAny();
-		assertTrue(psmPrincipal.isPresent());
-		final Optional<UnboundOperation> psmMapPrincipal = allPsm(UnboundOperation.class).filter(o -> o.getName().equals("_map_principal")).findAny();
-		assertTrue(psmMapPrincipal.isPresent());
-		
-		final Optional<TransferAttribute> psmAttribute = allPsm(TransferAttribute.class).filter(a -> a.getName().equals(member.getName()) && a.eContainer().equals(psmTransferA.get())).findAny();
-		assertTrue(psmAttribute.isPresent());
-		assertNotNull(psmAttribute.get().getBinding());
-		assertTrue(psmAttribute.get().getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.StaticData);
-		hu.blackbelt.judo.meta.psm.derived.StaticData staticData = (hu.blackbelt.judo.meta.psm.derived.StaticData)psmAttribute.get().getBinding();
-		assertTrue(staticData.getGetterExpression().getExpression().equals(member.getGetterExpression()));
-		
-		final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmTransferB = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
+                .filter(r -> relation.getName().equals(r.getName()) && r.eContainer().equals(psmTransferA.get())).findAny();
+        assertTrue(psmTransferObjectRelation.isPresent());
+        assertNotNull(psmTransferObjectRelation.get().getBinding());
+        assertTrue(psmTransferObjectRelation.get().getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.StaticNavigation);
+        hu.blackbelt.judo.meta.psm.derived.StaticNavigation staticNavigation = (hu.blackbelt.judo.meta.psm.derived.StaticNavigation)psmTransferObjectRelation.get().getBinding();
+        assertTrue(staticNavigation.getGetterExpression().getExpression().equals(relation.getGetterExpression()));
+
+        final Optional<UnboundOperation> psmPrincipal = allPsm(UnboundOperation.class).filter(o -> o.getName().equals("_principal")).findAny();
+        assertTrue(psmPrincipal.isPresent());
+
+        final Optional<TransferAttribute> psmAttribute = allPsm(TransferAttribute.class).filter(a -> a.getName().equals(member.getName()) && a.eContainer().equals(psmTransferA.get())).findAny();
+        assertTrue(psmAttribute.isPresent());
+        assertNotNull(psmAttribute.get().getBinding());
+        assertTrue(psmAttribute.get().getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.StaticData);
+        hu.blackbelt.judo.meta.psm.derived.StaticData staticData = (hu.blackbelt.judo.meta.psm.derived.StaticData)psmAttribute.get().getBinding();
+        assertTrue(staticData.getGetterExpression().getExpression().equals(member.getGetterExpression()));
+
+        final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmTransferB = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
                 .filter(e -> e.getName().equals(transferB.getName())).findAny();
         assertTrue(psmTransferB.isPresent());
-        
+
         assertEquals(1, psmTransferB.get().getAttributes().size());
         assertEquals(1, psmTransferB.get().getRelations().size());
-        
+
         TransferAttribute psmAttribute2 = psmTransferB.get().getAttributes().get(0);
         assertTrue(psmAttribute2.getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.DataProperty);
-		hu.blackbelt.judo.meta.psm.derived.DataProperty dataProperty = (hu.blackbelt.judo.meta.psm.derived.DataProperty)psmAttribute2.getBinding();
-		assertTrue(staticData.getGetterExpression().getExpression().equals(dataProperty.getGetterExpression().getExpression()));
-        
+        hu.blackbelt.judo.meta.psm.derived.DataProperty dataProperty = (hu.blackbelt.judo.meta.psm.derived.DataProperty)psmAttribute2.getBinding();
+        assertTrue(staticData.getGetterExpression().getExpression().equals(dataProperty.getGetterExpression().getExpression()));
+
         TransferObjectRelation psmTransferObjectRelation2 = psmTransferB.get().getRelations().get(0);
         assertTrue(psmTransferObjectRelation2.getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.NavigationProperty);
-		hu.blackbelt.judo.meta.psm.derived.NavigationProperty navigationProperty = (hu.blackbelt.judo.meta.psm.derived.NavigationProperty)psmTransferObjectRelation2.getBinding();
-		assertTrue(staticNavigation.getGetterExpression().getExpression().equals(navigationProperty.getGetterExpression().getExpression()));
-        
+        hu.blackbelt.judo.meta.psm.derived.NavigationProperty navigationProperty = (hu.blackbelt.judo.meta.psm.derived.NavigationProperty)psmTransferObjectRelation2.getBinding();
+        assertTrue(staticNavigation.getGetterExpression().getExpression().equals(navigationProperty.getGetterExpression().getExpression()));
+
         assertEquals(psmAttribute.get().getName(), psmAttribute2.getName());
-		assertEquals(psmAttribute.get().getClaimType(), psmAttribute2.getClaimType());
-		assertEquals(psmAttribute.get().getDataType(), psmAttribute2.getDataType());
-		assertEquals(psmAttribute.get().getDefaultValue(), psmAttribute2.getDefaultValue());
-		assertEquals(psmAttribute.get().isRequired(), psmAttribute2.isRequired());
-		
-		assertEquals(psmTransferObjectRelation.get().getName(), psmTransferObjectRelation2.getName());
-		assertEquals(psmTransferObjectRelation.get().getCardinality().getLower(), psmTransferObjectRelation2.getCardinality().getLower());
-		assertEquals(psmTransferObjectRelation.get().getCardinality().getUpper(), psmTransferObjectRelation2.getCardinality().getUpper());
-		assertEquals(psmTransferObjectRelation.get().getTarget(), psmTransferObjectRelation2.getTarget());
-		assertEquals(psmTransferObjectRelation.get().getDefaultValue(), psmTransferObjectRelation2.getDefaultValue());
-		assertEquals(psmTransferObjectRelation.get().isRequired(), psmTransferObjectRelation2.isRequired());
+        assertEquals(psmAttribute.get().getClaimType(), psmAttribute2.getClaimType());
+        assertEquals(psmAttribute.get().getDataType(), psmAttribute2.getDataType());
+        assertEquals(psmAttribute.get().getDefaultValue(), psmAttribute2.getDefaultValue());
+        assertEquals(psmAttribute.get().isRequired(), psmAttribute2.isRequired());
+
+        assertEquals(psmTransferObjectRelation.get().getName(), psmTransferObjectRelation2.getName());
+        assertEquals(psmTransferObjectRelation.get().getCardinality().getLower(), psmTransferObjectRelation2.getCardinality().getLower());
+        assertEquals(psmTransferObjectRelation.get().getCardinality().getUpper(), psmTransferObjectRelation2.getCardinality().getUpper());
+        assertEquals(psmTransferObjectRelation.get().getTarget(), psmTransferObjectRelation2.getTarget());
+        assertEquals(psmTransferObjectRelation.get().getDefaultValue(), psmTransferObjectRelation2.getDefaultValue());
+        assertEquals(psmTransferObjectRelation.get().isRequired(), psmTransferObjectRelation2.isRequired());
     }
-    
+
     @Test
     void testDerivedAttributesOfUnmappedTransferObjectType() throws Exception {
-    	
-    	testName = "DerivedAttributesOfUnmappedTransferObjectType";
-    	
-    	StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
 
-    	DataMember attribute = newDataMemberBuilder()
-	        .withName("derivedAttribute")
-	        .withMemberType(MemberType.DERIVED)
-	        .withDataType(string)
-	        .withGetterExpression("text")
-	        .build();
-    	
+        testName = "DerivedAttributesOfUnmappedTransferObjectType";
+
+        StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+
+        DataMember attribute = newDataMemberBuilder()
+                .withName("derivedAttribute")
+                .withMemberType(MemberType.DERIVED)
+                .withDataType(string)
+                .withGetterExpression("text")
+                .build();
+
         final TransferObjectType unmapped = newTransferObjectTypeBuilder()
                 .withName("U")
                 .withAttributes(attribute)
@@ -1050,7 +808,7 @@ public class EsmStrucutre2PsmDerivedTest {
                         .build())
                 .build();
        
-        hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor = newActorTypeBuilder().withName("actor").withPrincipal(accessPoint).build();
+        hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor = newActorTypeBuilder().withName("actor").withPrincipal(accessPoint).withManaged(false).build();
     	useTransferObjectType(accessPoint).withActorType(actor).build();
         
         final Model model = newModelBuilder()
@@ -1060,38 +818,38 @@ public class EsmStrucutre2PsmDerivedTest {
 
         esmModel.addContent(model);
         transform();
-        
-		final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmMapped = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
+
+        final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmMapped = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
                 .filter(e -> e.getName().equals(mapped.getName()))
                 .findAny();
         assertTrue(psmMapped.isPresent());
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmUnmapped = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
                 .filter(e -> e.getName().equals(unmapped.getName()))
                 .findAny();
         assertTrue(psmUnmapped.isPresent());
-        
+
         final Optional<TransferAttribute> psmAttribute = allPsm(TransferAttribute.class)
-        		.filter(o -> o.getName().equals(attribute.getName()) && o.eContainer().equals(psmUnmapped.get()))
-        		.findAny();
-		assertTrue(psmAttribute.isPresent());
-		assertNotNull(psmAttribute.get().getBinding());
-		assertTrue(psmAttribute.get().getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.StaticData);
-		hu.blackbelt.judo.meta.psm.derived.StaticData staticData = (hu.blackbelt.judo.meta.psm.derived.StaticData)psmAttribute.get().getBinding();
-		assertTrue(staticData.getGetterExpression().getExpression().equals(attribute.getGetterExpression()));
-		
+                .filter(o -> o.getName().equals(attribute.getName()) && o.eContainer().equals(psmUnmapped.get()))
+                .findAny();
+        assertTrue(psmAttribute.isPresent());
+        assertNotNull(psmAttribute.get().getBinding());
+        assertTrue(psmAttribute.get().getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.StaticData);
+        hu.blackbelt.judo.meta.psm.derived.StaticData staticData = (hu.blackbelt.judo.meta.psm.derived.StaticData)psmAttribute.get().getBinding();
+        assertTrue(staticData.getGetterExpression().getExpression().equals(attribute.getGetterExpression()));
+
         assertEquals(1, psmMapped.get().getAttributes().size());
-        
+
         TransferAttribute psmAttribute2 = psmMapped.get().getAttributes().get(0);
         assertTrue(psmAttribute2.getBinding() instanceof hu.blackbelt.judo.meta.psm.derived.DataProperty);
-		hu.blackbelt.judo.meta.psm.derived.DataProperty dataProperty = (hu.blackbelt.judo.meta.psm.derived.DataProperty)psmAttribute2.getBinding();
-		assertTrue(staticData.getGetterExpression().getExpression().equals(dataProperty.getGetterExpression().getExpression()));
-        
+        hu.blackbelt.judo.meta.psm.derived.DataProperty dataProperty = (hu.blackbelt.judo.meta.psm.derived.DataProperty)psmAttribute2.getBinding();
+        assertTrue(staticData.getGetterExpression().getExpression().equals(dataProperty.getGetterExpression().getExpression()));
+
         assertEquals(psmAttribute.get().getName(), psmAttribute2.getName());
-		assertEquals(psmAttribute.get().getClaimType(), psmAttribute2.getClaimType());
-		assertEquals(psmAttribute.get().getDataType(), psmAttribute2.getDataType());
-		assertEquals(psmAttribute.get().getDefaultValue(), psmAttribute2.getDefaultValue());
-		assertEquals(psmAttribute.get().isRequired(), psmAttribute2.isRequired());
+        assertEquals(psmAttribute.get().getClaimType(), psmAttribute2.getClaimType());
+        assertEquals(psmAttribute.get().getDataType(), psmAttribute2.getDataType());
+        assertEquals(psmAttribute.get().getDefaultValue(), psmAttribute2.getDefaultValue());
+        assertEquals(psmAttribute.get().isRequired(), psmAttribute2.isRequired());
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {

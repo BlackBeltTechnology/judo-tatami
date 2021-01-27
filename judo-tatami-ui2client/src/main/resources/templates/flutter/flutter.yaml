@@ -40,6 +40,28 @@
   templateName: flutter/lib/main_release.dart.hbs
 
 # ========================================
+# error handler
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/error/' +
+    'error_handler.dart'
+  templateName: flutter/lib/error/error_handler.dart.hbs
+
+# ========================================
+# authentication
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/' +
+    'oauth.dart'
+  templateName: flutter/lib/oauth.dart.hbs
+
+# ========================================
 # stores
 # ========================================
 - overwriteExpression: true
@@ -64,6 +86,19 @@
     #fqPath(#self.name) + '__store.dart'
   templateName: flutter/lib/store/model_store.dart.hbs
 
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/store/' +
+    'enum_types.dart'
+  templateName: flutter/lib/store/enum_types.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+    - name: dataTypes
+      expression: "#application.dataTypes"
+
 # ========================================
 # repositories
 # ========================================
@@ -78,7 +113,7 @@
     - name: ap
       expression: "#application.actor"
     - name: classes
-      expression: "#application.dataElements.?[!isActor].?[!isPrincipal]"
+      expression: "#application.dataElements.?[!isActor]"
 
 - overwriteExpression: true
   factoryExpression: "#application.relationTypes"
@@ -96,7 +131,7 @@
       expression: "#self"
 
 - overwriteExpression: true
-  factoryExpression: "#application.dataElements.?[!isActor].?[!isPrincipal]"
+  factoryExpression: "#application.dataElements.?[!isActor]"
   pathExpression: >
     'lib/' +
     #path(#application.actor.name) + '/repository/' +
@@ -120,7 +155,7 @@
     - name: ap
       expression: "#application.actor"
     - name: classes
-      expression: "#application.dataElements.?[!isActor].?[!isPrincipal]"
+      expression: "#application.dataElements.?[!isActor]"
 
 
 - overwriteExpression: true
@@ -143,131 +178,6 @@
   factoryExpression: "{#application}"
   pathExpression: "'fonts/Roboto-Regular.ttf'"
   templateName: flutter/fonts/Roboto-Regular.ttf
-  copy: true
-
-# ========================================
-# lib/components
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/components/' +
-    'package.dart'
-  templateName: flutter/lib/components/package.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_numeric_input.dart'"
-  templateName: flutter/lib/components/judo_numeric_input.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_alert.dart'"
-  templateName: flutter/lib/components/judo_alert.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_button.dart'"
-  templateName: flutter/lib/components/judo_button.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_combobox.dart'"
-  templateName: flutter/lib/components/judo_combobox.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_component.dart'"
-  templateName: flutter/lib/components/judo_component.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_container.dart'"
-  templateName: flutter/lib/components/judo_container.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_date_input.dart'"
-  templateName: flutter/lib/components/judo_date_input.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_date_time_input.dart'"
-  templateName: flutter/lib/components/judo_date_time_input.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_dialog.dart'"
-  templateName: flutter/lib/components/judo_dialog.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_input_text.dart'"
-  templateName: flutter/lib/components/judo_input_text.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_loading_circle.dart'"
-  templateName: flutter/lib/components/judo_loading_circle.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_radio.dart'"
-  templateName: flutter/lib/components/judo_radio.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_tab.dart'"
-  templateName: flutter/lib/components/judo_tab.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_table.dart'"
-  templateName: flutter/lib/components/judo_table.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_time_input.dart'"
-  templateName: flutter/lib/components/judo_time_input.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_title.dart'"
-  templateName: flutter/lib/components/judo_title.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_row.dart'"
-  templateName: flutter/lib/components/judo_row.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_column.dart'"
-  templateName: flutter/lib/components/judo_column.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/components/judo_label.dart'"
-  templateName: flutter/lib/components/judo_label.dart
   copy: true
 
 # ========================================
@@ -426,6 +336,17 @@
   templateName: flutter/lib/ui/settings.dart.hbs
 
 # ========================================
+# error page
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/ui/error_page.dart'
+  templateName: flutter/lib/ui/error_page.dart.hbs
+
+# ========================================
 # injector
 # ========================================
 - overwriteExpression: true
@@ -456,6 +377,12 @@
   factoryExpression: "{#application}"
   pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/constants.dart'"
   templateName: flutter/lib/utilities/constants.dart
+  copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/info.dart'"
+  templateName: flutter/lib/utilities/info.dart
   copy: true
 
 - overwriteExpression: true

@@ -47,21 +47,24 @@ operation ESM!esm::structure::Class createClassType(application : UI!ui::Applica
 	}
 	if (esmUtils.isUpdateSupported(self)) {
 		clazz.behaviours.add(UI!ui::data::ClassBehaviourType#UPDATE);
+		clazz.isForCreateOrUpdateType = true;
 	}
 	if (esmUtils.isValidateUpdateSupported(self)) {
 		clazz.behaviours.add(UI!ui::data::ClassBehaviourType#VALIDATE_UPDATE);
+		clazz.isForCreateOrUpdateType = true;
 	}
 
 	if (esmUtils.isDeleteSupported(self)) {
 		clazz.behaviours.add(UI!ui::data::ClassBehaviourType#DELETE);
 	}
-// TODO: Make it
-//	if (esmUtils.isTemplateSupported(self)) {
-//		clazz.behaviours.add(UI!ui::data::ClassBehaviourType#TEMPLATE);
-//	}
+
+	if (esmUtils.isGetTemplateSupported(self)) {
+		clazz.behaviours.add(UI!ui::data::ClassBehaviourType#TEMPLATE);
+		clazz.isOptional = true;
+	}
 					
 	application.dataElements.add(clazz);
-    clazz.isPrincipal = self.actorType.isDefined();
+    clazz.isPrincipal = self.actorType.isDefined() and self.actorType == application.~originalActorType;
 
 	for (attribute in self.getAllAttributes()) {
 		attribute.mapAttributeType(application, clazz);
@@ -71,10 +74,8 @@ operation ESM!esm::structure::Class createClassType(application : UI!ui::Applica
 		relation.createRelationTypeForClass(application, clazz);
 	}
 	
-	for (op in esmUtils.getAllOperations(self).asSet()) {
-		if (op.operationType <> ESM!OperationType#ABSTRACT) {
-			op.createOperationTypeForClass(application, clazz);
-		}
+	for (op in esmUtils.getAllOperations(self)) {
+		op.createOperationTypeForClass(application, clazz);
 	}
 
 	log.debug("Create class type: " + clazz.name);

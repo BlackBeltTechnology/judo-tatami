@@ -55,28 +55,28 @@
 
         <epsilon-runtime-version>1.2.2</epsilon-runtime-version>
 
-        <judo-framework-version>2.0.0.20201013_134603_d407007_develop</judo-framework-version>
+        <judo-framework-version>2.0.0.20210114_214630_306d8db_develop</judo-framework-version>
 
         <!-- Model versions -->
-        <judo-meta-rdbms-version>1.0.0.20201106_191834_8442041_develop</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.1.0.20201116_141747_9e98b3b_develop</judo-meta-esm-version>
-        <judo-meta-psm-version>1.1.0.20201119_215316_eb9c541_develop</judo-meta-psm-version>
-        <judo-meta-jql-version>1.0.1.20201116_123832_5f6e0e8_develop</judo-meta-jql-version>
-        <judo-meta-jcl-version>1.0.1.20201116_124956_cfa1e64_develop</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.1.20201120_074648_27d3789_develop</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.0.20201118_105350_5ca3be1_develop</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.1.20201119_232542_df1fb1e_develop</judo-meta-expression-version>
-        <judo-meta-measure-version>1.0.0.20201106_191635_909995e_develop</judo-meta-measure-version>
-        <judo-meta-liquibase-version>1.0.0.20201106_191241_4132d7d_develop</judo-meta-liquibase-version>
-        <judo-meta-openapi-version>1.0.0.20201106_191844_db2acee_develop</judo-meta-openapi-version>
-        <judo-meta-ui-version>1.0.0.20201111_153547_96fec30_develop</judo-meta-ui-version>
-        <judo-meta-keycloak-version>1.0.0.20201106_175644_0659ac3_develop</judo-meta-keycloak-version>
-        <judo-dao-api-version>1.0.2.20201019_175250_82201ef_develop</judo-dao-api-version>
-        <judo-dispatcher-api-version>1.0.2.20201111_092312_06a0a9f_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20201119_213648_e46dc3b_develop</judo-script-codegen-version>
-        <judo-operation-utils-version>1.1.0.20201111_134225_8f88dc7_develop</judo-operation-utils-version>
+        <judo-meta-rdbms-version>1.0.0.20210124_172555_b313857_develop</judo-meta-rdbms-version>
+        <judo-meta-esm-version>1.1.0.20210127_102527_59b0b0d_develop</judo-meta-esm-version>
+        <judo-meta-psm-version>1.1.0.20210122_090830_ad3f6a1_develop</judo-meta-psm-version>
+        <judo-meta-jql-version>1.0.1.20210124_171208_cf0ee49_develop</judo-meta-jql-version>
+        <judo-meta-jcl-version>1.0.1.20210124_173534_cdab41a_develop</judo-meta-jcl-version>
+        <judo-meta-script-version>1.0.1.20210124_175133_d1def44_develop</judo-meta-script-version>
+        <judo-meta-asm-version>1.1.0.20210124_171157_a260c5d_develop</judo-meta-asm-version>
+        <judo-meta-expression-version>1.0.1.20210125_114436_3610a47_develop</judo-meta-expression-version>
+        <judo-meta-measure-version>1.0.0.20210124_171949_b0a7273_develop</judo-meta-measure-version>
+        <judo-meta-liquibase-version>1.0.0.20210124_171823_4e95ac4_develop</judo-meta-liquibase-version>
+        <judo-meta-openapi-version>1.0.0.20210124_172542_4529ffc_develop</judo-meta-openapi-version>
+        <judo-meta-ui-version>1.0.0.20210124_174646_7c3071d_develop</judo-meta-ui-version>
+        <judo-meta-keycloak-version>1.0.0.20210116_100528_3543c98_develop</judo-meta-keycloak-version>
+        <judo-dao-api-version>1.0.2.20210114_210648_3821c43_develop</judo-dao-api-version>
+        <judo-dispatcher-api-version>1.0.2.20210114_213608_d1b0b9f_develop</judo-dispatcher-api-version>
+        <judo-script-codegen-version>1.1.0.20210124_180211_40354b4_develop</judo-script-codegen-version>
+        <judo-operation-utils-version>1.1.0.20210124_174455_3d1afb7_develop</judo-operation-utils-version>
 
-        <structured-map-proxy-version>1.0.5</structured-map-proxy-version>
+        <structured-map-proxy-version>1.0.6.20210119_121627_130c6ee_develop</structured-map-proxy-version>
 
 
         <!-- Xtend / Xcore -->
@@ -108,7 +108,7 @@
         <apache-commons-karaf-features-version>1.0.5</apache-commons-karaf-features-version>
         <apache-poi-karaf-features-version>1.0.2</apache-poi-karaf-features-version>
         <apache-httpclient-karaf-features-version>1.0.0</apache-httpclient-karaf-features-version>
-        <cxf-jaxrs-application-manager-version>0.7.1.20201022_102608_73edb56_develop</cxf-jaxrs-application-manager-version>
+        <cxf-jaxrs-application-manager-version>0.7.1.20210114_211414_82d78f0_develop</cxf-jaxrs-application-manager-version>
         <openapi-generator-karaf-features-version>1.0.1</openapi-generator-karaf-features-version>
         <log4j.configuration>log4j.properties</log4j.configuration>
     </properties>
@@ -900,75 +900,37 @@
         </profile>
 
         <profile>
-            <id>release-github</id>
+            <id>generate-github-release-body</id>
+            <activation>
+                <property>
+                    <name>github_release</name>
+                    <value>true</value>
+                </property>
+            </activation>
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>de.jutzig</groupId>
-                        <artifactId>github-release-plugin</artifactId>
-                        <version>1.3.0</version>
-                        <inherited>false</inherited>
-                        <configuration>
-                            <repositoryId>${project-repositoryId}</repositoryId>
-                            <description>
-                                **Branch:** ${env.WERCKER_GIT_BRANCH}
-                                **P2 Update Site:** ${env.JUDONG_P2_UPSTREAM}/${project-shortname}/${project.version}
-                                **Maven repository:** ${env.JUDONG_MAVEN_UPSTREAM_SNAPSHOT}/#browse/browse:maven-judo-release:hu%2Fblackbelt%2Feclipse%2F${project-shortname}
-                                **Wercker:** https://app.wercker.com/${project-repositoryId}/runs/build/${env.WERCKER_RUN_ID}
-                            </description>
-                            <releaseName>${project.version}</releaseName>
-                            <prerelease>true</prerelease>
-                            <tag>${project.version}</tag>
-                            <deleteRelease>true</deleteRelease>
-                            <commitish>${env.WERCKER_GIT_COMMIT}</commitish>
-                            <!--
-                            <fileSets>
-                                <fileSet>
-                                    <directory>${basedir}</directory>
-                                    <includes>
-                                        <include>**/target/*.jar</include>
-                                        <include>**/target/*.kar</include>
-                                        <include>${project-shortname}-karaf-features/target/feature/feature.xml</include>
-                                    </includes>
-                                </fileSet>
-                            </fileSets>
-                            -->
-                        </configuration>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <version>3.2.0</version>
                         <executions>
                             <execution>
-                                <id>release-to-github</id>
-                                <phase>deploy</phase>
+                                <id>template-github-release-body</id>
+                                <phase>process-resources</phase>
                                 <goals>
-                                    <goal>release</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-
-        <profile>
-            <id>release-p2-judong</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>wagon-maven-plugin</artifactId>
-                        <version>2.0.0</version>
-                        <executions>
-                            <execution>
-                                <id>upload-repository</id>
-                                <phase>deploy</phase>
-                                <goals>
-                                    <goal>upload</goal>
+                                    <goal>copy-resources</goal>
                                 </goals>
                                 <configuration>
-                                    <serverId>judong-nexus-distribution</serverId>
-                                    <fromDir>${basedir}/judo-tatami-eclipse-site/target/repository</fromDir>
-                                    <includes>*/**</includes>
-                                    <url>dav:${env.JUDONG_P2_UPSTREAM}</url>
-                                    <toDir>${project-shortname}/${project.version}</toDir>
+                                    <outputDirectory>${basedir}/.release</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>${project.basedir}</directory>
+                                            <filtering>true</filtering>
+                                            <includes>
+                                                <include>.releasetemplate</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
                                 </configuration>
                             </execution>
                         </executions>

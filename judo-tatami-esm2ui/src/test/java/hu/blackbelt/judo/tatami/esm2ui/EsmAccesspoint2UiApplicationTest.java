@@ -162,8 +162,7 @@ public class EsmAccesspoint2UiApplicationTest {
         final Optional<NavigationController> navigationController = allUi(NavigationController.class)
                 .findAny();
         assertTrue(navigationController.isPresent());
-
-        assertTrue(navigationController.get() == application.get().getNavigationController());
+        assertEquals(navigationController.get(), application.get().getNavigationController());
     }
 
     
@@ -252,7 +251,6 @@ public class EsmAccesspoint2UiApplicationTest {
         final String EXPOSED_GRAPH_TABLE_NAME = "ExposedGraphTableName";
 
         final TransferObjectTable exposedEntityTable = newTransferObjectTableBuilder()
-        		.withMaxVisibleElements(5)
         		.withMasterDetail(true)
         		.withName(EXPOSED_GRAPH_TABLE_NAME)
         		.withColumns(newDataColumnBuilder()
@@ -292,8 +290,7 @@ public class EsmAccesspoint2UiApplicationTest {
         final Optional<NavigationController> navigationController = allUi(NavigationController.class)
                 .findAny();
         assertTrue(navigationController.isPresent());
-
-        assertTrue(navigationController.get() == application.get().getNavigationController());
+        assertEquals(navigationController.get(), application.get().getNavigationController());
     }
 
     
