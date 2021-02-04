@@ -1,6 +1,6 @@
 operation UI!ui::Table calculateActions(application : UI!ui::Application, preview : Boolean) {
 	var relationType = self.getRelationType();
-	var classType = self.getTargetClassType();
+	//var classType = self.getTargetClassType();
 	
 	var pageDefinition = self.getPageDefinition();
 	var isChangeable = not ((relationType.relationKind == UI!ui::data::RelationKind#COMPOSITION or relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION)
@@ -10,6 +10,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
 		if (preview) {
 			var viewAction = new UI!ui::ViewAction();
 			viewAction.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
+			viewAction.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
 			self.rowActions.add(viewAction);
 		} else {
 			var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#VIEW and p.getRelationType() == relationType);
@@ -17,6 +18,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
 				log.debug(" ========= TABLE DEF: VIEW: " + relationType.name + " - " + page.name);
 			    var viewAction = new UI!ui::ViewAction();
 				viewAction.target = page;
+				viewAction.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
 				self.rowActions.add(viewAction);
 			} else {
 				log.warn("No view page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
@@ -24,14 +26,17 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
 		}
 
 	    if (isChangeable) {
-	        if (classType.getIsClassBehaviourTypeDeletable()) {
-	            self.rowActions.add(new UI!ui::DeleteAction()); 
+	        if (relationType.getIsRelationBehaviourTypeDeletable()) {
+	        	var deleteAction = new UI!ui::DeleteAction();
+	            deleteAction.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
+	            self.rowActions.add(deleteAction); 
 	        }
 	    
-	        if (classType.getIsClassBehaviourTypeUpdatable()) {
+	        if (relationType.getIsRelationBehaviourTypeUpdatable()) {
 	            if (preview) {
 	                var editAction = new UI!ui::EditAction();
 	                editAction.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
+	                editAction.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
 	                self.rowActions.add(editAction);
 	            } else {
 	                var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
@@ -39,6 +44,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
 	                    log.debug(" ========= TABLE DEF: EDIT: " + relationType.name + " - " + page.name);
 	                    var editAction = new UI!ui::EditAction();
 	                    editAction.target = page;
+	                    editAction.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
 	                    self.rowActions.add(editAction);
 	                } else {
 	                    log.warn("No update page defined for: " + self.name  + " - " + relationType.eContainer.name + "." + relationType.name);

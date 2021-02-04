@@ -770,8 +770,7 @@ public class Esm2UiOperationsTest {
         		.withBinding(stored2).build();
         DataMember derived2mapping = newDataMemberBuilder().withName("derived2").withDataType(number).withGetterExpression("1+1").withMemberType(MemberType.MAPPED)
         		.withBinding(derived2).build();
-        DataMember transientMember = newDataMemberBuilder().withName("transient").withDataType(str).withMemberType(MemberType.TRANSIENT)
-        		.withBinding(stored2).build();
+        DataMember transientMember = newDataMemberBuilder().withName("transient").withDataType(str).withMemberType(MemberType.TRANSIENT).build();
         final TransferObjectType t3 = newTransferObjectTypeBuilder()
                 .withName(TRANSFER_OBJECT_TYPE_NAME_3)
                 .withCreateable(false)
@@ -872,88 +871,88 @@ public class Esm2UiOperationsTest {
         final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
                 .findAny();
         assertTrue(application.isPresent());
-        
+
         final Optional<ClassType> uiT1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
         		.map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1))).findAny();
         assertTrue(uiT1.isPresent());
-        
+
         final Optional<ClassType> uiT3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
         		.map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3))).findAny();
         assertTrue(uiT3.isPresent());
-        
+
         Optional<RelationType> uiRelation1 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation1.getName())).findAny();
         assertTrue(uiRelation1.isPresent());
-        
+
         Optional<RelationType> uiRelation2 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation3.getName())).findAny();
         assertTrue(uiRelation2.isPresent());
-        
+
         Optional<RelationType> uiRelation3 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation4.getName())).findAny();
         assertTrue(uiRelation3.isPresent());
 
         Optional<RelationType> uiRelation1inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation1.getName())).findAny();
         assertTrue(uiRelation1inherited.isPresent());
-        
+
         Optional<RelationType> uiRelation2inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation3.getName())).findAny();
         assertTrue(uiRelation2inherited.isPresent());
-        
+
         Optional<RelationType> uiRelation3inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation4.getName())).findAny();
         assertTrue(uiRelation3inherited.isPresent());
-        
+
         final Optional<PageDefinition> rel1Page = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation1.getName() + "#View")).findAny();
         assertTrue(rel1Page.isPresent());
         assertEquals(uiRelation1.get(), rel1Page.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel3Page = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "#View")).findAny();
         assertTrue(rel3Page.isPresent());
         assertEquals(uiRelation2.get(), rel3Page.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel3PageCreate = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "#Create")).findAny();
         assertTrue(rel3PageCreate.isPresent());
         assertEquals(uiRelation2.get(), rel3PageCreate.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel3PageUpdate = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "#Edit")).findAny();
         assertTrue(rel3PageUpdate.isPresent());
         assertEquals(uiRelation2.get(), rel3PageUpdate.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel4Page = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation4.getName() + "#View")).findAny();
         assertTrue(rel4Page.isPresent());
         assertEquals(uiRelation3.get(), rel4Page.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel4PageUpdate = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation4.getName() + "#Edit")).findAny();
         assertTrue(rel4PageUpdate.isPresent());
         assertEquals(uiRelation3.get(), rel4PageUpdate.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel1PageInherited = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation1.getName() + "#View")).findAny();
         assertTrue(rel1PageInherited.isPresent());
         assertEquals(uiRelation1inherited.get(), rel1PageInherited.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel3PageInherited = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "#View")).findAny();
         assertTrue(rel3PageInherited.isPresent());
         assertEquals(uiRelation2inherited.get(), rel3PageInherited.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel3PageInheritedCreate = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "#Create")).findAny();
         assertTrue(rel3PageInheritedCreate.isPresent());
         assertEquals(uiRelation2inherited.get(), rel3PageInheritedCreate.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel3PageInheritedUpdate = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "#Edit")).findAny();
         assertTrue(rel3PageInheritedUpdate.isPresent());
         assertEquals(uiRelation2inherited.get(), rel3PageInheritedUpdate.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel4PageInherited = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "#View")).findAny();
         assertTrue(rel4PageInherited.isPresent());
         assertEquals(uiRelation3inherited.get(), rel4PageInherited.get().getDataElement());
-        
+
         final Optional<PageDefinition> rel4PageInheritedUpdate = application.get().getPages().stream()
         		.filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "#Edit")).findAny();
         assertTrue(rel4PageInheritedUpdate.isPresent());

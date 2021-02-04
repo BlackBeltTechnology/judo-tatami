@@ -156,7 +156,7 @@ class {{ fqClass relation.owner.name }}{{ fqClass relation.name }}Repository {
   }
     {{/ if }}
   {{/ if }}
-  {{# if relation.target.isClassBehaviourTypeDeletable }}
+  {{# if relation.isRelationBehaviourTypeDeletable }}
       {{# if relation.isAccess }}
 
   //////////////////////////////////////////////////////////////////////////////
@@ -175,7 +175,7 @@ class {{ fqClass relation.owner.name }}{{ fqClass relation.name }}Repository {
   }
       {{/ if }}
   {{/ if }}
-  {{# if relation.target.isClassBehaviourTypeUpdatable }}
+  {{# if relation.isRelationBehaviourTypeUpdatable }}
       {{# if relation.isAccess }}
 
   //////////////////////////////////////////////////////////////////////////////

@@ -1,6 +1,6 @@
 operation UI!ui::Link calculateActions(application : UI!ui::Application, preview : Boolean) {
 	var relationType = self.getRelationType();
-	var classType = self.getTargetClassType();
+	//var classType = self.getTargetClassType();
 	
 	var pageDefinition = self.getPageDefinition();
 
@@ -25,11 +25,11 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
 		}
 
 	    if (isChangeable) {
-	        if (classType.getIsClassBehaviourTypeDeletable()) {
+	        if (relationType.getIsRelationBehaviourTypeDeletable()) {
 	            self.actions.add(new UI!ui::DeleteAction());
 	        }
 	    
-	        if (classType.getIsClassBehaviourTypeUpdatable()) {
+	        if (relationType.getIsRelationBehaviourTypeUpdatable()) {
 	            if (preview) {
 	                var editAction = new UI!ui::EditAction();
 	                editAction.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
