@@ -94,7 +94,7 @@ operation ESM!esm::ui::TabularReferenceField map(application : UI!ui::Applicatio
 	       			relation.target.table.columns.exists(c | c.dataFeature.getMember().memberType == ESM!esm::structure::MemberType#TRANSIENT implies inputPage)) or
 			   (not self.targetDefinedTabular and
 		   			self.columns.size() > 0 and
-		   			relation.target.table.columns.exists(c | c.dataFeature.getMember().memberType == ESM!esm::structure::MemberType#TRANSIENT implies inputPage)))) {
+		   			self.columns.exists(c | c.dataFeature.getMember().memberType == ESM!esm::structure::MemberType#TRANSIENT implies inputPage)))) {
 
 		return self.createTableFromTabularReferenceField(application, page);
 
