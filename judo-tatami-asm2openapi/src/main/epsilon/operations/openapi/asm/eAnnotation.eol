@@ -1,10 +1,15 @@
 @cached
-operation getExposedByAnnotationsOfParameters() : Sequence {
+operation getExposedByAnnotationsOfCreateOrUpdateParameters() : Sequence {
     return ASM!EParameter.all()
         .select(p | p.eOperation.isCreateOrUpdateBehaviour())
         .select(p | asmUtils.getExtensionAnnotationByName(p, "exposedBy", false).present)
         .collect(p | asmUtils.getExtensionAnnotationListByName(p, "exposedBy"))
         .flatten();
+}
+
+@cached
+operation String getAnnotationsOfCreateOrUpdateParameters() : Sequence {
+    return getExposedByAnnotationsOfCreateOrUpdateParameters().select(a | a.details.get("value") == self);
 }
 
 @cached
@@ -14,7 +19,7 @@ operation ASM!EAnnotation isForCreateOrUpdate() : Boolean {
         return false;
     }
 
-    var annotations = self.details.get("value").getAnnotationsOfParameters();
+    var annotations = self.details.get("value").getAnnotationsOfCreateOrUpdateParameters();
 
     if (self.eContainer.isKindOf(ASM!EClass)) {
         return annotations.select(a | a.eContainer.eType == self.eContainer
@@ -30,6 +35,27 @@ operation ASM!EAnnotation isForCreateOrUpdate() : Boolean {
 }
 
 @cached
-operation String getAnnotationsOfParameters() : Sequence {
-    return getExposedByAnnotationsOfParameters().select(a | a.details.get("value") == self);
+operation getExposedByAnnotationsOfCreateOrCustomOperationParameters() : Sequence {
+    return ASM!EParameter.all()
+        .select(p | p.eOperation.isCreateBehaviourOrCustomOperation())
+        .select(p | asmUtils.getExtensionAnnotationByName(p, "exposedBy", false).present)
+        .collect(p | asmUtils.getExtensionAnnotationListByName(p, "exposedBy"))
+        .flatten();
+}
+
+@cached
+operation String getAnnotationsOfCreateOrCustomOperationParameters() : Sequence {
+    return getExposedByAnnotationsOfCreateOrCustomOperationParameters().select(a | a.details.get("value") == self);
+}
+
+@cached
+operation EAnnotation isExposedByAnnotationForExposedOperation() : Boolean {
+    if (self.eContainer.isKindOf(ASM!EOperation) and self.source == asmUtils.getAnnotationUri("exposedBy")) {
+       if (not self.eContainer.isGetTemplateBehaviour()) {
+            return true;
+       }
+        var annotations = self.details.get("value").getAnnotationsOfCreateOrCustomOperationParameters();
+        return annotations.exists(a | a.eContainer.eType == self.eContainer.eContainer);
+    }
+    return false;
 }
