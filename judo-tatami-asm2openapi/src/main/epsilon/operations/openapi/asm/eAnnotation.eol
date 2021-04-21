@@ -49,7 +49,7 @@ operation String getAnnotationsOfCreateOrCustomOperationParameters() : Sequence 
 }
 
 @cached
-operation EAnnotation isExposedByAnnotationForExposedOperation() : Boolean {
+operation ASM!EAnnotation isExposedByAnnotationForExposedOperation() : Boolean {
     if (self.eContainer.isKindOf(ASM!EOperation) and self.source == asmUtils.getAnnotationUri("exposedBy")) {
        if (not self.eContainer.isGetTemplateBehaviour()) {
             return true;
