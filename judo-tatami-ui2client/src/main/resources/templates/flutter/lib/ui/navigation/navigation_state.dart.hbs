@@ -31,7 +31,6 @@ abstract class _NavigationState with Store {
     final navigatorKey = GlobalKey<ExtendedNavigatorState>();
     final scaffoldKey = GlobalKey<ScaffoldState>(); // rethink this key place
 
-    @observable
     String currentRoute = Routes.{{ fqVariable application.dashboard.name }}Page;
     PageNavigation currentPageNavigation;
     final List<String> stack = [];
@@ -44,9 +43,6 @@ abstract class _NavigationState with Store {
 
     @action
     void setCurrentTitle(String newTitle) => currentTitle = newTitle;
-
-    @action
-    void setCurrentRoute(String newRoute) => currentRoute = newRoute;
 
     bool isMenuCollapsed(BuildContext context) {
         {{#each application.layoutTypes as |layoutType|}}

@@ -27,7 +27,6 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/custom_navigation_observer.dart';
 
 Future<bool> hasActorMenuAccess() async {
 {{# if application.principal }}
@@ -107,7 +106,6 @@ class {{ fqClass application.name }}ApplicationPageState extends State<{{ fqClas
                             key: navigation.navigatorKey,
                             router: router.Router(),
                             guards: [AuthGuard()],
-                            observers: [CustomNavigationObserver(navigationState: navigation)],
                         ),
                     ),
                 ),
@@ -237,35 +235,23 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
     Widget actorMenuEntries(BuildContext context, NavigationState navigationState) {
         return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed) ? Column(
             children: {{ fqClass application.name }}NavigationItems.navigationItems.map(
-                (e) {
-                    bool selected;
-                    if (navigationState.currentRoute != null && navigationState.currentRoute.length > 1) {
-                        var firstSegment = navigationState.currentRoute
-                            .split('/')
-                            .where((value) => value.length > 0)
-                            .first;
-                        selected = e.route == '/' + firstSegment;
-                    } else {
-                        selected = e.route == navigationState.currentRoute;
-                    }
-                    return ListTile(
-                        leading: e.leading,
-                        title: Text(AppLocalizations.of(context).lookUpValue(context, e.title)),
-                        onTap: () {
-                            if (Info.serverDown) {
-                                ErrorHandler.navigateToBuiltInPage();
+                (e) => ListTile(
+                    leading: e.leading,
+                    title: Text(AppLocalizations.of(context).lookUpValue(context, e.title)),
+                    onTap: () {
+                        if (Info.serverDown) {
+                            ErrorHandler.navigateToBuiltInPage();
+                        } else {
+                            if (_auth.isAuthenticationRequired() && !_auth.isLoggedIn()) {
+                                _auth.login();
                             } else {
-                                if (_auth.isAuthenticationRequired() && !_auth.isLoggedIn()) {
-                                    _auth.login();
-                                } else {
-                                    navigationState.navigateTo(e.route);
-                                    setState(() => {});
-                                }
+                                navigationState.navigateTo(e.route);
+                                setState(() => {});
                             }
+                        }
                         },
-                        selected: selected,
-                    );
-                },
+                        selected: e.route == navigationState.currentRoute,
+                ),
             )
             .toList(),
         ) : Container();
