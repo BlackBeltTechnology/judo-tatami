@@ -14,6 +14,11 @@
   pathExpression: "'README.md'"
   templateName: flutter/README.md.hbs
 
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'build.yaml'"
+  templateName: flutter/build.yaml.hbs
+
 # ========================================
 # main
 # ========================================
@@ -104,6 +109,21 @@
       expression: "#application.actor"
     - name: dataTypes
       expression: "#application.dataTypes"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/store/' +
+    'store_json_mapper.dart'
+  templateName: flutter/lib/store/store_json_mapper.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+    - name: dataTypes
+      expression: "#application.dataTypes"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
 
 # ========================================
 # repositories
@@ -533,7 +553,10 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/auth.dart'
-  templateName: flutter/lib/auth/auth.dart
+  templateName: flutter/lib/auth/auth.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -541,7 +564,10 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/auth_stub.dart'
-  templateName: flutter/lib/auth/auth_stub.dart
+  templateName: flutter/lib/auth/auth_stub.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -549,7 +575,10 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/mobile_auth.dart'
-  templateName: flutter/lib/auth/mobile_auth.dart
+  templateName: flutter/lib/auth/mobile_auth.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -557,7 +586,10 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/web_auth.dart'
-  templateName: flutter/lib/auth/web_auth.dart
+  templateName: flutter/lib/auth/web_auth.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
 
 # ========================================
 # drawer

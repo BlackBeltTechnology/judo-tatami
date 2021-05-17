@@ -1,3 +1,12 @@
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
 import 'dart:html' as html;
 
 import 'package:dio/dio.dart';
@@ -9,9 +18,9 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
 import 'package:flutter_appauth_platform_interface/flutter_appauth_platform_interface.dart';
 
-import '../injector/injector.dart';
-import '../oauth.dart';
-import './auth.dart';
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/injector/injector.dart';
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/oauth.dart';
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/auth/auth.dart';
 
 
 class WebAuth implements Auth {

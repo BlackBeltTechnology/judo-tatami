@@ -51,9 +51,9 @@ class _ErrorPageState extends State<{{ fqClass application.name }}ErrorPage> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if(widget.icon != null)
+                      if (widget.icon != null)
                         widget.icon,
-                      if(widget.errorCode != null)
+                      if (widget.errorCode != null)
                         Text(widget.errorCode.toString()),
                       if (widget.errorMessage != null)
                         Text(widget.errorMessage),

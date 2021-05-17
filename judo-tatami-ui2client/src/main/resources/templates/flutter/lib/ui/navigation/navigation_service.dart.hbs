@@ -9,16 +9,15 @@
 // Application: {{ application.name }}
 
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
-import 'page_navigation.dart';
-
-import 'navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/page_navigation.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 
 class NavigationService {
   static Future<PageNavigation> whereToGo(PageNavigation pageNavigation, [Object target, Object owner]) async {
     NavigationState navigationState = locator<NavigationState>();
-    if(pageNavigation == null) return null;
+    if (pageNavigation == null) return null;
 
-    if(pageNavigation.pageType == PageType.View) {
+    if (pageNavigation.pageType == PageType.View) {
         if (target == null) {
             if (pageNavigation.crudFunctions[Crud.Read] != null) {
                 var result = await pageNavigation.crudFunctions[Crud.Read]();
@@ -31,8 +30,8 @@ class NavigationService {
         return pageNavigation.createPage;
     }
 
-    if(pageNavigation.pageType == PageType.Create) {
-        if(target != null) {
+    if (pageNavigation.pageType == PageType.Create) {
+        if (target != null) {
             if (pageNavigation.crudFunctions[Crud.Create] != null) {
                 var result = await pageNavigation.crudFunctions[Crud.Create](target);
                 if (result != null) {

@@ -1,0 +1,31 @@
+targets:
+  $default:
+    builders:
+      mobx_codegen:mobx_generator:
+        enabled: true
+        generate_for:
+          - lib/{{ path application.name }}/ui/**.dart
+          - lib/{{ path application.name }}/oauth.dart
+
+      openapi_generator:
+        enabled: true
+        generate_for:
+          - lib/{{ path application.name }}/rest/{{ path application.name }}.dart
+
+      injectable_generator:injectable_builder:
+        options:
+          auto_register: true
+          # auto registers any class with a name matches the given pattern
+          # class_name_pattern:
+          #  "Service$|Repository$|Bloc$"
+            # auto registers any class inside a file with a
+          # name matches the given pattern
+          # file_name_pattern: "_service$|_repository$|_bloc$"
+        generate_for:
+          - lib/{{ path application.name }}/**.dart
+
+      # This part is needed to tell original reflectable builder to stay away
+      # it overrides default options for reflectable builder to an **empty** set of files
+      reflectable:
+        generate_for:
+          - no/files

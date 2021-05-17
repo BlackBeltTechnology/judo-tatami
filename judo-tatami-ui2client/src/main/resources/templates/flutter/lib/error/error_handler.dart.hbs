@@ -188,7 +188,7 @@ class ErrorHandler {
         if (isNavigateToSettingsPage) {
             navigation.open(router.Routes.{{ fqVariable application.name }}SettingsPage);
         } else {
-            if(Info.serverDown) {
+            if (Info.serverDown) {
                 navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
                     arguments: router.{{ fqClass application.name }}ErrorPageArguments(
                         icon: Icon(Icons.error_outline),
@@ -197,7 +197,7 @@ class ErrorHandler {
                     )
                 );
             } else {
-                if(auth.isAuthenticationRequired()) {
+                if (auth.isAuthenticationRequired()) {
                     if (!auth.isAccessTokenSet()) {
                         navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
                             arguments: router.{{ fqClass application.name }}ErrorPageArguments(

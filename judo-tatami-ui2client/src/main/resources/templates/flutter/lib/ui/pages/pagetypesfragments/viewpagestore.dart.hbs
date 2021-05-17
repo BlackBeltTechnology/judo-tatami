@@ -25,7 +25,7 @@ abstract class _{{ fqClass page.name }}PageStore with Store {
 
     @action
     void getterStatusSetFulfilled(){
-        if({{ fqVariable relation.name }}StoreFuture.status == FutureStatus.fulfilled){
+        if ({{ fqVariable relation.name }}StoreFuture.status == FutureStatus.fulfilled){
             getterStatus = FutureStatus.fulfilled;
         }
     }

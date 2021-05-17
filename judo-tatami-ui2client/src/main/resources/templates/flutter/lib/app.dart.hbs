@@ -8,14 +8,14 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
-import 'auth/auth.dart';
-import 'dart:async';
 import 'package:flutter/scheduler.dart';
-import 'repository/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/app_theme.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
@@ -27,6 +27,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/auth/auth.dart';
 
 Future<bool> hasActorMenuAccess() async {
 {{# if application.principal }}

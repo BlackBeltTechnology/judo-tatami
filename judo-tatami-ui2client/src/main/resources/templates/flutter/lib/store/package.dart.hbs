@@ -9,13 +9,15 @@
 
 library {{ variable ap.name }}.store;
 
+import 'dart:convert';
 import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
-import 'package:quiver/core.dart' show hash3;
-
-part 'package.g.dart';
+import 'package:collection/collection.dart';
+import 'package:openapi_dart_common/openapi.dart';
 
 part 'enum_types.dart';
+part 'store_json_mapper.dart';
+
 {{# each classes ~}}
 part '{{ fqPath name }}__store.dart';
 {{/ each }}

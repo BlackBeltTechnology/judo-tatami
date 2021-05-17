@@ -2,14 +2,14 @@
 //START confirmationDialog.dart.hbs---------------------------------------------------------------------------------------------------
 {{# if action.isConfirmationTypeMandatory }}
 bool confirmation = await judoConfirmationDialog(context: context, confirmationMessage: AppLocalizations.of(context).lookUpValue(context, '{{action.confirmationMessage}}'));
-if(!confirmation) {
+if (!confirmation) {
     return;
 }
 {{/ if }}
 {{# if action.isConfirmationTypeConditional }}
-if(target{{ className page.dataElement.target.name }}Store.{{ variable action.confirmationCondition.name }}) {
+if (target{{ className page.dataElement.target.name }}Store.{{ variable action.confirmationCondition.name }}) {
     bool confirmation = await judoConfirmationDialog(context: context, confirmationMessage: AppLocalizations.of(context).lookUpValue(context, '{{action.confirmationMessage}}'));
-    if(!confirmation) {
+    if (!confirmation) {
         return;
     }
 }

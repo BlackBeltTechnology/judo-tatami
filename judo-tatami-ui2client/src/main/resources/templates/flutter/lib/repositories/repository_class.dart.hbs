@@ -112,7 +112,7 @@ class {{ fqClass class.name }}Repository {
             if (element.attributeName.uncapitalize() == "{{ variable attribute.name }}") {
                 var filter = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}();
                         {{# if (isStringType attribute.dataType) }}
-                if(element.filterOperation == 'contain'){
+                if (element.filterOperation == 'contain'){
                     filter.value = '%' + (element.filterValue ?? '') + '%';
                     filter.operator_ = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.like;
                 } else if (element.filterOperation == 'beginWith') {
@@ -197,7 +197,7 @@ class {{ fqClass class.name }}Repository {
             if (element.attributeName.uncapitalize() == "{{ variable attribute.name }}") {
                 var filter = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}();
                         {{# if (isStringType attribute.dataType) }}
-                if(element.filterOperation == 'contain'){
+                if (element.filterOperation == 'contain'){
                     filter.value = '%' + (element.filterValue ?? '') + '%';
                     filter.operator_ = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.like;
                 } else if (element.filterOperation == 'beginWith') {

@@ -10,11 +10,11 @@
 
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_route/auto_route_annotations.dart';
-import '../guards/auth_guard.dart';
-import '../pages/package.dart';
-import '../blank_page.dart';
-import '../error_page.dart';
-import '../settings.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/guards/auth_guard.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/blank_page.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/error_page.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/settings.dart';
 
 @MaterialAutoRouter(preferRelativeImports: true, routes: <AutoRoute>[
     CustomRoute(

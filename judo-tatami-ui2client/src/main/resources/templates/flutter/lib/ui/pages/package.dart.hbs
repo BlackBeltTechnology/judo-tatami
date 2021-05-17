@@ -32,7 +32,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 
 {{#each application.layoutTypes as |layout|}}
 {{#unless layout.original}}
-import '{{variable layout.name}}/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{variable layout.name}}/package.dart';
 {{/unless}}
 {{/each}}
 

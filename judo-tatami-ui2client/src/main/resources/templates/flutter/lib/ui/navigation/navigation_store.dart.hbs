@@ -8,12 +8,13 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
+import 'package:openapi_dart_common/openapi.dart';
+import 'package:mobx/mobx.dart';
+
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
-import '../routes/router.gr.dart';
-import 'package:mobx/mobx.dart';
-import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
 
 part 'navigation_store.g.dart';
 
