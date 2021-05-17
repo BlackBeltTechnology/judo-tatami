@@ -6,12 +6,13 @@ Observer(
         key: UniqueKey(),
         col: {{ col }},
         row: {{ row }},
+        inCard: {{ isInCard }},
         disabled: {{ disabled }}{{# if enabledBy }} || !((target{{ className page.relationType.target.name }}Store?.{{ variable enabledBy.name }}) ?? false){{/ if }},
       {{#if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
       {{/if}}
       {{#if this.isIconVisible }}
-        icon: Icon(Icons.{{ this.icon.name }}),
+        icon: Icon(getIconByString("{{ this.icon.name }}")),
       {{/if}}
         initialValue: target{{ className page.dataElement.target.name }}Store.{{ variable attributeType.name }}.toString(),
         readOnly: true,
@@ -25,13 +26,14 @@ Observer(
         key: inputWidgetKeyMap['{{ name }}'],
         col: {{ col }},
         row: {{ row }},
+        inCard: {{ isInCard }},
         mandatory: {{ attributeType.isRequired }},
         disabled: {{ disabled }}{{# if enabledBy }} || !((target{{ className page.relationType.target.name }}Store?.{{ variable enabledBy.name }}) ?? false){{/ if }},
       {{#if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
       {{/if}}
       {{#if this.isIconVisible }}
-        icon: Icon(Icons.{{ this.icon.name }}),
+        icon: Icon(getIconByString("{{ this.icon.name }}")),
       {{/if}}
         onChanged: (value) => target{{ className page.dataElement.target.name }}Store.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.parse(value)),
         readOnly: {{attributeType.isReadOnly}},
@@ -45,13 +47,14 @@ Observer(
         key: inputWidgetKeyMap['{{ name }}'],
         col: {{ col }},
         row: {{ row }},
+        inCard: {{ isInCard }},
         mandatory: {{ attributeType.isRequired }},
         disabled: {{ disabled }}{{# if enabledBy }} || !((target{{ className page.relationType.target.name }}Store?.{{ variable enabledBy.name }}) ?? false){{/ if }},
       {{#if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
       {{/if}}
       {{#if this.isIconVisible }}
-        icon: Icon(Icons.{{ this.icon.name }}),
+        icon: Icon(getIconByString("{{ this.icon.name }}")),
       {{/if}}
         initialValue: target{{ className page.dataElement.target.name }}Store.{{ variable attributeType.name }}.toString(),
         onChanged: (value) => target{{ className page.dataElement.target.name }}Store.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.parse(value)),
