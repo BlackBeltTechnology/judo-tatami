@@ -1,0 +1,101 @@
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+//
+// {{# each ap.relations }}
+//    Relation {{ ap.name }}.{{ variable name }} ({{ target.name }}) behaviours: {{# each behaviours }} {{{ . }}} {{/ each }}
+//    TransferObject: {{ target.name }} behaviours: {{# each target.behaviours }} {{{ . }}} {{/ each }}
+// {{/ each }}
+
+part of {{ variable ap.name }}.repository;
+
+@lazySingleton
+class {{ fqClass ap.name }}PrincipalRestAPI{{# if application.relationTypes }} {
+
+{{# if application.principal  }}
+  //////////////////////////////////////////////////////////////////////////////
+  // GET Principal
+  //////////////////////////////////////////////////////////////////////////////
+  Future<{{ fqClass application.principal.name }}Store> getPrincipal({Options options}) async {
+    {{ fqClass application.principal.transferObjectTypeName }} {{ variable application.principal.name }}Response = await {{ fqVariable application.actor.name }}Principal();
+    return {{ fqClass application.actor.name }}RepositoryStoreMapper.create{{ fqClass application.principal.name }}StoreFrom{{ fqClass application.principal.name }}({{ variable application.principal.name }}Response);
+
+    final response = await apiDelegate._getPrincipal__apiResponse( options: options, );
+
+    if(response.statusCode >= 400) {
+      throw ApiException(response.statusCode, await decodeBodyBytes(response));
+    } else {
+        if (response.body != null) {
+          return StoreJsonMapper.deserializeFromString(await decodeBodyBytes(response), '{{ fqVariable application.actor.name }}Principal') as {{ fqVariable application.actor.name }}Principal;
+        }
+        return null;
+    }
+  }
+
+  Future<ApiResponse> _getPrincipal__apiResponse({Options options}) async {
+    // create path and map variables
+    final __path = '/actors/{{ variable application.actor.name }}/{{ className application.actor.name }}/~principal';
+
+    // query params
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
+    if(headerParams['Accept'] == null) {
+      // we only want to accept this format as we can parse it
+      headerParams['Accept'] = 'application/json';
+    }
+
+    final opt = options ?? Options();
+    opt.headers = headerParams;
+    opt.method = 'GET';
+
+    return await locator<ApiClient>().invokeAPI(__path, queryParams, null, null, opt);
+  }
+
+{{/ if }}
+}
+
+
+Future<MetadataSecurity> getMetadata({Options options}) async {
+  final response = await __getMetadata__apiResponse( options: options, );
+
+    if(response.statusCode >= 400) {
+      throw ApiException(response.statusCode, await decodeBodyBytes(response));
+    } else {
+      return await _getMetadata__apiResponse_decode(response);
+    }
+  }
+
+
+Future<ApiResponse> _getMetadata__apiResponse({Options options}) async {
+
+  // create path and map variables
+  final __path = '/actors/{{ variable application.actor.name }}/{{ className application.actor.name }}/~meta';
+
+  // query params
+  final queryParams = <QueryParam>[];
+  final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
+  headerParams['Accept'] = 'application/json';
+
+  final authNames = <String>['KOZUT'];
+  final opt = options ?? Options();
+
+  final contentTypes = [];
+
+  if (contentTypes.isNotEmpty && headerParams['Content-Type'] == null) {
+    headerParams['Content-Type'] = contentTypes[0];
+  }
+
+  if (postBody != null) {
+    postBody = LocalApiClient.serialize(postBody);
+  }
+
+  opt.headers = headerParams;
+  opt.method = 'GET';
+
+  return await apiClient.invokeAPI(__path, queryParams, postBody, authNames, opt);
+}
