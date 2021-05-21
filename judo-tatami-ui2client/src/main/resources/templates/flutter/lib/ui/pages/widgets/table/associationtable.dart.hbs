@@ -43,8 +43,8 @@ Observer(builder: (_) {
                 {{# if action.isViewAction }}
                 navigateToViewPageAction: (element) async {
                     if (element != null) {
-                        var response = await navigation.open(Routes.{{ fqVariable action.target.name }}Page(id: element.internal__signedIdentifier),
-                            arguments: {{ fqClass action.target.name }}PageArguments({{# unless page.dataElement.isAccess }}ownerStore: ownerStore, {{/ unless }}targetStore: element));
+                        var response = await navigation.open(Routes.{{ fqVariable action.target.name }}Page{{# if page.dataElement.isAccess }}(id: element.internal__signedIdentifier){{/ if }},
+                            arguments: {{ fqClass action.target.name }}PageArguments({{# unless page.dataElement.isAccess}}ownerStore: ownerStore, {{/ unless}}));
                         {{# unless relation.isMemberTypeTransient }}
                         if (response != null) {
                             {{ fqVariable page.name }}PageStore.get{{ fqClass page.relationType.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }})
