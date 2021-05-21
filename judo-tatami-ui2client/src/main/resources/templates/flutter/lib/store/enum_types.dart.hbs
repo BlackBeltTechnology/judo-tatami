@@ -13,13 +13,13 @@ part of {{ variable ap.name }}.store;
     {{# if (isEnumType dataType) }}
 enum {{ className dataType.name }} {
 {{# each dataType.members as |member| }}
-    {{# if (isFilterOperationLike member dataType.name)}}
+    {{# if (isFilterOperationLike member dataType.name) }}
     contain,
     beginWith{{# unless @last }},{{/ unless }}
     {{ else }}
     {{ member.name }}{{# unless @last }},{{/ unless }}
     {{/ if }}
-{{/each}}
+{{/ each }}
 }
 
 extension {{ className dataType.name }}__Extension on {{ className dataType.name }} {
@@ -58,4 +58,4 @@ extension {{ className dataType.name }}__Extension on {{ className dataType.name
     static {{ className dataType.name }} copyWith({{ className dataType.name }} instance) => instance;
 }
     {{/ if }}
-{{/each}}
+{{/ each }}

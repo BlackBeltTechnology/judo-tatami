@@ -9,59 +9,59 @@
 
 part of {{ variable application.actor.name }}.store;
 
-class {{ fqClass name }}Store extends _{{ fqClass name }}Store
-    with _${{ fqClass name }}Store {
+class {{ storeClassName name }} extends _{{ storeClassName name }}
+    with _${{ storeClassName name }} {
 
-    {{ fqClass name }}Store() : super();
+    {{ storeClassName name }}() : super();
 
-    {{ fqClass name }}Store.clone({{ fqClass name }}Store {{ fqVariable name }}) : super.clone({{ fqVariable name }});
+    {{ storeClassName name }}.clone({{ storeClassName name }} storeToClone) : super.clone(storeToClone);
+    
+    {{ storeClassName name }}.fromJson(Map<String, dynamic> json) : super.fromJson(json);
 
-    {{ fqClass name }}Store.fromJson(Map<String, dynamic> json) : super.fromJson(json);
-
-    static List<{{ fqClass name }}Store> listFromJson(List<dynamic> json) {
+    static List<{{ storeClassName name }}> listFromJson(List<dynamic> json) {
       return json == null
-          ? <{{ fqClass name }}Store>[]
-          : json.map((value) => {{ fqClass name }}Store.fromJson(value)).toList();
+          ? <{{ storeClassName name }}>[]
+          : json.map((value) => {{ storeClassName name }}.fromJson(value)).toList();
     }
 
-    static Map<String, {{ fqClass name }}Store> mapFromJson(Map<String, dynamic> json) {
-      final map = <String, {{ fqClass name }}Store>{};
+    static Map<String, {{ storeClassName name }}> mapFromJson(Map<String, dynamic> json) {
+      final map = <String, {{ storeClassName name }}>{};
       if (json != null && json.isNotEmpty) {
         json.forEach((String key, dynamic value) =>
-        map[key] = {{ fqClass name }}Store.fromJson(value));
+        map[key] = {{ storeClassName name }}.fromJson(value));
       }
       return map;
     }
-
 }
 
-abstract class _{{ fqClass name }}Store with Store {
-  _{{ fqClass name }}Store();
+abstract class _{{ storeClassName name }} with Store {
+  _{{ storeClassName name }}();
 
   Set changedFields = Set();
+  
+  _{{ storeClassName name }}.clone({{ storeClassName name }} storeToClone) {
+    internal__identifier = storeToClone.internal__identifier;
+    internal__signedIdentifier = storeToClone.internal__signedIdentifier;
+    internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
+    internal__updatable = storeToClone.internal__updatable ?? true;
+    internal__deletable = storeToClone.internal__deletable ?? true;
 
-  _{{ fqClass name }}Store.clone({{ fqClass name }}Store {{ variable name }}Store) {
-    internal__identifier = {{ variable name }}Store.internal__identifier;
-    internal__signedIdentifier = {{ variable name }}Store.internal__signedIdentifier;
-    internal__referenceIdentifier = {{ variable name }}Store.internal__referenceIdentifier;
-    internal__updatable = {{ variable name }}Store.internal__updatable ?? true;
-    internal__deletable = {{ variable name }}Store.internal__deletable ?? true;
-
+    //Attributes
     {{# each attributes }}
-    {{ variable name }} = {{ variable ../name }}Store.{{ variable name }};
+    {{ variable name }} = storeToClone.{{ variable name }};
     {{/ each }}
 
     // Relations
     {{# each relations }}
-      {{#  if isCollection }}
-    if ({{ variable ../name }}Store.{{ variable name }} != null) {
-      {{ variable name }} = ObservableList.of({{ variable ../name }}Store.{{ variable name }});
+      {{# if isCollection }}
+    if (storeToClone.{{ variable name }} != null) {
+      {{ variable name }} = ObservableList.of(storeToClone.{{ variable name }});
     } else {
       {{ variable name }} = ObservableList.of([]);
     }
       {{ else }}
-    if ({{ variable ../name }}Store.{{ variable name }} != null) {
-      {{ variable name }} = {{ fqClass target.name }}Store.clone({{ variable ../name }}Store.{{ variable name }});
+    if (storeToClone.{{ variable name }} != null) {
+      {{ variable name }} = {{ storeClassName target.name }}.clone(storeToClone.{{ variable name }});
     } else {
       {{ variable name }} = null;
     }
@@ -87,49 +87,48 @@ abstract class _{{ fqClass name }}Store with Store {
   // Attributes
   {{# each attributes }}
 
-  // @observable
-  {{#if (isBooleanDataType dataType)}}
+  @observable
+  {{# if (isBooleanDataType dataType) }}
   {{ dartType dataType }} {{ variable name }} = false;
-  {{else}}
+  {{ else }}
   {{ dartType dataType }} {{ variable name }};
-  {{/if}}
+  {{/ if }}
   {{/ each }}
 
   // Relations
   {{# each relations }}
-    {{#  if isCollection }}
+    {{# if isCollection }}
 
-  // @observable
-  var {{ variable name }} = ObservableList<{{ fqClass target.name }}Store>();
+  @observable
+  var {{ variable name }} = ObservableList<{{ storeClassName target.name }}>();
     {{ else }}
 
-  // @observable
-  {{ fqClass target.name }}Store {{ variable name }};
+  @observable
+  {{ storeClassName target.name }} {{ variable name }};
     {{/ if }}
   {{/ each }}
 
 
   // Attributes
   {{# each attributes }}
-  // @action
+  @action
   void set{{ className name }}({{ dartType dataType }} {{ variable name }}) {
-    changedFields.add("{{ variable name }}");
     this.{{ variable name }} = {{ variable name }};
   }
-  {{/ each}}
+  {{/ each }}
 
   // Relations
-  {{#each relations }}
+  {{# each relations }}
     {{# if isCollection }}
-  // @action
-  void set{{ className name }}(List<{{ fqClass target.name }}Store> {{ variable name }}) {
+  @action
+  void set{{ className name }}(List<{{ storeClassName target.name }}> {{ variable name }}) {
     changedFields.add("{{ variable name }}");
     this.{{ variable name }}.clear();
     this.{{ variable name }}.addAll({{ variable name }});
   }
     {{ else }}
-  // @action
-  void set{{ className name }}({{ fqClass target.name }}Store {{ variable name }}) {
+  @action
+  void set{{ className name }}({{ storeClassName target.name }} {{ variable name }}) {
     changedFields.add("{{ variable name }}");
     this.{{ variable name }} = {{ variable name }};
   }
@@ -138,36 +137,137 @@ abstract class _{{ fqClass name }}Store with Store {
 {{/ each }}
 
 
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
 
-  @action
-  void updateWith({{ fqClass name }}Store {{ variable name }}Store) {
-    internal__identifier = {{ variable name }}Store.internal__identifier;
-    internal__signedIdentifier = {{ variable name }}Store.internal__signedIdentifier;
-    internal__referenceIdentifier = {{ variable name }}Store.internal__referenceIdentifier;
-    internal__updatable = {{ variable name }}Store.internal__updatable ?? true;
-    internal__deletable = {{ variable name }}Store.internal__deletable ?? true;
+    if (other is {{ storeClassName name }} && runtimeType == other.runtimeType) {
+      return
+          internal__signedIdentifier == other.internal__signedIdentifier &&
+          internal__identifier == other.internal__identifier &&
+          internal__deletable == other.internal__deletable &&
+          internal__updatable == other.internal__updatable &&
+          internal__referenceIdentifier == other.internal__referenceIdentifier &&
+
+          {{# each attributes }}
+          {{ variable name }} == other.{{variable name}} {{# if ../relations }}&&{{ else }}{{# unless @last }}&&{{ else }};{{/ unless }}{{/ if }}
+          {{/ each }}
+          {{# each relations }}
+              {{# if isCollection }}
+          const ListEquality().equals({{ variable name }}, other.{{ variable name }})
+              {{ else }}
+          {{ variable name }} == other.{{variable name}}
+              {{/ if }} {{# unless @last}}&&{{else}};{{/ unless }}
+          {{/ each }}
+    }
+    return false;
+  }
+
+
+  @override
+  int get hashCode {
+    var hashCode = runtimeType.hashCode;
+
+    if (internal__signedIdentifier != null) {
+      hashCode = hashCode * 31 + internal__signedIdentifier.hashCode;
+    }
+
+    if (internal__identifier != null) {
+      hashCode = hashCode * 31 + internal__identifier.hashCode;
+    }
+
+    if (internal__deletable != null) {
+      hashCode = hashCode * 31 + internal__deletable.hashCode;
+    }
+
+    if (internal__updatable != null) {
+      hashCode = hashCode * 31 + internal__updatable.hashCode;
+    }
 
     {{# each attributes }}
-      {{ variable name }} = {{ variable ../name }}Store.{{ variable name }};
+    if ({{ variable name }} != null) {
+      hashCode = hashCode * 31 + {{ variable name }}.hashCode;
+    }
+
+    {{/ each }}
+    {{# each relations }}
+        {{# if isCollection }}
+    if ({{ variable name }} != null) {
+      hashCode = hashCode * 31 + const ListEquality().hash({{ variable name }});
+    }
+        {{ else }}
+    if ({{ variable name }} != null) {
+      hashCode = hashCode * 31 + {{ variable name }}.hashCode;
+    }
+        {{/ if }}
+
+    {{/ each }}
+
+    return hashCode;
+  }
+
+
+  @action
+  void updateWith({{ storeClassName name }} storeUpdateWith) {
+    internal__identifier = storeUpdateWith.internal__identifier;
+    internal__signedIdentifier = storeUpdateWith.internal__signedIdentifier;
+    internal__referenceIdentifier = storeUpdateWith.internal__referenceIdentifier;
+    internal__updatable = storeUpdateWith.internal__updatable ?? true;
+    internal__deletable = storeUpdateWith.internal__deletable ?? true;
+
+    {{# each attributes }}
+      {{ variable name }} = storeUpdateWith.{{ variable name }};
     {{/ each }}
 
     // Relations
     {{# each relations }}
       {{# if isCollection }}
-    if ({{ variable ../name }}Store.{{ variable name }} != null) {
-      {{ variable name }} = ObservableList.of({{ variable ../name }}Store.{{ variable name }});
+    if (storeUpdateWith.{{ variable name }} != null) {
+      {{ variable name }} = ObservableList.of(storeUpdateWith.{{ variable name }});
     } else {
       {{ variable name }} = ObservableList.of([]);
     }
       {{ else }}
-    if ({{ variable ../name }}Store.{{ variable name }} != null) {
-      {{ variable name }} = {{ fqClass target.name }}Store.clone({{ variable ../name }}Store.{{ variable name }});
+    if (storeUpdateWith.{{ variable name }} != null) {
+      {{ variable name }} = {{ storeClassName target.name }}.clone(storeUpdateWith.{{ variable name }});
     } else {
       {{ variable name }} = null;
     }
       {{/ if }}
     {{/ each }}
     changedFields.clear();
+  }
+
+    ////
+
+    /*
+    @observable
+    ObservableFuture<NorthwindServicesProductInfoStore> _northwindServicesProductInfoStoreFuture;
+
+    @computed
+    StoreState get store__state {
+      if (_northwindServicesProductInfoStoreFuture == null ||
+       _northwindServicesProductInfoStoreFuture.status == FutureStatus.rejected) {
+        return StoreState.initial;
+      }
+      return _northwindServicesProductInfoStoreFuture.status == FutureStatus.pending
+        ? StoreState.loading
+        : StoreState.loaded;
+    }
+    */
+
+  @override
+  String toString() {
+    return '''
+{{# each attributes }}
+{{ variable name }}: ${ {{~ variable name ~}} }{{# if ../relations }},{{ else }}{{# unless @last }},{{/ unless }}{{/ if }}
+{{/ each }}
+{{# each relations }}
+{{ variable name }}: ${ {{~ variable name ~}} }{{# unless @last }},{{/ unless }}
+{{/ each }}
+    ''';
   }
 
   Map<String, dynamic> toJson({ bool changedFieldsOnly = true}) {
@@ -239,7 +339,7 @@ abstract class _{{ fqClass name }}Store with Store {
     return json;
   }
 
-  _{{ fqClass name }}Store.fromJson(Map<String, dynamic> json) {
+  _{{ storeClassName name }}.fromJson(Map<String, dynamic> json) {
     if (json == null) return;
 
     internal__signedIdentifier = (json[r'__signedIdentifier'] == null) ? null : (json[r'__signedIdentifier'] as String);
@@ -285,110 +385,29 @@ abstract class _{{ fqClass name }}Store with Store {
           ? null
           : ((dynamic data) {
       {{# if isCollection }}
-        return {{ fqClass target.name }}Store.listFromJson(data);
+        return {{ storeClassName target.name }}.listFromJson(data);
       {{ else }}
-        return {{ fqClass target.name }}Store.fromJson(data);
+        return {{ storeClassName target.name }}.fromJson(data);
       {{/ if }}
       }(_jsonData));
     } // _jsonFieldName
     {{/ each }}
   }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-
-    if (other is {{ fqClass name }}Store && runtimeType == other.runtimeType) {
-      return
-          internal__signedIdentifier == other.internal__signedIdentifier &&
-          internal__identifier == other.internal__identifier &&
-          internal__deletable == other.internal__deletable &&
-          internal__updatable == other.internal__updatable &&
-          internal__referenceIdentifier == other.internal__referenceIdentifier &&
-
-          {{# each attributes }}
-          {{ variable name }} == other.{{variable name}} {{# if ../relations }}&&{{ else }}{{# unless @last }}&&{{ else }};{{/ unless }}{{/ if }}
-          {{/ each }}
-          {{# each relations }}
-              {{# if isCollection }}
-          const ListEquality().equals({{ variable name }}, other.{{ variable name }})
-              {{ else }}
-          {{ variable name }} == other.{{variable name}}
-              {{/ if }} {{# unless @last}}&&{{else}};{{/ unless }}
-          {{/ each }}
-    }
-    return false;
-  }
-
-
-  @override
-  int get hashCode {
-    var hashCode = runtimeType.hashCode;
-
-    if (internal__signedIdentifier != null) {
-      hashCode = hashCode * 31 + internal__signedIdentifier.hashCode;
-    }
-
-    if (internal__identifier != null) {
-      hashCode = hashCode * 31 + internal__identifier.hashCode;
-    }
-
-    if (internal__deletable != null) {
-      hashCode = hashCode * 31 + internal__deletable.hashCode;
-    }
-
-    if (internal__updatable != null) {
-      hashCode = hashCode * 31 + internal__updatable.hashCode;
-    }
-
-    {{# each attributes }}
-    if ({{ variable name }} != null) {
-      hashCode = hashCode * 31 + {{ variable name }}.hashCode;
-    }
-
-    {{/ each }}
-    {{# each relations }}
-        {{# if isCollection }}
-    if ({{ variable name }} != null) {
-      hashCode = hashCode * 31 + const ListEquality().hash({{ variable name }});
-    }
-        {{ else }}
-    if ({{ variable name }} != null) {
-      hashCode = hashCode * 31 + {{ variable name }}.hashCode;
-    }
-        {{/ if }}
-
-    {{/ each }}
-
-    return hashCode;
-  }
-
-  @override
-  String toString() {
-    return '''
-{{# each attributes }}
-{{ variable name }}: ${ {{~ variable name ~}} }{{# if ../relations }},{{ else }}{{# unless @last }},{{/ unless }}{{/ if }}
-{{/ each }}
-{{# each relations }}
-{{ variable name }}: ${ {{~ variable name ~}} }{{# unless @last }},{{/ unless }}
-{{/ each }}
-    ''';
-  }
 }
 
-mixin _${{ fqClass name }}Store
-    on _{{ fqClass name }}Store, Store {
 
-  final _$_{{ fqClass name }}StoreActionController =
-      ActionController(name: '_{{ fqClass name }}Store');
+/*
+mixin _${{ storeClassName name }}
+    on _{{ storeClassName name }}, Store {
+
+  final _$_{{ storeClassName name }}ActionController =
+      ActionController(name: '_{{ storeClassName name }}');
 
   // Attributes
   {{# each attributes }}
   final _${{ variable name }}Atom = Atom(
       name:
-          '_{{ fqClass ../name }}Store.{{ variable name }}');
+          '_{{ storeClassName ../name }}.{{ variable name }}');
 
   @override
   {{ dartType dataType }} get {{ variable name }} {
@@ -406,14 +425,14 @@ mixin _${{ fqClass name }}Store
   @override
   void set{{ className name }}({{ dartType dataType }} {{ variable name }}) {
     final _$actionInfo =
-        _$_{{ fqClass ../name }}StoreActionController
+        _$_{{ storeClassName ../name }}ActionController
             .startAction(
                 name:
-                    '_{{ fqClass ../name }}Store.set{{ className name }}');
+                    '_{{ storeClassName ../name }}.set{{ className name }}');
     try {
       return super.set{{ className name }}({{ variable name }});
     } finally {
-      _$_{{ fqClass ../name }}StoreActionController
+      _$_{{ storeClassName ../name }}ActionController
           .endAction(_$actionInfo);
     }
   }
@@ -425,7 +444,7 @@ mixin _${{ fqClass name }}Store
 
   final _${{ variable name }}Atom = Atom(
       name:
-          '_{{ fqClass ../name }}Store.{{ variable name }}');
+          '_{{ storeClassName ../name }}.{{ variable name }}');
 
   @override
   ObservableList< {{~ fqClass target.name ~}} Store> get {{ variable name }} {
@@ -445,14 +464,14 @@ mixin _${{ fqClass name }}Store
   void set{{ fqClass name }}(
       List< {{~ fqClass target.name ~}} Store> {{ variable name }}) {
     final _$actionInfo =
-        _$_{{ fqClass ../name }}StoreActionController
+        _$_{{ storeClassName ../name }}ActionController
             .startAction(
                 name:
-                    '_{{ fqClass ../name }}Store.set{{ fqClass name }}');
+                    '_{{ storeClassName ../name }}.set{{ fqClass name }}');
     try {
       return super.set{{ fqClass name }}({{ variable name }});
     } finally {
-      _$_{{ fqClass ../name }}StoreActionController
+      _$_{{ storeClassName ../name }}ActionController
           .endAction(_$actionInfo);
     }
   }
@@ -461,32 +480,32 @@ mixin _${{ fqClass name }}Store
 
   final _${{ variable name }}Atom = Atom(
       name:
-          '_{{ fqClass ../name }}Store.{{ variable name }}');
+          '_{{ storeClassName ../name }}.{{ variable name }}');
 
   @override
-  {{ fqClass target.name }}Store get {{ variable name }} {
+  {{ storeClassName target.name }} get {{ variable name }} {
     _${{ variable name }}Atom.reportRead();
     return super.{{ variable name }};
   }
 
   @override
-  set {{ variable name }}({{ fqClass target.name }}Store value) {
+  set {{ variable name }}({{ storeClassName target.name }} value) {
     _${{ variable name }}Atom.reportWrite(value, super.{{ variable name }}, () {
       super.{{ variable name }} = value;
     });
   }
 
   @override
-  void set{{ className name }}({{ fqClass target.name }}Store {{ variable name }}) {
+  void set{{ className name }}({{ storeClassName target.name }} {{ variable name }}) {
     final _$actionInfo =
-        _$_{{ fqClass ../name }}StoreActionController
+        _$_{{ storeClassName ../name }}ActionController
             .startAction(
                 name:
-                    '_{{ fqClass ../name }}Store.set{{ className name }}');
+                    '_{{ storeClassName ../name }}.set{{ className name }}');
     try {
       return super.set{{ className name }}({{ variable name }});
     } finally {
-      _$_{{ fqClass ../name }}StoreActionController
+      _$_{{ storeClassName ../name }}ActionController
           .endAction(_$actionInfo);
     }
   }
@@ -496,17 +515,17 @@ mixin _${{ fqClass name }}Store
 
   @override
   void updateWith(
-      {{ fqClass name }}Store
+      {{ storeClassName name }}
           store) {
     final _$actionInfo =
-        _$_{{ fqClass name }}StoreActionController
+        _$_{{ storeClassName name }}ActionController
             .startAction(
                 name:
-                    '_{{ fqClass name }}Store.updateWith');
+                    '_{{ storeClassName name }}.updateWith');
     try {
       return super.updateWith(store);
     } finally {
-      _$_{{ fqClass name }}StoreActionController
+      _$_{{ storeClassName name }}ActionController
           .endAction(_$actionInfo);
     }
   }
@@ -523,3 +542,5 @@ mixin _${{ fqClass name }}Store
     ''';
   }
 }
+*/
+

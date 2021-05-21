@@ -40,7 +40,7 @@ class StoreJsonMapper {
     {{/ if }}
 {{/ each }}
 {{# each classes }}
-      if (value is {{ fqClass name }}Store) {
+      if (value is {{ storeClassName name }}) {
         return value.toJson();
       }
 {{/ each }}
@@ -83,8 +83,8 @@ class StoreJsonMapper {
     {{/ if }}
 {{/ each }}
 {{# each classes }}
-        case '{{ fqClass name }}Store':
-          return {{ fqClass name }}Store.fromJson(value);
+        case '{{ storeClassName name }}':
+          return {{ storeClassName name }}.fromJson(value);
 {{/ each }}
         default:
           {
