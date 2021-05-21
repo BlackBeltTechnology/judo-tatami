@@ -28,7 +28,7 @@ Observer(builder: (_) {
         {{#if rowAction.isViewAction}}
         navigateToViewPageAction: (element) async {
             if (element != null) {
-                var response = await navigation.open(Routes.{{ fqVariable rowAction.target.name }}Page(id: element.internal__signedIdentifier),
+                var response = await navigation.open(Routes.{{ fqVariable rowAction.target.name }}Page{{# if page.dataElement.isAccess}}(id: element.internal__signedIdentifier){{/ if}},
                 arguments: {{ fqClass rowAction.target.name }}PageArguments({{# unless relation.isAccess}}owner{{ className relation.owner.name }}Store: target{{ className relation.owner.name }}Store, {{/ unless}}));
                 {{# unless relation.isMemberTypeTransient }}
                     {{# unless page.isPageTypeOperationOutput}}
