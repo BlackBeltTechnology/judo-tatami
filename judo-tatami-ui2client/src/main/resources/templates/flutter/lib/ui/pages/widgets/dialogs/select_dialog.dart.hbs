@@ -43,11 +43,15 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target.nam
 {{# unless relation.isMemberTypeTransient }}
     var addFilterButtonKey = GlobalKey();
 
+    {{~# unless page.isPageTypeOperationInput }}
     String mask = '{
     {{~# each tableFilters as |filter| ~}}
         {{ variable filter.attributeType.name }}{{# unless @last }},{{/ unless }}
     {{~/ each ~}}
     }';
+    {{ else }}
+    String mask = null;
+    {{/ unless }}
     int tableQueryLimit = ({{ table.row }}-1).round();
 
     pageStore.getRangeFor{{ fqClass relation.name }}(ownerStore, queryLimit: tableQueryLimit, mask: mask).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
