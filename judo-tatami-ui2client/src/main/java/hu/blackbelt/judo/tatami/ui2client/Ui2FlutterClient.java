@@ -98,6 +98,7 @@ public class Ui2FlutterClient {
         String finalOpenapiYamlNameTemplate = openapiYamlNameTemplate;
         generatedApps.entrySet().stream()
                 .forEach(getDirectoryWriter(targetDirectory, OUTPUT_NAME_GENERATOR_FUNCTION, log).andThen(e -> {
+                    CodegenIgnoreProcessor processor = new CodegenIgnoreProcessor(targetDirectory.getAbsolutePath());
 
                     String clientName = clientNames.get(e.getKey().getFQName()).get(CLIENT_NAME);
                     if (finalOpenapiYamlNameTemplate != null) {
@@ -147,7 +148,7 @@ public class Ui2FlutterClient {
                                     .forEach(sourcePath -> {
                                         try {
                                             Path targetPath = destinationDir.resolve(sourceDir.relativize(sourcePath));
-                                            if (!Files.exists(targetPath)) {
+                                            if (!Files.exists(targetPath) && processor.allowsFile(targetPath.toFile())) {
                                                 Files.copy(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
                                             }
                                         } catch (IOException e1) {
