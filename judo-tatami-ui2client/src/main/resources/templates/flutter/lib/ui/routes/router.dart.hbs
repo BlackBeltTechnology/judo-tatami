@@ -40,7 +40,12 @@ const List<AutoRoute> otherRoutes = [
     {{# each layout.pageContainers as |container| }}
     {{# unless (isBookmarkablePage container.owner application) }}
     CustomRoute(
+        {{# if container.owner.isPageTypeDashboard }}
+        initial: true,
+        path: '/',
+        {{ else }}
         path: '/{{ uriPath container.owner.name }}',
+        {{/ if }}
         page: {{ fqClass container.owner.name }}Page,
         transitionsBuilder: TransitionsBuilders.slideLeftWithFade,
         guards: [AuthGuard],
