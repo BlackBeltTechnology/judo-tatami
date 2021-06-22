@@ -10,41 +10,24 @@
     {{/ if }}
     {{# if action.isCreateAction }}
         onPressed:{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
-            var created = await navigation.open(Routes.{{ fqVariable action.target.name }}Page{{# unless relation.isAccess }},
-            arguments: {{ fqClass action.target.name }}PageArguments(ownerStore: targetStore, validatable: pageStore.validatable){{~/ unless }});
+            var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# unless relation.isAccess }},
+            arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore, validatable: pageStore.validatable){{~/ unless }});
             if (created != null) {
                 pageStore.create{{ fqClass relation.name }}({{# unless relation.isAccess }}targetStore ,{{/ unless }}created)
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-        {{# unless page.isPageTypeUpdate }}
-            {{# unless page.isPageTypeView }}
-                {{# unless page.isPageTypeOperationOutput }}
-                    {{# unless page.dataElement.isRelationKindAggregation }}
-                        {{# unless page.dataElement.isRelationKindComposition }}
-                            {{# unless relation.isMemberTypeTransient }}
-                var validate = await pageStore.validate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore)
-                    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                if (validate != null) {
-                    targetStore.updateWith(validate);
-                }
-                            {{/ unless }}
-                        {{/ unless }}
-                    {{/ unless }}
-                {{/ unless }}
-            {{/ unless }}
-        {{/ unless }}
             }
         }{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} : null{{/ unless }}{{/ unless }},
     {{/ if }}
     {{# if action.isAddAction }}
         onPressed:{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
             var selected =
-            {{> templates/flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation addDialog=true }}
+            {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation addDialog=true }}
             if (selected != null) {
         {{# if relation.isRelationBehaviourTypeAddable }}
                 pageStore.add{{ fqClass relation.name }}(targetStore, selected)
                     .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         {{ else }}
-            var temporaryList = List<{{ storeClassName relation.target.name }}>.from(targetStore.{{ variable relation.name }})
+            var temporaryList = List<{{ storeClassName relation.target }}>.from(targetStore.{{ variable relation.name }})
                 ..addAll(selected);
             targetStore.set{{ fqClass relation.name }}(temporaryList);
         {{/ if }}
@@ -54,7 +37,7 @@
     {{# if action.isSetAction }}
         onPressed:{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
             var selected =
-            {{> templates/flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
+            {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
             if (selected != null) {
         {{# if relation.isRelationBehaviourTypeSetable }}
                 pageStore.set{{ fqClass relation.name }}(targetStore, selected)
@@ -73,15 +56,15 @@
     {{/ if }}
     {{# if action.isNavigationToPageAction }}
         onPressed: () async {
-            await navigation.open(Routes.{{ fqVariable action.target.name }}Page,
-            arguments: {{ fqClass action.target.name }}PageArguments(ownerStore: targetStore));
+            await navigation.open(Routes.{{ pageClassVariableName action.target }},
+            arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
         },
     {{/ if }}
     {{# if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
     {{/ if }}
     {{# if this.isIconVisible }}
-        icon: Icon(getIconByString("{{ this.icon.name }}")),
+        icon: Icon(getIconByString('{{ this.icon.name }}')),
     {{/ if }}
         rounded: true,
     ){{# if (isObserverButton this page.dataElement action) }}

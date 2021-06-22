@@ -39,8 +39,8 @@ class StoreJsonMapper {
       }
     {{/ if }}
 {{/ each }}
-{{# each classes }}
-      if (value is {{ storeClassName name }}) {
+{{# each classes as |class| }}
+      if (value is {{ storeClassName class }}) {
         return value.toJson();
       }
 {{/ each }}
@@ -82,9 +82,9 @@ class StoreJsonMapper {
           return {{ className dataType.name }}__Extension.fromJson(value);
     {{/ if }}
 {{/ each }}
-{{# each classes }}
-        case '{{ storeClassName name }}':
-          return {{ storeClassName name }}.fromJson(value);
+{{# each classes as |class| }}
+        case '{{ storeClassName class }}':
+          return {{ storeClassName class }}.fromJson(value);
 {{/ each }}
         default:
           {

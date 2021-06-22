@@ -524,10 +524,14 @@ public class Esm2UiOperationsTest {
                                         newOperationFormBuilder()
                                         .withName("op1")
                                         .withOperation("op1")
+                                        .withShowLabel(true)
+                                        .withLabel("op1")
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
                                         .withOperation("op2")
+                                        .withShowLabel(true)
+                                        .withLabel("op2")
                                         .build())
                                 .build()))
                 .build();
@@ -550,10 +554,14 @@ public class Esm2UiOperationsTest {
                                         newOperationFormBuilder()
                                         .withName("op1")
                                         .withOperation("op1")
+                                        .withShowLabel(true)
+                                        .withLabel("op1")
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
                                         .withOperation("op2")
+                                        .withShowLabel(true)
+                                        .withLabel("op2")
                                         .build())
                                 .build()))
                 .build();
@@ -574,14 +582,20 @@ public class Esm2UiOperationsTest {
                                         newOperationFormBuilder()
                                         .withName("op1")
                                         .withOperation("op1")
+                                        .withShowLabel(true)
+                                        .withLabel("op1")
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
                                         .withOperation("op2")
+                                        .withShowLabel(true)
+                                        .withLabel("op2")
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op3")
                                         .withOperation("op3")
+                                        .withShowLabel(true)
+                                        .withLabel("op3")
                                         .build())
                                 .build()))
                 .build();
@@ -642,7 +656,7 @@ public class Esm2UiOperationsTest {
         assertTrue(uiE3Op3.isPresent());
         
         final Optional<PageDefinition> e2op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().endsWith(e2.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName())).findAny();
         assertTrue(e2op1InputPage.isPresent());
         assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param1 = (OperationParameterType) e2op1InputPage.get().getDataElement();
@@ -651,7 +665,7 @@ public class Esm2UiOperationsTest {
         assertTrue(param1.isIsOptional());
 
         final Optional<PageDefinition> e2op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().endsWith(e2.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e2op2OutputPage.isPresent());
         assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param2 = (OperationParameterType) e2op2OutputPage.get().getDataElement();
@@ -660,7 +674,7 @@ public class Esm2UiOperationsTest {
         assertTrue(param2.isIsOptional());
         
         final Optional<PageDefinition> e3op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().endsWith(e3.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName())).findAny();
         assertTrue(e3op1InputPage.isPresent());
         assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param3 = (OperationParameterType) e3op1InputPage.get().getDataElement();
@@ -669,7 +683,7 @@ public class Esm2UiOperationsTest {
         assertTrue(param3.isIsOptional());
         
         final Optional<PageDefinition> e3op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().endsWith(e3.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e3op2OutputPage.isPresent());
         assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param4 = (OperationParameterType) e3op2OutputPage.get().getDataElement();
@@ -678,7 +692,7 @@ public class Esm2UiOperationsTest {
         assertTrue(param4.isIsOptional());
         
         final Optional<PageDefinition> e3op3InputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().endsWith(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
         assertTrue(e3op3InputPage.isPresent());
         assertTrue(e3op3InputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param5 = (OperationParameterType) e3op3InputPage.get().getDataElement();
@@ -687,7 +701,7 @@ public class Esm2UiOperationsTest {
         assertFalse(param5.isIsOptional());
         
         final Optional<PageDefinition> e3op3OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().endsWith(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
         assertTrue(e3op3OutputPage.isPresent());
         assertTrue(e3op3OutputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param6 = (OperationParameterType) e3op3OutputPage.get().getDataElement();

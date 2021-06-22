@@ -8,11 +8,11 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-part of {{ variable application.name }}.ui.pages.dialogs.tables;
+part of {{ pageLibraryName page }};
 
-class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}DialogTable implements JudoTableDataInfo {
+class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} implements JudoTableDataInfo {
 
-    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}DialogTable(this.context, {this.disabled = false});
+    const {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(this.context, {this.disabled = false});
 
     final BuildContext context;
     final bool disabled;
@@ -23,11 +23,9 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}DialogTable
             {{# each parts as |part| }}
             DataColumn(
                 label: Text(AppLocalizations.of(context).lookUpValue(context, '{{ part.label }}')),
-                {{# unless (isBooleanDataType part.attributeType.dataType) }}
-                    {{# unless (isEnumType part.attributeType.dataType) }}
+                {{# if (isSortableDataType part.attributeType.dataType) }}
                 onSort: onSort,
-                    {{/ unless }}
-                {{/ unless }}
+                {{/ if }}
             ),
             {{/ each }}
         ];
@@ -36,8 +34,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}DialogTable
     @override
     Comparator getSortComparator(int columnIndex, bool asc) {
         {{# each parts as |part| }}
-            {{# unless (isBooleanDataType part.attributeType.dataType) }}
-                {{# unless (isEnumType part.attributeType.dataType) }}
+            {{# if (isSortableDataType part.attributeType.dataType) }}
         if (columnIndex == {{@index}}) {
             if (asc) {
                 return (a, b) => a.{{ variable part.attributeType.name }}.compareTo(b.{{ variable part.attributeType.name }});
@@ -45,21 +42,18 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}DialogTable
                 return (a, b) => b.{{ variable part.attributeType.name }}.compareTo(a.{{ variable part.attributeType.name }});
             }
         }
-                {{/ unless }}
-            {{/ unless }}
+            {{/ if }}
         {{/ each }}
     }
 
     @override
     String getColumnFieldByIndex(int columnIndex, bool asc) {
     {{# each parts as |part| }}
-        {{# unless (isBooleanDataType part.attributeType.dataType) }}
-            {{# unless (isEnumType part.attributeType.dataType) }}
+        {{# if (isSortableDataType part.attributeType.dataType) }}
         if (columnIndex == {{@index}}) {
-            return "{{ variable part.attributeType.name }}";
+            return '{{ variable part.attributeType.name }}';
         }
-            {{/ unless }}
-        {{/ unless }}
+        {{/ if }}
     {{/ each }}
     }
 

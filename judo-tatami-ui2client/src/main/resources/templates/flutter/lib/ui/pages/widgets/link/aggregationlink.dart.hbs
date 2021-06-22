@@ -3,11 +3,14 @@
 {{# with dataElement as |relation| }}
 Observer(builder: (_) {
     return JudoLink(
+      {{# unless (isViewTypePage page) }}
+        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}'].message,
+      {{/ unless }}
       {{# if link.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ link.label }}'),
       {{/ if }}
       {{# if link.isIconVisible }}
-        icon: Icon(getIconByString("{{ link.icon.name }}")),
+        icon: Icon(getIconByString('{{ link.icon.name }}')),
       {{/ if }}
         inCard: {{ isInCard }},
         disabled: {{ disabled }},
@@ -29,7 +32,7 @@ Observer(builder: (_) {
                 {{# if part }}
             if (element.{{ variable part.attributeType.name }} != null) {
                 if (ret.length > 0) ret = ret + ' - ';
-                ret = ret + ({{> templates/flutter/lib/ui/pages/widgets/link/linkformatter.dart.hbs part=part dataName=(className link.dataElement.target.name) parameterVariable='element' }});
+                ret = ret + ({{> flutter/lib/ui/pages/widgets/link/linkformatter.dart.hbs part=part dataName=(className link.dataElement.target.name) parameterVariable='element' }});
             }
                 {{/ if }}
             {{/ each }}
@@ -43,7 +46,7 @@ Observer(builder: (_) {
                     {{# unless attributeType.isReadOnly }}
         setAction: targetStore.internal__updatable ? () async {
             var selected =
-            {{> templates/flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
+            {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
             if (selected != null) {
                         {{# if relation.isRelationBehaviourTypeSetable }}
                 pageStore.set{{ fqClass relation.name }}(targetStore, selected)
@@ -66,8 +69,8 @@ Observer(builder: (_) {
                     Icons.{{ action.icon.name }},
                 ),
                 onPressed: () async {
-                    var response = await navigation.open(Routes.{{ fqVariable action.target.name }}Page,
-                    arguments: {{ fqClass action.target.name }}PageArguments({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}));
+                    var response = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+                    arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}));
                     {{# unless relation.isMemberTypeTransient }}
                         {{# unless page.isPageTypeOperationOutput }}
                     if (response != null) {
@@ -86,10 +89,10 @@ Observer(builder: (_) {
                     Icons.{{ action.icon.name }},
                 ),
                 onPressed:{{# unless relation.isAccess }} targetStore.internal__updatable ?{{/ unless }} () async {
-                    {{ storeClassName relationType.target.name }} cloned = {{ storeClassName relationType.target.name }}();
+                    {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}();
                     cloned.updateWith(targetStore.{{ variable relation.name }});
-                    var res = await navigation.open(Routes.{{ fqVariable action.target.name }}Page,
-                    arguments: {{ fqClass action.target.name }}PageArguments(targetStore: cloned, validatable: pageStore.validatable));
+                    var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+                    arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned, validatable: pageStore.validatable));
                     if (res != null) {
                         targetStore.{{ variable relation.name }}.updateWith(cloned);
                         var updated = await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(targetStore.{{ variable relation.name }}, targetStore)
@@ -124,28 +127,11 @@ Observer(builder: (_) {
                     Icons.{{ action.icon.name }},
                 ),
                 onPressed:{{# unless relation.isAccess }} targetStore.internal__updatable ?{{/ unless }} () async {
-                    var created = await navigation.open(Routes.{{ fqVariable action.target.name }}Page{{# unless relation.isAccess }},
-                        arguments: {{ fqClass action.target.name }}PageArguments(ownerStore: targetStore, validatable: pageStore.validatable){{~/ unless }});
+                    var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# unless relation.isAccess }},
+                        arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore, validatable: pageStore.validatable){{~/ unless }});
                     if (created != null) {
                         pageStore.create{{ fqClass relation.name }}({{# unless relation.isAccess }}targetStore ,{{/ unless }}created)
                             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                        {{# unless page.isPageTypeUpdate }}
-                            {{# unless page.isPageTypeView }}
-                                {{# unless page.isPageTypeOperationOutput }}
-                                    {{# unless page.dataElement.isRelationKindAggregation }}
-                                        {{# unless page.dataElement.isRelationKindComposition }}
-                                            {{# unless relation.isMemberTypeTransient }}
-                        var validate = await pageStore.validate({{# unless page.dataElement.isAccess }}targetStore, {{/ unless }}targetStore)
-                        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                        if (validate != null) {
-                            targetStore.updateWith(validate);
-                        }
-                                            {{/ unless }}
-                                        {{/ unless }}
-                                    {{/ unless }}
-                                {{/ unless }}
-                            {{/ unless }}
-                        {{/ unless }}
                     }
                 }{{# unless relation.isAccess }} : null{{/ unless }}
             ) : null,

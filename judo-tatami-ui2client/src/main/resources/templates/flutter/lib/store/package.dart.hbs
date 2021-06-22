@@ -10,6 +10,7 @@
 library {{ variable ap.name }}.store;
 
 import 'dart:convert';
+
 import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
 import 'package:collection/collection.dart';
@@ -20,7 +21,6 @@ part 'package.g.dart';
 part 'enum_types.dart';
 part 'store_json_mapper.dart';
 
-{{# each classes ~}}
-part '{{ storeClassRelativePath name }}';
+{{# each classes as |class| ~}}
+part '{{ storeClassRelativePath class }}';
 {{/ each }}
-
