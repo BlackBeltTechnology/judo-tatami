@@ -96,6 +96,8 @@ operation genApplication(actor: ASM!EClass, serviceInstances : Map) {
 
     var t = TemplateFactory.load("ApplicationConfig.scr.xml.egl");
     t.populate("className", actor.getApplicationConfigClassName());
+    t.populate("modelName", asmUtils.getModel().get().getName());
+    t.populate("applicationName", asmUtils.getClassifierFQName(actor));
     t.populate("packagePath", actor.getApplicationPackageName());
     t.populate("restPath", "/" + actor.getApplicationConfigRestPathName());
     t.populate("serviceInstances", serviceInstances);
