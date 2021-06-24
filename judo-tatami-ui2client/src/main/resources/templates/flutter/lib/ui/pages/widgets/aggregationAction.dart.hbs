@@ -3,7 +3,7 @@
 {{# if (isObserverButton this page.dataElement action) }}Observer(
     builder: (_) => {{/ if }}JudoButton(
         col: {{ col }},
-        row: {{ row }},
+        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
     {{# if action.isBackAction }}
         onPressed: () => navigation.close(),
