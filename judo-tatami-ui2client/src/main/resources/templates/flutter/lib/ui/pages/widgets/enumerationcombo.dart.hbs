@@ -15,7 +15,11 @@ Observer(
         label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
         {{/ if }}
         {{# if isInCard }}inCard: true,{{/ if }}
-        disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+        {{# if disabled }}
+            disabled: true,
+        {{ else if enabledBy }}
+            disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
+        {{/ if }}
         items: {{ className attributeType.dataType.name }}.values,
         value: targetStore.{{ variable attributeType.name }},
         {{# unless (isViewTypePage page) }}

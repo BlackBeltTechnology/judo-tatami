@@ -7,7 +7,11 @@ Observer(
         {{# if (isPageValidatable page) }}
         errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
         {{/ if }}
-        disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+        {{# if disabled }}
+            disabled: true,
+        {{ else if enabledBy }}
+            disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
+        {{/ if }}
         {{# if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
         {{/ if }}

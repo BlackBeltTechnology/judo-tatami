@@ -8,7 +8,11 @@ Observer(
         {{/ if }}
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
-        disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+        {{# if disabled }}
+            disabled: true,
+        {{ else if enabledBy }}
+            disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
+        {{/ if }}
         items: {{ className attributeType.dataType.name }}.values,
         getLabel: (element) => AppLocalizations.of(context).lookUpValue(context, element.toString().split('.').last),
         getValue: (element) => element,

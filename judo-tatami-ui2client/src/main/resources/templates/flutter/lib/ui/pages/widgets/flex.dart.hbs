@@ -2,10 +2,15 @@
 //START xmi:id="{{ getXMIID this }}" -----flex.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------------------
 {{# if isDirectionHorizontal }}
 JudoRow(
+        {{# neq (mainAxisAlignment this) 'center' }}mainAxisAlignment: MainAxisAlignment.{{ mainAxisAlignment this }},{{/ neq }}
+        {{# neq (crossAxisAlignment this) 'start' }}crossAxisAlignment: CrossAxisAlignment.{{ crossAxisAlignment this }},{{/ neq }}
 {{ else }}
 {{# if (isRefreshTableTypePage page) }}Observer(
     builder: (_) => {{/ if }}JudoColumn(
+        {{# neq (mainAxisAlignment this) 'start' }}mainAxisAlignment: MainAxisAlignment.{{ mainAxisAlignment this }},{{/ neq }}
+        {{# neq (crossAxisAlignment this) 'center' }}crossAxisAlignment: CrossAxisAlignment.{{ crossAxisAlignment this }},{{/ neq }}
 {{/ if }}
+        {{# neq (mainAxisSize this) 'min' }}mainAxisSize: MainAxisSize.{{ mainAxisSize this }},{{/ neq }}
         col: {{ col }},
         row: {{ row }}{{# unless isDirectionHorizontal }}{{# if (isRefreshTableTypePage page) }} + pageStore.getPlusRowSize{{/ if }}{{/ unless }},
         {{# if card }}card: true,{{/ if }}
@@ -16,9 +21,6 @@ JudoRow(
         frameMargin: EdgeInsets.only(top: {{ frame.margin.top }}, bottom: {{ frame.margin.bottom }}, left: {{ frame.margin.left }}, right: {{ frame.margin.right }}),
         {{/ if }}
     {{/ if }}
-        {{# neq (mainAxisAlignment this) 'start' }}mainAxisAlignment: MainAxisAlignment.{{ mainAxisAlignment this }},{{/ neq }}
-        {{# neq (crossAxisAlignment this) 'start' }}crossAxisAlignment: CrossAxisAlignment.{{ crossAxisAlignment this }},{{/ neq }}
-        {{# neq (mainAxisSize this) 'min' }}mainAxisSize: MainAxisSize.{{ mainAxisSize this }},{{/ neq }}
         children: [
         {{# each children as |child| }}
             {{# if child }}
