@@ -7,8 +7,8 @@ Observer(
         errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
         {{/ if }}
         col: {{ col }},
-        row: {{ row }},
-        inCard: {{ isInCard }},
+        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
+        {{# if isInCard }}inCard: true,{{/ if }}
         disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
         {{# if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
@@ -19,7 +19,7 @@ Observer(
         initialValue: targetStore.{{ variable attributeType.name }}.toString(),
         readOnly: {{# if (isViewTypePage page) }}true{{ else }}{{ attributeType.isReadOnly }}{{/ if }},
         {{# unless (isViewTypePage page) }}
-        mandatory: {{ attributeType.isRequired }},
+        {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
         onChanged: (value) => targetStore.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.parse(value)),
         {{/ unless }}
     )

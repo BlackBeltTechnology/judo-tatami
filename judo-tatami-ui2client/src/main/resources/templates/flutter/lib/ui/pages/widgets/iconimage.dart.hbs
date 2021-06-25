@@ -2,7 +2,7 @@
 //START xmi:id="{{ getXMIID this }}" iconimage.dart.hbs-----{{ page.name }}-----------------------------------------------------------------------------------------------
 JudoIcon(
     col: {{ col }},
-    row: {{ row }},
+    {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
     icon: Icon(getIconByString('{{ icon.name }}')),
 ),
 //END iconimage.dart.hbs-----{{ page.name }}-----------------------------------------------------------------------------------------------
