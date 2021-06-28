@@ -3,9 +3,9 @@
     try {
         errorMessage = null;
         {{# if relation.isCollection }}
-            if(isNext == null) {
+        if(isNext == null) {
             nextPageCounter = 0;
-            }
+        }
 
         {{/ if }}
         {{# if page.dataElement.isAccess }}
@@ -19,26 +19,26 @@
                 queryLimit: queryLimit ?? {{ fqVariable relation.name }}QueryLimit,
                 // mask: mask,
                 lastItem: isNext != null ?
-                (isNext ? {{ fqVariable relation.name }}StoreList.last : {{ fqVariable relation.name }}StoreList.first)
-                : null,
+                    (isNext ? {{ fqVariable relation.name }}StoreList.last : {{ fqVariable relation.name }}StoreList.first)
+                    : null,
                 reverse: isNext != null ?
-                !isNext
-                : null,
+                    !isNext
+                    : null,
                 ));
 
                 List<{{ storeClassName relation.target }}> nextItemsList = await {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
                 if (nextItemsList.isEmpty && isNext != null) {
-                nextPageIsEmpty = true;
-                return {{ fqVariable relation.name }}StoreList;
+                    nextPageIsEmpty = true;
+                    return {{ fqVariable relation.name }}StoreList;
                 }
 
                 nextPageIsEmpty = false;
-                if(isNext != null) {
-                if (isNext) {
-                nextPageCounter++;
-                } else {
-                nextPageCounter--;
-                }
+                if (isNext != null) {
+                    if (isNext) {
+                        nextPageCounter++;
+                    } else {
+                        nextPageCounter--;
+                    }
                 }
 
                 {{ fqVariable relation.name }}StoreList.clear();
@@ -46,14 +46,14 @@
 
                 {{# unless relation.isOrderable }}
                     if ({{ fqVariable relation.name }}SortCompare != null) {
-                    {{ fqVariable relation.name }}StoreList.sort({{ fqVariable relation.name }}SortCompare);
+                        {{ fqVariable relation.name }}StoreList.sort({{ fqVariable relation.name }}SortCompare);
                     }
                 {{/ unless }}
 
                 return {{ fqVariable relation.name }}StoreList;
             {{ else }}
                 {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(
-                // mask: mask,
+                    // mask: mask,
                 ));
                 store = await {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
                 return store;
@@ -69,11 +69,11 @@
                     queryLimit: queryLimit ?? {{ fqVariable relation.name }}QueryLimit,
                     // mask: mask,
                     lastItem: isNext != null ?
-                    (isNext ? ownerStore.{{ variable relation.name }}.last : ownerStore.{{ variable relation.name }}.first)
-                    : null,
+                        (isNext ? ownerStore.{{ variable relation.name }}.last : ownerStore.{{ variable relation.name }}.first)
+                        : null,
                     reverse: isNext != null ?
-                    !isNext
-                    : null,
+                        !isNext
+                        : null,
                 {{/ if }}
                 ));
 
