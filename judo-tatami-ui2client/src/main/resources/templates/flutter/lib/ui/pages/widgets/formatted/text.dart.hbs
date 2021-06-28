@@ -1,6 +1,6 @@
 JudoText(
     col: {{ col }},
-    row: {{ row }},
+    {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
     {{# if isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
     {{/ if }}
