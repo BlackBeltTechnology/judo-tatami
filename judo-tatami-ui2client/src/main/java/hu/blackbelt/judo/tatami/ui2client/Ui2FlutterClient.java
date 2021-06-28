@@ -38,13 +38,22 @@ public class Ui2FlutterClient {
     public static ClientGenerator getFlutterClientGenerator(UiModel uiModel, List<URI> overridedScriptUris) throws IOException, UiModelResourceSupport.UiValidationException {
         List<URI> scriptUris = new ArrayList<>();
         scriptUris.add(calculateUi2ClientTemplateScriptURI());
-        scriptUris.addAll(overridedScriptUris);
 
+//        String uriPath = "templates" + File.separator + "flutter";
+        String uriPath = "templates/";
+        for (URI uri : overridedScriptUris) {
+            URI uriRoot = uri;
+//            scriptUris.add(uriRoot);
+            if (uriPath != null && !uriPath.trim().equals("")) {
+                uriRoot = UriHelper.calculateRelativeURI(uri, uriPath);
+                scriptUris.add(uriRoot);
+            }
+        }
         List<GeneratorTemplate> generatorTemplates = new ArrayList<>();
-        generatorTemplates.addAll(GeneratorTemplate.loadYamlURL(Ui2Client.calculateUi2ClientTemplateScriptURI("flutter/" + FLUTTER_YAML).toURL()));
+        generatorTemplates.addAll(GeneratorTemplate.loadYamlURL(Ui2Client.calculateUi2ClientTemplateScriptURI("flutter" + "/" + FLUTTER_YAML).normalize().toURL()));
         // Search for overrided flutter yaml files
         for (URI uri : overridedScriptUris) {
-            Collection<GeneratorTemplate> overridedTemplates = GeneratorTemplate.loadYamlURL(UriHelper.calculateRelativeURI(uri, FLUTTER_YAML).toURL());
+            Collection<GeneratorTemplate> overridedTemplates = GeneratorTemplate.loadYamlURL(UriHelper.calculateRelativeURI(uri, "templates" + "/" + FLUTTER_YAML).normalize().toURL());
             Collection<GeneratorTemplate> replaceableTemplates = new HashSet<>();
             generatorTemplates.forEach(t -> {
                 overridedTemplates.stream().filter(o -> o.getTemplateName().equals(t.getTemplateName())).forEach(f -> replaceableTemplates.add(f));
@@ -68,7 +77,7 @@ public class Ui2FlutterClient {
                                              String openapiYamlNameTemplate,
                                              File overridePath
     ) throws Exception {
-
+        GeneratorIgnore generatorIgnore = new GeneratorIgnore(targetDirectory.toPath());
         UiModel uiModel = UiModel.loadUiModel(
                 UiModel.LoadArguments.uiLoadArgumentsBuilder().file(uiModelFile).name(modelName));
 
@@ -147,7 +156,7 @@ public class Ui2FlutterClient {
                                     .forEach(sourcePath -> {
                                         try {
                                             Path targetPath = destinationDir.resolve(sourceDir.relativize(sourcePath));
-                                            if (!Files.exists(targetPath)) {
+                                            if (!Files.exists(targetPath) && !generatorIgnore.shouldExcludeFile(targetPath)) {
                                                 Files.copy(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
                                             }
                                         } catch (IOException e1) {

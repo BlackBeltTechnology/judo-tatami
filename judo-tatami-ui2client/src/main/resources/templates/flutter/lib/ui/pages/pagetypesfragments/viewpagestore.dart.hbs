@@ -1,51 +1,21 @@
-{{log 'Pagestore generation for' (variable application.name) '-' (fqClass page.name) level='debug'}}
-//START viewpagestore.dart.hbs-----{{page.name}}-------------------------------------------------------------------------------------------
-class {{ fqClass page.name }}PageStore extends _{{ fqClass page.name }}PageStore with _${{ fqClass page.name }}PageStore {}
+{{ log 'Pagestore generation for' (variable application.name) '-' (fqClass page.name) level='debug' }}
+{{# if addDebugToTemplate }}//START viewpagestore.dart.hbs-----{{ page.name }}-------------------------------------------------------------------------------------------{{/ if }}
+class {{ pageStoreClassName page }} extends _{{ pageStoreClassName page }} with _${{ pageStoreClassName page }} {}
 
-abstract class _{{ fqClass page.name }}PageStore with Store {
+abstract class _{{ pageStoreClassName page }} with Store {
     {{# with page.relationType as |relation| }}
-    {{ fqClass application.actor.name }}Repository _{{ fqVariable application.actor.name }}Repository = locator<{{ fqClass application.actor.name }}Repository>();
+    {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
 
     @observable
     String errorMessage;
 
-    {{# if (validatableFlagNeed relation)}}
+    @observable
+    {{ storeClassName relation.target }} targetStore;
+
+    {{# if (validatableFlagNeed relation) }}
     bool validatable = true;
-    {{/if}}
-
-    /*
-    {{# if relation.isCollection }}
-    @observable
-    int {{ fqVariable relation.name }}SortColumnIndex;
-
-    @observable
-    String {{ fqVariable relation.name }}SortColumnName;
-
-    @observable
-    bool {{ fqVariable relation.name }}SortAsc;
-
-    @observable
-    Comparator {{ fqVariable relation.name }}SortCompare;
-
-    @action
-    void {{ fqVariable relation.name }}SetSort(BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, Comparator sortCompare) {
-
-        if ({{ fqVariable relation.name }}SortColumnIndex != sortColumnIndex) {
-            {{ fqVariable relation.name }}SortAsc = true;
-        } else {
-            {{ fqVariable relation.name }}SortAsc = !{{ fqVariable relation.name }}SortAsc;
-        }
-        {{ fqVariable relation.name }}SortColumnIndex = sortColumnIndex;
-        {{ fqVariable relation.name }}SortColumnName = sortColumnName;
-        {{ fqVariable relation.name }}SortCompare = sortCompare;
-        {{#if relation.isOrderable }}
-        get{{ fqClass relation.name }}().catchError((error) => ErrorHandler.errorDialog(context, error));
-    {{ else }}
-        {{ fqVariable relation.name }}StoreList.sort(sortCompare);
-    {{/if}}
-    }
     {{/ if }}
-    */
+
     {{# if page.isPageTypeDashboard }}
         {{# if relation.isRelationBehaviourTypeListable }}
 
@@ -68,10 +38,27 @@ abstract class _{{ fqClass page.name }}PageStore with Store {
     }
 
     @action
-    Future<{{ fqClass relation.target.name }}Store> get{{ fqClass relation.name }}() async {
+    Future<{{ storeClassName relation.target }}> get{{ fqClass relation.name }}() async {
         try {
             errorMessage = null;
-            {{ fqVariable relation.name }}StoreFuture = ObservableFuture(_{{ fqVariable application.actor.name }}Repository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get());
+            {{ fqVariable relation.name }}StoreFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(
+                // mask: '{
+                    {{~# with page.containers.[0] as |container| ~}}
+                        {{~# each (getAttributeTypeNamesFromWidgets container) as |attributeName| ~}}
+                            {{~ variable attributeName }}{{# unless @last }},{{/ unless ~}}
+                        {{~/ each ~}}
+                        {{~# unless (isEmptyList container.tables) }},{{/ unless ~}}
+                        {{~# each container.tables as |table| ~}}
+                            {{ variable table.dataElement.name ~}}
+                            {
+                            {{~# each table.columns as |column| ~}}
+                        {{~ variable column.attributeType.name }}{{# unless @last }},{{/ unless ~}}
+                            {{~/ each ~}}
+                            }{{# unless @last }},{{/ unless ~}}
+                        {{~/ each ~}}
+                    {{~/ with ~}}
+                }',
+            ));
             return await {{ fqVariable relation.name }}StoreFuture;
         } on ApiException catch (error) {
             errorMessage = "Could not load {{ relation.name }}";
@@ -83,23 +70,50 @@ abstract class _{{ fqClass page.name }}PageStore with Store {
     {{/ if }}
     {{# if relation.isRelationBehaviourTypeRefreshable }}
     @action
-    Future<void> refresh{{ className relation.target.name }}({{ fqClass relation.target.name }}Store target{{ className page.dataElement.target.name }}Store) async {
+    Future<void> refresh{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
         try {
             errorMessage = null;
-            target{{ className page.dataElement.target.name }}Store.updateWith(await _{{ fqVariable application.actor.name }}Repository.{{fqVariable relation.target.name}}GetByIdentifier(target{{ className page.dataElement.target.name }}Store));
+            targetStore.updateWith(await _actorRepository.{{ fqVariable relation.target.name }}GetByIdentifier(
+                targetStore,
+                // mask: '{
+                    {{~# with page.containers.[0] as |container| ~}}
+                        {{~# each (getAttributeTypeNamesFromWidgets container) as |attributeName| ~}}
+                            {{~ variable attributeName }}{{# unless @last }},{{/ unless ~}}
+                        {{~/ each ~}}
+                        {{~# unless (isEmptyList container.tables) }},{{/ unless ~}}
+                        {{~# each container.tables as |table| ~}}
+                            {{ variable table.dataElement.name ~}}
+                            {
+                            {{~# each table.columns as |column| ~}}
+                        {{~ variable column.attributeType.name }}{{# unless @last }},{{/ unless ~}}
+                            {{~/ each ~}}
+                            }{{# unless @last }},{{/ unless ~}}
+                        {{~/ each ~}}
+                        {{~# unless (isEmptyList container.links) }},{{/ unless ~}}
+                        {{~# each container.links as |link| ~}}
+                            {{ variable link.dataElement.name ~}}
+                            {
+                            {{~# each link.columns as |column| ~}}
+                                {{~ variable column.attributeType.name }}{{# unless @last }},{{/ unless ~}}
+                            {{~/ each ~}}
+                            }{{# unless @last }},{{/ unless ~}}
+                        {{~/ each ~}}
+                    {{~/ with ~}}
+                }',
+            ));
         } on ApiException catch (error) {
             errorMessage = "Could not refresh {{ relation.target.name }}";
             throw error;
         }
     }
 
-    {{/ if}}
+    {{/ if }}
     {{# if relation.isRelationBehaviourTypeUpdatable }}
     @action
-    Future<{{ fqClass relation.target.name }}Store> update{{ className relation.target.name }}({{ fqClass relation.target.name }}Store target{{ className page.dataElement.target.name }}Store) async {
+    Future<{{ storeClassName relation.target }}> update{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
         try {
             errorMessage = null;
-            return await _{{ fqVariable application.actor.name }}Repository.{{fqVariable relation.target.name}}Update(target{{ className page.dataElement.target.name }}Store);
+            return await _actorRepository.{{ fqVariable relation.target.name }}Update(targetStore);
         } on ApiException catch (error) {
             errorMessage = "Could not update {{ relation.target.name }}";
             throw error;
@@ -109,10 +123,10 @@ abstract class _{{ fqClass page.name }}PageStore with Store {
     {{/ if }}
     {{# if relation.isRelationBehaviourTypeDeletable }}
     @action
-    Future<void> delete{{ className relation.target.name }}({{ fqClass relation.target.name }}Store target{{ className page.dataElement.target.name }}Store) async {
+    Future<void> delete{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
         try {
             errorMessage = null;
-            await _{{ fqVariable application.actor.name }}Repository.{{fqVariable relation.target.name}}Delete(target{{ className page.dataElement.target.name }}Store);
+            await _actorRepository.{{ fqVariable relation.target.name }}Delete(targetStore);
         } on ApiException catch (error) {
             errorMessage = "Could not delete {{ relation.name }}";
             throw error;
@@ -122,10 +136,10 @@ abstract class _{{ fqClass page.name }}PageStore with Store {
     {{/ if }}
     {{# if relation.isRelationBehaviourTypeUpdateValidatable }}
     @action
-    Future<{{ fqClass relation.target.name }}Store> validate({{# unless page.dataElement.isAccess}}{{ fqClass relation.owner.name }}Store owner{{ className relation.owner.name }}Store, {{/unless}}{{ fqClass relation.target.name }}Store target{{ className relation.target.name }}Store) async {
+    Future<{{ storeClassName relation.target }}> validate({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}{{ storeClassName relation.target }} targetStore) async {
         try {
             errorMessage = null;
-            return await _{{ fqVariable application.actor.name }}Repository.{{fqVariable relation.target.name}}ValidateForUpdate(target{{ className relation.target.name }}Store);
+            return await _actorRepository.{{ fqVariable relation.target.name }}ValidateForUpdate(targetStore);
         } on ApiException catch (error) {
             errorMessage = "Could not validate {{ relation.target.name }}";
             throw error;
@@ -134,28 +148,50 @@ abstract class _{{ fqClass page.name }}PageStore with Store {
 
     {{/ if }}
     {{/ with }}
-    {{# each page.dataElement.target.relations as |relation| }}
-        {{# unless isMemberTypeTransient }}
-            {{# if isRelationKindAggregation }}
-    {{> templates/flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation}}
-            {{/ if}}
-            {{# if isRelationKindComposition }}
-    {{> templates/flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation}}
-            {{/ if}}
+
+{{# each page.containers.[0].tables as |table| }}
+    @observable
+    int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=table.dataElement table=table }}
+{{/ each }}
+{{# each page.containers.[0].links as |link| }}
+    @observable
+    int {{ fqVariable link.dataElement.name }}QueryLimit = 5; // For judo link setter dialog
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=link.dataElement table=link }}
+{{/ each }}
+
+{{# each page.dataElement.target.relations as |relation| }}
+    {{# unless isRelationKindStatic }}
+        {{# unless isRelationKindAssociation }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation}}
         {{/ unless }}
-    {{/ each}}
+    {{/ unless }}
+    {{# unless isMemberTypeTransient }}
+        {{# if isRelationKindAggregation }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
+        {{/ if }}
+        {{# if isRelationKindComposition }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
+        {{/ if }}
+    {{/ unless }}
+{{/ each }}
 
     //OPERATIONS
-    {{# each page.dataElement.target.operations as |operation| }}
+{{# each page.dataElement.target.operations as |operation| }}
     @action
-    {{# if operation.output}}Future<{{# if operation.output.isCollection }}List<{{fqClass operation.output.target.name}}Store>{{ else }}{{fqClass operation.output.target.name}}Store{{/if}}>{{else}}Future<void>{{/if}} {{fqVariable operation.owner.name}}{{className operation.name}}({{#if operation.input}}{{fqClass operation.input.target.name}}Store {{fqVariable operation.input.target.name}}Store, {{/if}}{{#if operation.isMapped }}{{ fqClass operation.owner.name }}Store {{ fqVariable operation.owner.name }}Store{{/if}}) async {
+    {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
         try {
             errorMessage = null;
-            {{# if operation.output}}return {{/if}}await _{{ fqVariable application.actor.name }}Repository.{{fqVariable operation.owner.name}}{{className operation.name}}({{#if operation.input}}{{fqVariable operation.input.target.name}}Store, {{/if}}{{#if operation.isMapped }}{{ fqVariable operation.owner.name }}Store{{/if}});
-        } on ApiException {
-            errorMessage = "Could not call operation {{operation.name}}";
+            {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
+        } on ApiException catch (error) {
+            errorMessage = "Could not call operation {{ operation.name }}";
+            throw error;
         }
     }
-    {{/each}}
+{{/ each }}
 }
-//END viewpagestore.dart.hbs-----{{page.name}}---------------------------------------------------------------------------------------------
+{{# if addDebugToTemplate }}//END viewpagestore.dart.hbs-----{{ page.name }}---------------------------------------------------------------------------------------------{{/ if }}

@@ -1,4 +1,4 @@
-{{log 'Navigation items generation for' (variable application.name) level='info'}}
+{{ log 'Navigation items generation for' (variable application.name) level='info' }}
 //////////////////////////////////////////////////////////////////////////////
 // G E N E R A T E D    C L A S S
 // ------------------------------
@@ -9,6 +9,7 @@
 // Application: {{ application.name }}
 
 import 'package:flutter/material.dart';
+import 'package:judo_icon_helper/icons_helper.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
@@ -17,13 +18,17 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 class {{ fqClass application.name }}NavigationItems {
 
     static List<NavigationItem> navigationItems = [
-        {{#each application.navigationController.items as |item|}}
+        {{# each application.navigationController.items as |item| }}
         NavigationItem(
-            route: Routes.{{ fqVariable item.target.name }}Page,
-            leading: Icon(Icons.{{item.icon.name}}),
+            route: Routes.{{ pageClassVariableName item.target }},
+          {{# if item.isIconVisible }}
+            leading: Icon(getIconByString('{{ item.icon.name }}')),
+          {{/ if }}
+          {{# if item.isLabelVisible }}
             title: '{{ item.label }}',
+          {{/ if }}
         ),
 
-        {{/each}}
+        {{/ each }}
     ];
 }

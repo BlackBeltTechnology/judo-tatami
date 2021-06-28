@@ -1,4 +1,4 @@
-{{log 'Settings page generation for' (variable application.name) level='info'}}
+{{ log 'Settings page generation for' (variable application.name) level='info' }}
 //////////////////////////////////////////////////////////////////////////////
 // G E N E R A T E D    C L A S S
 // ------------------------------
@@ -9,19 +9,19 @@
 // Application: {{ application.name }}
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mobx/mobx.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
-import 'package:flutter/scheduler.dart';
-
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/oauth.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/auth/auth.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:openapi_dart_common/openapi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package.dart';
 
 part 'settings.g.dart';
 
@@ -79,9 +79,6 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
         return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                    Card(
-                        color: Colors.black12,
-                        child:
                             Row(
                                 children: [
                                     JudoButton(
@@ -95,8 +92,9 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
                                         onPressed: () async {
                                             SharedPreferences prefs = await SharedPreferences.getInstance();
                                             await prefs.setString('apiUrl', store.apiUrl);
+                                            var auth = locator<Auth>();
 
-                                            ApiClient _apiClient = ApiClient(basePath: store.apiUrl + API_RELATIVE_PATH, apiClientDelegate: Oauth.getDioDelegate());
+                                            ApiClient _apiClient = ApiClient(basePath: store.apiUrl + API_RELATIVE_PATH, apiClientDelegate: auth.getDioDelegate());
                                             locator.unregister(instance: locator<ApiClient>());
                                             locator.registerSingleton<ApiClient>(_apiClient);
                                             navigation.close();
@@ -104,8 +102,7 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
                                         label: 'Save',
                                         icon: Icon(Icons.save),
                                     ),
-                                ],
-                            ),
+                        ],
                     ),
                     Row(
                         mainAxisAlignment: MainAxisAlignment.start,

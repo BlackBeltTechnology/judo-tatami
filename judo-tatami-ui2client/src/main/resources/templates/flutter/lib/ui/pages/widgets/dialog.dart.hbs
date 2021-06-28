@@ -1,8 +1,11 @@
 {{ log 'Select dialog generation for' (variable application.name) '-' (fqClass page.name)'page' (fqClass container.layoutType.name) (variable relation.name) level='debug' ~}}
-//START dialog.dart.hbs-----{{relation.name}}----------------------------------------------------------------------------------------------
-await judoSelect{{ fqClass relation.name }}{{ className relation.target.name }}DialogFor{{fqClass page.name}}Page(
+{{# if addDebugToTemplate }}//START dialog.dart.hbs-----{{ relation.name }}----------------------------------------------------------------------------------------------{{/ if }}
+await judoSelect{{ dialogClassName page relation.name }}(
     context: context,
-    ownerStore: {{~# if page.isPageTypeTable ~}}{{~# unless page.dataElement.isAccess ~}}owner{{ else }}target{{/ unless }}{{ else }}target{{/ if }}{{ className relation.owner.name }}Store,
-    pageStore: {{ fqVariable page.name }}PageStore,
+    ownerStore: {{~# if page.isPageTypeTable ~}}{{~# unless page.dataElement.isAccess ~}}owner{{ else }}target{{/ unless }}{{ else }}target{{/ if }}Store,
+    pageStore: pageStore,
+    {{# if addDialog }}
+    dialogTypeAdder: true,
+    {{/ if }}
 );
-//END dialog.dart.hbs-----{{relation.name}}----------------------------------------------------------------------------------------------
+{{# if addDebugToTemplate }}//END dialog.dart.hbs-----{{ relation.name }}----------------------------------------------------------------------------------------------{{/ if }}

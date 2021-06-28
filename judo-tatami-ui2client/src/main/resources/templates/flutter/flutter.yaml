@@ -57,6 +57,19 @@
   templateName: flutter/lib/error/error_handler.dart.hbs
 
 # ========================================
+# error message
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/error_message.dart'"
+  templateName: flutter/lib/error/error_message.dart
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/error_message.g.dart'"
+  templateName: flutter/lib/error/error_message.g.dart
+
+# ========================================
 # authentication
 # ========================================
 - overwriteExpression: true
@@ -73,9 +86,7 @@
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/store/' +
-    'package.dart'
+    #storeFolderPath(#application.actor) + 'package.dart'
   templateName: flutter/lib/store/package.dart.hbs
   templateContext:
     - name: ap
@@ -86,18 +97,13 @@
 - overwriteExpression: true
   factoryExpression: "#application.dataElements.?[!isActor]"
   pathExpression: >
-    'lib/' +
-    #path(#self.owner.actor.name) +
-    '/store/' +
-    #fqPath(#self.name) + '__store.dart'
+    #storeClassPath(#self.owner.actor, #self)
   templateName: flutter/lib/store/model_store.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/store/' +
-    'enum_types.dart'
+    #storeFolderPath(#application.actor) + 'enum_types.dart'
   templateName: flutter/lib/store/enum_types.dart.hbs
   templateContext:
     - name: ap
@@ -111,9 +117,18 @@
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/repository/' +
-    'package.dart'
+    #repositoryFolderPath(#application.actor) + 'repository_filters.dart'
+  templateName: flutter/lib/repositories/repository_filters.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    #repositoryFolderPath(#application.actor) + 'package.dart'
   templateName: flutter/lib/repositories/package.dart.hbs
   templateContext:
     - name: ap
@@ -124,11 +139,7 @@
 - overwriteExpression: true
   factoryExpression: "#application.relationTypes"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/repository/' +
-    #fqPath(#self.owner.name) + '__' +
-    #path(#self.name)  +
-    '__repository.dart'
+    #repositoryRelationPath(#application.actor, #self)
   templateName: flutter/lib/repositories/repository_relation.dart.hbs
   templateContext:
     - name: ap
@@ -139,9 +150,7 @@
 - overwriteExpression: true
   factoryExpression: "#application.dataElements.?[!isActor]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/repository/' +
-    #fqPath(#self.name) + '__repository.dart'
+    #repositoryClassPath(#application.actor, #self)
   templateName: flutter/lib/repositories/repository_class.dart.hbs
   templateContext:
     - name: ap
@@ -153,9 +162,7 @@
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/repository/' +
-    #fqPath(#application.actor.name) + '__repository.dart'
+    #repositoryClassPath(#application.actor, #application.actor)
   templateName: flutter/lib/repositories/repository_access_point.dart.hbs
   templateContext:
     - name: ap
@@ -163,13 +170,10 @@
     - name: classes
       expression: "#application.dataElements.?[!isActor]"
 
-
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/repository/' +
-    'mapper.dart'
+    #repositoryFolderPath(#application.actor) + 'mapper.dart'
   templateName: flutter/lib/repositories/repository_store_mapper.dart.hbs
   templateContext:
     - name: ap
@@ -298,14 +302,8 @@
 - overwriteExpression: true
   factoryExpression: "#application.tables.?[pageContainer.layoutType.original]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/dialogs/' +
-    #fqPath(#self.pageDefinition.name) +
-    '__'+
-    #fqPath(#self.name) +
-    '__dialog.dart'
-  templateName: flutter/lib/ui/pages/widgets/dialogs/select_dialog.dart.hbs
+    #dialogPath(#self.pageDefinition, #self.dataElement.name)
+  templateName: flutter/lib/ui/pages/page/select_dialog.dart.hbs
   templateContext:
     - name: table
       expression: "#self"
@@ -317,14 +315,8 @@
 - overwriteExpression: true
   factoryExpression: "#application.links.?[pageContainer.layoutType.original]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/dialogs/' +
-    #fqPath(#self.pageDefinition.name) +
-    '__'+
-    #fqPath(#self.name) +
-    '__dialog.dart'
-  templateName: flutter/lib/ui/pages/widgets/dialogs/select_dialog.dart.hbs
+    #dialogPath(#self.pageDefinition, #self.dataElement.name)
+  templateName: flutter/lib/ui/pages/page/select_dialog.dart.hbs
   templateContext:
     - name: table
       expression: "#self"
@@ -332,75 +324,52 @@
       expression: "#self.pageDefinition"
     - name: ap
       expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/dialogs/' +
-    'package.dart'
-  templateName: flutter/lib/ui/pages/widgets/dialogs/package.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "#application.tables.?[pageContainer.layoutType.original]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/dialogs/tables/' +
-    #fqPath(#self.pageDefinition.name) +
-    '__'+
-    #fqPath(#self.name) +
-    '__dialog_table.dart'
-  templateName: flutter/lib/ui/pages/widgets/dialogs/table/dialog_tabledatainfo.dart.hbs
+    #dialogTablePath(#self.pageDefinition, #self.dataElement.name)
+  templateName: flutter/lib/ui/pages/page/dialog_tabledatainfo.dart.hbs
   templateContext:
     - name: table
       expression: "#self"
+    - name: page
+      expression: "#self.pageDefinition"
 
 - overwriteExpression: true
   factoryExpression: "#application.links.?[pageContainer.layoutType.original]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/dialogs/tables/' +
-    #fqPath(#self.pageDefinition.name) +
-    '__'+
-    #fqPath(#self.name) +
-    '__dialog_table.dart'
-  templateName: flutter/lib/ui/pages/widgets/dialogs/table/dialog_linktabledatainfo.dart.hbs
+    #dialogTablePath(#self.pageDefinition, #self.dataElement.name)
+  templateName: flutter/lib/ui/pages/page/dialog_linktabledatainfo.dart.hbs
   templateContext:
     - name: table
       expression: "#self"
+    - name: page
+      expression: "#self.pageDefinition"
 
 - overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
+  factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/dialogs/tables/' +
-    'package.dart'
-  templateName: flutter/lib/ui/pages/widgets/dialogs/table/package.dart.hbs
+    #utilitiesFolderPath(#application.actor) + 'filter_helper.dart'
+  templateName: flutter/lib/ui/utilities/filter_helper.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/filter_helper.dart'"
-  templateName: flutter/lib/ui/filter_helper.dart.hbs
+  pathExpression: >
+    #utilitiesFolderPath(#application.actor) + 'filter_store.dart'
+  templateName: flutter/lib/ui/utilities/filter_store.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/pages/dialogs/helper_stores/filter_store.dart'"
-  templateName: flutter/lib/ui/pages/widgets/dialogs/helper_stores/filter_store.dart.hbs
-
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/pages/dialogs/helper_stores/table_helper_store.dart'"
-  templateName: flutter/lib/ui/pages/widgets/dialogs/helper_stores/table_helper_store.dart.hbs
+  pathExpression: >
+    #utilitiesFolderPath(#application.actor) + 'table_helper_store.dart'
+  templateName: flutter/lib/ui/utilities/table_helper_store.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/pages/dialogs/helper_stores/package.dart'"
-  templateName: flutter/lib/ui/pages/widgets/dialogs/helper_stores/package.dart.hbs
+  pathExpression: >
+    #utilitiesFolderPath(#application.actor) + 'package.dart'
+  templateName: flutter/lib/ui/utilities/package.dart.hbs
 
 # ========================================
 # pages
@@ -408,12 +377,8 @@
 - overwriteExpression: true
   factoryExpression: "#application.pageContainers.?[layoutType.original]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/' +
-    #fqPath(#self.owner.name) +
-    '__page.dart'
-  templateName: flutter/lib/ui/pages/page.dart.hbs
+    #pageStorePath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/page.dart.hbs
   templateContext:
     - name: container
       expression: "#self"
@@ -423,16 +388,15 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
+  factoryExpression: "#application.pages"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/' +
-    'package.dart'
-  templateName: flutter/lib/ui/pages/package.dart.hbs
+    #pageStorePackagePath(#self)
+  templateName: flutter/lib/ui/pages/page/package.dart.hbs
   templateContext:
-    - name: layout
+    - name: page
       expression: "#self"
+    - name: ap
+      expression: "#application.actor"
 
 # ========================================
 # page body
@@ -440,14 +404,8 @@
 - overwriteExpression: true
   factoryExpression: "#application.pageContainers.?[!layoutType.original]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/' +
-    #fqPath(#self.layoutType.name) +
-    '/' +
-    #fqPath(#self.owner.name) +
-    '__' + #fqPath(#self.layoutType.name) + '__body.dart'
-  templateName: flutter/lib/ui/pages/body/page_body.dart.hbs
+    #pageBodyPath(#self.owner, #self.layoutType.name)
+  templateName: flutter/lib/ui/pages/page/page_body.dart.hbs
   templateContext:
     - name: container
       expression: "#self"
@@ -457,16 +415,12 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[!original]"
+  factoryExpression: "#application"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/' +
-    #fqPath(#self.name) +
-    '/package.dart'
-  templateName: flutter/lib/ui/pages/body/package.dart.hbs
+    #pagesFolderPath(#application.actor) + 'package.dart'
+  templateName: flutter/lib/ui/pages/package.dart.hbs
   templateContext:
-    - name: layout
+    - name: application
       expression: "#self"
 
 # ========================================
@@ -475,29 +429,13 @@
 - overwriteExpression: true
   factoryExpression: "#application.tables.?[!pageContainer.layoutType.original]"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/' + #fqPath(#self.pageContainer.layoutType.name) + '/tables/' +
-    #fqPath(#self.pageDefinition.name) +
-    '__'+
-    #fqPath(#self.name) +
-    '__' +
-    #fqPath(#self.pageContainer.layoutType.name) +
-    '__table.dart'
-  templateName: flutter/lib/ui/pages/widgets/table/tabledatainfo.dart.hbs
+    #tablePath(#self.pageDefinition, #self.pageContainer.layoutType.name, #self.dataElement.name)
+  templateName: flutter/lib/ui/pages/page/tabledatainfo.dart.hbs
   templateContext:
     - name: table
       expression: "#self"
-
-- overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[!original]"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/pages/' +
-    #fqPath(#self.name) + '/tables/' +
-    'package.dart'
-  templateName: flutter/lib/ui/pages/widgets/table/package.dart.hbs
+    - name: page
+      expression: "#self.pageDefinition"
 
 # ========================================
 # routes
@@ -523,6 +461,41 @@
     #path(#application.actor.name) +
     '/ui/guards/auth_guard.dart'
   templateName: flutter/lib/ui/guards/auth_guard.dart.hbs
+
+# ========================================
+# auth
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/auth/auth.dart'
+  templateName: flutter/lib/auth/auth.dart
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/auth/auth_stub.dart'
+  templateName: flutter/lib/auth/auth_stub.dart
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/auth/mobile_auth.dart'
+  templateName: flutter/lib/auth/mobile_auth.dart
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/auth/web_auth.dart'
+  templateName: flutter/lib/auth/web_auth.dart
 
 # ========================================
 # drawer
@@ -613,10 +586,8 @@
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/settings.dart'
-  templateName: flutter/lib/ui/settings.dart.hbs
+    #pagesFolderPath(#application.actor) + 'settings.dart'
+  templateName: flutter/lib/ui/pages/settings.dart.hbs
 
 # ========================================
 # error page
@@ -624,10 +595,8 @@
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/error_page.dart'
-  templateName: flutter/lib/ui/error_page.dart.hbs
+    #pagesFolderPath(#application.actor) + 'error_page.dart'
+  templateName: flutter/lib/ui/pages/error_page.dart.hbs
 
 # ========================================
 # blank page
@@ -635,10 +604,8 @@
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/blank_page.dart'
-  templateName: flutter/lib/ui/blank_page.dart.hbs
+    #pagesFolderPath(#application.actor) + 'blank_page.dart'
+  templateName: flutter/lib/ui/pages/blank_page.dart.hbs
 
 # ========================================
 # injector
@@ -674,6 +641,15 @@
     #path(#application.actor.name) +
     '.dart'
   templateName: flutter/lib/rest/openapi_generator_config.dart.hbs
+
+# ========================================
+# test
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'test/widget_test.dart'
+  templateName: flutter/test/widget_test.dart.hbs
 
 # ========================================
 # utilities
