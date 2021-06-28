@@ -1,0 +1,8 @@
+JudoText(
+    col: {{ col }},
+    row: {{ row }},
+    {{# if isLabelVisible }}
+        label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
+    {{/ if }}
+    text: targetStore.{{ variable attributeType.name }}.toString(),
+),

@@ -25,40 +25,45 @@ Observer(builder: (_) {
                 dataInfo: dataInfo,
                 rowList: {{# if relation.isAccess }}{{# if relation.isCollection }}pageStore.{{ fqVariable relation.name }}StoreList.asObservable(){{ else }}[pageStore.store].asObservable(){{/ if }}{{ else }}{{# if relation.isCollection }}ownerStore.{{ variable relation.name }}{{ else }}[ownerStore.{{ variable relation.name }}].asObservable(){{/ if }}{{/ if }},
                 {{# if relation.isCollection }}
-                sortAscending: pageStore.{{ fqVariable relation.name }}SortAsc,
-                sortColumnIndex: pageStore.{{ fqVariable relation.name }}SortColumnIndex,
-                onSort: (int columnIndex, bool asc) {
-                    pageStore.{{ fqVariable relation.name }}SetSort(
-                        {{# unless relation.isAccess }}
-                        ownerStore,
-                        {{/ unless }}
-                        context,
-                        dataInfo.getColumnFieldByIndex(columnIndex, asc),
-                        columnIndex,
-                        asc,
-                        dataInfo.getSortComparator(columnIndex, asc)
-                    );
-                },
+                    sortAscending: pageStore.{{ fqVariable relation.name }}SortAsc,
+                    sortColumnIndex: pageStore.{{ fqVariable relation.name }}SortColumnIndex,
+                    onSort: (int columnIndex, bool asc) {
+                        pageStore.{{ fqVariable relation.name }}SetSort(
+                            {{# unless relation.isAccess }}
+                            ownerStore,
+                            {{/ unless }}
+                            context,
+                            dataInfo.getColumnFieldByIndex(columnIndex, asc),
+                            columnIndex,
+                            asc,
+                            dataInfo.getSortComparator(columnIndex, asc)
+                        );
+                    },
                 {{/ if }}
                 {{# each table.rowActions as |action| }}
-                {{# if action.isViewAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/associationtable/viewaction.dart.hbs relation=relation page=page action=action }}
-                {{/ if }}
-                {{# if action.isCreateAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/associationtable/createaction.dart.hbs relation=relation page=page action=action }}
-                {{/ if }}
-                {{# if action.isEditAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/associationtable/editaction.dart.hbs relation=relation page=page action=action relationType=relationType }}
-                {{/ if }}
-                {{# if action.isRemoveAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/associationtable/removeaction.dart.hbs relation=relation page=page action=action }}
-                {{/ if }}
-                {{# if relationAction.isUnsetAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/associationtable/unsetaction.dart.hbs relation=relation page=page action=action }}
-                {{/ if }}
-                {{# if action.isDeleteAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/associationtable/deleteaction.dart.hbs relation=relation page=page action=action }}
-                {{/ if }}
+                    {{# if action.isViewAction }}
+                        {{> flutter/lib/ui/pages/widgets/table/associationtable/viewaction.dart.hbs relation=relation page=page action=action }}
+                    {{/ if }}
+
+                    {{# if action.isCreateAction }}
+                        {{> flutter/lib/ui/pages/widgets/table/associationtable/createaction.dart.hbs relation=relation page=page action=action }}
+                    {{/ if }}
+
+                    {{# if action.isEditAction }}
+                        {{> flutter/lib/ui/pages/widgets/table/associationtable/editaction.dart.hbs relation=relation page=page action=action relationType=relationType }}
+                    {{/ if }}
+
+                    {{# if action.isRemoveAction }}
+                        {{> flutter/lib/ui/pages/widgets/table/associationtable/removeaction.dart.hbs relation=relation page=page action=action }}
+                    {{/ if }}
+
+                    {{# if relationAction.isUnsetAction }}
+                        {{> flutter/lib/ui/pages/widgets/table/associationtable/unsetaction.dart.hbs relation=relation page=page action=action }}
+                    {{/ if }}
+
+                    {{# if action.isDeleteAction }}
+                        {{> flutter/lib/ui/pages/widgets/table/associationtable/deleteaction.dart.hbs relation=relation page=page action=action }}
+                    {{/ if }}
                 {{/ each }}
             );
     }

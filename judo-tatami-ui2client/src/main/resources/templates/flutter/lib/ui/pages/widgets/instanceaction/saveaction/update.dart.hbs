@@ -11,6 +11,7 @@
         }
     {{/ unless }}
 {{/ unless }}
+
 {{# if page.dataElement.isRelationKindAggregation }}
     {{# if page.dataElement.isRelationBehaviourTypeUpdateValidatable }}
         if (pageStore.validatable){
@@ -28,6 +29,7 @@
         }
     {{/ if }}
 {{/ if }}
+
 {{# if page.dataElement.isRelationKindComposition }}
     {{# if page.dataElement.isRelationBehaviourTypeUpdateValidatable }}
         if (pageStore.validatable){

@@ -23,12 +23,14 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
         }
     )
 );
+
 {{# if action.operation.output }}
     if (store != null) {
         await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
             arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
     }
 {{/ if }}
+
 {{# if page.relationType.isRelationBehaviourTypeRefreshable }}
     if (ret != null) {
         await pageStore.refresh{{ className page.relationType.target.name }}(targetStore);
