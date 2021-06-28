@@ -1,6 +1,6 @@
 @cached
 operation String normalizeName() : String {
-	return self.replace("__", "\\$");
+    return self.replace("__", "\\$");
 }
 
 @cached
@@ -60,52 +60,57 @@ operation getRestPackagePrefix() : String {
 
 @cached
 operation getApplicationPackageName() : String {
-	return asmUtils.getModel().get().name;
+    return asmUtils.getModel().get().name.safeName();
 }
 
 @cached
 operation getApplicationConfigJavaFileName() : String {
-	return getApplicationPackageName().replaceAll("\\.", "/") + "/ApplicationConfig.java";
+    return getApplicationPackageName().replaceAll("\\.", "/") + "/ApplicationConfig.java";
 }
 
 @cached
 operation getApplicationConfigScrXmlFileName() : String {
-	return "OSGI-INF/" + getApplicationPackageName() + ".ApplicationConfig.xml";
+    return "OSGI-INF/" + getApplicationPackageName() + ".ApplicationConfig.xml";
 }
 
 /*
  Application Config
  */
 operation genApplication(serviceInstances : Map) {
-	var t = TemplateFactory.load("ApplicationConfig.java.egl");
-	t.populate("className", "ApplicationConfig");
-	t.populate("packagePath", getApplicationPackageName());
-	t.populate("restPath", "/" + asmUtils.getModel().get().name);
-	t.populate("serviceInstances", serviceInstances);
-	t.generate(getApplicationConfigJavaFileName());
-	t.reset();
+    var t = TemplateFactory.load("ApplicationConfig.java.egl");
+    t.populate("className", "ApplicationConfig");
+    t.populate("packagePath", getApplicationPackageName());
+    t.populate("restPath", "/" + getApplicationPackageName());
+    t.populate("serviceInstances", serviceInstances);
+    t.generate(getApplicationConfigJavaFileName());
+    t.reset();
 
-	var t = TemplateFactory.load("ApplicationConfig.scr.xml.egl");
-	t.populate("className", "ApplicationConfig");
-	t.populate("packagePath", getApplicationPackageName());
-	t.populate("restPath", "/" + asmUtils.getModel().get().name);
-	t.populate("serviceInstances", serviceInstances);
-	t.generate(getApplicationConfigScrXmlFileName());
-	t.reset();
+    var t = TemplateFactory.load("ApplicationConfig.scr.xml.egl");
+    t.populate("className", "ApplicationConfig");
+    t.populate("packagePath", getApplicationPackageName());
+    t.populate("restPath", "/" + getApplicationPackageName());
+    t.populate("serviceInstances", serviceInstances);
+    t.generate(getApplicationConfigScrXmlFileName());
+    t.reset();
 }
 
 @cached
 operation ASM!EClass getExposedPackageName() : String {
-	return getRestPackagePrefix() + "." + asmUtils.getPackageFQName(self.ePackage);
+	return getRestPackagePrefix() + "." + asmUtils.getSafePackageFQName(self.ePackage);
 }
 
 @cached
 operation ASM!EClass getExposedScrXmlFileName() : String {
-	return "OSGI-INF/" + self.getExposedPackageName() + "." + self.name.normalizeName() + ".xml";
+	return "OSGI-INF/" + self.getExposedPackageName() + "." + self.name.normalizeName().safeName() + ".xml";
 }
 
 @cached
 operation ASM!EClass getExposedJavaFileName() : String {
 	return self.getExposedPackageName()
-		.replaceAll("\\.", "/") + "/" + self.name.normalizeName() + ".java";
+		.replaceAll("\\.", "/") + "/" + self.name.normalizeName().safeName() + ".java";
 }
+
+operation String safeName() : String {
+    return asmUtils.safeName(self);
+}
+
