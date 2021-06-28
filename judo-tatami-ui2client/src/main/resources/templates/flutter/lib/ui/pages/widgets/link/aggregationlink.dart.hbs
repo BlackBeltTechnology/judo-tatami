@@ -1,5 +1,5 @@
 {{~ log 'Link generation for' (variable application.name) '-' (fqClass page.name) (variable dataElement.name) level='debug' ~}}
-//START xmi:id="{{ getXMIID this }}" aggregationlink.dart.hbs-----{{ dataElement.name }}----------------------------------------------------------------------------------
+{{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" aggregationlink.dart.hbs-----{{ dataElement.name }}----------------------------------------------------------------------------------{{/ if }}
 {{# with dataElement as |relation| }}
 Observer(builder: (_) {
     return JudoLink(
@@ -15,8 +15,9 @@ Observer(builder: (_) {
             icon: Icon(getIconByString('{{ link.icon.name }}')),
         {{/ if }}
 
-        inCard: {{ isInCard }},
-        disabled: {{ disabled }},
+        {{# if isInCard }}inCard: true,{{/ if }}
+
+        {{# if disabled }}disabled: true,{{/ if }}
 
         {{# if page.isPageTypeView }}
             readOnly: true,
@@ -29,7 +30,7 @@ Observer(builder: (_) {
         {{/ if }}
 
         col: {{ col }},
-        row: {{ row }},
+        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         formatter: (element) {
             if (element == null) return '';
             var ret = '';
@@ -80,4 +81,4 @@ Observer(builder: (_) {
     );
 }),
 {{/ with }}
-//END aggregationlink.dart.hbs-----{{ dataElement.name }}------------------------------------------------------------------------------------
+{{# if addDebugToTemplate }}//END aggregationlink.dart.hbs-----{{ dataElement.name }}------------------------------------------------------------------------------------{{/ if }}
