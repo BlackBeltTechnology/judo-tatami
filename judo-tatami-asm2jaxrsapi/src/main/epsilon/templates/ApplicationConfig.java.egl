@@ -5,14 +5,14 @@
 package [%= packagePath %];
 
 @javax.ws.rs.ApplicationPath("[%= restPath %]")
-public class ApplicationConfig extends javax.ws.rs.core.Application {
+public class [%= className %] extends javax.ws.rs.core.Application {
 
     private final java.util.Map<java.lang.String, java.lang.Object> properties = new java.util.TreeMap();
 
-	[% for (name : String in serviceInstances.keySet()) { %]
-	[%= serviceInstances.get(name) %] [%= name %];
-	[% } %]
-	
+    [% for (name : String in serviceInstances.keySet()) { %]
+    [%= serviceInstances.get(name) %] [%= name %];
+    [% } %]
+    
     @Override
     public java.util.Set getSingletons() {
         return new java.util.HashSet(java.util.Arrays.asList(
