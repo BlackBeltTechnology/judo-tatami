@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Objects;
 import java.util.Stack;
 
 @Slf4j
@@ -76,6 +77,15 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
         this(parent, root, UriHelper.lastPart(root.toString()), "/", DEFAULT_SUFFIX);
     }
 
+    private String getOverriddenLocationRelativePath(String loc) {
+        return loc.replace(getSuffix(), ".override" + getSuffix());
+    }
+
+    @Override
+    public String getSuffix() {
+        String original = super.getSuffix();
+        return !Objects.equals(original, "") ? original : DEFAULT_SUFFIX;
+    }
 
     @Override
     public TemplateSource sourceAt(final String location) throws IOException {
@@ -83,9 +93,13 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
         if (location.startsWith(contextPath + "/")) {
             loc = location.substring(contextPath.length() + 1);
         }
-        pathOrder.get().push(loc);
-        if (loc.endsWith(getSuffix()) && pathOrder.get().size() <= 1 || pathOrder.get().lastElement() != ) {
-            String overrideRelativePath = loc.replace(getSuffix(), ".override" + getSuffix());
+        String overrideRelativePath = getOverriddenLocationRelativePath(loc);
+
+        // Need to make sure:
+        // - prevent infinite loops for normal flows where override falls back internally to original template
+        // - devs can explicitly load overrides, e.g. recurse with override
+        if (!loc.equals(overrideRelativePath) && loc.endsWith(getSuffix()) && pathOrder.get().size() > 0 && !pathOrder.get().lastElement().equals(overrideRelativePath)) {
+            pathOrder.get().push(overrideRelativePath);
             try {
                 URL overrideFullPath = new URI(this.root.toString() + overrideRelativePath).normalize().toURL();
                 try (InputStream is = overrideFullPath.openStream()) {
@@ -100,7 +114,7 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
                 return sourceAtInternal(loc, location);
             }
         }
-
+        pathOrder.get().push(loc);
         return sourceAtInternal(loc, location);
     }
 
