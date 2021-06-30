@@ -8,13 +8,17 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Stack;
 
 @Slf4j
 public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
     final URI root;
     final ClientGeneratorTemplateLoader parent;
     final String contextPath;
+    private final ThreadLocal<Stack<String>> pathOrder = ThreadLocal.withInitial(Stack::new);
+
     /**
      * Creates a new {@link ClientGeneratorTemplateLoader}.
      *
@@ -79,16 +83,38 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
         if (location.startsWith(contextPath + "/")) {
             loc = location.substring(contextPath.length() + 1);
         }
+        pathOrder.get().push(loc);
+        if (loc.endsWith(getSuffix()) && pathOrder.get().size() <= 1 || pathOrder.get().lastElement() != ) {
+            String overrideRelativePath = loc.replace(getSuffix(), ".override" + getSuffix());
+            try {
+                URL overrideFullPath = new URI(this.root.toString() + overrideRelativePath).normalize().toURL();
+                try (InputStream is = overrideFullPath.openStream()) {
+                    if (is != null && is.available() > 0) {
+                        return sourceAtInternal(overrideRelativePath, location);
+                    }
+                    return sourceAtInternal(loc, location);
+                } catch (Exception e) {
+                    return sourceAtInternal(loc, location);
+                }
+            } catch (URISyntaxException e) {
+                return sourceAtInternal(loc, location);
+            }
+        }
+
+        return sourceAtInternal(loc, location);
+    }
+
+    public TemplateSource sourceAtInternal(final String loc, final String originalLoc) throws IOException {
         try {
             return super.sourceAt(loc);
         } catch (IOException ex) {
             // try next loader in the chain.
-            log.trace("Unable to resolve: {}, trying next loader in the chain.", location);
+            log.trace("Unable to resolve: {}, trying next loader in the chain.", originalLoc);
         }
         if (parent != null) {
             return parent.sourceAt(loc);
         } else {
-            throw new FileNotFoundException(location);
+            throw new FileNotFoundException(originalLoc);
         }
     }
 
