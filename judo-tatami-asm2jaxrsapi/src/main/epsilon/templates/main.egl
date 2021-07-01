@@ -20,7 +20,7 @@ for (clazz in ASM!EOperation.all.select(op | not asmUtils.getActorTypesOfOperati
     log.debug("Exposed class: " + asmUtils.getClassifierFQName(clazz));
 
     var t = TemplateFactory.load("RestService.java.egl");
-    t.populate("className", clazz.name.safeName().normalizeName());
+    t.populate("className", clazz.name.normalizeName());
     t.populate("packagePath", clazz.getExposedPackageName());
     t.populate("operations", operationsOfClazz);
     t.populate("restPath", "/");
@@ -30,8 +30,8 @@ for (clazz in ASM!EOperation.all.select(op | not asmUtils.getActorTypesOfOperati
     t.reset();
 
     var t = TemplateFactory.load("RestService.scr.xml.egl");
-    t.populate("modelName", getApplicationPackageName());
-    t.populate("className", clazz.name.safeName().normalizeName());
+    t.populate("modelName", asmUtils.getModel().get().getName());
+    t.populate("className", asmUtils.safeName(clazz.name).normalizeName());
     t.populate("packagePath", clazz.getExposedPackageName());
     t.generate(clazz.getExposedScrXmlFileName());
     t.reset();
@@ -42,8 +42,8 @@ for (clazz in ASM!EOperation.all.select(op | not asmUtils.getActorTypesOfOperati
     var actorsOfClass = asmUtils.getExtensionAnnotationListByName(clazz, "exposedBy").collect(a | a.details.get("value")).asSet();
 
     for (actor in actors.select(a | actorsOfClass.contains(asmUtils.getClassifierFQName(a)) ) ) {
-        actorToApServiceInstances.get(actor).put((clazz.getExposedPackageName() + "." + clazz.name.safeName()).normalizeName().replaceAll("\\.", "_"),
-                (clazz.getExposedPackageName() + "." + clazz.name.safeName()).normalizeName());
+        actorToApServiceInstances.get(actor).put((clazz.getExposedPackageName() + "." + asmUtils.safeName(clazz.name)).normalizeName().replaceAll("\\.", "_"),
+                (clazz.getExposedPackageName() + "." + asmUtils.safeName(clazz.name)).normalizeName());
     }
 }
 

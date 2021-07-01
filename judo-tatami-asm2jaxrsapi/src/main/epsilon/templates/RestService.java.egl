@@ -40,7 +40,7 @@ public class [%= className %] {
             %]
 ,
         java.util.Map<java.lang.String, java.lang.Object>[%
-            }%] [%= p.name.firstToLowerCase().safeName() %][%
+            }%] [%= asmUtils.safeName(p.name.firstToLowerCase()) %][%
           } %]) {
     	if (!__dispatcher.isPresent()) {
         	return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.SERVICE_UNAVAILABLE).build();
@@ -53,8 +53,8 @@ public class [%= className %] {
             parameters.put("__principal", securityContext.getUserPrincipal());
         }
         [% for (p in op.eParameters) { %]
-        if ([%= p.name.firstToLowerCase().safeName() %] != null) {
-            parameters.put("[%= p.name %]", [%= p.name.firstToLowerCase().safeName() %]);
+        if ([%= asmUtils.safeName(p.name.firstToLowerCase()) %] != null) {
+            parameters.put("[%= p.name %]", [%= asmUtils.safeName(p.name.firstToLowerCase()) %]);
         }
         [% } %]
 
