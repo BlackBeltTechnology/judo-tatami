@@ -20,7 +20,7 @@ for (clazz in ASM!EOperation.all.select(op | not asmUtils.getActorTypesOfOperati
     log.debug("Exposed class: " + asmUtils.getClassifierFQName(clazz));
 
     var t = TemplateFactory.load("RestService.java.egl");
-    t.populate("className", clazz.name.normalizeName());
+    t.populate("className", asmUtils.safeName(clazz.name).normalizeName());
     t.populate("packagePath", clazz.getExposedPackageName());
     t.populate("operations", operationsOfClazz);
     t.populate("restPath", "/");
