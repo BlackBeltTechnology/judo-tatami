@@ -143,7 +143,7 @@ operation getDispatcherWrapperScrXmlFileName(dto : ASM!EClass) : String {
 
 @cached
 operation getExchangeFunctionScrXmlFileName(dto : ASM!EClass, op : ASM!EOperation) : String {
-    return "OSGI-INF/" + getInternalPrefix() + dto.getClassifierPackageName() + "." + dto.getClassName() + "." + op.name.firstToUpperCase() + "ExchangeFunction.xml";
+    return "OSGI-INF/" + getInternalPrefix() + dto.getClassifierPackageName() + "." + dto.getClassName() + "." + asmUtils.safeName(op.name.firstToUpperCase()) + "ExchangeFunction.xml";
 }
     
 operation genInternalDaoInterfaces(dto : ASM!EClass) : Set {

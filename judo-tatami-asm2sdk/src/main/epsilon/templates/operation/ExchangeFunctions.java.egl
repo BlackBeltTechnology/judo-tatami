@@ -11,9 +11,9 @@ public interface [%= dto.getClassName() %]ExchangeFunctions {
 
 	[% for (op in dto.getCustomizableOperations()) { %]
 		[% var map = getOperationGenerationData(dto, op); %]
-		class [%= op.name.firstToUpperCase() %]ExchangeFunction implements java.util.function.Function<hu.blackbelt.judo.dao.api.Payload, hu.blackbelt.judo.dao.api.Payload>{
+		class [%= asmUtils.safeName(op.name.firstToUpperCase()) %]ExchangeFunction implements java.util.function.Function<hu.blackbelt.judo.dao.api.Payload, hu.blackbelt.judo.dao.api.Payload>{
 	
-			private [%= getCustomOperationsPrefix() + dto.getClassifierPackageName() %].[%= dto.getClassName() %].[%= op.name.firstToUpperCase() %] operation;
+			private [%= getCustomOperationsPrefix() + dto.getClassifierPackageName() %].[%= dto.getClassName() %].[%= asmUtils.safeName(op.name.firstToUpperCase()) %] operation;
 	
 			@Override
 			public hu.blackbelt.judo.dao.api.Payload apply(hu.blackbelt.judo.dao.api.Payload exchange) {

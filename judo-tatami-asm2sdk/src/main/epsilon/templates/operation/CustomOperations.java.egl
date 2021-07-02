@@ -24,9 +24,9 @@ public interface [%= dto.getClassName() %] {
     [% for (param in op.eParameters) {
        var paramDoc = param.getDocumentation(); %]
         [% if (paramDoc <> "") { %]
-     * @param [%= param.name %] [%= paramDoc %]
+     * @param [%= asmUtils.safeName(param.name) %] [%= paramDoc %]
         [% } else { %]
-     * @param [%= param.name %] [%= getSdkPrefix() + param.eType.getDtoTypeName() %]
+     * @param [%= asmUtils.safeName(param.name) %] [%= getSdkPrefix() + param.eType.getDtoTypeName() %]
         [% } %]
     [% } %]
 
@@ -41,7 +41,7 @@ public interface [%= dto.getClassName() %] {
      */
     [% } %]
     @FunctionalInterface
-    interface [%= op.name.firstToUpperCase() %] extends [%= map.get("extendedInterface") %] {
+    interface [%= asmUtils.safeName(op.name.firstToUpperCase()) %] extends [%= map.get("extendedInterface") %] {
 
         @Override
         [%= map.get("extendedMethod") %];

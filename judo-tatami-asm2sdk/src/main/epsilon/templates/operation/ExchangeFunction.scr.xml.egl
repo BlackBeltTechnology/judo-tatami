@@ -8,7 +8,7 @@
   <service>
     <provide interface="java.util.function.Function"/>
   </service>
-  <reference name="operation" interface="[%= getCustomOperationsPrefix() + dto.getClassifierPackageName() %].[%= dto.getClassName() %]$[%= op.name.firstToUpperCase() %]" policy-option="greedy" field="operation"/>
+  <reference name="operation" interface="[%= getCustomOperationsPrefix() + dto.getClassifierPackageName() %].[%= dto.getClassName() %]$[%= asmUtils.safeName(op.name.firstToUpperCase()) %]" policy-option="greedy" field="operation"/>
   <property name="judo.model.name" value="[%= asmUtils.getModel().get().name %]" />
   <property name="operation.name" value="[%= asmUtils.getOperationFqName(op) %]" />
   <property name="script" value="false" />  

@@ -132,7 +132,7 @@ public interface [%= dto.getClassName() %] {
          *
         [% for (param in op.eParameters) {
         var paramDoc = param.getDocumentation();%]
-         * @param [%= param.name%]
+         * @param [%= asmUtils.safeName(param.name)%]
             [% if (paramDoc <> "") { %]
                 [%= paramDoc %]
             [% } else {
