@@ -5,7 +5,7 @@ operation String normalizeName() : String {
 
 @cached
 operation ASM!EOperation getFullOperationPath() : String {
-    return (asmUtils.getPackageFQName(self.eContainingClass.ePackage) + "." + self.name).replaceAll("\\.", "/");
+    return (asmUtils.getSafePackageFQName(self.eContainingClass.ePackage) + "." + asmUtils.safeName(self.name)).replaceAll("\\.", "/");
 }
 
 @cached
@@ -38,7 +38,7 @@ operation ASM!ETypedElement getTypeDocumentation() : String {
 operation ASM!ETypedElement getSingleTypeDefinition() : String {
     var typeName;
     if (self.eType.instanceClass.isDefined()) {
-        typeName = self.eType.instanceClass.name;
+        typeName = asmUtils.safeName(self.eType.instanceClass.name);
     } else if (self.eType.isKindOf(ASM!EEnum)) {
         typeName = self.eType.getBareTypeDefinition();
     } else {
@@ -55,7 +55,7 @@ operation getIdTypeName() : String {
 
 @cached
 operation ASM!EClassifier getBareTypeDefinition() : String {    
-    return getSdkPrefix() + self.getClassifierPackageName() + "." + self.name;
+    return getSdkPrefix() + self.getClassifierPackageName() + "." + asmUtils.safeName(self.name);
 }
 
 @cached
@@ -116,7 +116,7 @@ operation genUtil(templateName : String) : String {
     var utilPackageName = getInternalPrefix() + getModelPackageName() + ".util";    
     var utilPackagePath = utilPackageName.replaceAll("\\.", "/");
 
-    var template = TemplateFactory.load("util/"+templateName+".java.egl");
+    var template = TemplateFactory.load("util/" + templateName + ".java.egl");
     template.populate("package", utilPackageName);
     var fileName = utilPackagePath + "/" + templateName + ".java";
     template.generate(fileName);
@@ -319,13 +319,13 @@ operation getOperationGenerationData(dto : ASM!EClass, op : ASM!EOperation) : Ma
             inputType = "java.util.Collection<" + inputType + ">";        
         }
         map.put("InputType", inputType);
-        map.put("InputName", op.eParameters.get(0).name);
+        map.put("InputName", asmUtils.safeName(op.eParameters.get(0).name));
     }    
     if (opHasReturn) {
         var returnTypeName = getSdkPrefix() + op.eType.getDtoTypeName();
         map.put("ReturnTypeSingle", returnTypeName);
         if (opIsMany) {
-            returnTypeName = "java.util.Collection<"+returnTypeName + ">";
+            returnTypeName = "java.util.Collection<" + returnTypeName + ">";
         }
         map.put("ReturnType", returnTypeName);
         map.put("ReturnName", asmUtils.getOutputParameterName(op).get());
@@ -513,25 +513,25 @@ operation getCustomOperationsPrefix() : String {
 
 @cached
 operation getModelPackageName() : String {
-    return (asmUtils.getPackageFQName(asmUtils.getModel().get())).toLowerCase(); 
+    return (asmUtils.getSafePackageFQName(asmUtils.getModel().get())).toLowerCase();
 }
 
 @cached
 operation ASM!EClassifier getClassifierPackageName() : String {
-    return (asmUtils.getPackageFQName(self.ePackage)).toLowerCase();
+    return (asmUtils.getSafePackageFQName(self.ePackage)).toLowerCase();
 }
 
 @cached
 operation ASM!EClass getDtoTypeName() : String {
-    return self.getClassifierPackageName() + "." + self.name;
+    return self.getClassifierPackageName() + "." + asmUtils.safeName(self.name);
 }
 
 operation ASM!EClassifier getClassName() : String {
-    return self.name;
+    return asmUtils.safeName(self.name);
 }
 
 operation ASM!EClassifier getTypeDocumentation() : String {
-    return "instance of " + self.name;
+    return "instance of " + asmUtils.safeName(self.name);
 }
 
 operation ASM!ENamedElement setterName() : String {
