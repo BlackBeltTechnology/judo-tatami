@@ -7,6 +7,9 @@ rule CreateMeasure
     to t: JUDOPSM!Measure 
     extends CreateNamespaceElement {
         guard: s.terms.isEmpty()
+
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/Measure");
+
         t.symbol = s.symbol;
         
         log.debug("Created Measure: " + t.name);
@@ -17,6 +20,9 @@ rule CreateDerivedMeasure
     to t: JUDOPSM!DerivedMeasure
     extends CreateNamespaceElement {
         guard: not s.terms.isEmpty()
+
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/DerivedMeasure");
+
         t.symbol = s.symbol;
         
         log.debug("Created Derived Measure: " + t.name);
@@ -26,6 +32,9 @@ rule CreateUnit
     transform s: ESM!Unit
     to t: JUDOPSM!Unit 
     extends CreateNamedElement {
+
+      t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/Unit");
+
       t.symbol = s.symbol;
       t.rateDividend = s.rateDividend;
       t.rateDivisor = s.rateDivisor;
@@ -38,6 +47,8 @@ rule CreateDurationUnit
     transform s: ESM!DurationUnit
     to t: JUDOPSM!DurationUnit 
     extends CreateUnit {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/DurationUnit");
+
         switch (s.unitType) {
 	        case ESM!DurationType#millisecond: t.unitType = JUDOPSM!DurationType#millisecond;
 	        case ESM!DurationType#second: t.unitType = JUDOPSM!DurationType#second;
@@ -57,6 +68,8 @@ rule CreateDurationUnit
 rule CreateMeasureDefinitionTerm
     transform s: ESM!MeasureDefinitionTerm
     to t: JUDOPSM!MeasureDefinitionTerm {
+      t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/MeasureDefinitionTerm");
+
       t.exponent = s.exponent;
       t.unit = s.unit.getPSMEquivalent();
       s.eContainer.getPSMEquivalent().terms.add(t);
@@ -66,6 +79,8 @@ rule CreateMeasuredType
     transform s: ESM!MeasuredType
     to t: JUDOPSM!MeasuredType
     extends CreateNumericType {
+      t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/MeasuredType");
+
       t.storeUnit = s.storeUnit.getPSMEquivalent();
       
       log.debug("Created Measured Type: " + t.name);

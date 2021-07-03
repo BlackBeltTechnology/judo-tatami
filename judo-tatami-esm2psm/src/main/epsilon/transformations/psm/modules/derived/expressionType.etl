@@ -2,6 +2,7 @@
 rule CreateLogicalExpressionTypeForInvariantConstraint
     transform s : ESM!InvariantConstraint
     to t : JUDOPSM!LogicalExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/LogicalExpressionTypeForInvariantConstraint");
         t.expression = s.expression;
         log.debug("Created Logical Expression Type for Invariant Constraint: " + s.name);
 }
@@ -12,6 +13,7 @@ rule CreateGetterExpressionForDataProperty
     to t: JUDOPSM!DataExpressionType {
     guard: s.getterExpression.isDefined()
             and s.getterExpression.trim().length() > 0   
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForDataProperty");
         t.expression = s.getterExpression;
         if (s.getterParameterType.isDefined()) {
             t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -25,6 +27,7 @@ rule CreateGetterExpressionForStaticData
     to t : JUDOPSM!DataExpressionType {
      guard: s.getterExpression.isDefined()
             and s.getterExpression.trim().length() > 0
+         t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForStaticData");
          t.expression = s.getterExpression;
          if (s.getterParameterType.isDefined()) {
              t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -36,6 +39,7 @@ rule CreateGetterExpressionForStaticData
 rule CreateGetterExpressionForTransferAttributeDefaultValue
     transform s : ESM!DataMember
        to t: JUDOPSM!DataExpressionType {
+     t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForTransferAttributeDefaultValue");
      t.expression = s.defaultExpression;
      log.debug("Created Data Expression Type for Static Data for Transfer Attribute Default: " + s.name);
 }
@@ -44,6 +48,7 @@ rule CreateGetterExpressionForTransferAttributeDefaultValue
 rule CreateGetterExpressionForNavigationProperty
     transform s : ESM!OneWayRelationMember
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForNavigationProperty");
         t.expression = s.getterExpression;
         if (s.getterParameterType.isDefined()) {
             t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -55,6 +60,7 @@ rule CreateGetterExpressionForNavigationProperty
 rule CreateGetterExpressionForStaticNavigation
     transform s : ESM!StaticNavigation
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForStaticNavigation");
         t.expression = s.getterExpression;
         if (s.getterParameterType.isDefined()) {
             t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -66,6 +72,7 @@ rule CreateGetterExpressionForStaticNavigation
 rule CreateGetterExpressionForTransferObjectRelationDefault
     transform s : ESM!OneWayRelationMember
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForTransferObjectRelationDefault");
         t.expression = s.defaultExpression;
         log.debug("Created Reference Expression Type for Transfer Object Relation Default: " + s.name);
 }
@@ -75,6 +82,7 @@ rule CreateGetterExpressionForTransferObjectRelationDefault
 rule CreateGetterExpressionForTransferObjectRelationDerivedRange
     transform s : ESM!RelationFeature
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForTransferObjectRelationDefault");
         t.expression = s.rangeExpression;
         log.debug("Created Reference Expression Type for Transfer Object Relation Range: " + s.name);
 }
@@ -84,6 +92,7 @@ rule CreateGetterExpressionForTransferObjectRelationDerivedRange
 rule CreateGetterExpressionForTransferObjectRelationAnyRange
     transform s : ESM!RelationFeature
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForTransferObjectRelationDefault");
         t.expression = esmUtils.getNamespaceElementFQName(s.target.mapping.target);
         log.debug("Created Reference Expression Type for Transfer Object Relation Range: " + s.name);
 }
@@ -92,6 +101,7 @@ rule CreateGetterExpressionForTransferObjectRelationAnyRange
 rule CreateGetterExpressionForTransferObjectRelationBinding
     transform s : ESM!OneWayRelationMember
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForTransferObjectRelationBinding");
         t.expression = s.getterExpression;
         if (s.getterParameterType.isDefined()) {
             t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -103,6 +113,7 @@ rule CreateGetterExpressionForTransferObjectRelationBinding
 rule CreateGetterExpressionForAccessTransferObjectRelationWithBinding
     transform s : ESM!Access
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForAccessTransferObjectRelationWithBinding");
         t.expression = s.getterExpression;
         if (s.getterParameterType.isDefined()) {
             t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -115,6 +126,7 @@ rule CreateGetterExpressionForAccessTransferObjectRelationWithBinding
 rule CreateGetterExpressionForExposedGraphSelector
     transform s : ESM!OneWayRelationMember
     to t : JUDOPSM!ReferenceExpressionType {
+        t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForExposedGraphSelector");
         t.expression = s.getterExpression;
         if (s.getterParameterType.isDefined()) {
             t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -126,6 +138,7 @@ rule CreateGetterExpressionForExposedGraphSelector
 rule CreateGetterExpressionForStaticDataAsTransferAttributeBinding
     transform s : ESM!DataMember
        to t: JUDOPSM!DataExpressionType {
+     t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/GetterExpressionForStaticDataAsTransferAttributeBinding");
      t.expression = s.getterExpression;
      if (s.getterParameterType.isDefined()) {
          t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
@@ -137,6 +150,7 @@ rule CreateGetterExpressionForStaticDataAsTransferAttributeBinding
 rule CreateFilterExpressionForMappedActorType
     transform s : ESM!ActorType
        to t: JUDOPSM!LogicalExpressionType {
+     t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/FilterExpressionForMappedActorType");
      t.expression = s.isActiveExpression;
      log.debug("Created Logical Expression Type for Mapped Actor Type filter: " + s.name);
 }
