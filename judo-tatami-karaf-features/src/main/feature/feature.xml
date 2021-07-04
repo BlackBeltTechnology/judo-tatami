@@ -147,7 +147,7 @@
         <bundle>mvn:hu.blackbelt.judo/judo-dao-api/${judo-dao-api-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo/judo-dispatcher-api/${judo-dispatcher-api-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo/judo-operation-utils/${judo-operation-utils-version}</bundle>
-        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-core/${project.version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-core/${judo-tatami-core-version}</bundle>
         <bundle>mvn:hu.blackbelt/structured-map-proxy/${structured-map-proxy-version}</bundle>        
     </feature>
 

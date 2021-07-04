@@ -56,6 +56,7 @@
 
         <judo-framework-version>2.0.0.20210304_122806_838b2c2_develop</judo-framework-version>
 
+        <judo-tatami-core-version>1.1.0.20210702_170106_83b8ed4_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0.20210518_095020_8bfe97e_develop</judo-meta-rdbms-version>
@@ -473,7 +474,7 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-core</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${judo-tatami-core-version}</version>
             </dependency>
 
             <dependency>
@@ -764,7 +765,6 @@
                 </property>
             </activation>
             <modules>
-                <module>judo-tatami-core</module>
                 <module>judo-tatami-esm2psm</module>
                 <module>judo-tatami-psm2asm</module>
                 <module>judo-tatami-psm2measure</module>
