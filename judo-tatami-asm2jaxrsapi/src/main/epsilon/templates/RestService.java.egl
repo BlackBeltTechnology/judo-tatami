@@ -27,6 +27,7 @@ public class [%= className %] {
 	@javax.ws.rs.Consumes ( "application/json" )
 	[% } %]
 	@javax.ws.rs.Path("/[% if (fullyQualifiedOperation) { %][%= op.toJAXRSPath() %][% } else { %][%= op.name %][% } %]")
+	@hu.blackbelt.judo.dispatcher.api.JudoOperation ("[%= asmUtils.getOperationFQName(op) %]")
     public javax.ws.rs.core.Response [%= op.name %](
         @javax.ws.rs.core.Context javax.ws.rs.core.SecurityContext securityContext[%
         if (asmUtils.isBound(op)) { %]
