@@ -1,0 +1,91 @@
+/////////////////////////////////////////
+// NamedElement
+
+operation ESM!NamedElement getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation JUDOPSM!NamedElement setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+operation JUDOPSM!NamedElement getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// Cardinality
+
+operation ESM!Cardinality getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation JUDOPSM!Cardinality setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+operation JUDOPSM!Cardinality getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// TransferOperationBehaviour
+
+operation JUDOPSM!TransferOperationBehaviour setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+operation JUDOPSM!TransferOperationBehaviour getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// ExpressionType
+
+operation JUDOPSM!ExpressionType setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+operation JUDOPSM!ExpressionType getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// OperationBody
+
+operation JUDOPSM!OperationBody setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+operation JUDOPSM!OperationBody getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// MeasureDefinitionTerm
+
+operation ESM!MeasureDefinitionTerm getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation JUDOPSM!MeasureDefinitionTerm setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+operation JUDOPSM!MeasureDefinitionTerm getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// Mapping
+
+operation ESM!Mapping getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// Claim
+
+operation ESM!Claim getId() : String {
+     return self.eResource.getId(self);
+}
