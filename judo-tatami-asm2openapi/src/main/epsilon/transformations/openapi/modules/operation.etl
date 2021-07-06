@@ -44,12 +44,41 @@ rule CreateExposedServiceOperation
     to t : OPENAPI!Operation {
         t.`operationId` = asmUtils.getOperationFQName(s.eContainer);
 
+        if (not s.eContainer.eExceptions.empty) {
+            var faultResponse = new OPENAPI!OperationResponse;
+            faultResponse.code = "422";
+            faultResponse.response = new OPENAPI!ResponseDefinition;
+            faultResponse.response.description = "Business faults";
+            var schema = new OPENAPI!Schema;
+            schema.type = OPENAPI!JSONDataType#object;
+            for (f in s.eContainer.eExceptions) {
+                var faultDeclaration = new OPENAPI!PropertyDeclaration;
+                faultDeclaration.name = asmUtils.getClassifierFQName(f);
+                schema.properties.add(faultDeclaration);
+                var faultExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(f, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
+                var faultProperty = new OPENAPI!Property;
+                faultProperty.ref = new OPENAPI!SchemaReference;
+                faultProperty.ref.ref = faultExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDeclaration").getReference();
+                faultDeclaration.property = faultProperty;
+            }
+            faultResponse.response.schema = schema;
+            t.responses.add(faultResponse);
+        }
+
         var behaviour = asmUtils.getBehaviour(s.eContainer);
-        if (behaviour.present and behaviour.get().toString() == "GET_METADATA") {
-            // TODO - remove
-            t.security = Set{};
-        } else {
-            // TODO - replace CreateSecurityRequirementOption, add security for each operations
+        // meta service is available without authentication (contains application information including authentication parameters)
+        if (not behaviour.present or behaviour.get().toString() <> "GET_METADATA") {
+            var actorType = asmUtils.getResolvedExposedBy(s);
+            if (actorType.present) {
+                var realm = asmUtils.getExtensionAnnotationValue(actorType.get(), "realm", false);
+                if (realm.present) {
+                    var securityRequirementOption = new OPENAPI!SecurityRequirementOption;
+                    var securityRequirement = new OPENAPI!SecurityRequirement;
+                    securityRequirement.securitySchemeName = realm.get();
+                    securityRequirementOption.securityRequirements.add(securityRequirement);
+                    t.security.add(securityRequirementOption);
+                }
+            }
         }
 }
 

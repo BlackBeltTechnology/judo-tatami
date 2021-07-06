@@ -70,17 +70,6 @@ rule CreateDocumentationAnnotationForOutputParameter
     }
 
 @greedy
-rule CreateFaultParameter
-    transform s : JUDOPSM!Parameter
-    to t : ASM!EClass {
-        guard: s.isFault()
-        
-        throw "Not implemented yet";
-        
-        //s.eContainer.asmEquivalent().eExceptions.add(t);
-}
-
-@greedy
 rule CreateCustomImplementationAnnotationOnOperation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
@@ -170,6 +159,10 @@ rule CreateOperation
 	        t.upperBound = s.output.cardinality.upper;
             t.eType = s.output.type.asmEquivalent();
         }
+
+        for (f in s.faults) {
+            t.eExceptions.add(f.type.asmEquivalent());
+        }
 }
 
 @greedy
@@ -229,7 +222,9 @@ rule CreateBoundTransferOperation
             t.upperBound = s.binding.output.cardinality.upper;
             t.eType = s.binding.output.type.asmEquivalent();
         }
-
+        for (f in s.binding.faults) {
+            t.eExceptions.add(f.type.asmEquivalent());
+        }
         var bindingAnnotation = new ASM!EAnnotation;
         bindingAnnotation.source = asmUtils.getAnnotationUri("binding");
         var bindingEntry = new ASM!EStringToStringMapEntry;

@@ -23,25 +23,3 @@ rule CreateSecuritySchemeForActorType
         
         s.equivalent("CreateSecuritySchemeDeclarationForActorType").securityScheme = t;
 }
-
-// TODO - remove global security
-rule CreateSecurityRequirementOption
-	transform s : ASM!EAnnotation
-	to t : OPENAPI!SecurityRequirementOption {
-		guard: s.eContainer.isKindOf(ASM!EClass) 
-	        and asmUtils.isActorType(s.eContainer)
-	        and s.source == asmUtils.getAnnotationUri("realm")
-	
-	s.eContainer.equivalent("CreateOpenAPIActorType").security.add(t);
-}
-
-rule CreateSecurityRequirement
-	transform s : ASM!EAnnotation
-	to t : OPENAPI!SecurityRequirement {
-		guard: s.eContainer.isKindOf(ASM!EClass) 
-	        and asmUtils.isActorType(s.eContainer)
-	        and s.source == asmUtils.getAnnotationUri("realm")
-	
-	t.securitySchemeName = s.details.get("value");
-	s.equivalent("CreateSecurityRequirementOption").securityRequirements.add(t);
-}
