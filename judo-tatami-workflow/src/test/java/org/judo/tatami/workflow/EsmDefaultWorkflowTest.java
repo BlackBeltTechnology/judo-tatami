@@ -1,22 +1,15 @@
 package org.judo.tatami.workflow;
 
-import hu.blackbelt.judo.meta.asm.runtime.AsmModel.AsmValidationException;
-import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LiquibaseValidationException;
-import hu.blackbelt.judo.meta.measure.runtime.MeasureModel.MeasureValidationException;
-import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.OpenapiValidationException;
-import hu.blackbelt.judo.meta.psm.runtime.PsmModel.PsmValidationException;
-import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.RdbmsValidationException;
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
 import hu.blackbelt.judo.tatami.workflow.EsmDefaultWorkflow;
-import hu.blackbelt.judo.tatami.workflow.PsmDefaultWorkflow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -24,19 +17,17 @@ import java.util.List;
 import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave.saveModels;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.judo.tatami.workflow.EsmTestModel.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EsmDefaultWorkflowTest {
 	
 	EsmDefaultWorkflow defaultWorkflow;
 
-    public static final String FILE_LOCATION = "target/test-classes/esm/northwind-esm.model";
-    
     public static final File TARGET_TEST_CLASSES = new File("target/test-classes/esm");
 
     public static final String TARGET_CLASSES = "target/test-classes/esm";
     
-    public static final String MODEL_NAME = "northwind";
     public static final List<String> DIALECT_LIST = new ArrayList<>(Arrays.asList("hsqldb", "oracle"));
 
     private WorkReport workReport;
@@ -55,10 +46,10 @@ public class EsmDefaultWorkflowTest {
     private File asm2sdkBundle;
     private File asm2jaxrsapiBundle;
 
+
 	@BeforeEach
-	void setUp() throws IOException, PsmValidationException, URISyntaxException, AsmValidationException,
-			MeasureValidationException, RdbmsValidationException, OpenapiValidationException,
-			LiquibaseValidationException {
+	void setUp() throws IOException, EsmModel.EsmValidationException {
+		createEsmModelAndSave();
 
 		psmModel = new File(TARGET_CLASSES, MODEL_NAME + "-psm.model");
 		psmModel.delete();
@@ -95,6 +86,8 @@ public class EsmDefaultWorkflowTest {
 		workReport = defaultWorkflow.startDefaultWorkflow();
 		saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES, DIALECT_LIST);
 	}
+
+
 
 	@Test
 	void testDefaultWorkflow() {
