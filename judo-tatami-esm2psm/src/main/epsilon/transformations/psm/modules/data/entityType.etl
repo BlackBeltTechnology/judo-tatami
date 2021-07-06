@@ -5,7 +5,7 @@ rule CreateEntityType
   transform s : ESM!EntityType
   to t : JUDOPSM!EntityType
   extends CreateNamespaceElement {
-    t.eResource.setId(t, "(esm:" + s.eResource.getId(s) +")/EntityType");
+    t.setId("(esm:" + s.getId() +")/EntityType");
     t.`abstract` = s.`abstract`;
     for (super in s.generalizations) {
         t.superEntityTypes.add(super.target.getPSMEquivalent());
