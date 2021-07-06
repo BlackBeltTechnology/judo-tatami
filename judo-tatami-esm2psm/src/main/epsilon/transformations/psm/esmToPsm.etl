@@ -106,7 +106,7 @@ post {
 	                        binding.getterExpression = ecoreUtil.copy(r.binding.getterExpression);
 	                        binding.cardinality = ecoreUtil.copy(r.binding.cardinality);
 	                        esmSubClass.mapping.target.getPSMEquivalent().navigationProperties.add(binding);
-                            binding.setId("(" + r.getId() + ")_(" + psmSubClass.getId() + ")");
+                            binding.setId("(" + r.binding.getId() + ")_(" + psmSubClass.getId() + ")");
                             binding.cardinality.setId("(" + r.binding.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
                             binding.getterExpression.setId("(" + r.binding.getterExpression.getId() +  ")_(" + psmSubClass.getId() + ")");
 
@@ -121,8 +121,8 @@ post {
                     
                     var transferObjectRelation : JUDOPSM!TransferObjectRelation = ecoreUtil.copy(r);
                     psmOptionalSubClass.relations.add(transferObjectRelation);
-                    transferObjectRelation.cardinality.setId("(" + r.cardinality.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
                     transferObjectRelation.setId("(" + r.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
+                    transferObjectRelation.cardinality.setId("(" + r.cardinality.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
                     log.debug("Added relation: [" + r.name + "] to optional subclass [" + psmOptionalSubClass.name + "] from [" + psmTransferObject.name + "]");
                     
                     if (r.binding.isDefined() and r.binding.isKindOf(JUDOPSM!StaticNavigation) and esmSubClass.isMapped()) {
@@ -173,8 +173,8 @@ post {
 	    		}
     		}
 
-            var psmQueryCustomizerSubClass : JUDOPSM!TransferObjectType = esmSubClass.equivalent("CreateQueryCustomizerType");
             var psmQueryOrderingEnumSubClass : JUDOPSM!EnumerationType = esmSubClass.equivalent("CreateQueryOrderingEnumeration");
+            var psmQueryCustomizerSubClass : JUDOPSM!TransferObjectType = esmSubClass.equivalent("CreateQueryCustomizerType");
 
     		if (psmQueryCustomizerSubClass.isDefined() and psmQueryOrderingEnumSubClass.isDefined() and
     		    psmQueryCustomizerTransferObject.isDefined() and psmQueryOrderingEnumTransferObject.isDefined()) {
@@ -182,7 +182,7 @@ post {
                     if (not psmQueryOrderingEnumSubClass.members.exists(m | m.name == member.name)) {
                         var clone = ecoreUtil.copy(member);
                         psmQueryOrderingEnumSubClass.members.add(clone);
-                        clone.setId("(" + member.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        clone.setId("(" + member.getId() +  ")_(" + psmQueryOrderingEnumSubClass.getId() + ")");
                     }
                 }
 
@@ -190,8 +190,8 @@ post {
                     if (not psmQueryCustomizerSubClass.relations.exists(r | r.name == relation.name)) {
                         var clone = ecoreUtil.copy(relation);
                         psmQueryCustomizerSubClass.relations.add(clone);
+                        clone.setId("(" + relation.getId() +  ")_(" + psmQueryCustomizerSubClass.getId() + ")");
                         clone.cardinality.setId("(" + relation.cardinality.getId() +  ")_(" + psmQueryCustomizerSubClass.getId() + ")");
-                        clone.setId("(" + relation.getId() +  ")_(" + psmSubClass.getId() + ")");
                     }
                 }
     		}
@@ -236,5 +236,42 @@ post {
             m.ordinal = index;
             index = index + 1;
         }
+    }
+
+    log.debug("Collect all elements with xmiid for validation");
+    var elements = JUDOPSM!Cardinality.all.collect(e | e.getId());
+    elements.addAll(JUDOPSM!ExpressionType.all.collect(e | e.getId()));
+    elements.addAll(JUDOPSM!NamedElement.all.collect(e | e.getId()));
+    elements.addAll(JUDOPSM!MeasureDefinitionTerm.all.collect(e | e.getId()));
+    elements.addAll(JUDOPSM!OperationBody.all.collect(e | e.getId()));
+    elements.addAll(JUDOPSM!TransferOperationBehaviour.all.collect(e | e.getId()));
+
+    var size = elements.size();
+    log.debug("Validate " + size + " elements with xmiid");
+    if (size > 500) {
+        // TODO: consult about skipping if the number of elements are too high
+        log.warn("There are too many items to validate xmiid-s under \"acceptable\" time");
+    } else {
+        var valid = true;
+        var i = 0;
+        var j = 0;
+        while (i < size - 1) {
+            j = i + 1;
+            log.debug("Checking no." + i + " element of " + (size - 2) + " elements (" + i/(size * 1f - 2)*100 + "%)");
+            while (j < size) {
+                if (elements[i] == elements[j]) {
+                    log.error("Xmiid must be unique: " + elements[i]);
+                    valid = false;
+                }
+                j++;
+            }
+            i++;
+        }
+
+        if (not valid) {
+            throw "There are non-unique xmiid-s";
+        }
+
+        log.debug("Xmiid validation finished");
     }
 }
