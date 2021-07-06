@@ -4,67 +4,52 @@
 %]
 package [%= packagePath %];
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.HeaderParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
-import hu.blackbelt.judo.dispatcher.api.Dispatcher;
-
-@Path("[%= restPath %]")
+@javax.ws.rs.Path("[%= restPath %]")
 public class [%= className %] {
 
-    Optional<Dispatcher> __dispatcher = Optional.empty();
+    java.util.Optional<hu.blackbelt.judo.dispatcher.api.Dispatcher> __dispatcher = java.util.Optional.empty();
 
-    public void __bindDispatcher(Dispatcher dispatcher) {
-        this.__dispatcher = Optional.of(dispatcher);
+    public void __bindDispatcher(hu.blackbelt.judo.dispatcher.api.Dispatcher dispatcher) {
+        this.__dispatcher = java.util.Optional.of(dispatcher);
     }
 
-    public void __unbindDispatcher(Dispatcher dispatcher) {
-        this.__dispatcher = Optional.empty();
+    public void __unbindDispatcher(hu.blackbelt.judo.dispatcher.api.Dispatcher dispatcher) {
+        this.__dispatcher = java.util.Optional.empty();
     }
 [% for (op in operations) { %]
 
     [% if (asmUtils.isStateless(op) and op.eParameters.isEmpty) { %]
-	@GET
-	@Produces ( "application/json" )
+	@javax.ws.rs.GET
+	@javax.ws.rs.Produces ( "application/json" )
     [% } else { %]
-	@POST
-	@Produces ( "application/json" )
-	@Consumes ( "application/json" )
+	@javax.ws.rs.POST
+	@javax.ws.rs.Produces ( "application/json" )
+	@javax.ws.rs.Consumes ( "application/json" )
 	[% } %]
-	@Path("/[% if (fullyQualifiedOperation) { %][%= op.toJAXRSPath() %][% } else { %][%= op.name %][% } %]")
-    public Response [%= op.name %](
-        @Context SecurityContext securityContext[%
+	@javax.ws.rs.Path("/[% if (fullyQualifiedOperation) { %][%= op.toJAXRSPath() %][% } else { %][%= op.name %][% } %]")
+	@hu.blackbelt.judo.dispatcher.api.JudoOperation ("[%= asmUtils.getOperationFQName(op) %]")
+    public javax.ws.rs.core.Response [%= op.name %](
+        @javax.ws.rs.core.Context javax.ws.rs.core.SecurityContext securityContext[%
         if (asmUtils.isBound(op)) { %]
 ,
-        @HeaderParam("__signedIdentifier") java.lang.String __signedIdentifier[%
+        @javax.ws.rs.HeaderParam("__signedIdentifier") java.lang.String __signedIdentifier[%
         } %][% for (p in op.eParameters) {
           if (p.many) {%]
 ,
-        List<Map<String, Object>>[%
+        java.util.List<java.util.Map<java.lang.String, java.lang.Object>>[%
             } else {
             %]
 ,
-        Map<String, Object>[%
+        java.util.Map<java.lang.String, java.lang.Object>[%
             }%] [%= asmUtils.safeName(p.name.firstToLowerCase()) %][%
           } %]) {
     	if (!__dispatcher.isPresent()) {
-        	return Response.status(Response.Status.SERVICE_UNAVAILABLE).build();
+        	return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.SERVICE_UNAVAILABLE).build();
     	}
-		Map<String, Object> parameters = new HashMap();
+		java.util.Map<java.lang.String, java.lang.Object> parameters = new java.util.HashMap();
         parameters.put("__exposed", Boolean.TRUE);
-		[% if (asmUtils.isBound(op)) { %] parameters.put("__signedIdentifier", __signedIdentifier); [% } %]
+		[% if (asmUtils.isBound(op)) { %] parameters.put("__signedIdentifier", __signedIdentifier);
+		[% } %]
         if (securityContext != null) {
             parameters.put("__principal", securityContext.getUserPrincipal());
         }
@@ -74,14 +59,14 @@ public class [%= className %] {
         }
         [% } %]
 
-        Map<String, Object> result = __dispatcher.get().callOperation("[%= asmUtils.getOperationFQName(op) %]", parameters);
+        java.util.Map<java.lang.String, java.lang.Object> result = __dispatcher.get().callOperation("[%= asmUtils.getOperationFQName(op) %]", parameters);
         [% if (op.eType.isUndefined()) {%]
-        Response.ResponseBuilder responseBuilder = Response.status(Response.Status.NO_CONTENT);
+        javax.ws.rs.core.Response.ResponseBuilder responseBuilder = javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.NO_CONTENT);
         [% } else { %]
-        Response.ResponseBuilder responseBuilder = result != null && result.containsKey("[%= asmUtils.getOutputParameterName(op).get() %]") ? Response.ok(result.get("[%= asmUtils.getOutputParameterName(op).get() %]")) : Response.ok();
+        javax.ws.rs.core.Response.ResponseBuilder responseBuilder = result != null && result.containsKey("[%= asmUtils.getOutputParameterName(op).get() %]") ? javax.ws.rs.core.Response.ok(result.get("[%= asmUtils.getOutputParameterName(op).get() %]")) : javax.ws.rs.core.Response.ok();
         [% } %]
-        if (result != null && result.containsKey(Dispatcher.HEADERS_KEY)) {
-            ((Map<String, Object>) result.get(Dispatcher.HEADERS_KEY)).forEach((k, v) -> responseBuilder.header(k, v));
+        if (result != null && result.containsKey(hu.blackbelt.judo.dispatcher.api.Dispatcher.HEADERS_KEY)) {
+            ((java.util.Map<java.lang.String, java.lang.Object>) result.get(hu.blackbelt.judo.dispatcher.api.Dispatcher.HEADERS_KEY)).forEach((k, v) -> responseBuilder.header(k, v));
         }
         return responseBuilder.build();
     }

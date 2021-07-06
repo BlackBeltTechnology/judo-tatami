@@ -60,21 +60,21 @@ operation getRestPackagePrefix() : String {
 
 @cached
 operation ASM!EClass getApplicationPackageName() : String {
-    return asmUtils.getPackageFQName(self.ePackage);
+    return asmUtils.getSafePackageFQName(self.ePackage);
 }
 
 @cached
 operation ASM!EClass getApplicationConfigJavaFileName() : String {
-    return self.getApplicationPackageName().replaceAll("\\.", "/") + "/" + self.name.normalizeName() + "ApplicationConfig.java";
+    return self.getApplicationPackageName().replaceAll("\\.", "/") + "/" + asmUtils.safeName(self.name).normalizeName() + "ApplicationConfig.java";
 }
 
 operation ASM!EClass getApplicationConfigScrXmlFileName() : String {
-    return "OSGI-INF/" + self.getApplicationPackageName() + "." + self.name.normalizeName() + "ApplicationConfig.xml";
+    return "OSGI-INF/" + self.getApplicationPackageName() + "." + asmUtils.safeName(self.name).normalizeName() + "ApplicationConfig.xml";
 }
 
 @cached
 operation ASM!EClass getApplicationConfigClassName() : String {
-    return self.name.normalizeName() + "ApplicationConfig";
+    return asmUtils.safeName(self.name).normalizeName() + "ApplicationConfig";
 }
 
 @cached
@@ -107,16 +107,16 @@ operation genApplication(actor: ASM!EClass, serviceInstances : Map) {
 
 @cached
 operation ASM!EClass getExposedPackageName() : String {
-    return getRestPackagePrefix() + "." + asmUtils.getPackageFQName(self.ePackage);
+    return getRestPackagePrefix() + "." + asmUtils.getSafePackageFQName(self.ePackage);
 }
 
 @cached
 operation ASM!EClass getExposedScrXmlFileName() : String {
-    return "OSGI-INF/" + self.getExposedPackageName() + "." + self.name.normalizeName() + ".xml";
+    return "OSGI-INF/" + self.getExposedPackageName() + "." + asmUtils.safeName(self.name).normalizeName() + ".xml";
 }
 
 @cached
 operation ASM!EClass getExposedJavaFileName() : String {
     return self.getExposedPackageName()
-        .replaceAll("\\.", "/") + "/" + self.name.normalizeName() + ".java";
+        .replaceAll("\\.", "/") + "/" + asmUtils.safeName(self.name).normalizeName() + ".java";
 }

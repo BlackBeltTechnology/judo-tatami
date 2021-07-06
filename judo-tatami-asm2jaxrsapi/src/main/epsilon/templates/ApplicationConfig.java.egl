@@ -4,40 +4,31 @@
 %]
 package [%= packagePath %];
 
-import javax.ws.rs.ApplicationPath;
-import javax.ws.rs.core.Application;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
+@javax.ws.rs.ApplicationPath("[%= restPath %]")
+public class [%= className %] extends javax.ws.rs.core.Application {
 
-@ApplicationPath("[%= restPath %]")
-public class [%= className %] extends Application {
-
-    private final Map<String, Object> properties = new TreeMap();
+    private final java.util.Map<java.lang.String, java.lang.Object> properties = new java.util.TreeMap();
 
     [% for (name : String in serviceInstances.keySet()) { %]
     [%= serviceInstances.get(name) %] [%= name %];
     [% } %]
     
     @Override
-    public Set getSingletons() {
-        return new HashSet(Arrays.asList(
-            [% for (name : String in serviceInstances.keySet()) { %]
-                [%= name %][% if (hasMore) { %],
-                [% } %]
-            [% } %]
+    public java.util.Set getSingletons() {
+        return new java.util.HashSet(java.util.Arrays.asList(
+			[% for (name : String in serviceInstances.keySet()) { %]
+				[%= name %][% if (hasMore) { %],
+				[% } %]
+			[% } %]
 
         ));
     }
 
-    public Map<String, Object> getProperties() {
-        return Collections.unmodifiableMap(this.properties);
+    public java.util.Map<java.lang.String, java.lang.Object> getProperties() {
+        return java.util.Collections.unmodifiableMap(this.properties);
     }
 
-    public void setContext(Object context) {
+    public void setContext(java.lang.Object context) {
         properties.put("context", context);
     }
 }
