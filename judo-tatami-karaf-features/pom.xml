@@ -285,79 +285,66 @@
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.asm.osgi</artifactId>
-            <version>${judo-meta-asm-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.esm.osgi</artifactId>
-            <version>${judo-meta-esm-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.psm.osgi</artifactId>
-            <version>${judo-meta-psm-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.jql.osgi</artifactId>
-            <version>${judo-meta-jql-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.osgi</artifactId>
-            <version>${judo-meta-expression-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.asm</artifactId>
-            <version>${judo-meta-expression-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.psm</artifactId>
-            <version>${judo-meta-expression-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.measure</artifactId>
-            <version>${judo-meta-expression-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.measure.osgi</artifactId>
-            <version>${judo-meta-measure-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.openapi.osgi</artifactId>
-            <version>${judo-meta-openapi-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.rdbms.osgi</artifactId>
-            <version>${judo-meta-rdbms-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.keycloak.osgi</artifactId>
-            <version>${judo-meta-keycloak-version}</version>
         </dependency>
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.liquibase.osgi</artifactId>
-            <version>${judo-meta-liquibase-version}</version>
         </dependency>
 
     </dependencies>
