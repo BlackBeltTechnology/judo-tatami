@@ -7,7 +7,6 @@
 
     <name>JUDO Tatami parent</name>
     <description>Parent project of JUDO Tatami. Judo tatami is an Eclipse Epsilon runtime framework.</description>
-
     <developers>
         <developer>
             <id>borcsokj</id>
@@ -822,6 +821,67 @@
     </build>
 
     <profiles>
+        <profile>
+            <id>generate-checksum</id>
+            <activation>
+                <property>
+                    <name>ignore_checksum</name>
+                    <value>!true</value>
+                </property>
+            </activation>
+
+            <build>
+              <plugins>
+                <plugin>
+                  <groupId>net.nicoulaj.maven.plugins</groupId>
+                  <artifactId>checksum-maven-plugin</artifactId>
+                  <version>1.10</version>
+                  <executions>
+                    <execution>
+                      <goals>
+                        <goal>artifacts</goal>
+                      </goals>
+                    </execution>
+                  </executions>
+                  <configuration>
+                    <csvSummary>true</csvSummary>
+                    <csvSummaryFile>artifacts-checksums.csv</csvSummaryFile>
+                    <xmlSummary>true</xmlSummary>
+                    <xmlSummaryFile>artifacts-checksums.xml</xmlSummaryFile>
+                  </configuration>
+                </plugin>
+        
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>3.2.0</version>
+                    <executions>
+                        <execution>
+                            <id>attach-checksum-artifacts</id>
+                            <phase>package</phase>
+                            <goals>
+                                <goal>attach-artifact</goal>
+                            </goals>
+                            <configuration>
+                                <artifacts>
+                                    <artifact>
+                                        <file>${basedir}/target/artifacts-checksums.csv</file>
+                                        <type>csv</type>
+                                        <classifier>checksum</classifier>
+                                    </artifact>
+                                    <artifact>
+                                        <file>${basedir}/target/artifacts-checksums.xml</file>
+                                        <type>xml</type>
+                                        <classifier>checksum</classifier>
+                                    </artifact>
+                                </artifacts>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+              </plugins>
+            </build>
+        </profile>
         <profile>
             <id>modules</id>
             <activation>
