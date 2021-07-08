@@ -245,33 +245,34 @@ post {
     elements.addAll(JUDOPSM!MeasureDefinitionTerm.all.collect(e | e.getId()));
     elements.addAll(JUDOPSM!OperationBody.all.collect(e | e.getId()));
     elements.addAll(JUDOPSM!TransferOperationBehaviour.all.collect(e | e.getId()));
+    log.debug("Sorting collected elements...");
+    elements = elements.sortBy(e | e);
+    log.debug("Sorting collected elements finished");
 
     var size = elements.size();
-    log.debug("Validate " + size + " elements with xmiid");
-    if (size > 500) {
-        // TODO: consult about skipping if the number of elements are too high
-        log.warn("There are too many items to validate xmiid-s under \"acceptable\" time");
-    } else {
-        var valid = true;
-        var i = 0;
-        var j = 0;
-        while (i < size - 1) {
-            j = i + 1;
-            log.debug("Checking no." + i + " element of " + (size - 2) + " elements (" + i/(size * 1f - 2)*100 + "%)");
-            while (j < size) {
-                if (elements[i] == elements[j]) {
-                    log.error("Xmiid must be unique: " + elements[i]);
-                    valid = false;
-                }
-                j++;
+    log.debug("Validate " + size + " elements with xmiid...");
+
+    var valid = true;
+    var i = 0;
+    var j = 1;
+    while (i < size - 1) {
+        log.debug("Checking no." + i + " element of " + (size - 2) + " elements (" + i/(size * 1f - 2)*100 + "%)");
+        if (elements[i] == elements[j]) {
+            log.error("Xmiid " + elements[i] + " must be unique");
+            valid = false;
+            while (i < size - 1 and elements[i] == elements[j]) {
+                i++;
+                j = i + 1;
             }
-            i++;
         }
-
-        if (not valid) {
-            throw "There are non-unique xmiid-s";
-        }
-
-        log.debug("Xmiid validation finished");
+        i++;
+        j = i + 1;
     }
+
+    if (not valid) {
+        throw "There are non-unique xmiid-s";
+    }
+
+    log.debug("Xmiid validation finished");
+
 }
