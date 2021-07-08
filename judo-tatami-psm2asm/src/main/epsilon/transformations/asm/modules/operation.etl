@@ -5,6 +5,7 @@ import "namespace.etl";
 rule CreateParameter
     transform s : JUDOPSM!Parameter
     to t : ASM!ETypedElement {
+        t.setId("(psm:" + s.getId() + ")/Parameter");
         t.lowerBound = s.cardinality.lower;
         t.upperBound = s.cardinality.upper;
         t.eType = s.type.asmEquivalent();
@@ -14,9 +15,11 @@ rule CreateParameter
 rule CreateScriptBodyAnnotation
     transform s : JUDOPSM!OperationDeclaration
     to t : ASM!EAnnotation {
+        t.setId("(psm:" + s.getId() + ")/ScriptBodyAnnotation");
         t.source = asmUtils.getAnnotationUri("script");
 
 		var script = new ASM!EStringToStringMapEntry;
+		script.setId(t.getId() + "/Body");
         script.key = "body";
         script.value = s.implementation.body;
         t.details.add(script);
@@ -28,8 +31,9 @@ rule CreateInputParameter
     to t : ASM!EParameter
     extends CreateParameter {
         guard: s.isInput()
-        
+        t.setId("(psm:" + s.getId() + ")/InputParameter");
         t.name = s.name;
+
         s.eContainer.asmEquivalent().eParameters.add(t);
 }
 
@@ -39,6 +43,7 @@ rule CreateDocumentationAnnotationForInputParameter
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
         guard: s.isInput()
+        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForInputParameter");
         s.equivalent("CreateInputParameter").eAnnotations.add(t);
     }
 
@@ -47,10 +52,11 @@ rule CreateOutputParameterName
     transform s : JUDOPSM!OperationDeclaration
     to t : ASM!EAnnotation {
         guard: s.output.isDefined()
-
+        t.setId("(psm:" + s.getId() + ")/OutputParameterName");
         t.source = asmUtils.getAnnotationUri("outputParameterName");
 
         var script = new ASM!EStringToStringMapEntry;
+        script.setId(t.getId() + "/Name");
         script.key = "value";
         script.value = s.output.name;
         t.details.add(script);
@@ -64,8 +70,9 @@ rule CreateDocumentationAnnotationForOutputParameter
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
         guard: s.output.isDefined()
-
+        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForOutputParameter");
         t.source = asmUtils.getAnnotationUri("outputDocumentation");
+
         s.equivalent("CreateBoundOperation").eAnnotations.add(t);
     }
 
@@ -74,10 +81,11 @@ rule CreateCustomImplementationAnnotationOnOperation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
         guard: s.implementation.isDefined()
-
+        t.setId("(psm:" + s.getId() + ")/CustomImplementationAnnotationOnOperation");
         t.source = asmUtils.getAnnotationUri("customImplementation");
 
 		var customImplementation = new ASM!EStringToStringMapEntry;
+		customImplementation.setId(t.getId() + "/CustomImplementation");
         customImplementation.key = "value";
         customImplementation.value = s.implementation.customImplementation.asString();
         t.details.add(customImplementation);
@@ -90,10 +98,11 @@ rule CreateStatefulAnnotationOnOperation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
         guard: s.implementation.isDefined()
-
+        t.setId("(psm:" + s.getId() + ")/StatefulAnnotationOnOperation");
         t.source = asmUtils.getAnnotationUri("stateful");
 
         var stateful = new ASM!EStringToStringMapEntry;
+        stateful.setId(t.getId() + "/Stateful");
         stateful.key = "value";
         stateful.value = s.implementation.stateful.asString();
         t.details.add(stateful);
@@ -106,10 +115,11 @@ rule CreateStatefulAnnotationOnOperationWithoutImplementationAndBehaviour
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
         guard: not s.implementation.isDefined() and not s.behaviour.isDefined()
-
+        t.setId("(psm:" + s.getId() + ")/StatefulAnnotationOnOperationWithoutImplementationAndBehaviour");
         t.source = asmUtils.getAnnotationUri("stateful");
-		
+
 		var stateful = new ASM!EStringToStringMapEntry;
+		stateful.setId(t.getId() + "/Stateful");
         stateful.key = "value";
         stateful.value = "true";
         t.details.add(stateful);
@@ -122,10 +132,11 @@ rule CreateStatefulAnnotationOnOperationWithBehaviour
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
         guard: not s.implementation.isDefined() and s.behaviour.isDefined()
-
+        t.setId("(psm:" + s.getId() + ")/StatefulAnnotationOnOperationWithBehaviour");
         t.source = asmUtils.getAnnotationUri("stateful");
 
 		var stateful = new ASM!EStringToStringMapEntry;
+		stateful.setId(t.getId() + "/Stateful");
         stateful.key = "value";
         switch (s.behaviour.behaviourType) {
         	case JUDOPSM!TransferOperationBehaviourType#VALIDATE_CREATE:
@@ -154,6 +165,8 @@ rule CreateStatefulAnnotationOnOperationWithBehaviour
 rule CreateOperation
     transform s : JUDOPSM!OperationDeclaration
     to t : ASM!EOperation {
+        t.setId("(psm:" + s.getId() + ")/Operation");
+
         if (s.output.isDefined()) {
         	t.lowerBound = s.output.cardinality.lower;
 	        t.upperBound = s.output.cardinality.upper;
@@ -170,6 +183,7 @@ rule CreateBoundOperation
     transform s : JUDOPSM!BoundOperation
     to t : ASM!EOperation
     extends CreateOperation {
+        t.setId("(psm:" + s.getId() + ")/BoundOperation");
         t.name = s.name;
 
         s.eContainer.equivalent("CreateEntityClass").eOperations.add(t);
@@ -180,6 +194,7 @@ rule CreateDocumentationAnnotationForBoundOperation
     transform s : JUDOPSM!BoundOperation
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
+        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForBoundOperation");
         s.equivalent("CreateBoundOperation").eAnnotations.add(t);
     }
 
@@ -187,9 +202,11 @@ rule CreateDocumentationAnnotationForBoundOperation
 rule CreateInstanceRepresentationOfBoundOperation
     transform s : JUDOPSM!BoundOperation
     to t : ASM!EAnnotation {
+        t.setId("(psm:" + s.getId() + ")/InstanceRepresentationOfBoundOperation");
         t.source = asmUtils.getAnnotationUri("instanceRepresentation");
 
         var instanceRepresentation = new ASM!EStringToStringMapEntry;
+        instanceRepresentation.setId(t.getId() + "/InstanceRepresentation");
         instanceRepresentation.key = "value";
         instanceRepresentation.value = asmUtils.getClassifierFQName(s.instanceRepresentation.asmEquivalent());
         t.details.add(instanceRepresentation);
@@ -201,9 +218,11 @@ rule CreateInstanceRepresentationOfBoundOperation
 rule CreateBoundOperationAnnotation
     transform s : JUDOPSM!OperationDeclaration
     to t : ASM!EAnnotation {
+        t.setId("(psm:" + s.getId() + ")/BoundOperationAnnotation");
         t.source = asmUtils.getAnnotationUri("bound");
 
         var boundEntry = new ASM!EStringToStringMapEntry;
+        boundEntry.setId(t.getId() + "/Bound");
         boundEntry.key = "value";
         boundEntry.value = (s.isKindOf(JUDOPSM!BoundOperation) or s.isKindOf(JUDOPSM!BoundTransferOperation)).asString();
         t.details.add(boundEntry);
@@ -215,6 +234,7 @@ rule CreateBoundOperationAnnotation
 rule CreateBoundTransferOperation
     transform s : JUDOPSM!BoundTransferOperation
     to t : ASM!EOperation {
+        t.setId("(psm:" + s.getId() + ")/BoundTransferOperation");
         t.name = s.name;
 
         if (s.binding.output.isDefined()) {
@@ -225,11 +245,15 @@ rule CreateBoundTransferOperation
         for (f in s.binding.faults) {
             t.eExceptions.add(f.type.asmEquivalent());
         }
+
         var bindingAnnotation = new ASM!EAnnotation;
+        bindingAnnotation.setId(t.getId() + "/BindingAnnotation");
         bindingAnnotation.source = asmUtils.getAnnotationUri("binding");
         var bindingEntry = new ASM!EStringToStringMapEntry;
+        bindingEntry.setId(bindingAnnotation.getId() + "/Binding");
         bindingEntry.key = "value";
         bindingEntry.value = s.binding.asmEquivalent().name;
+
         bindingAnnotation.details.add(bindingEntry);
         t.eAnnotations.add(bindingAnnotation);
 
@@ -242,7 +266,7 @@ rule CreateScriptBodyAnnotationForBoundOperation
     to t : ASM!EAnnotation
     extends CreateScriptBodyAnnotation {
         guard: s.implementation.isDefined() and s.implementation.body.isDefined() and s.implementation.body.trim() <> ""
-
+        t.setId("(psm:" + s.getId() + ")/ScriptBodyAnnotationForBoundOperation");
         s.equivalent("CreateBoundOperation").eAnnotations.add(t);
 }
 
@@ -251,10 +275,11 @@ rule CreateAbstractAnnotationForBoundOperation
     transform s : JUDOPSM!BoundOperation
     to t : ASM!EAnnotation {
         guard: s.`abstract`
-
+        t.setId("(psm:" + s.getId() + ")/AbstractAnnotationForBoundOperation");
         t.source = asmUtils.getAnnotationUri("abstract");
 
         var abstractEntry = new ASM!EStringToStringMapEntry;
+        abstractEntry.setId(t.getId() + "/AbstractEntry");
         abstractEntry.key = "value";
         abstractEntry.value = s.`abstract`.asString();
         t.details.add(abstractEntry);
@@ -267,6 +292,7 @@ rule CreateUnboundOperation
     transform s : JUDOPSM!UnboundOperation
     to t : ASM!EOperation
     extends CreateOperation {
+        t.setId("(psm:" + s.getId() + ")/UnboundOperation");
         t.name = s.name;
 
         s.eContainer.asmEquivalent().eOperations.add(t);
@@ -278,7 +304,7 @@ rule CreateScriptBodyAnnotationForUnboundOperation
     to t : ASM!EAnnotation
     extends CreateScriptBodyAnnotation {
         guard: s.implementation.isDefined() and s.implementation.body.isDefined() and s.implementation.body.trim() <> ""
-
+        t.setId("(psm:" + s.getId() + ")/ScriptBodyAnnotationForUnboundOperation");
         s.equivalent("CreateUnboundOperation").eAnnotations.add(t);
 }
 
@@ -287,10 +313,11 @@ rule CreateInitializerAnnotation
     transform s : JUDOPSM!UnboundOperation
     to t : ASM!EAnnotation{
         guard: s.initializer
-
+        t.setId("(psm:" + s.getId() + ")/InitializerAnnotation");
         t.source = asmUtils.getAnnotationUri("initializer");
 
         var initializerEntry = new ASM!EStringToStringMapEntry;
+        initializerEntry.setId(t.getId() + "/Initializer");
         initializerEntry.key = "value";
         initializerEntry.value = "true";
         t.details.add(initializerEntry);
@@ -303,10 +330,11 @@ rule AddBehaviourAnnotation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
         guard: s.behaviour.isDefined()    
-    
+        t.setId("(psm:" + s.getId() + ")/BehaviourAnnotation");
         t.source = asmUtils.getAnnotationUri("behaviour");
         
         var typeEntry = new ASM!EStringToStringMapEntry;
+        typeEntry.setId(t.getId() + "/Type");
         typeEntry.key = "type";
         switch (s.behaviour.behaviourType) {
             case JUDOPSM!TransferOperationBehaviourType#LIST: typeEntry.value = "list";
@@ -328,6 +356,7 @@ rule AddBehaviourAnnotation
         t.details.add(typeEntry);
         
         var ownerEntry = new ASM!EStringToStringMapEntry;
+        ownerEntry.setId(t.getId() + "/Owner");
         ownerEntry.key = "owner";
         switch (s.behaviour.behaviourType) {
             case JUDOPSM!TransferOperationBehaviourType#GET_TEMPLATE:
@@ -353,14 +382,17 @@ rule AddBehaviourAnnotation
 
         if (s.isKindOf(JUDOPSM!BoundTransferOperation)) {
             var bindingAnnotation = new ASM!EAnnotation();
+            bindingAnnotation.setId(t.getId() + "/BindingAnnotation");
             bindingAnnotation.source = asmUtils.getAnnotationUri("behaviour");
 
             var bindingTypeEntry = new ASM!EStringToStringMapEntry;
+            bindingTypeEntry.setId(bindingAnnotation.getId() + "/BindingType");
             bindingTypeEntry.key = "type";
             bindingTypeEntry.value = typeEntry.value;
             bindingAnnotation.details.add(bindingTypeEntry);
 
             var bindingOwnerEntry = new ASM!EStringToStringMapEntry;
+            bindingOwnerEntry.setId(bindingAnnotation.getId() + "/BindingOwner");
             bindingOwnerEntry.key = "owner";
             bindingOwnerEntry.value = ownerEntry.value;
             bindingAnnotation.details.add(bindingOwnerEntry);
@@ -374,5 +406,6 @@ rule CreateDocumentationAnnotationForTransferOperation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
+        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForTransferOperation");
         s.asmEquivalent().eAnnotations.add(t);
     }

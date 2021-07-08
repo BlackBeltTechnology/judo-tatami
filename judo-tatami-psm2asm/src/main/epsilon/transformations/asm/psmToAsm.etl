@@ -8,4 +8,37 @@ import "modules/type.etl";
 
 post {
     asmUtils.enrichWithAnnotations();
+
+    log.debug("Collect all elements with xmiid for validation");
+    var elements = ASM!EModelElement.all.collect(e | e.getId());
+    elements.addAll(ASM!EStringToStringMapEntry.all.collect(e | e.getId()));
+
+    var size = elements.size();
+    log.debug("Validate " + size + " elements with xmiid");
+    if (size > 500) {
+        // TODO: consult about skipping if the number of elements are too high
+        log.warn("There are too many items to validate xmiid-s under \"acceptable\" time");
+    } else {
+        var valid = true;
+        var i = 0;
+        var j = 0;
+        while (i < size - 1) {
+            j = i + 1;
+            log.debug("Checking no." + i + " element of " + (size - 2) + " elements (" + i/(size * 1f - 2)*100 + "%)");
+            while (j < size) {
+                if (elements[i] == elements[j]) {
+                    log.error("Xmiid must be unique: " + elements[i]);
+                    valid = false;
+                }
+                j++;
+            }
+            i++;
+        }
+
+        if (not valid) {
+            throw "There are non-unique xmiid-s";
+        }
+
+        log.debug("Xmiid validation finished");
+    }
 }
