@@ -134,7 +134,6 @@ public class Script2Operation {
         }
 
         Iterable<JavaFileObject> compiled = CompilerUtil.compile(compilerContextBuilder()
-                .sameClassLoaderAs(Script2Operation.class)
                 .compilationUnits(
                         sourceCodeByFqName.entrySet().stream()
                                 .map(
