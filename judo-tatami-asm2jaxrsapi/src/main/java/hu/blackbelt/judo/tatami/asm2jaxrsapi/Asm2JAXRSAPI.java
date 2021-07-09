@@ -148,6 +148,7 @@ public class Asm2JAXRSAPI {
 
         Iterable<JavaFileObject> compiled = CompilerUtil.compile(compilerContextBuilder()
                 .compilationFiles(fileNamesToFile(sourceDir, sourceCodeFiles))
+                .sameClassLoaderAs(Asm2JAXRSAPI.class)
                 .build());
         return compiled;
     }

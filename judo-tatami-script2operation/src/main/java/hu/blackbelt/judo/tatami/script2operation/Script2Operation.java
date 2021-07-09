@@ -140,6 +140,7 @@ public class Script2Operation {
                                         e -> JavaFileObjects.forSourceLines(e.getKey(), e.getValue()))
                                 .collect(Collectors.toList())
                 )
+                .sameClassLoaderAs(Script2Operation.class)
                 .build());
         return compiled;
     }
