@@ -4,6 +4,8 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
 import hu.blackbelt.judo.tatami.workflow.EsmDefaultWorkflow;
+import lombok.SneakyThrows;
+import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DependencyResolutionRequiredException;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -12,9 +14,14 @@ import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.apache.maven.plugins.annotations.*;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.classworlds.realm.ClassRealm;
+import org.codehaus.plexus.component.repository.ComponentDependency;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.repository.RemoteRepository;
+import org.eclipse.aether.resolution.ArtifactRequest;
+import org.eclipse.aether.resolution.ArtifactResolutionException;
+import org.eclipse.aether.resolution.ArtifactResult;
 
 import java.io.File;
 import java.io.IOException;
@@ -125,6 +132,11 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
 			classPathUrls.add(new File(currentPathProcessed).toURI().toURL());
 		}
 
+		// Add plugin defined dependencies
+		for (Artifact artifact : pluginDescriptor.getArtifacts()) {
+			classPathUrls.add(getArtifactFile(artifact));
+		}
+
 		// Plugin dependencies
 		final ClassRealm classRealm = pluginDescriptor.getClassRealm();
 		for (URL url: classRealm.getURLs()) {
@@ -137,6 +149,11 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
 		// need to define parent classloader which knows all dependencies of the plugin
 		ClassLoader classLoader = new URLClassLoader(urlsForClassLoader, EsmDefaultWorkflowMojo.class.getClassLoader());
 		Thread.currentThread().setContextClassLoader(classLoader);
+	}
+
+	@SneakyThrows({MalformedURLException.class})
+	private URL getArtifactFile(Artifact artifact) {
+		return artifact.getFile().toURI().toURL();
 	}
 
 	@Override
