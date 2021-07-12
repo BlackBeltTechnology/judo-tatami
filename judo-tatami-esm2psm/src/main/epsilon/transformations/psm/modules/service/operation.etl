@@ -6,7 +6,7 @@ import "../../../../operations/_importAll.eol";
 rule CreateOperationBody
     transform s: ESM!Operation
     to t: JUDOPSM!OperationBody {
-      t.setId("(esm/" + s.getId() +")/OperationBody");
+      t.setId("(esm/" + s.getId() + ")/OperationBody");
 
       t.body = s.body;
       t.stateful = s.stateful;
@@ -19,7 +19,7 @@ rule CreateBoundOperation
     extends CreateNamedElement {
       guard: s.operationType <> ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
 
-      t.setId("(esm/" + s.getId() +")/BoundOperation");
+      t.setId("(esm/" + s.getId() + ")/BoundOperation");
 
       t.`abstract` = s.operationType == ESM!OperationType#ABSTRACT;
 
@@ -37,42 +37,42 @@ rule CreateBoundTransferOperationInDefaultTransferObjectType
     extends CreateNamedElement {
       guard: s.operationType <> ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
 
-      t.setId("(esm/" + s.getId() +")/BoundTransferOperationInDefaultTransferObjectType");
+      t.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType");
 
       t.binding = s.equivalent("CreateBoundOperation");
 
       if (s.input.isDefined()) {
           t.input = new JUDOPSM!Parameter;
-          t.input.setId("(esm/" + s.getId() +")/BoundTransferOperationInDefaultTransferObjectType/Input");
+          t.input.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType/Input");
 
           t.input.name = s.input.equivalent("CreateParameter").name;
           t.input.type = s.input.equivalent("CreateParameter").type;
           t.input.cardinality = new JUDOPSM!Cardinality;
-          t.input.cardinality.setId("(esm/" + s.getId() +")/BoundTransferOperationInDefaultTransferObjectType/Input/Cardinality");
+          t.input.cardinality.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType/Input/Cardinality");
           t.input.cardinality.lower = s.input.lower;
           t.input.cardinality.upper = s.input.upper;
       }
 
       if (s.output.isDefined()) {
           t.output = new JUDOPSM!Parameter;
-          t.output.setId("(esm/" + s.getId() +")/BoundTransferOperationInDefaultTransferObjectType/Output");
+          t.output.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType/Output");
 
           t.output.name = s.output.equivalent("CreateParameter").name;
           t.output.type = s.output.equivalent("CreateParameter").type;
           t.output.cardinality = new JUDOPSM!Cardinality;
-          t.output.cardinality.setId("(esm/" + s.getId() +")/BoundTransferOperationInDefaultTransferObjectType/Output/Cardinality");
+          t.output.cardinality.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType/Output/Cardinality");
           t.output.cardinality.lower = s.output.lower;
           t.output.cardinality.upper = s.output.upper;
       }
 
       for (f in s.faults) {
           var fault = new JUDOPSM!Parameter;
-          fault.setId("(esm/" + s.getId() +")/BoundTransferOperationInDefaultTransferObjectType/Fault/" + f.name);
+          fault.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType/Fault/" + f.name);
 
           fault.name = f.equivalent("CreateParameter").name;
           fault.type = f.equivalent("CreateParameter").type;
           fault.cardinality = new JUDOPSM!Cardinality;
-          fault.cardinality.setId("(esm/" + s.getId() +")/BoundTransferOperationInDefaultTransferObjectType/Fault/" + f.name + "/Cardinality");
+          fault.cardinality.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType/Fault/" + f.name + "/Cardinality");
           fault.cardinality.lower = 1;
           fault.cardinality.upper = 1;
           t.faults.add(fault);
@@ -87,7 +87,7 @@ rule CreateBoundTransferOperation
     extends CreateNamedElement {
       guard: s.operationType == ESM!OperationType#MAPPED
 
-      t.setId("(esm/" + s.getId() +")/BoundTransferOperation");
+      t.setId("(esm/" + s.getId() + ")/BoundTransferOperation");
 
       var resolvedBinding = esmUtils.resolveBindingOfOperation(s.eContainer, s).orElse(null);
       if (resolvedBinding.isDefined()) {
@@ -102,7 +102,7 @@ rule CreateUnboundTransferOperationInDefaultTransferObjectType
     extends CreateNamedElement {
       guard: s.operationType == ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
 
-      t.setId("(esm/" + s.getId() +")/UnboundTransferOperationInDefaultTransferObjectType");
+      t.setId("(esm/" + s.getId() + ")/UnboundTransferOperationInDefaultTransferObjectType");
 
       t.implementation = s.equivalent("CreateOperationBody");
       t.initializer = s.initializer;
@@ -116,7 +116,7 @@ rule CreateInPlaceUnboundOperation
     extends CreateNamedElement {
 	  guard: s.operationType == ESM!OperationType#STATIC and not s.eContainer.isKindOf(ESM!EntityType)
 
-      t.setId("(esm/" + s.getId() +")/InPlaceUnboundOperation");
+      t.setId("(esm/" + s.getId() + ")/InPlaceUnboundOperation");
 
 	  t.implementation = s.equivalent("CreateOperationBody");
 	  t.initializer = s.initializer;
@@ -129,7 +129,7 @@ rule CreateInPlaceUnboundOperation
 rule CreateCardinalityForParameter
 	transform s: ESM!Parameter
 	to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() +")/CardinalityForParameter");
+      t.setId("(esm/" + s.getId() + ")/CardinalityForParameter");
 
 	  t.upper = s.upper;
   	  t.lower = s.lower;
@@ -139,7 +139,7 @@ rule CreateParameter
 	transform s : ESM!Parameter
 	to t : JUDOPSM!Parameter
 	extends CreateNamedElement {
-      t.setId("(esm/" + s.getId() +")/Parameter");
+      t.setId("(esm/" + s.getId() + ")/Parameter");
 
 	  t.cardinality = s.equivalent("CreateCardinalityForParameter");
 
@@ -158,11 +158,11 @@ rule CreateParameter
 rule CreateGetMetadataOperationForActorType
     transform s : ESM!ActorType
     to t : JUDOPSM!UnboundOperation {
-        t.setId("(esm/" + s.getId() +")/GetMetadataOperationForActorType");
+        t.setId("(esm/" + s.getId() + ")/GetMetadataOperationForActorType");
 
         t.name = "_metadata";
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/GetMetadataOperationForActorType/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/GetMetadataOperationForActorType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#GET_METADATA;
         t.behaviour.owner = s.getPSMEquivalent();
 
@@ -173,12 +173,12 @@ rule CreateGetMetadataOperationForActorType
 rule CreateGetMetadataOperationOutputParameterForActorType
     transform s : ESM!ActorType
     to t : JUDOPSM!Parameter {
-        t.setId("(esm/" + s.getId() +")/GetMetadataOperationOutputParameterForActorType");
+        t.setId("(esm/" + s.getId() + ")/GetMetadataOperationOutputParameterForActorType");
 
         t.name = "output";
         t.type = s.equivalent("CreateMetadataType");
         t.cardinality = new JUDOPSM!Cardinality;
-        t.cardinality.setId("(esm/" + s.getId() +")/GetMetadataOperationOutputParameterForActorType/Cardinality");
+        t.cardinality.setId("(esm/" + s.getId() + ")/GetMetadataOperationOutputParameterForActorType/Cardinality");
         t.cardinality.lower = 0;
         t.cardinality.upper = 1;
 
@@ -191,11 +191,11 @@ rule CreateGetPrincipalOperationForActorType
     to t : JUDOPSM!UnboundOperation {
         guard: s.principal.isDefined()
 
-        t.setId("(esm/" + s.getId() +")/GetPrincipalOperationForActorType");
+        t.setId("(esm/" + s.getId() + ")/GetPrincipalOperationForActorType");
 
         t.name = "_principal";
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/GetPrincipalOperationForActorType/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/GetPrincipalOperationForActorType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#GET_PRINCIPAL;
         t.behaviour.owner = s.getPSMEquivalent();
 
@@ -208,12 +208,12 @@ rule CreateGetPrincipalOperationOutputParameterForActorType
     to t : JUDOPSM!Parameter {
         guard: s.principal.isDefined()
 
-        t.setId("(esm/" + s.getId() +")/GetPrincipalOperationOutputParameterForActorType");
+        t.setId("(esm/" + s.getId() + ")/GetPrincipalOperationOutputParameterForActorType");
 
         t.name = "output";
         t.type = s.principal.getPSMTransferObjectTypeEquivalent();
         t.cardinality = new JUDOPSM!Cardinality;
-        t.cardinality.setId("(esm/" + s.getId() +")/GetPrincipalOperationOutputParameterForActorType/Cardinality");
+        t.cardinality.setId("(esm/" + s.getId() + ")/GetPrincipalOperationOutputParameterForActorType/Cardinality");
         t.cardinality.lower = 0;
         t.cardinality.upper = 1;
 
@@ -226,26 +226,26 @@ rule CreateListOperationForRelation
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isListSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ListOperationForRelation");
+        t.setId("(esm/" + s.getId() + ")/ListOperationForRelation");
 
         t.name = "_list" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ListOperationForRelation/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ListOperationForRelation/Input");
         t.input.name = "input";
         t.input.type = s.target.equivalent("CreateQueryCustomizerType");
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ListOperationForRelation/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ListOperationForRelation/Input/Cardinality");
         t.input.cardinality.lower = 0;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ListOperationForRelation/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ListOperationForRelation/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ListOperationForRelation/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ListOperationForRelation/Output/Cardinality");
         t.output.cardinality.lower = s.lower;
         t.output.cardinality.upper = s.upper;
 
@@ -258,29 +258,29 @@ rule CreateListTransferOperationForRelation
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isListSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ListTransferOperationForRelation");
+        t.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation");
 
         t.name = "_list" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/ListTransferOperationForRelation/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#LIST;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ListTransferOperationForRelation/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation/Input");
         t.input.name = "input";
         t.input.type = s.target.equivalent("CreateQueryCustomizerType");
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ListTransferOperationForRelation/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation/Input/Cardinality");
         t.input.cardinality.lower = 0;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ListTransferOperationForRelation/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ListTransferOperationForRelation/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation/Output/Cardinality");
         t.output.cardinality.lower = s.lower;
         t.output.cardinality.upper = s.upper;
 
@@ -295,30 +295,30 @@ rule CreateListUnboundOperation
     to t : JUDOPSM!UnboundOperation {
         guard: esmUtils.isListSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ListUnboundOperation");
+        t.setId("(esm/" + s.getId() + ")/ListUnboundOperation");
 
         t.name = "_list" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/ListUnboundOperation/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#LIST;
 
 	    t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ListUnboundOperation/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Input");
         t.input.name = "input";
         t.input.type = s.target.equivalent("CreateQueryCustomizerType");
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ListUnboundOperation/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Input/Cardinality");
         t.input.cardinality.lower = 0;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ListUnboundOperation/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ListUnboundOperation/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Output/Cardinality");
         t.output.cardinality.lower = s.lower;
         t.output.cardinality.upper = s.upper;
 
@@ -331,26 +331,26 @@ rule CreateCreateOperationForRelationFeature
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isCreateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/CreateOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/CreateOperationForRelationFeature");
 
         t.name = "_createInstance" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/CreateOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/CreateOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/CreateOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/CreateOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/CreateOperationForRelationFeature/Output");
+        t.output.setId("(esm/" + s.getId() + ")/CreateOperationForRelationFeature/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/CreateOperationForRelationFeature/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/CreateOperationForRelationFeature/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -363,31 +363,31 @@ rule CreateCreateTransferOperationForRelationFeature
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isCreateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/CreateTransferOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature");
 
         t.name = "_createInstance" + s.name.firstToUpperCase();
 
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/CreateTransferOperationForRelationFeature/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature/Behaviour");
 
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#CREATE_INSTANCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/CreateTransferOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/CreateTransferOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/CreateTransferOperationForRelationFeature/Output");
+        t.output.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/CreateTransferOperationForRelationFeature/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -402,29 +402,29 @@ rule CreateCreateUnboundOperationForAccess
     to t : JUDOPSM!UnboundOperation {
         guard: esmUtils.isCreateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/CreateUnboundOperationForAccess");
+        t.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess");
 
         t.name = "_createInstance" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/CreateUnboundOperationForAccess/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#CREATE_INSTANCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/CreateUnboundOperationForAccess/Input");
+        t.input.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/CreateUnboundOperationForAccess/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/CreateUnboundOperationForAccess/Output");
+        t.output.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/CreateUnboundOperationForAccess/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -437,26 +437,26 @@ rule CreateValidateCreateOperationForRelationFeature
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isValidateCreateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ValidateCreateOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/ValidateCreateOperationForRelationFeature");
 
         t.name = "_validateCreateInstance" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ValidateCreateOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ValidateCreateOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ValidateCreateOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ValidateCreateOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ValidateCreateOperationForRelationFeature/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ValidateCreateOperationForRelationFeature/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ValidateCreateOperationForRelationFeature/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ValidateCreateOperationForRelationFeature/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -469,29 +469,29 @@ rule CreateValidateCreateTransferOperationForRelationFeature
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isValidateCreateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ValidateCreateTransferOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature");
 
         t.name = "_validateCreateInstance" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/ValidateCreateTransferOperationForRelationFeature/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#VALIDATE_CREATE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ValidateCreateTransferOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ValidateCreateTransferOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ValidateCreateTransferOperationForRelationFeature/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ValidateCreateTransferOperationForRelationFeature/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -506,29 +506,29 @@ rule CreateValidateCreateUnboundOperationForAccess
     to t : JUDOPSM!UnboundOperation {
         guard: esmUtils.isValidateCreateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ValidateCreateUnboundOperationForAccess");
+        t.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess");
 
         t.name = "_validateCreateInstance" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/ValidateCreateUnboundOperationForAccess/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#VALIDATE_CREATE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ValidateCreateUnboundOperationForAccess/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ValidateCreateUnboundOperationForAccess/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ValidateCreateUnboundOperationForAccess/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ValidateCreateUnboundOperationForAccess/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -541,26 +541,26 @@ rule CreateRefreshOperationForTransferObjectType
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isRefreshSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/RefreshOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/RefreshOperationForTransferObjectType");
 
         t.name = "_refreshInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/RefreshOperationForTransferObjectType/Input");
+        t.input.setId("(esm/" + s.getId() + ")/RefreshOperationForTransferObjectType/Input");
         t.input.name = "input";
         t.input.type = s.equivalent("CreateQueryCustomizerType");
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/RefreshOperationForTransferObjectType/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/RefreshOperationForTransferObjectType/Input/Cardinality");
         t.input.cardinality.lower = 0;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/RefreshOperationForTransferObjectType/Output");
+        t.output.setId("(esm/" + s.getId() + ")/RefreshOperationForTransferObjectType/Output");
         t.output.name = "output";
         t.output.type = s.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/RefreshOperationForTransferObjectType/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/RefreshOperationForTransferObjectType/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -573,29 +573,29 @@ rule CreateRefreshTransferOperationForTransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isRefreshSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/RefreshTransferOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType");
 
         t.name = "_refreshInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/RefreshTransferOperationForTransferObjectType/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#REFRESH;
         t.behaviour.owner = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/RefreshTransferOperationForTransferObjectType/Input");
+        t.input.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType/Input");
         t.input.name = "input";
         t.input.type = s.equivalent("CreateQueryCustomizerType");
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/RefreshTransferOperationForTransferObjectType/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType/Input/Cardinality");
         t.input.cardinality.lower = 0;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/RefreshTransferOperationForTransferObjectType/Output");
+        t.output.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType/Output");
         t.output.name = "output";
         t.output.type = s.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/RefreshTransferOperationForTransferObjectType/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -610,26 +610,26 @@ rule CreateUpdateOperationForTransferObjectType
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isUpdateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/UpdateOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/UpdateOperationForTransferObjectType");
 
         t.name = "_updateInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/UpdateOperationForTransferObjectType/Input");
+        t.input.setId("(esm/" + s.getId() + ")/UpdateOperationForTransferObjectType/Input");
         t.input.name = "input";
         t.input.type = s.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/UpdateOperationForTransferObjectType/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/UpdateOperationForTransferObjectType/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/UpdateOperationForTransferObjectType/Output");
+        t.output.setId("(esm/" + s.getId() + ")/UpdateOperationForTransferObjectType/Output");
         t.output.name = "output";
         t.output.type = s.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/UpdateOperationForTransferObjectType/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/UpdateOperationForTransferObjectType/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -642,30 +642,30 @@ rule CreateUpdateTransferOperationForTransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isUpdateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/UpdateTransferOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType");
 
         t.name = "_updateInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/UpdateTransferOperationForTransferObjectType/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType/Behaviour");
 
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#UPDATE_INSTANCE;
         t.behaviour.owner = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/UpdateTransferOperationForTransferObjectType/Input");
+        t.input.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType/Input");
         t.input.name = "input";
         t.input.type = s.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/UpdateTransferOperationForTransferObjectType/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/UpdateTransferOperationForTransferObjectType/Output");
+        t.output.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType/Output");
         t.output.name = "output";
         t.output.type = s.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/UpdateTransferOperationForTransferObjectType/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -680,26 +680,26 @@ rule CreateValidateUpdateOperationForTransferObjectType
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isUpdateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ValidateUpdateOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/ValidateUpdateOperationForTransferObjectType");
 
         t.name = "_validateUpdateInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ValidateUpdateOperationForTransferObjectType/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ValidateUpdateOperationForTransferObjectType/Input");
         t.input.name = "input";
         t.input.type = s.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ValidateUpdateOperationForTransferObjectType/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ValidateUpdateOperationForTransferObjectType/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ValidateUpdateOperationForTransferObjectType/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ValidateUpdateOperationForTransferObjectType/Output");
         t.output.name = "output";
         t.output.type = s.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ValidateUpdateOperationForTransferObjectType/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ValidateUpdateOperationForTransferObjectType/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -712,29 +712,29 @@ rule CreateValidateUpdateTransferOperationForTransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isUpdateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/ValidateUpdateTransferOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType");
 
         t.name = "_validateUpdateInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/ValidateUpdateTransferOperationForTransferObjectType/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#VALIDATE_UPDATE;
         t.behaviour.owner = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/ValidateUpdateTransferOperationForTransferObjectType/Input");
+        t.input.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType/Input");
         t.input.name = "input";
         t.input.type = s.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ValidateUpdateTransferOperationForTransferObjectType/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/ValidateUpdateTransferOperationForTransferObjectType/Output");
+        t.output.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType/Output");
         t.output.name = "output";
         t.output.type = s.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/ValidateUpdateTransferOperationForTransferObjectType/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType/Output/Cardinality");
         t.output.cardinality.lower = 1;
         t.output.cardinality.upper = 1;
 
@@ -749,7 +749,7 @@ rule CreateDeleteOperationForTransferObjectType
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isDeleteSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/DeleteOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/DeleteOperationForTransferObjectType");
 
         t.name = "_deleteInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
@@ -763,11 +763,11 @@ rule CreateDeleteTransferOperationForTransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isDeleteSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/DeleteTransferOperationForTransferObjectType");
+        t.setId("(esm/" + s.getId() + ")/DeleteTransferOperationForTransferObjectType");
 
         t.name = "_deleteInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/DeleteTransferOperationForTransferObjectType/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/DeleteTransferOperationForTransferObjectType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#DELETE_INSTANCE;
         t.behaviour.owner = s.getPSMTransferObjectTypeEquivalent();
 
@@ -782,17 +782,17 @@ rule CreateSetReferenceOperationForRelationFeature
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isSetReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/SetReferenceOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/SetReferenceOperationForRelationFeature");
 
         t.name = "_setReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/SetReferenceOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/SetReferenceOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/ValidateUpdateTransferOperationForTransferObjectType/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType/Input/Cardinality");
 
         if (s.upper <> 1) {
            t.input.cardinality.lower = s.lower;
@@ -811,20 +811,20 @@ rule CreateSetReferenceTransferOperationForRelationFeature
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isSetReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/SetReferenceTransferOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/SetReferenceTransferOperationForRelationFeature");
 
         t.name = "_setReference" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/SetReferenceTransferOperationForRelationFeature/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/SetReferenceTransferOperationForRelationFeature/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#SET_REFERENCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/SetReferenceTransferOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/SetReferenceTransferOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/SetReferenceTransferOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/SetReferenceTransferOperationForRelationFeature/Input/Cardinality");
         if (s.upper <> 1) {
            t.input.cardinality.lower = s.lower;
            t.input.cardinality.upper = s.upper;
@@ -844,7 +844,7 @@ rule CreateUnsetReferenceOperationForRelationFeature
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isUnsetReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/UnsetReferenceOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/UnsetReferenceOperationForRelationFeature");
 
         t.name = "_unsetReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
@@ -858,11 +858,11 @@ rule CreateUnsetReferenceTransferOperationForRelationFeature
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isUnsetReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/UnsetReferenceTransferOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/UnsetReferenceTransferOperationForRelationFeature");
 
         t.name = "_unsetReference" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/UnsetReferenceTransferOperationForRelationFeature/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/UnsetReferenceTransferOperationForRelationFeature/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#UNSET_REFERENCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
@@ -877,17 +877,17 @@ rule CreateAddReferenceOperationForRelationFeature
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isAddReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/AddReferenceOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/AddReferenceOperationForRelationFeature");
 
         t.name = "_addReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/AddReferenceOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/AddReferenceOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/AddReferenceOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/AddReferenceOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = s.upper;
 
@@ -900,20 +900,20 @@ rule CreateAddReferenceTransferOperationForRelationFeature
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isAddReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/AddReferenceTransferOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/AddReferenceTransferOperationForRelationFeature");
 
         t.name = "_addReference" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/AddReferenceTransferOperationForRelationFeature/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/AddReferenceTransferOperationForRelationFeature/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#ADD_REFERENCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/AddReferenceTransferOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/AddReferenceTransferOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/AddReferenceTransferOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/AddReferenceTransferOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = s.upper;
 
@@ -928,17 +928,17 @@ rule CreateRemoveReferenceOperationForRelationFeature
     to t : JUDOPSM!BoundOperation {
         guard: esmUtils.isRemoveReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/RemoveReferenceOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/RemoveReferenceOperationForRelationFeature");
 
         t.name = "_removeReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/RemoveReferenceOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/RemoveReferenceOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/RemoveReferenceOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/RemoveReferenceOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = -1;
 
@@ -951,20 +951,20 @@ rule CreateRemoveReferenceTransferOperationForRelationFeature
     to t : JUDOPSM!BoundTransferOperation {
         guard: esmUtils.isRemoveReferenceSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/RemoveReferenceTransferOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/RemoveReferenceTransferOperationForRelationFeature");
 
         t.name = "_removeReference" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/RemoveReferenceTransferOperationForRelationFeature/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/RemoveReferenceTransferOperationForRelationFeature/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#REMOVE_REFERENCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/RemoveReferenceTransferOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/RemoveReferenceTransferOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/RemoveReferenceTransferOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/RemoveReferenceTransferOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 1;
         t.input.cardinality.upper = -1;
 
@@ -979,29 +979,29 @@ rule CreateGetRangeReferenceTransferOperationForRelationFeature
     to t : JUDOPSM!UnboundOperation {
         guard: esmUtils.isGetRangeSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/GetRangeReferenceTransferOperationForRelationFeature");
+        t.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature");
 
         t.name = "_getRangeReference" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/GetRangeReferenceTransferOperationForRelationFeature/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#GET_RANGE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
-        t.input.setId("(esm/" + s.getId() +")/GetRangeReferenceTransferOperationForRelationFeature/Input");
+        t.input.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature/Input");
         t.input.name = "input";
         t.input.type = s.equivalent("CreateGetRangeInputType");
         t.input.cardinality = new JUDOPSM!Cardinality;
-        t.input.cardinality.setId("(esm/" + s.getId() +")/GetRangeReferenceTransferOperationForRelationFeature/Input/Cardinality");
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature/Input/Cardinality");
         t.input.cardinality.lower = 0;
         t.input.cardinality.upper = 1;
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/GetRangeReferenceTransferOperationForRelationFeature/Output");
+        t.output.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature/Output");
         t.output.name = "output";
         t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/GetRangeReferenceTransferOperationForRelationFeature/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature/Output/Cardinality");
         t.output.cardinality.lower = 0;
         t.output.cardinality.upper = -1;
 
@@ -1014,20 +1014,20 @@ rule CreateGetTemplateTransferOperation
     to t : JUDOPSM!UnboundOperation {
         guard: esmUtils.isGetTemplateSupported(s)
 
-        t.setId("(esm/" + s.getId() +")/GetTemplateTransferOperation");
+        t.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation");
 
         t.name = "_getTemplate" + s.name.firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
-        t.behaviour.setId("(esm/" + s.getId() +")/GetTemplateTransferOperation/Behaviour");
+        t.behaviour.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#GET_TEMPLATE;
         t.behaviour.owner = s.getPSMTransferObjectTypeEquivalent();
 
         t.output = new JUDOPSM!Parameter;
-        t.output.setId("(esm/" + s.getId() +")/GetTemplateTransferOperation/Output");
+        t.output.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation/Output");
         t.output.name = "output";
         t.output.type = s.getPSMOptionalEquivalent();
         t.output.cardinality = new JUDOPSM!Cardinality;
-        t.output.cardinality.setId("(esm/" + s.getId() +")/GetTemplateTransferOperation/Output/Cardinality");
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation/Output/Cardinality");
         t.output.cardinality.lower = 0;
         t.output.cardinality.upper = 1;
 

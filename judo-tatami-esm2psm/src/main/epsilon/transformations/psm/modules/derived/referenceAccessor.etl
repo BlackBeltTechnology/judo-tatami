@@ -7,7 +7,7 @@ import "../../../../operations/_importAll.eol";
 rule CreateCardinalityForTransferObjectRelationBinding
     transform s: ESM!ReferenceTypedElement
     to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() +")/CardinalityForTransferObjectRelationBinding");
+      t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationBinding");
 
       t.upper = s.upper;
       t.lower = s.lower;
@@ -18,7 +18,7 @@ rule CreateCardinalityForTransferObjectRelationBinding
 rule CreateCardinalityForTransferObjectRelationDefault
     transform s: ESM!ReferenceTypedElement
     to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() +")/CardinalityForTransferObjectRelationDefault");
+      t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationDefault");
 
       t.upper = s.upper;
       t.lower = 0;
@@ -29,7 +29,7 @@ rule CreateCardinalityForTransferObjectRelationDefault
 rule CreateCardinalityForTransferObjectRelationRange
     transform s: ESM!ReferenceTypedElement
     to t: JUDOPSM!Cardinality {
-        t.setId("(esm/" + s.getId() +")/CardinalityForTransferObjectRelationRange");
+        t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationRange");
 
 	    t.lower = 0;
 	    t.upper = -1;
@@ -42,7 +42,7 @@ rule CreateNavigationProperty
       guard: s.eContainer.isKindOf(ESM!EntityType)
             and s.memberType == ESM!MemberType#DERIVED
 
-       t.setId("(esm/" + s.getId() +")/NavigationProperty");
+       t.setId("(esm/" + s.getId() + ")/NavigationProperty");
 
        t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
        s.eContainer.getPSMEquivalent().navigationProperties.add(t);
@@ -56,7 +56,7 @@ rule CreateStaticNavigation
     transform s : ESM!StaticNavigation
     to t : JUDOPSM!StaticNavigation
     extends CreateNamedElement {
-        t.setId("(esm/" + s.getId() +")/StaticNavigation");
+        t.setId("(esm/" + s.getId() + ")/StaticNavigation");
 
         t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
         t.getterExpression = s.equivalent("CreateGetterExpressionForStaticNavigation");
@@ -77,7 +77,7 @@ rule CreateNavigationPropertyForTransferObjectRelationBinding
                 and s.getterExpression.isDefined() and
                     s.getterExpression.trim().length() > 0
 
-        t.setId("(esm/" + s.getId() +")/NavigationPropertyForTransferObjectRelationBinding");
+        t.setId("(esm/" + s.getId() + ")/NavigationPropertyForTransferObjectRelationBinding");
 
         t.target = s.target.mapping.target.getPSMEquivalent();
         t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationBinding");
@@ -96,7 +96,7 @@ rule CreateStaticNavigationForTransferObjectRelationDefaultValue
     extends CreateNamedElement {
         guard: s.isDefaultExpressionSupported() and not s.eContainer().isMapped()
 
-            t.setId("(esm/" + s.getId() +")/StaticNavigationForTransferObjectRelationDefaultValue");
+            t.setId("(esm/" + s.getId() + ")/StaticNavigationForTransferObjectRelationDefaultValue");
 
             t.target = s.target.mapping.target.getPSMEquivalent();
             t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationDefault");
@@ -115,7 +115,7 @@ rule CreateNavigationPropertyForTransferObjectRelationDefaultValue
     extends CreateNamedElement {
         guard: s.isDefaultExpressionSupported() and s.eContainer().isMapped()
 
-            t.setId("(esm/" + s.getId() +")/NavigationPropertyForTransferObjectRelationDefaultValue");
+            t.setId("(esm/" + s.getId() + ")/NavigationPropertyForTransferObjectRelationDefaultValue");
 
 	        t.target = s.target.mapping.target.getPSMEquivalent();
 	        t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationDefault");
@@ -134,7 +134,7 @@ rule CreateNavigationPropertyForTransferObjectRelationRange
     extends CreateNamedElement {
         guard: esmUtils.isGetRangeSupported(s) and s.eContainer.isMapped()
 
-        t.setId("(esm/" + s.getId() +")/NavigationPropertyForTransferObjectRelationRange");
+        t.setId("(esm/" + s.getId() + ")/NavigationPropertyForTransferObjectRelationRange");
 
         t.target = s.target.mapping.target.getPSMEquivalent();
         t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
@@ -157,7 +157,7 @@ rule CreateStaticNavigationForTransferObjectRelationRange
 	extends CreateNamedElement {
 	  guard: esmUtils.isGetRangeSupported(s) and not s.eContainer.isMapped()
 
-      t.setId("(esm/" + s.getId() +")/StaticNavigationForTransferObjectRelationRange");
+      t.setId("(esm/" + s.getId() + ")/StaticNavigationForTransferObjectRelationRange");
 
 	  var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
 	  ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
@@ -178,7 +178,7 @@ rule CreateStaticNavigationForTransferObjectRelationRange
 rule CreateCardinalityForExposedGraphSelector
     transform s: ESM!ReferenceTypedElement
     to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() +")/CardinalityForExposedGraphSelector");
+      t.setId("(esm/" + s.getId() + ")/CardinalityForExposedGraphSelector");
 
       t.upper = s.upper;
       t.lower = s.lower;
@@ -190,7 +190,7 @@ rule CreateStaticNavigationForExposedGraph
 	extends CreateNamedElement {
 	  guard: not s.eContainer.isMapped() and s.target.mapping.isDefined() and s.getterExpression.isDefined() and s.getterExpression.trim() <> ''
 
-      t.setId("(esm/" + s.getId() +")/StaticNavigationForExposedGraph");
+      t.setId("(esm/" + s.getId() + ")/StaticNavigationForExposedGraph");
 
 	  var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
 	  ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
@@ -209,7 +209,7 @@ rule CreateNavigationPropertyForAccessTransferObjectRelationWithBinding
         guard: s.eContainer.principal.isDefined() and s.eContainer.principal.isMapped()
             and s.accessType == ESM!AccessType#DERIVED
 
-        t.setId("(esm/" + s.getId() +")/NavigationPropertyForAccessTransferObjectRelationWithBinding");
+        t.setId("(esm/" + s.getId() + ")/NavigationPropertyForAccessTransferObjectRelationWithBinding");
 
         t.target = s.target.mapping.target.getPSMEquivalent();
         t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationBinding");
@@ -228,7 +228,7 @@ rule CreateStaticNavigationForAccessTransferObjectRelationWithBinding
             (s.eContainer.principal.isDefined() and not s.eContainer.principal.isMapped()))
             and s.accessType == ESM!AccessType#DERIVED
 
-        t.setId("(esm/" + s.getId() +")/StaticNavigationForAccessTransferObjectRelationWithBinding");
+        t.setId("(esm/" + s.getId() + ")/StaticNavigationForAccessTransferObjectRelationWithBinding");
 
         var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
         ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
