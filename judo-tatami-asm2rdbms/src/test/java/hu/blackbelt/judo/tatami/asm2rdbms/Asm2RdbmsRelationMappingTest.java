@@ -1,7 +1,5 @@
 package hu.blackbelt.judo.tatami.asm2rdbms;
 
-import com.google.common.collect.ImmutableList;
-import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.rdbms.RdbmsForeignKey;
 import hu.blackbelt.judo.meta.rdbms.RdbmsIdentifierField;
 import hu.blackbelt.judo.meta.rdbms.RdbmsJunctionTable;
@@ -17,8 +15,7 @@ import java.util.Set;
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.addExtensionAnnotation;
 import static java.lang.String.format;
-import static org.eclipse.emf.ecore.util.builder.EcoreBuilders.newEClassBuilder;
-import static org.eclipse.emf.ecore.util.builder.EcoreBuilders.newEReferenceBuilder;
+import static org.eclipse.emf.ecore.util.builder.EcoreBuilders.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings({"OptionalGetWithoutIsPresent", "JavaDoc"})
@@ -117,9 +114,17 @@ public class Asm2RdbmsRelationMappingTest extends Asm2RdbmsMappingTestBase {
         /////////////////////
         // setup asm model
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         final EClass oneWayRelation1 = newEClassBuilder()
                 .withName("OneWayRelation1")
                 .build();
+        ePackage.getEClassifiers().add(oneWayRelation1);
         addExtensionAnnotation(oneWayRelation1, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         final EReference oneWayReference = newEReferenceBuilder()
@@ -130,20 +135,16 @@ public class Asm2RdbmsRelationMappingTest extends Asm2RdbmsMappingTestBase {
                 .withEType(oneWayRelation1)
                 .build();
 
-        final EPackage ePackage;
         if (!isSelf) {
             final EClass oneWayRelation2 = newEClassBuilder()
                     .withName("OneWayRelation2")
                     .withEStructuralFeatures(oneWayReference)
                     .build();
+            ePackage.getEClassifiers().add(oneWayRelation2);
             addExtensionAnnotation(oneWayRelation2, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-            ePackage = newEPackage(ImmutableList.of(oneWayRelation2, oneWayRelation1));
         } else {
             oneWayRelation1.getEStructuralFeatures().add(oneWayReference);
-            ePackage = newEPackage(oneWayRelation1);
         }
-
-        asmModel.addContent(ePackage);
 
         // setup asm model
         ////////////////////////
@@ -335,9 +336,17 @@ public class Asm2RdbmsRelationMappingTest extends Asm2RdbmsMappingTestBase {
         /////////////////////
         // setup asm model
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         final EClass twoWayRelation1 = newEClassBuilder()
                 .withName("TwoWayRelation1")
                 .build();
+        ePackage.getEClassifiers().add(twoWayRelation1);
         addExtensionAnnotation(twoWayRelation1, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         final EReference twoWayReference1 = newEReferenceBuilder()
@@ -356,25 +365,21 @@ public class Asm2RdbmsRelationMappingTest extends Asm2RdbmsMappingTestBase {
         twoWayReference2.setEOpposite(twoWayReference1);
         twoWayRelation1.getEStructuralFeatures().add(twoWayReference2);
 
-        final EPackage ePackage;
         if (!isSelf) {
             final EClass twoWayRelation2 = newEClassBuilder()
                     .withName("TwoWayRelation2")
                     .build();
+            ePackage.getEClassifiers().add(twoWayRelation2);
             addExtensionAnnotation(twoWayRelation2, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
             twoWayReference2.setEType(twoWayRelation2);
             twoWayReference1.setEOpposite(twoWayReference2);
             twoWayRelation2.getEStructuralFeatures().add(twoWayReference1);
-            ePackage = newEPackage(ImmutableList.of(twoWayRelation1, twoWayRelation2));
         } else {
             twoWayReference2.setEType(twoWayRelation1);
             twoWayReference1.setEOpposite(twoWayReference2);
             twoWayRelation1.getEStructuralFeatures().add(twoWayReference1);
-            ePackage = newEPackage(twoWayRelation1);
         }
-
-        asmModel.addContent(ePackage);
 
         // setup asm model
         ////////////////////////
