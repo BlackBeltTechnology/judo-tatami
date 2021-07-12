@@ -7,7 +7,7 @@ rule CreateActorAnnotation
     transform s : JUDOPSM!TransferObjectType
     to t : ASM!EAnnotation {
         guard: s.actorType.isDefined()
-        t.setId("(psm:" + s.getId() + ")/ActorAnnotation");
+        t.setId("(psm_" + s.getId() + ")/ActorAnnotation");
         t.source = asmUtils.getAnnotationUri("actor");
 
         var actorName = new ASM!EStringToStringMapEntry;
@@ -32,7 +32,7 @@ rule CreateActorTypeAnnotation
     transform s : JUDOPSM!TransferObjectType
     to t : ASM!EAnnotation {
         guard: s.isKindOf(JUDOPSM!AbstractActorType)
-        t.setId("(psm:" + s.getId() + ")/ActorTypeAnnotation");
+        t.setId("(psm_" + s.getId() + ")/ActorTypeAnnotation");
         t.source = asmUtils.getAnnotationUri("actorType");
 
         var actorType = new ASM!EStringToStringMapEntry;
@@ -65,7 +65,7 @@ rule CreateRealmTypeAnnotation
     transform s : JUDOPSM!TransferObjectType
     to t : ASM!EAnnotation {
         guard: s.isKindOf(JUDOPSM!AbstractActorType) and s.realm.isDefined()
-        t.setId("(psm:" + s.getId() + ")/RealmTypeAnnotation");
+        t.setId("(psm_" + s.getId() + ")/RealmTypeAnnotation");
         t.source = asmUtils.getAnnotationUri("realm");
 
         var realm = new ASM!EStringToStringMapEntry;
@@ -82,6 +82,6 @@ rule CreateDocumentationAnnotationForActorType
     transform s : JUDOPSM!AbstractActorType
     to t : ASM!EAnnotation
     extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForActorType");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForActorType");
         s.asmEquivalent().eAnnotations.add(t);
 }

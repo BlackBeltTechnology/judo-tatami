@@ -6,7 +6,7 @@ rule CreateInvariantConstraint
     transform s : ESM!InvariantConstraint
     to t : JUDOPSM!InvariantConstraint
     extends CreateNamedElement {
-        t.setId("(esm:" + s.getId() +")/InvariantConstraint");
+        t.setId("(esm_" + s.getId() +")/InvariantConstraint");
         t.expression = s.equivalent("CreateLogicalExpressionTypeForInvariantConstraint");
         s.eContainer.getPSMEquivalent().constraints.add(t);
         log.debug("Created invariant constraint: " + t.name);

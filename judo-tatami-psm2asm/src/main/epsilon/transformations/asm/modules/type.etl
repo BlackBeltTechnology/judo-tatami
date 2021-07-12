@@ -4,7 +4,7 @@ import "../utils/_importUtils.eol";
 rule CreateEnumeration
 	transform s : JUDOPSM!EnumerationType
 	to t : ASM!EEnum {
-	    t.setId("(psm:" + s.getId() + ")/Enumeration");
+	    t.setId("(psm_" + s.getId() + ")/Enumeration");
 		t.name = s.name;
 		s.eContainer.asmEquivalent().eClassifiers.add(t);
 		for (m in s.members) {
@@ -21,7 +21,7 @@ rule CreateEnumeration
 rule CreateStringType
     transform s : JUDOPSM!StringType
     to t : ASM!EDataType {
-        t.setId("(psm:" + s.getId() + ")/StringType");
+        t.setId("(psm_" + s.getId() + ")/StringType");
         t.name = s.name;
         t.instanceClassName = "java.lang.String";
         
@@ -33,7 +33,7 @@ rule CreateIntegerType
     transform s : JUDOPSM!NumericType
     to t : ASM!EDataType {
         guard: s.isInteger()
-        t.setId("(psm:" + s.getId() + ")/IntegerType");
+        t.setId("(psm_" + s.getId() + ")/IntegerType");
         t.name = s.name;
         
         if (s.precision <= 9 and s.precision > 0) {
@@ -52,7 +52,7 @@ rule CreateDecimalType
     transform s : JUDOPSM!NumericType
     to t : ASM!EDataType {
         guard: s.isDecimal()
-        t.setId("(psm:" + s.getId() + ")/DecimalType");
+        t.setId("(psm_" + s.getId() + ")/DecimalType");
         t.name = s.name;
         if (s.precision <= 7 and s.precision > 0 and s.scale <= 4) {
             t.instanceClassName = "java.lang.Float";
@@ -68,7 +68,7 @@ rule CreateDecimalType
 rule CreateMeasuredAnnotationOfIntegerType
     transform s : JUDOPSM!MeasuredType
     to t : ASM!EAnnotation {
-        t.setId("(psm:" + s.getId() + ")/MeasuredAnnotationOfIntegerType");
+        t.setId("(psm_" + s.getId() + ")/MeasuredAnnotationOfIntegerType");
         t.source = asmUtils.getAnnotationUri("measured");
 
         var unit = new ASM!EStringToStringMapEntry;
@@ -94,7 +94,7 @@ rule CreateRegexpAnnotationOfStringType
     transform s : JUDOPSM!StringType
     to t : ASM!EAnnotation {
         guard: s.regExp.isDefined() and s.regExp.trim().length() > 0
-        t.setId("(psm:" + s.getId() + ")/RegexpAnnotationOfStringType");
+        t.setId("(psm_" + s.getId() + ")/RegexpAnnotationOfStringType");
         t.source = asmUtils.getAnnotationUri("pattern");
 
         var regExp = new ASM!EStringToStringMapEntry;
@@ -110,7 +110,7 @@ rule CreateRegexpAnnotationOfStringType
 rule CreateBooleanType
     transform s : JUDOPSM!BooleanType
     to t : ASM!EDataType {
-        t.setId("(psm:" + s.getId() + ")/BooleanType");
+        t.setId("(psm_" + s.getId() + ")/BooleanType");
         t.name = s.name;
         t.instanceClassName = "java.lang.Boolean";
         
@@ -121,7 +121,7 @@ rule CreateBooleanType
 rule CreatePasswordType
     transform s : JUDOPSM!PasswordType
     to t : ASM!EDataType {
-        // t.setId("(psm:" + s.getId() + ")/PasswordType");
+        // t.setId("(psm_" + s.getId() + ")/PasswordType");
         throw "Password type is not supported yet.";
     }
 
@@ -129,7 +129,7 @@ rule CreatePasswordType
 rule CreateXMLType
     transform s : JUDOPSM!XMLType
     to t : ASM!EDataType {
-        // t.setId("(psm:" + s.getId() + ")/XMLType");
+        // t.setId("(psm_" + s.getId() + ")/XMLType");
         throw "XML type is not supported yet.";
     }
 
@@ -137,7 +137,7 @@ rule CreateXMLType
 rule CreateDateType
     transform s : JUDOPSM!DateType
     to t : ASM!EDataType {
-        t.setId("(psm:" + s.getId() + ")/DateType");
+        t.setId("(psm_" + s.getId() + ")/DateType");
         t.name = s.name;
         t.instanceClassName = "java.time.LocalDate";
         
@@ -148,7 +148,7 @@ rule CreateDateType
 rule CreateTimestampType
     transform s : JUDOPSM!TimestampType
     to t : ASM!EDataType {
-        t.setId("(psm:" + s.getId() + ")/TimestampType");
+        t.setId("(psm_" + s.getId() + ")/TimestampType");
         t.name = s.name;
         t.instanceClassName = "java.time.OffsetDateTime";
         
@@ -160,7 +160,7 @@ rule CreateCustomType
     transform s : JUDOPSM!CustomType
     to t : ASM!EDataType {
         guard: not s.isNumeric() and not s.isBoolean() and not s.isEnumeration() and not s.isString() and not s.isDate() and not s.isTimestamp() and not s.isKindOf(JUDOPSM!PasswordType) and not s.isKindOf(JUDOPSM!XMLType)
-        t.setId("(psm:" + s.getId() + ")/CustomType");
+        t.setId("(psm_" + s.getId() + ")/CustomType");
         t.name = s.name;
         t.instanceClassName = "java.lang.Object";
         

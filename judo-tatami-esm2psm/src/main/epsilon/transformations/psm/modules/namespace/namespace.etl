@@ -21,7 +21,7 @@ rule CreateModel
   transform s : ESM!Model
   to t : JUDOPSM!Model
   extends CreateNamedElement {
-    t.setId("(esm:" + s.getId() +")/Model");
+    t.setId("(esm_" + s.getId() +")/Model");
     log.debug("Created model: " + t.name);
 }
 
@@ -29,7 +29,7 @@ rule CreateModel
 rule CreateGeneratedNavigationRootPackage
   transform s : ESM!Model
   to t: JUDOPSM!Package {
-    t.setId("(esm:" + s.getId() +")/_generated_navigations");
+    t.setId("(esm_" + s.getId() +")/_generated_navigations");
     t.name = "_generated_navigations";
     s.equivalent("CreateModel").packages.add(t);
     log.debug("Created GeneratedNavigationPackage: " + t.name);
@@ -39,7 +39,7 @@ rule CreateGeneratedNavigationRootPackage
 rule CreateGeneratedDefaultTransferObjectTypeRootPackage
   transform s : ESM!Model
   to t: JUDOPSM!Package {
-    t.setId("(esm:" + s.getId() +")/_default_transferobjecttypes");
+    t.setId("(esm_" + s.getId() +")/_default_transferobjecttypes");
     t.name = "_default_transferobjecttypes";
     s.equivalent("CreateModel").packages.add(t);
     log.debug("Created DefaultTransferObjectTypePackage: " + t.name);
@@ -49,7 +49,7 @@ rule CreateGeneratedDefaultTransferObjectTypeRootPackage
 rule CreateExtensionRootPackage
   transform s : ESM!Model
   to t: JUDOPSM!Package {
-    t.setId("(esm:" + s.getId() +")/ExtensionPackage");
+    t.setId("(esm_" + s.getId() +")/ExtensionPackage");
     t.name = "_extension";
     s.equivalent("CreateModel").packages.add(t);
     log.debug("Created extension package: " + t.name);
@@ -59,7 +59,7 @@ rule CreateExtensionRootPackage
 rule CreateGeneratedDefaultTransferObjectTypePackage
   transform s : ESM!Package
   to t: JUDOPSM!Package {
-    t.setId("(esm:" + s.getId() +")/DefaultTransferObjectTypePackage");
+    t.setId("(esm_" + s.getId() +")/DefaultTransferObjectTypePackage");
     t.name = s.name;
     s.eContainer.getPSMGeneratedDefaultTransferObjectNamespaceEquivalent().packages.add(t);
     
@@ -70,7 +70,7 @@ rule CreateGeneratedDefaultTransferObjectTypePackage
 rule CreateExtensionPackage
   transform s : ESM!Package
   to t: JUDOPSM!Package {
-    t.setId("(esm:" + s.getId() +")/ExtensionPackage");
+    t.setId("(esm_" + s.getId() +")/ExtensionPackage");
     t.name = s.name;
     s.eContainer.getPSMExtensionNamespaceEquivalent().packages.add(t);
 
@@ -81,7 +81,7 @@ rule CreatePackage
   transform s : ESM!Package
   to t : JUDOPSM!Package
   extends CreateNamedElement {
-    t.setId("(esm:" + s.getId() +")/Package");
+    t.setId("(esm_" + s.getId() +")/Package");
     s.eContainer.getPSMEquivalent().packages.add(t);
     log.debug("Created namespace: " + t.name);
 }
@@ -90,7 +90,7 @@ rule CreatePackage
 rule CreateGeneratedOptionalTransferObjectTypeRootPackage
   transform s : ESM!Model
   to t: JUDOPSM!Package {
-    t.setId("(esm:" + s.getId() +")/OptionalTransferObjectTypeRootPackage");
+    t.setId("(esm_" + s.getId() +")/OptionalTransferObjectTypeRootPackage");
     t.name = "_optional_transferobjecttypes";
     s.equivalent("CreateModel").packages.add(t);
     log.debug("Created OptionalTransferObjectTypePackage: " + t.name);
@@ -100,7 +100,7 @@ rule CreateGeneratedOptionalTransferObjectTypeRootPackage
 rule CreateGeneratedOptionalTransferObjectTypePackage
   transform s : ESM!Package
   to t: JUDOPSM!Package {
-    t.setId("(esm:" + s.getId() +")/OptionalTransferObjectTypePackage");
+    t.setId("(esm_" + s.getId() +")/OptionalTransferObjectTypePackage");
     t.name = s.name;
     s.eContainer.getPSMGeneratedOptionalTransferObjectNamespaceEquivalent().packages.add(t);
     

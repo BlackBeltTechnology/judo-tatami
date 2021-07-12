@@ -4,7 +4,7 @@ import "namespace.etl";
 rule CreateEntityAnnotationClass
 	transform s : JUDOPSM!EntityType
 	to t : ASM!EAnnotation {
-	    t.setId("(psm:" + s.getId() + ")/EntityAnnotationClass");
+	    t.setId("(psm_" + s.getId() + ")/EntityAnnotationClass");
         t.source = asmUtils.getAnnotationUri("entity");
         
         var entity = new ASM!EStringToStringMapEntry;
@@ -20,14 +20,14 @@ rule CreateDocumentationAnnotationForEntityType
     transform s : JUDOPSM!EntityType
     to t : ASM!EAnnotation
     extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForEntityType");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForEntityType");
         s.equivalent("CreateEntityClass").eAnnotations.add(t);
     }
 
 rule CreateEntityClass
 	transform s : JUDOPSM!EntityType
 	to t : ASM!EClass {
-	    t.setId("(psm:" + s.getId() + ")/EntityClass");
+	    t.setId("(psm_" + s.getId() + ")/EntityClass");
 		t.name = s.name;
 		t.abstract = s.abstract;
 		for (super in s.superEntityTypes) {
@@ -40,7 +40,7 @@ rule CreateEntityDefaultRepresentationAnnotation
     transform s : JUDOPSM!EntityType
     to t : ASM!EAnnotation {
         guard: s.defaultRepresentation.isDefined()
-        t.setId("(psm:" + s.getId() + ")/EntityDefaultRepresentationAnnotation");
+        t.setId("(psm_" + s.getId() + ")/EntityDefaultRepresentationAnnotation");
         t.source = asmUtils.getAnnotationUri("defaultRepresentation");
 
         var defaultRepresentation = new ASM!EStringToStringMapEntry;
@@ -56,7 +56,7 @@ rule CreateEntityDefaultRepresentationAnnotation
 rule AddAttributeConstraints
 	transform s : JUDOPSM!Attribute
     to t : ASM!EAnnotation {
-        t.setId("(psm:" + s.getId() + ")/AttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/AttributeConstraints");
         t.source = asmUtils.getAnnotationUri("constraints");
         
         s.equivalent("CreateAttribute").eAnnotations.add(t);
@@ -66,7 +66,7 @@ rule CreateDocumentationAnnotationForAtrributes
     transform s : JUDOPSM!Attribute
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForAtrributes");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForAtrributes");
         s.equivalent("CreateAttribute").eAnnotations.add(t);
     }
 
@@ -75,7 +75,7 @@ rule AddStringAttributeConstraints
     to t : ASM!EAnnotation
     extends AddAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!StringType)
-        t.setId("(psm:" + s.getId() + ")/StringAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/StringAttributeConstraints");
         
         var maxLength = new ASM!EStringToStringMapEntry;
         maxLength.setId(t.getId() + "/MaxLength");
@@ -89,7 +89,7 @@ rule AddCustomAttributeConstraints
     to t : ASM!EAnnotation
     extends AddAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!CustomType)
-        t.setId("(psm:" + s.getId() + ")/CustomAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/CustomAttributeConstraints");
 
         var customType = new ASM!EStringToStringMapEntry;
         customType.setId(t.getId() + "/CustomType");
@@ -103,7 +103,7 @@ rule AddAbstractNumericAttributeConstraints
 	transform s : JUDOPSM!Attribute
     to t : ASM!EAnnotation
     extends AddAttributeConstraints {
-        t.setId("(psm:" + s.getId() + ")/AbstractNumericAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/AbstractNumericAttributeConstraints");
 
         var precision = new ASM!EStringToStringMapEntry;
         precision.setId(t.getId() + "/Precision");
@@ -123,7 +123,7 @@ rule AddNumericAttributeConstraints
     to t : ASM!EAnnotation
     extends AddAbstractNumericAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!NumericType) and not s.dataType.isKindOf(JUDOPSM!MeasuredType)
-        t.setId("(psm:" + s.getId() + ")/NumericAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/NumericAttributeConstraints");
     }
 
 rule AddMeasuredAttributeConstraints
@@ -131,7 +131,7 @@ rule AddMeasuredAttributeConstraints
     to t : ASM!EAnnotation
     extends AddAbstractNumericAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!MeasuredType)
-        t.setId("(psm:" + s.getId() + ")/MeasuredAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/MeasuredAttributeConstraints");
         
         var measure = new ASM!EStringToStringMapEntry;
         measure.setId(t.getId() + "/Measure");
@@ -150,7 +150,7 @@ rule CreateAttribute
 	transform s : JUDOPSM!Attribute
 	to t : ASM!EAttribute {
 		guard: s.isPrimitive()
-		t.setId("(psm:" + s.getId() + ")/Attribute");
+		t.setId("(psm_" + s.getId() + ")/Attribute");
 		t.name = s.name;
 		if (s.required) {
 			t.lowerBound = 1;
@@ -166,7 +166,7 @@ rule CreateIdentifierAnnotationForAttribute
     transform s : JUDOPSM!Attribute
     to t : ASM!EAnnotation {
         guard: s.identifier
-        t.setId("(psm:" + s.getId() + ")/IdentifierAnnotationForAttribute");
+        t.setId("(psm_" + s.getId() + ")/IdentifierAnnotationForAttribute");
         t.source = asmUtils.getAnnotationUri("identifier");
 
         var identifier = new ASM!EStringToStringMapEntry;
@@ -181,7 +181,7 @@ rule CreateIdentifierAnnotationForAttribute
 rule CreateRelation
 	transform s : JUDOPSM!Relation
 	to t : ASM!EReference {
-	    t.setId("(psm:" + s.getId() + ")/Relation");
+	    t.setId("(psm_" + s.getId() + ")/Relation");
 		t.name = s.name;
 
 		t.lowerBound = s.cardinality.lower;
@@ -195,7 +195,7 @@ rule CreateAssociationEndRelation
 	transform s : JUDOPSM!AssociationEnd
 	to t : ASM!EReference
 	extends CreateRelation {
-	    t.setId("(psm:" + s.getId() + ")/AssociationEndRelation");
+	    t.setId("(psm_" + s.getId() + ")/AssociationEndRelation");
 
 		if (s.partner.isDefined()) {
 			t.eOpposite = s.partner.equivalent("CreateAssociationEndRelation");
@@ -220,7 +220,7 @@ rule CreateContainmentRelation
 	transform s : JUDOPSM!Containment
 	to t : ASM!EReference
 	extends CreateRelation {
-	    t.setId("(psm:" + s.getId() + ")/ContainmentRelation");
+	    t.setId("(psm_" + s.getId() + ")/ContainmentRelation");
 		t.containment = true;
 }
 
@@ -228,7 +228,7 @@ rule AddUnmappedDefaultOnlyAttributeAnnotation
 	transform s : JUDOPSM!Attribute
     to t : ASM!EAnnotation {
         guard: s.eContainer.isDefined() and s.eContainer.defaultRepresentation.isDefined() and s.eContainer.defaultRepresentation.attributes.exists(a | a.binding == s and a.defaultValue.isDefined())
-        t.setId("(psm:" + s.getId() + ")/UnmappedDefaultOnlyAttributeAnnotation");
+        t.setId("(psm_" + s.getId() + ")/UnmappedDefaultOnlyAttributeAnnotation");
         t.source = asmUtils.getAnnotationUri("unmappedDefaultOnly");
 
         var unmappedDefaultOnly = new ASM!EStringToStringMapEntry;
@@ -244,7 +244,7 @@ rule AddUnmappedDefaultOnlyReferenceAnnotation
 	transform s : JUDOPSM!AssociationEnd
     to t : ASM!EAnnotation {
         guard: s.eContainer.isDefined() and s.eContainer.defaultRepresentation.isDefined() and s.eContainer.defaultRepresentation.relations.exists(r | r.binding == s and r.defaultValue.isDefined())
-        t.setId("(psm:" + s.getId() + ")/UnmappedDefaultOnlyReferenceAnnotation");
+        t.setId("(psm_" + s.getId() + ")/UnmappedDefaultOnlyReferenceAnnotation");
         t.source = asmUtils.getAnnotationUri("unmappedDefaultOnly");
 
         var unmappedDefaultOnly = new ASM!EStringToStringMapEntry;
@@ -260,7 +260,7 @@ rule CreateDocumentationAnnotationForAssociationEndRelation
     transform s : JUDOPSM!AssociationEnd
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForAssociationEndRelation");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForAssociationEndRelation");
         s.equivalent("CreateAssociationEndRelation").eAnnotations.add(t);
     }
 
@@ -268,6 +268,6 @@ rule CreateDocumentationAnnotationForContainmentRelation
     transform s : JUDOPSM!Containment
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForContainmentRelation");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForContainmentRelation");
         s.equivalent("CreateContainmentRelation").eAnnotations.add(t);
     }

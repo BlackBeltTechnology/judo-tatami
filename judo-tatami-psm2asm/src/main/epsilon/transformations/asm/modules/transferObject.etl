@@ -5,7 +5,7 @@ import "namespace.etl";
 rule CreateTransferObject
 	transform s : JUDOPSM!TransferObjectType
 	to t : ASM!EClass {
-	    t.setId("(psm:" + s.getId() + ")/TransferObject");
+	    t.setId("(psm_" + s.getId() + ")/TransferObject");
 		t.name = s.name;
 		s.eContainer.asmEquivalent().eClassifiers.add(t);
 	}
@@ -15,7 +15,7 @@ rule CreateDocumentationAnnotationForTransferObjectType
     transform s : JUDOPSM!TransferObjectType
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForTransferObjectType");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForTransferObjectType");
         s.asmEquivalent().eAnnotations.add(t);
     }
 
@@ -23,7 +23,7 @@ rule CreateDocumentationAnnotationForTransferObjectType
 rule CreateTransferObjectTypeAnnotationClass
 	transform s : JUDOPSM!TransferObjectType
 	to t : ASM!EAnnotation {
-	    t.setId("(psm:" + s.getId() + ")/TransferObjectTypeAnnotationClass");
+	    t.setId("(psm_" + s.getId() + ")/TransferObjectTypeAnnotationClass");
         t.source = asmUtils.getAnnotationUri("transferObjectType");
         
         var transferObject = new ASM!EStringToStringMapEntry;
@@ -38,7 +38,7 @@ rule CreateTransferObjectTypeAnnotationClass
 rule CreateTransferObjectTypeAnnotationClassForReferenceClass
 	transform s : JUDOPSM!EntityType
 	to t : ASM!EAnnotation {
-	    t.setId("(psm:" + s.getId() + ")/TransferObjectTypeAnnotationClassForReferenceClass");
+	    t.setId("(psm_" + s.getId() + ")/TransferObjectTypeAnnotationClassForReferenceClass");
         t.source = asmUtils.getAnnotationUri("transferObjectType");
         
         var transferObject = new ASM!EStringToStringMapEntry;
@@ -54,7 +54,7 @@ rule CreateTransferObjectTypeAnnotationClassForReferenceClass
 rule CreateMappedEntityTypeAnnotationOnMappedTransferObject
     transform s : JUDOPSM!MappedTransferObjectType
     to t : ASM!EAnnotation {
-        t.setId("(psm:" + s.getId() + ")/MappedEntityTypeAnnotationOnMappedTransferObject");
+        t.setId("(psm_" + s.getId() + ")/MappedEntityTypeAnnotationOnMappedTransferObject");
         t.source = asmUtils.getAnnotationUri("mappedEntityType");
 		
 		var mappedEntityType = new ASM!EStringToStringMapEntry;
@@ -85,7 +85,7 @@ rule CreateMappedTransferObject
     transform s : JUDOPSM!MappedTransferObjectType
     to t : ASM!EClass
     extends CreateTransferObject {
-        t.setId("(psm:" + s.getId() + ")/MappedTransferObject");
+        t.setId("(psm_" + s.getId() + ")/MappedTransferObject");
     }
 
 @greedy
@@ -93,13 +93,13 @@ rule CreateUnmappedTransferObject
     transform s : JUDOPSM!UnmappedTransferObjectType
     to t : ASM!EClass
     extends CreateTransferObject {
-        t.setId("(psm:" + s.getId() + ")/UnmappedTransferObject");
+        t.setId("(psm_" + s.getId() + ")/UnmappedTransferObject");
     }
 
 rule CreateMappedEntityTypeAnnotationOnReferenceClassForEntityType
     transform s : JUDOPSM!EntityType
     to t : ASM!EAnnotation {
-        t.setId("(psm:" + s.getId() + ")/MappedEntityTypeAnnotationOnReferenceClassForEntityType");
+        t.setId("(psm_" + s.getId() + ")/MappedEntityTypeAnnotationOnReferenceClassForEntityType");
         t.source = asmUtils.getAnnotationUri("mappedEntityType");
         
         var mappedEntityType = new ASM!EStringToStringMapEntry;
@@ -113,7 +113,7 @@ rule CreateMappedEntityTypeAnnotationOnReferenceClassForEntityType
 rule CreateReferenceClassForEntityType
     transform s : JUDOPSM!EntityType
     to t : ASM!EClass {
-        t.setId("(psm:" + s.getId() + ")/ReferenceClassForEntityType");
+        t.setId("(psm_" + s.getId() + ")/ReferenceClassForEntityType");
         t.name = s.name + "__" + "Reference";
 
         for (super in s.superEntityTypes) {
@@ -125,7 +125,7 @@ rule CreateReferenceClassForEntityType
 rule CreateAnnotationOnReferenceClassForEntityType
     transform s : JUDOPSM!EntityType
     to t : ASM!EAnnotation {
-        t.setId("(psm:" + s.getId() + ")/AnnotationOnReferenceClassForEntityType");
+        t.setId("(psm_" + s.getId() + ")/AnnotationOnReferenceClassForEntityType");
         t.source = asmUtils.getAnnotationUri("referenceHolder");
 
         var referenceHolder = new ASM!EStringToStringMapEntry;
@@ -141,7 +141,7 @@ rule AddTransientAnnotationToTransferAttribute
 	transform s : JUDOPSM!TransferAttribute
     to t : ASM!EAnnotation {
     	guard: s.binding.isUndefined()
-    	t.setId("(psm:" + s.getId() + ")/TransientAnnotationToTransferAttribute");
+    	t.setId("(psm_" + s.getId() + ")/TransientAnnotationToTransferAttribute");
         t.source = asmUtils.getAnnotationUri("transient");
         
         var entry = new ASM!EStringToStringMapEntry;
@@ -157,7 +157,7 @@ rule AddTransientAnnotationToTransferAttribute
 rule AddTransferAttributeConstraints
 	transform s : JUDOPSM!TransferAttribute
     to t : ASM!EAnnotation {
-        t.setId("(psm:" + s.getId() + ")/TransferAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/TransferAttributeConstraints");
         t.source = asmUtils.getAnnotationUri("constraints");
         s.equivalent("CreateTransferObjectAttribute").eAnnotations.add(t);
     }
@@ -167,7 +167,7 @@ rule AddStringTransferAttributeConstraints
     to t : ASM!EAnnotation
     extends AddTransferAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!StringType)
-        t.setId("(psm:" + s.getId() + ")/StringTransferAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/StringTransferAttributeConstraints");
         
         var maxLength = new ASM!EStringToStringMapEntry;
         maxLength.setId(t.getId() + "/MaxLength");
@@ -181,7 +181,7 @@ rule AddCustomTransferAttributeConstraints
     to t : ASM!EAnnotation
     extends AddTransferAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!CustomType)
-        t.setId("(psm:" + s.getId() + ")/CustomTransferAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/CustomTransferAttributeConstraints");
 
         var customType = new ASM!EStringToStringMapEntry;
         customType.setId(t.getId() + "/CustomType");
@@ -195,7 +195,7 @@ rule AddAbstractNumericTransferAttributeConstraints
 	transform s : JUDOPSM!TransferAttribute
     to t : ASM!EAnnotation
     extends AddTransferAttributeConstraints {
-        t.setId("(psm:" + s.getId() + ")/AbstractNumericTransferAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/AbstractNumericTransferAttributeConstraints");
 
         var precision = new ASM!EStringToStringMapEntry;
         precision.setId(t.getId() + "/Precision");
@@ -215,7 +215,7 @@ rule AddNumericTransferAttributeConstraints
     to t : ASM!EAnnotation
     extends AddAbstractNumericTransferAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!NumericType) and not s.dataType.isKindOf(JUDOPSM!MeasuredType)
-        t.setId("(psm:" + s.getId() + ")/NumericTransferAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/NumericTransferAttributeConstraints");
     }
 
 rule AddMeasuredTransferAttributeConstraints
@@ -223,7 +223,7 @@ rule AddMeasuredTransferAttributeConstraints
     to t : ASM!EAnnotation
     extends AddAbstractNumericTransferAttributeConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!MeasuredType)
-        t.setId("(psm:" + s.getId() + ")/MeasuredTransferAttributeConstraints");
+        t.setId("(psm_" + s.getId() + ")/MeasuredTransferAttributeConstraints");
         
         var measure = new ASM!EStringToStringMapEntry;
         measure.setId(t.getId() + "/measure");
@@ -242,7 +242,7 @@ rule CreateTransferObjectAttributeBindingAnnotation
 	transform s : JUDOPSM!TransferAttribute
 	to t : ASM!EAnnotation {
 		guard: s.isPrimitive() and s.binding.isDefined() and not s.binding.isKindOf(JUDOPSM!StaticData)
-		t.setId("(psm:" + s.getId() + ")/TransferObjectAttributeBindingAnnotation");
+		t.setId("(psm_" + s.getId() + ")/TransferObjectAttributeBindingAnnotation");
 		t.source = asmUtils.getAnnotationUri("binding");
 		
 		var binding = new ASM!EStringToStringMapEntry;
@@ -258,7 +258,7 @@ rule AddDefaultAnnotationToTransferAttribute
     transform s : JUDOPSM!TransferAttribute
     to t : ASM!EAnnotation {
         guard: s.defaultValue.isDefined() and s.eContainer().isKindOf(JUDOPSM!MappedTransferObjectType)
-        t.setId("(psm:" + s.getId() + ")/DefaultAnnotationToTransferAttribute");
+        t.setId("(psm_" + s.getId() + ")/DefaultAnnotationToTransferAttribute");
         t.source = asmUtils.getAnnotationUri("default");
 
         var defaultValue = new ASM!EStringToStringMapEntry;
@@ -274,7 +274,7 @@ rule AddTransientAnnotationToTransferObjectRelation
 	transform s : JUDOPSM!TransferObjectRelation
     to t : ASM!EAnnotation {
     	guard: s.binding.isUndefined() and not s.isAccess()
-    	t.setId("(psm:" + s.getId() + ")/TransientAnnotationToTransferObjectRelation");
+    	t.setId("(psm_" + s.getId() + ")/TransientAnnotationToTransferObjectRelation");
         t.source = asmUtils.getAnnotationUri("transient");
         
         var entry = new ASM!EStringToStringMapEntry;
@@ -290,7 +290,7 @@ rule CreateTransferObjectRelationBindingAnnotation
 	transform s : JUDOPSM!TransferObjectRelation
 	to t : ASM!EAnnotation {
 		guard: s.binding.isDefined() and not s.binding.isKindOf(JUDOPSM!StaticNavigation)
-		t.setId("(psm:" + s.getId() + ")/TransferObjectRelationBindingAnnotation");
+		t.setId("(psm_" + s.getId() + ")/TransferObjectRelationBindingAnnotation");
 		t.source = asmUtils.getAnnotationUri("binding");
 		
 		var binding = new ASM!EStringToStringMapEntry;
@@ -306,7 +306,7 @@ rule CreateTransferObjectRelationRangeAnnotation
 	transform s : JUDOPSM!TransferObjectRelation
 	to t : ASM!EAnnotation {
 		guard: s.range.isDefined()
-        t.setId("(psm:" + s.getId() + ")/TransferObjectRelationRangeAnnotation");
+        t.setId("(psm_" + s.getId() + ")/TransferObjectRelationRangeAnnotation");
 		t.source = asmUtils.getAnnotationUri("range");
 
 		var range = new ASM!EStringToStringMapEntry;
@@ -322,7 +322,7 @@ rule CreateTransferAttributeClaimAnnotation
 	transform s : JUDOPSM!TransferAttribute
 	to t : ASM!EAnnotation {
 	    guard: s.claimType.isDefined()
-        t.setId("(psm:" + s.getId() + ")/TransferAttributeClaimAnnotation");
+        t.setId("(psm_" + s.getId() + ")/TransferAttributeClaimAnnotation");
 	    t.source = asmUtils.getAnnotationUri("claim");
 
         var claim = new ASM!EStringToStringMapEntry;
@@ -338,7 +338,7 @@ rule CreateTransferObjectRelationAccessAnnotation
 	transform s : JUDOPSM!TransferObjectRelation
 	to t : ASM!EAnnotation {
 		guard: s.isAccess()
-		t.setId("(psm:" + s.getId() + ")/TransferObjectRelationAccessAnnotation");
+		t.setId("(psm_" + s.getId() + ")/TransferObjectRelationAccessAnnotation");
 		t.source = asmUtils.getAnnotationUri("access");
 		
 		var binding = new ASM!EStringToStringMapEntry;
@@ -354,7 +354,7 @@ rule CreateTransferObjectAttribute
 	transform s : JUDOPSM!TransferAttribute
 	to t : ASM!EAttribute {
 		guard: s.isPrimitive()
-		t.setId("(psm:" + s.getId() + ")/TransferObjectAttribute");
+		t.setId("(psm_" + s.getId() + ")/TransferObjectAttribute");
 		t.name = s.name;
 
 		if (s.required) {
@@ -373,7 +373,7 @@ rule CreateTransferObjectAttribute
 rule CreateTransferObjectRelation
 	transform s : JUDOPSM!TransferObjectRelation
 	to t : ASM!EReference {
-	    t.setId("(psm:" + s.getId() + ")/TransferObjectRelation");
+	    t.setId("(psm_" + s.getId() + ")/TransferObjectRelation");
 		t.name = s.name;
 		t.containment = s.embedded;
 
@@ -391,7 +391,7 @@ rule CreateTransferObjectRelationEmbeddedFlags
 	transform s : JUDOPSM!TransferObjectRelation
 	to t : ASM!EAnnotation {
 		guard: s.embedded
-        t.setId("(psm:" + s.getId() + ")/TransferObjectRelationEmbeddedFlags");
+        t.setId("(psm_" + s.getId() + ")/TransferObjectRelationEmbeddedFlags");
 		t.source = asmUtils.getAnnotationUri("embedded");
 
 		var flag = new ASM!EStringToStringMapEntry;
@@ -424,7 +424,7 @@ rule CreateTransferObjectRelationEmbeddedFlags
 rule CreateTransferObjectRelationPermissions
 	transform s : JUDOPSM!TransferObjectRelation
 	to t : ASM!EAnnotation {
-	    t.setId("(psm:" + s.getId() + ")/TransferObjectRelationPermissions");
+	    t.setId("(psm_" + s.getId() + ")/TransferObjectRelationPermissions");
 		t.source = asmUtils.getAnnotationUri("permissions");
 
 		var createEntry = new ASM!EStringToStringMapEntry;
@@ -452,7 +452,7 @@ rule AddDefaultAnnotationToTransferObjectRelation
     transform s : JUDOPSM!TransferObjectRelation
     to t : ASM!EAnnotation {
         guard: s.defaultValue.isDefined() and s.eContainer().isKindOf(JUDOPSM!MappedTransferObjectType)
-        t.setId("(psm:" + s.getId() + ")/DefaultAnnotationToTransferObjectRelation");
+        t.setId("(psm_" + s.getId() + ")/DefaultAnnotationToTransferObjectRelation");
         t.source = asmUtils.getAnnotationUri("default");
 
         var defaultValue = new ASM!EStringToStringMapEntry;
@@ -470,7 +470,7 @@ rule CreateNavigationReferenceBinding
         guard: s.binding.isDefined() and
         	((s.eContainer().isKindOf(JUDOPSM!UnmappedTransferObjectType) and s.binding.isKindOf(JUDOPSM!ReferenceAccessor)) or
         		(s.eContainer().isKindOf(JUDOPSM!MappedTransferObjectType) and s.binding.isKindOf(JUDOPSM!StaticNavigation)))
-        t.setId("(psm:" + s.getId() + ")/NavigationReferenceBinding");
+        t.setId("(psm_" + s.getId() + ")/NavigationReferenceBinding");
         t.source = asmUtils.getAnnotationUri("expression");
 
         var getter = new ASM!EStringToStringMapEntry;
@@ -524,7 +524,7 @@ rule CreateDataReferenceBinding
 		guard: s.binding.isDefined() and
         	((s.eContainer().isKindOf(JUDOPSM!UnmappedTransferObjectType) and s.binding.isKindOf(JUDOPSM!PrimitiveAccessor)) or
         		(s.eContainer().isKindOf(JUDOPSM!MappedTransferObjectType) and s.binding.isKindOf(JUDOPSM!StaticData)))
-		t.setId("(psm:" + s.getId() + ")/DataReferenceBinding");
+		t.setId("(psm_" + s.getId() + ")/DataReferenceBinding");
 		t.source = asmUtils.getAnnotationUri("expression");
 	    
 	    var getter = new ASM!EStringToStringMapEntry;
@@ -578,7 +578,7 @@ rule CreateOverrideAnnotationClassForOptionalClass
 	transform s : JUDOPSM!TransferObjectType
 	to t : ASM!EAnnotation {
 	    guard: s.optional and s.override.isDefined()
-        t.setId("(psm:" + s.getId() + ")/OverrideAnnotationClassForOptionalClass");
+        t.setId("(psm_" + s.getId() + ")/OverrideAnnotationClassForOptionalClass");
         t.source = asmUtils.getAnnotationUri("override");
 
         var override = new ASM!EStringToStringMapEntry;
@@ -596,7 +596,7 @@ rule CreateOptionalAnnotationForOptionalClass
 	transform s : JUDOPSM!TransferObjectType
 	to t : ASM!EAnnotation {
 	    guard: s.optional
-	    t.setId("(psm:" + s.getId() + ")/OptionalAnnotationForOptionalClass");
+	    t.setId("(psm_" + s.getId() + ")/OptionalAnnotationForOptionalClass");
         t.source = asmUtils.getAnnotationUri("optional");
 
         var optional = new ASM!EStringToStringMapEntry;
@@ -613,7 +613,7 @@ rule CreateQueryCustomizerAnnotationForQueryCustomizerClass
 	transform s : JUDOPSM!TransferObjectType
 	to t : ASM!EAnnotation {
 	    guard: s.queryCustomizer
-	    t.setId("(psm:" + s.getId() + ")/QueryCustomizerAnnotationForQueryCustomizerClass");
+	    t.setId("(psm_" + s.getId() + ")/QueryCustomizerAnnotationForQueryCustomizerClass");
         t.source = asmUtils.getAnnotationUri("queryCustomizer");
 
         var queryCustomizer = new ASM!EStringToStringMapEntry;
@@ -630,7 +630,7 @@ rule CreateMetadataAnnotationForMetadataClass
     transform s : JUDOPSM!TransferObjectType
     to t : ASM!EAnnotation {
         guard: s.isMetadataType()
-        t.setId("(psm:" + s.getId() + ")/MetadataAnnotationForMetadataClass");
+        t.setId("(psm_" + s.getId() + ")/MetadataAnnotationForMetadataClass");
         t.source = asmUtils.getAnnotationUri("metadata");
 
         var metadata = new ASM!EStringToStringMapEntry;
@@ -647,7 +647,7 @@ rule CreateGetRangeInputAnnotationForGetRangeInputClass
     transform s : JUDOPSM!TransferObjectType
     to t : ASM!EAnnotation {
         guard: s.isGetRangeInputType()
-        t.setId("(psm:" + s.getId() + ")/GetRangeInputAnnotationForGetRangeInputClass");
+        t.setId("(psm_" + s.getId() + ")/GetRangeInputAnnotationForGetRangeInputClass");
         t.source = asmUtils.getAnnotationUri("getRangeInput");
 
         var getRangeInput = new ASM!EStringToStringMapEntry;
@@ -663,7 +663,7 @@ rule CreateDocumentationAnnotationForTransferAttribute
     transform s : JUDOPSM!TransferAttribute
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForTransferAttribute");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForTransferAttribute");
         s.asmEquivalent().eAnnotations.add(t);
     }
     
@@ -671,6 +671,6 @@ rule CreateDocumentationAnnotationForTransferObjectRelation
     transform s : JUDOPSM!TransferObjectRelation
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm:" + s.getId() + ")/DocumentationAnnotationForTransferObjectRelation");
+        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForTransferObjectRelation");
         s.asmEquivalent().eAnnotations.add(t);
     }
