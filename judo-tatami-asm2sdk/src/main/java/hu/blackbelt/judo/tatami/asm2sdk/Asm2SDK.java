@@ -152,8 +152,8 @@ public class Asm2SDK {
         }
 
         Iterable<JavaFileObject> compiled = CompilerUtil.compile(compilerContextBuilder()
-                .sameClassLoaderAs(Asm2SDK.class)
                 .compilationFiles(fileNamesToFile(sourceDir, sourceCodeFiles))
+                .sameClassLoaderAs(Asm2SDK.class)
                 .build());
         return compiled;
     }
