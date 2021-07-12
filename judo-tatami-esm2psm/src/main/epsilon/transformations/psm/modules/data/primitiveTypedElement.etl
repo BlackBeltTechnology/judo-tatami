@@ -15,7 +15,7 @@ rule CreateAttribute
     to t: JUDOPSM!Attribute
     extends CreatePrimitiveTypedElement {
       guard: s.memberType == ESM!MemberType#STORED
-      t.setId("(esm_" + s.getId() +")/Attribute");
+      t.setId("(esm/" + s.getId() +")/Attribute");
       t.identifier = s.identifier;
       s.eContainer.getPSMEquivalent().attributes.add(t);
       log.debug("Created Attribute: " + t.name);

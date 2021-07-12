@@ -8,7 +8,7 @@ rule CreateMeasure
     extends CreateNamespaceElement {
         guard: s.terms.isEmpty()
 
-        t.setId("(esm_" + s.getId() +")/Measure");
+        t.setId("(esm/" + s.getId() +")/Measure");
 
         t.symbol = s.symbol;
         
@@ -21,7 +21,7 @@ rule CreateDerivedMeasure
     extends CreateNamespaceElement {
         guard: not s.terms.isEmpty()
 
-        t.setId("(esm_" + s.getId() +")/DerivedMeasure");
+        t.setId("(esm/" + s.getId() +")/DerivedMeasure");
 
         t.symbol = s.symbol;
         
@@ -33,7 +33,7 @@ rule CreateUnit
     to t: JUDOPSM!Unit 
     extends CreateNamedElement {
 
-      t.setId("(esm_" + s.getId() +")/Unit");
+      t.setId("(esm/" + s.getId() +")/Unit");
 
       t.symbol = s.symbol;
       t.rateDividend = s.rateDividend;
@@ -47,7 +47,7 @@ rule CreateDurationUnit
     transform s: ESM!DurationUnit
     to t: JUDOPSM!DurationUnit 
     extends CreateUnit {
-        t.setId("(esm_" + s.getId() +")/DurationUnit");
+        t.setId("(esm/" + s.getId() +")/DurationUnit");
 
         switch (s.unitType) {
 	        case ESM!DurationType#millisecond: t.unitType = JUDOPSM!DurationType#millisecond;
@@ -68,7 +68,7 @@ rule CreateDurationUnit
 rule CreateMeasureDefinitionTerm
     transform s: ESM!MeasureDefinitionTerm
     to t: JUDOPSM!MeasureDefinitionTerm {
-      t.setId("(esm_" + s.getId() +")/MeasureDefinitionTerm");
+      t.setId("(esm/" + s.getId() +")/MeasureDefinitionTerm");
 
       t.exponent = s.exponent;
       t.unit = s.unit.getPSMEquivalent();
@@ -79,7 +79,7 @@ rule CreateMeasuredType
     transform s: ESM!MeasuredType
     to t: JUDOPSM!MeasuredType
     extends CreateNumericType {
-      t.setId("(esm_" + s.getId() +")/MeasuredType");
+      t.setId("(esm/" + s.getId() +")/MeasuredType");
 
       t.storeUnit = s.storeUnit.getPSMEquivalent();
       

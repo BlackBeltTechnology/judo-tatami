@@ -6,7 +6,7 @@ rule AddPrimitiveAccessorConstraints
 	transform s : JUDOPSM!PrimitiveAccessor
     to t : ASM!EAnnotation {
         guard: not s.isKindOf(JUDOPSM!StaticData)
-        t.setId("(psm_" + s.getId() + ")/PrimitiveAccessorConstraints");
+        t.setId("(psm/" + s.getId() + ")/PrimitiveAccessorConstraints");
         t.source = asmUtils.getAnnotationUri("constraints");
         
         s.asmEquivalent().eAnnotations.add(t);
@@ -18,7 +18,7 @@ rule AddStringPrimitiveAccessorConstraints
     to t : ASM!EAnnotation
     extends AddPrimitiveAccessorConstraints {
         guard: not s.isKindOf(JUDOPSM!StaticData) and s.dataType.isKindOf(JUDOPSM!StringType)
-        t.setId("(psm_" + s.getId() + ")/StringPrimitiveAccessorConstraints");
+        t.setId("(psm/" + s.getId() + ")/StringPrimitiveAccessorConstraints");
 
         var maxLength = new ASM!EStringToStringMapEntry;
         maxLength.setId(t.getId() + "/MaxLength");
@@ -33,7 +33,7 @@ rule AddCustomPrimitiveAccessorConstraints
     to t : ASM!EAnnotation
     extends AddPrimitiveAccessorConstraints {
         guard: not s.isKindOf(JUDOPSM!StaticData) and s.dataType.isKindOf(JUDOPSM!CustomType)
-        t.setId("(psm_" + s.getId() + ")/CustomPrimitiveAccessorConstraints");
+        t.setId("(psm/" + s.getId() + ")/CustomPrimitiveAccessorConstraints");
 
         var customType = new ASM!EStringToStringMapEntry;
         customType.setId(t.getId() + "/CustomType");
@@ -47,7 +47,7 @@ rule AddAbstractNumericPrimitiveAccessorConstraints
 	transform s : JUDOPSM!PrimitiveAccessor
     to t : ASM!EAnnotation
     extends AddPrimitiveAccessorConstraints {
-        t.setId("(psm_" + s.getId() + ")/AbstractNumericPrimitiveAccessorConstraints");
+        t.setId("(psm/" + s.getId() + ")/AbstractNumericPrimitiveAccessorConstraints");
 
         var precision = new ASM!EStringToStringMapEntry;
         precision.setId(t.getId() + "/Precision");
@@ -68,7 +68,7 @@ rule AddNumericPrimitiveAccessorConstraints
     to t : ASM!EAnnotation
     extends AddAbstractNumericPrimitiveAccessorConstraints {
         guard: not s.isKindOf(JUDOPSM!StaticData) and s.dataType.isKindOf(JUDOPSM!NumericType) and not s.dataType.isKindOf(JUDOPSM!MeasuredType)
-        t.setId("(psm_" + s.getId() + ")/NumericPrimitiveAccessorConstraints");
+        t.setId("(psm/" + s.getId() + ")/NumericPrimitiveAccessorConstraints");
     }
 
 @greedy
@@ -77,7 +77,7 @@ rule AddMeasuredPrimitiveAccessorConstraints
     to t : ASM!EAnnotation
     extends AddAbstractNumericPrimitiveAccessorConstraints {
         guard: s.dataType.isKindOf(JUDOPSM!MeasuredType)
-        t.setId("(psm_" + s.getId() + ")/MeasuredPrimitiveAccessorConstraints");
+        t.setId("(psm/" + s.getId() + ")/MeasuredPrimitiveAccessorConstraints");
 
         var measure = new ASM!EStringToStringMapEntry;
         measure.setId(t.getId() + "/Measure");
@@ -97,7 +97,7 @@ rule CreatePrimitiveAccessorExpressionAnnotation
 	transform s : JUDOPSM!PrimitiveAccessor
 	to t : ASM!EAnnotation {
 	    guard: not s.isKindOf(JUDOPSM!StaticData)
-        t.setId("(psm_" + s.getId() + ")/PrimitiveAccessorExpressionAnnotation");
+        t.setId("(psm/" + s.getId() + ")/PrimitiveAccessorExpressionAnnotation");
 	    t.source = asmUtils.getAnnotationUri("expression");
 	    
 	    var getter = new ASM!EStringToStringMapEntry;
@@ -150,7 +150,7 @@ rule CreateReferenceAccessorExpressionAnnotation
 	transform s : JUDOPSM!ReferenceAccessor
 	to t : ASM!EAnnotation {
 	    guard: not s.isKindOf(JUDOPSM!StaticNavigation)
-        t.setId("(psm_" + s.getId() + ")/ReferenceAccessorExpressionAnnotation");
+        t.setId("(psm/" + s.getId() + ")/ReferenceAccessorExpressionAnnotation");
 	    t.source = asmUtils.getAnnotationUri("expression");
 	    
 	    var getter = new ASM!EStringToStringMapEntry;
@@ -202,7 +202,7 @@ rule CreateReferenceAccessorExpressionAnnotation
 rule CreatePrimitiveAccessor
 	transform s : JUDOPSM!PrimitiveAccessor
 	to t : ASM!EAttribute {
-	    t.setId("(psm_" + s.getId() + ")/PrimitiveAccessor");
+	    t.setId("(psm/" + s.getId() + ")/PrimitiveAccessor");
 		t.name = s.name;
 		t.derived = true;
 		t.volatile = true;
@@ -223,7 +223,7 @@ rule CreatePrimitiveAccessor
 rule CreateReferenceAccessor
     transform s : JUDOPSM!ReferenceAccessor
     to t : ASM!EReference {
-        t.setId("(psm_" + s.getId() + ")/ReferenceAccessor");
+        t.setId("(psm/" + s.getId() + ")/ReferenceAccessor");
 		t.name = s.name;
 		t.derived = true;
 		t.volatile = true;
@@ -242,7 +242,7 @@ rule CreateDataProperty
 	to t : ASM!EAttribute
 	extends CreatePrimitiveAccessor {
 		guard: s.isPrimitive()
-        t.setId("(psm_" + s.getId() + ")/DataProperty");
+        t.setId("(psm/" + s.getId() + ")/DataProperty");
 		s.getEntityType().equivalent("CreateEntityClass").eStructuralFeatures.add(t);
 	}
 
@@ -250,7 +250,7 @@ rule CreateNavigationProperty
 	transform s : JUDOPSM!NavigationProperty
 	to t : ASM!EReference
 	extends CreateReferenceAccessor {
-	    t.setId("(psm_" + s.getId() + ")/NavigationProperty");
+	    t.setId("(psm/" + s.getId() + ")/NavigationProperty");
 		s.getEntityType().equivalent("CreateEntityClass").eStructuralFeatures.add(t);
 }
 
@@ -258,7 +258,7 @@ rule CreateDocumentationAnnotationForDataProperty
     transform s : JUDOPSM!DataProperty
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForDataProperty");
+        t.setId("(psm/" + s.getId() + ")/DocumentationAnnotationForDataProperty");
         s.equivalent("CreateDataProperty").eAnnotations.add(t);
     }
     
@@ -266,6 +266,6 @@ rule CreateDocumentationAnnotationForNavigationProperty
     transform s : JUDOPSM!NavigationProperty
     to t : ASM!EAnnotation
         extends CreateDocumentationAnnotation {
-        t.setId("(psm_" + s.getId() + ")/DocumentationAnnotationForNavigationProperty");
+        t.setId("(psm/" + s.getId() + ")/DocumentationAnnotationForNavigationProperty");
         s.equivalent("CreateNavigationProperty").eAnnotations.add(t);
     }

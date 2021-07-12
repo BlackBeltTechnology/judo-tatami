@@ -14,7 +14,7 @@ rule CreateEntitySequence
     transform s : ESM!EntitySequence
     to t : JUDOPSM!EntitySequence
     extends CreateSequence {
-        t.setId("(esm_" + s.getId() +")/EntitySequence");
+        t.setId("(esm/" + s.getId() +")/EntitySequence");
         t.name = s.name;
         t.documentation = s.documentation;
         s.eContainer.getPSMEquivalent().sequences.add(t);
@@ -25,7 +25,7 @@ rule CreateNamespaceSequence
     transform s : ESM!NamespaceSequence
     to t : JUDOPSM!NamespaceSequence
     extends CreateSequence {
-        t.setId("(esm_" + s.getId() +")/NamespaceSequence");
+        t.setId("(esm/" + s.getId() +")/NamespaceSequence");
         t.name = s.name;
         t.documentation = s.documentation;
         s.eContainer.getPSMEquivalent().elements.add(t);
