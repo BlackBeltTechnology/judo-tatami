@@ -55,7 +55,7 @@
 
         <judo-framework-version>2.0.0.20210709_064834_17f7e9b_feature_JNG_2862_UsingCompopositeClassLoader</judo-framework-version>
 
-        <judo-tatami-core-version>1.1.0.20210706_232513_41cf759_develop</judo-tatami-core-version>
+        <judo-tatami-core-version>1.1.0.20210711_214420_4f25c12_feature_JNG_2888_SupportDifferentFlows</judo-tatami-core-version>
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0.20210518_095020_8bfe97e_develop</judo-meta-rdbms-version>
