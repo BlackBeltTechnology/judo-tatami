@@ -13,7 +13,7 @@ rule CreateTransferObjectRelation
       t.target = s.target.getPSMTransferObjectTypeEquivalent();
       t.embedded = s.isAggregation();
       
-      if (s.isCreateAllowed()) {
+      if (esmUtils.isCreateSupported(s)) {
           t.embeddedCreate = true;
       }
       if (s.isUpdateAllowed()) {
@@ -144,7 +144,7 @@ rule CreateTransferObjectRelationForDefaultTransferObjectType
       t.target = s.target.equivalent("CreateDefaultMappedTransferObjectTypeForEntity");
       t.embedded = s.isAggregation();
       
-      if (s.isCreateAllowed()) {
+      if (esmUtils.isCreateSupported(s)) {
           t.embeddedCreate = true;
       }
       if (s.isUpdateAllowed()) {
@@ -234,7 +234,7 @@ rule CreateOptionalTransferObjectRelation
       t.target = s.target.getPSMOptionalEquivalent();
       t.embedded = s.isAggregation();
       
-      if (s.isCreateAllowed()) {
+      if (esmUtils.isCreateSupported(s)) {
           t.embeddedCreate = true;
       }
       if (s.isUpdateAllowed()) {

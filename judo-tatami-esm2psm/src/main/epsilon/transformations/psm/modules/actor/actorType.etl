@@ -173,7 +173,7 @@ rule CreateTransferObjectRelationFromAccess
 		t.target = s.target.getPSMTransferObjectTypeEquivalent();
 		s.eContainer.getPSMEquivalent().relations.add(t);
 
-    if (s.isCreateAllowed()) {
+    if (esmUtils.isCreateSupported(s)) {
         t.embeddedCreate = true;
     }
     if (s.isUpdateAllowed()) {
