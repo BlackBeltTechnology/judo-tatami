@@ -92,7 +92,7 @@ public class Esm2Psm {
                 )
                 .injectContexts(ImmutableMap.of(
                         "esmUtils", new EsmUtils(),
-                        "psmUtils", new PsmUtils()
+                        "psmUtils", new PsmUtils(psmModel.getResourceSet())
                 ))
                 .build();
 

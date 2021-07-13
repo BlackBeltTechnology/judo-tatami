@@ -18,24 +18,5 @@ post {
         }
     }
 
-    log.debug("Collect all elements with xmiid for validation");
-    var elements = ASM!EModelElement.all.collect(e | e.getId());
-    elements.addAll(ASM!EStringToStringMapEntry.all.collect(e | e.getId()));
-
-    var size = elements.size();
-    log.debug("Validating " + size + " xmiid elements...");
-    var valid = true;
-    for (e in elements) {
-        log.debug("Checking no." + loopCount + " element of " + size + " elements (" + (loopCount * 1f / size * 100) + "%)");
-        if (elements.count(e) > 1) {
-            log.error("Xmiid must be unique: " + e);
-            valid = false;
-        }
-    }
-
-    if (not valid) {
-        throw "There are non-unique xmiid-s";
-    }
-
-    log.debug("Xmiid validation finished");
+    asmUtils.validateUniqueXmiids();
 }
