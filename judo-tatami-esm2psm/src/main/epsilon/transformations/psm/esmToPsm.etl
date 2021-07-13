@@ -245,28 +245,16 @@ post {
     elements.addAll(JUDOPSM!MeasureDefinitionTerm.all.collect(e | e.getId()));
     elements.addAll(JUDOPSM!OperationBody.all.collect(e | e.getId()));
     elements.addAll(JUDOPSM!TransferOperationBehaviour.all.collect(e | e.getId()));
-    log.debug("Sorting collected elements...");
-    elements = elements.sortBy(e | e);
-    log.debug("Sorting collected elements finished");
 
     var size = elements.size();
-    log.debug("Validate " + size + " elements with xmiid...");
-
+    log.debug("Validating " + size + " xmiid elements...");
     var valid = true;
-    var i = 0;
-    var j = 1;
-    while (i < size - 1) {
-        log.debug("Checking no." + (i + 1) + " element of " + (size - 1) + " elements (" + (i + 1)/(size * 1f - 1) * 100 + "%)");
-        if (elements[i] == elements[j]) {
-            log.error("Xmiid " + elements[i] + " must be unique");
+    for (e in elements) {
+        log.debug("Checking no." + loopCount + " element of " + size + " elements (" + (loopCount * 1f / size * 100) + "%)");
+        if (elements.count(e) > 1) {
+            log.error("Xmiid must be unique: " + e);
             valid = false;
-            while (i < size - 1 and elements[i] == elements[j]) {
-                i++;
-                j = i + 1;
-            }
         }
-        i++;
-        j = i + 1;
     }
 
     if (not valid) {
