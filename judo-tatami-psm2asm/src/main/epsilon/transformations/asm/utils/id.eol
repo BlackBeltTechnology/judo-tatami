@@ -1,9 +1,3 @@
-/////////////////////////////////////////
-// NamedElement
-
-operation JUDOPSM!NamedElement setId(id: String) {
-    self.eResource.setId(self, id);
-}
 
 operation JUDOPSM!NamedElement getId() : String {
      return self.eResource.getId(self);
@@ -20,55 +14,23 @@ operation ASM!EModelElement getId() : String {
      return self.eResource.getId(self);
 }
 
+// EModelElement
 /////////////////////////////////////////
-// Cardinality
-
-operation JUDOPSM!Cardinality setId(id: String) {
-    self.eResource.setId(self, id);
-}
 
 operation JUDOPSM!Cardinality getId() : String {
      return self.eResource.getId(self);
-}
-
-/////////////////////////////////////////
-// TransferOperationBehaviour
-
-operation JUDOPSM!TransferOperationBehaviour setId(id: String) {
-    self.eResource.setId(self, id);
 }
 
 operation JUDOPSM!TransferOperationBehaviour getId() : String {
      return self.eResource.getId(self);
 }
 
-/////////////////////////////////////////
-// ExpressionType
-
-operation JUDOPSM!ExpressionType setId(id: String) {
-    self.eResource.setId(self, id);
-}
-
 operation JUDOPSM!ExpressionType getId() : String {
      return self.eResource.getId(self);
 }
 
-/////////////////////////////////////////
-// OperationBody
-
-operation JUDOPSM!OperationBody setId(id: String) {
-    self.eResource.setId(self, id);
-}
-
 operation JUDOPSM!OperationBody getId() : String {
      return self.eResource.getId(self);
-}
-
-/////////////////////////////////////////
-// MeasureDefinitionTerm
-
-operation JUDOPSM!MeasureDefinitionTerm setId(id: String) {
-    self.eResource.setId(self, id);
 }
 
 operation JUDOPSM!MeasureDefinitionTerm getId() : String {
@@ -85,3 +47,6 @@ operation ASM!EStringToStringMapEntry setId(id: String) {
 operation ASM!EStringToStringMapEntry getId() : String {
      return self.eResource.getId(self);
 }
+
+// EStringToStringMapEntry
+/////////////////////////////////////////
