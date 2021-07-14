@@ -60,11 +60,11 @@
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0.20210518_095020_8bfe97e_develop</judo-meta-rdbms-version>
         <judo-meta-esm-version>1.1.0.20210708_072817_b589ba3_develop</judo-meta-esm-version>
-        <judo-meta-psm-version>1.1.0.20210713_125251_3ec4afc_feature_JNG_2829_AddReproducibleXmiid</judo-meta-psm-version>
+        <judo-meta-psm-version>1.1.0.20210714_100918_d820d25_develop</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1.20210326_233439_06f29d5_develop</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.1.20210326_234153_3b4d930_develop</judo-meta-jcl-version>
         <judo-meta-script-version>1.0.1.20210706_234330_d955f06_develop</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.0.20210713_133240_697906f_feature_JNG_2831_AddReproducibleXmiid</judo-meta-asm-version>
+        <judo-meta-asm-version>1.1.0.20210714_100105_add015a_develop</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.1.20210706_232657_6aa778b_develop</judo-meta-expression-version>
         <judo-meta-measure-version>1.0.0.20210518_100915_a009a81_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.0.20210518_093403_d9d15ce_develop</judo-meta-liquibase-version>
