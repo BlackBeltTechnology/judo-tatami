@@ -239,3 +239,47 @@ rule CreateDocumentationAnnotationForContainmentRelation
         extends CreateDocumentationAnnotation {
         s.equivalent("CreateContainmentRelation").eAnnotations.add(t);
     }
+
+@abstract
+rule CreateSequence
+  transform s : JUDOPSM!`Sequence`
+  to t : ASM!EAnnotation {
+        t.source = asmUtils.getAnnotationUri("sequence");
+
+        var name = new ASM!EStringToStringMapEntry;
+        name.key = "name";
+        name.value = s.name;
+        t.details.add(name);
+        var initialValue = new ASM!EStringToStringMapEntry;
+        initialValue.key = "initialValue";
+        initialValue.value = s.initialValue.asString();
+        t.details.add(initialValue);
+        var increment = new ASM!EStringToStringMapEntry;
+        increment.key = "increment";
+        increment.value = s.increment.asString();
+        t.details.add(increment);
+        if (s.maximumValue.isDefined() and s.maximumValue != 0) {
+            var maximumValue = new ASM!EStringToStringMapEntry;
+            maximumValue.key = "maximumValue";
+            maximumValue.value = s.maximumValue.asString();
+            t.details.add(maximumValue);
+        }
+        var cyclic = new ASM!EStringToStringMapEntry;
+        cyclic.key = "cyclic";
+        cyclic.value = s.cyclic.asString();
+        t.details.add(cyclic);
+    }
+
+rule CreateNamespaceSequence
+    transform s : JUDOPSM!NamespaceSequence
+    to t : ASM!EAnnotation
+    extends CreateSequence {
+        s.eContainer.asmEquivalent().eAnnotations.add(t);
+    }
+
+rule CreateEntitySequence
+    transform s : JUDOPSM!EntitySequence
+    to t : ASM!EAnnotation
+    extends CreateSequence {
+        s.eContainer.equivalent("CreateEntityClass").eAnnotations.add(t);
+    }
