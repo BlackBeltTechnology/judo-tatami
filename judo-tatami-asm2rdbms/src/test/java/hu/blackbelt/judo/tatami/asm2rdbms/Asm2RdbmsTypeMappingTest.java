@@ -3,12 +3,7 @@ package hu.blackbelt.judo.tatami.asm2rdbms;
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.judo.meta.rdbms.RdbmsField;
 import lombok.extern.slf4j.Slf4j;
-
-import org.eclipse.emf.ecore.EAnnotation;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EDataType;
-import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +65,13 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
     public void testNumericTypes() {
         final EcorePackage ecore = EcorePackage.eINSTANCE;
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         // create custom numeric types
         final EDataType javalangByte = customEDataTypeBuilder("java.lang.Byte");
         final EDataType javalangShort = customEDataTypeBuilder("java.lang.Short");
@@ -79,6 +81,10 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
         final EDataType javalangFloat = customEDataTypeBuilder("java.lang.Float");
         final EDataType javalangDouble = customEDataTypeBuilder("java.lang.Double");
         final EDataType javamathBigDecimal = customEDataTypeBuilder("java.math.BigDecimal");
+
+        ePackage.getEClassifiers().addAll(
+                ImmutableList.of(javalangByte, javalangShort, javalangInteger, javalangLong, javamathBigInteger,
+                                 javalangFloat, javalangDouble, javamathBigDecimal));
 
         final EAnnotation bigDecimalAttrAnnotation = newEAnnotationBuilder()
                 .withSource("http://blackbelt.hu/judo/meta/ExtendedMetadata/constraints")
@@ -178,27 +184,8 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                         )
                 )
                 .build();
+        ePackage.getEClassifiers().add(eClass);
         addExtensionAnnotation(eClass, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        // add class and custom numeric types to package
-        final EPackage ePackage = newEPackage(
-                ImmutableList.of(
-                        // add eclass
-                        eClass,
-
-                        // add custom types
-                        javalangByte,
-                        javalangShort,
-                        javalangInteger,
-                        javalangLong,
-                        javamathBigInteger,
-                        javalangFloat,
-                        javalangDouble,
-                        javamathBigDecimal
-                ));
-
-        // add everything to asmModel
-        asmModel.addContent(ePackage);
 
         // transform previously created asm model to rdbms model
         executeTransformation("testNumericTypes");
@@ -330,8 +317,16 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
     public void testStringlikeTypes() {
         final EcorePackage ecore = EcorePackage.eINSTANCE;
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         // create custom string-like type
         final EDataType javalangString = customEDataTypeBuilder("java.lang.String");
+        ePackage.getEClassifiers().add(javalangString);
         
         EAnnotation annotationStringAttr = newEAnnotationBuilder()
             .withSource("http://blackbelt.hu/judo/meta/ExtendedMetadata/constraints")
@@ -361,20 +356,8 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                         )
                 )
                 .build();
+        ePackage.getEClassifiers().add(eClass);
         addExtensionAnnotation(eClass, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        // add class to package
-        final EPackage ePackage = newEPackage(
-                ImmutableList.of(
-                        // add eclass
-                        eClass,
-
-                        // add custom string-like type
-                        javalangString
-                ));
-
-        // add eth to asmModel
-        asmModel.addContent(ePackage);
 
         // transform previously created asm model to rdbms model
         executeTransformation("testStringlikeTypes");
@@ -421,6 +404,13 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
     public void testDateTypes() {
         final EcorePackage ecore = EcorePackage.eINSTANCE;
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         // create custom date types
         final EDataType javautilDate = customEDataTypeBuilder("java.util.Date");
         final EDataType javasqlDate = customEDataTypeBuilder("java.sql.Date");
@@ -433,6 +423,11 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
         final EDataType orgjodatimeDateTime = customEDataTypeBuilder("org.joda.time.DateTime");
         final EDataType orgjodatimeLocalDateTime = customEDataTypeBuilder("org.joda.time.LocalDateTime");
         final EDataType orgjodatimeMutableDateTime = customEDataTypeBuilder("org.joda.time.MutableDateTime");
+
+        ePackage.getEClassifiers().addAll(
+                ImmutableList.of(javautilDate, javasqlDate, javatimeLocalDate, orgjodatimeLocalDate, javasqlTimestamp,
+                                 javatimeLocalDateTime, javatimeOffsetDateTime, javatimeZonedDateTime, orgjodatimeDateTime,
+                                 orgjodatimeLocalDateTime, orgjodatimeMutableDateTime));
 
         // create class with date type attributes
         final EClass eClass = newEClassBuilder()
@@ -490,31 +485,8 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                         )
                 )
                 .build();
+        ePackage.getEClassifiers().add(eClass);
         addExtensionAnnotation(eClass, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        // add class and custom types to package
-        final EPackage ePackage = newEPackage(
-                ImmutableList.of(
-                        // eclass
-                        eClass,
-
-                        // custom types
-                        javautilDate,
-                        javautilDate,
-                        javasqlDate,
-                        javatimeLocalDate,
-                        orgjodatimeLocalDate,
-                        javasqlTimestamp,
-                        javatimeLocalDateTime,
-                        javatimeOffsetDateTime,
-                        javatimeZonedDateTime,
-                        orgjodatimeDateTime,
-                        orgjodatimeLocalDateTime,
-                        orgjodatimeMutableDateTime
-                ));
-
-        // add eth to asmModel
-        asmModel.addContent(ePackage);
 
         // transform previously created asm model to rdbms model
         executeTransformation("testDateTypes");
@@ -621,8 +593,16 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
     public void testBooleanTypes() {
         final EcorePackage ecore = EcorePackage.eINSTANCE;
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         // create custom type
         final EDataType javalangBoolean = customEDataTypeBuilder("java.lang.Boolean");
+        ePackage.getEClassifiers().add(javalangBoolean);
 
         // create class with boolean type attributes
         final EClass eClass = newEClassBuilder()
@@ -640,20 +620,8 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                         )
                 )
                 .build();
+        ePackage.getEClassifiers().add(eClass);
         addExtensionAnnotation(eClass, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        // add class and custom booolean type to package
-        final EPackage ePackage = newEPackage(
-                ImmutableList.of(
-                        // add eclass
-                        eClass,
-
-                        // add custom type
-                        javalangBoolean
-                ));
-
-        // add eth to asmModel
-        asmModel.addContent(ePackage);
 
         // transform previously created asm model to rdbms model
         executeTransformation("testBooleanTypes");

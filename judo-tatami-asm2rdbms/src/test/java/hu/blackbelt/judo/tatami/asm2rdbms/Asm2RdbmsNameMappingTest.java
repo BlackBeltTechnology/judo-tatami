@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.addExtensionAnnotation;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.util.builder.NameMappingBuilder.create;
+import static hu.blackbelt.judo.meta.rdbmsNameMapping.util.builder.RdbmsNameMappingBuilders.newNameMappingBuilder;
 import static org.eclipse.emf.ecore.EcorePackage.eINSTANCE;
 import static org.eclipse.emf.ecore.util.builder.EcoreBuilders.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,15 +24,22 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
         final String RDBMS_ATTRIBUTE_NAME = "TestEpackage.TestEclass#nameMappingAttribute";
         final String NAME_MAPPING_STRING = "NewName";
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         // create name mappings
         rdbmsModel.addContent(
                 NameMappingsBuilder.create()
                         .withNameMappings(ImmutableList.of(
-                                create() // table
+                                newNameMappingBuilder() // table
                                         .withFullyQualifiedName(RDBMS_TABLE_NAME)
                                         .withRdbmsName(RDBMS_TABLE_NAME + NAME_MAPPING_STRING)
                                         .build(),
-                                create() // attribute
+                                newNameMappingBuilder() // attribute
                                         .withFullyQualifiedName(RDBMS_ATTRIBUTE_NAME)
                                         .withRdbmsName(RDBMS_ATTRIBUTE_NAME + NAME_MAPPING_STRING)
                                         .build()
@@ -48,11 +56,9 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
                                 .build()
                 )
                 .build();
+        ePackage.getEClassifiers().add(testEclass);
         addExtensionAnnotation(testEclass, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
-        EPackage ePackage = newEPackage(testEclass);
-
-        asmModel.addContent(ePackage);
 
         executeTransformation("testTableAndAttributeNameMapping");
 
@@ -83,6 +89,13 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
         final String RDBMS_CONTAINMENT_NAME = "testEclass2NameMappingContainment";
         final String NAME_MAPPING_STRING = "NewName";
 
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         // create mappings
         rdbmsModel.addContent(
                 NameMappingsBuilder.create()
@@ -106,6 +119,7 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
         EClass testEclass = newEClassBuilder()
                 .withName("TestEclass")
                 .build();
+        ePackage.getEClassifiers().add(testEclass);
         addExtensionAnnotation(testEclass, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         EClass testEclass2 = newEClassBuilder()
@@ -126,6 +140,7 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
                                 .build()
                 ))
                 .build();
+        ePackage.getEClassifiers().add(testEclass2);
         addExtensionAnnotation(testEclass2, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         testEclass2.getEStructuralFeatures().add(
@@ -136,10 +151,6 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
                         .withEType(testEclass2)
                         .build()
         );
-
-        EPackage ePackage = newEPackage(ImmutableList.of(testEclass, testEclass2));
-
-        asmModel.addContent(ePackage);
 
         executeTransformation("testReferenceNameMapping");
 
@@ -172,9 +183,15 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
     @Test
     @DisplayName("Test Junction Table Name Mapping")
     public void testJunctionTableNameMapping() {
-
         final String JUNCTION_TABLE_NAME = "TestEpackage.TestEclass#TestEclass2Ref" +
                 "_TestEpackage.TestEclass2#TestEclassRef";
+
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
 
         // create mapping
         rdbmsModel.addContent(
@@ -199,11 +216,13 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
         EClass testEclass = newEClassBuilder()
                 .withName("TestEclass")
                 .build();
+        ePackage.getEClassifiers().add(testEclass);
         addExtensionAnnotation(testEclass, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         EClass testEclass2 = newEClassBuilder()
                 .withName("TestEclass2")
                 .build();
+        ePackage.getEClassifiers().add(testEclass2);
         addExtensionAnnotation(testEclass2, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         EReference testEreference = newEReferenceBuilder()
@@ -224,10 +243,6 @@ public class Asm2RdbmsNameMappingTest extends Asm2RdbmsMappingTestBase {
 
         testEclass.getEStructuralFeatures().add(testEreference2);
         testEclass2.getEStructuralFeatures().add(testEreference);
-
-        EPackage ePackage = newEPackage(ImmutableList.of(testEclass, testEclass2));
-
-        asmModel.addContent(ePackage);
 
         executeTransformation("testJunctionTableNameMapping");
 

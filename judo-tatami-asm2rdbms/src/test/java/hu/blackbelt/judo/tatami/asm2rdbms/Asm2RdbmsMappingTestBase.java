@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.tatami.asm2rdbms;
 
-import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel.AsmValidationException;
@@ -8,8 +7,6 @@ import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.RdbmsValidationException;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EClassifier;
-import org.eclipse.emf.ecore.EPackage;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.io.File;
@@ -23,9 +20,8 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
-import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.*;
+import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
 import static java.lang.String.format;
-import static org.eclipse.emf.ecore.util.builder.EcoreBuilders.newEPackageBuilder;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -86,19 +82,6 @@ public class Asm2RdbmsMappingTestBase {
         } catch (IOException e) {
             logger.warn("Model(s) and/or transformation trace cannot be saved", e);
         }
-    }
-
-    protected EPackage newEPackage(final ImmutableList<EClassifier> eClassifiers) {
-        return newEPackageBuilder()
-                .withName("TestEpackage")
-                .withEClassifiers(eClassifiers)
-                .withNsPrefix("test")
-                .withNsURI("http:///com.example.test.ecore")
-                .build();
-    }
-
-    protected EPackage newEPackage(final EClassifier eClassifiers) {
-        return newEPackage(ImmutableList.of(eClassifiers));
     }
 
     protected void assertTables(final Set<String> expected) {
