@@ -62,6 +62,14 @@ public class Asm2Rdbms {
                                 .openStream()));
         rdbmsModel.getResource().getContents().addAll(mappingModel.getResource().getContents());
 
+        int shortNameSize = 16;
+        int nameSize = 60;
+
+        if (dialect.equals("oracle")) {
+            shortNameSize = 6;
+            nameSize = 28;
+        }
+
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
                 .log(log)
@@ -81,7 +89,9 @@ public class Asm2Rdbms {
                 .injectContexts(ImmutableMap.of(
                         "AbbreviateUtils", new AbbreviateUtils(),
                         "MD5Utils", MD5_UTILS,
-                        "asmUtils", new AsmUtils(asmModel.getResourceSet())
+                        "asmUtils", new AsmUtils(asmModel.getResourceSet()),
+                        "shortNameSize", shortNameSize,
+                        "nameSize", nameSize
                 ))
                 .build();
 
