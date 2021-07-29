@@ -75,8 +75,6 @@ rule CreateTimestampType
             case ESM!DurationType#hour: t.baseUnit = JUDOPSM!DurationType#hour;
             case ESM!DurationType#day: t.baseUnit = JUDOPSM!DurationType#day;
             case ESM!DurationType#week: t.baseUnit = JUDOPSM!DurationType#week;
-            case ESM!DurationType#month: t.baseUnit = JUDOPSM!DurationType#month;
-            case ESM!DurationType#year: t.baseUnit = JUDOPSM!DurationType#year;
             case ESM!DurationType#microsecond: t.baseUnit = JUDOPSM!DurationType#microsecond;
             case ESM!DurationType#nanosecond: t.baseUnit = JUDOPSM!DurationType#nanosecond;
      }
