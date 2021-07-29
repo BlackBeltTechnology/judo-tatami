@@ -154,3 +154,17 @@ rule CreateFilterExpressionForMappedActorType
      t.expression = s.isActiveExpression;
      log.debug("Created Logical Expression Type for Mapped Actor Type filter: " + s.name);
 }
+
+@lazy
+rule CreateGetterExpressionForDataPropertyForOptionalTransferAttributeBinding
+    transform s : ESM!DataMember
+    to t: JUDOPSM!DataExpressionType {
+    guard: s.getterExpression.isDefined()
+            and s.getterExpression.trim().length() > 0
+        t.setId("(esm/" + s.getId() + ")/GetterExpressionForDataPropertyForOptionalTransferAttributeBinding");
+        t.expression = s.getterExpression;
+        if (s.getterParameterType.isDefined()) {
+            t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+        }
+        log.debug("Created Data Expression Type for Data Property: " + s.name);
+}
