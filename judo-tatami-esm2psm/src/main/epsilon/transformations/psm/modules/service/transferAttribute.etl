@@ -170,7 +170,7 @@ rule CreateOptionalTransferAttributeFromDerivedAttribute
 
       t.name = s.name;
       if (s.eContainer.mapping.isDefined()){
-         t.binding = s.equivalent("CreateDataPropertyForOptionalTransferAttributeBinding");
+         t.binding = s.equivalent("CreateDataPropertyForTransferAttributeBinding");
       } else {
          t.binding = s.equivalent("CreateStaticDataForTransferAttributeBinding");
       }
