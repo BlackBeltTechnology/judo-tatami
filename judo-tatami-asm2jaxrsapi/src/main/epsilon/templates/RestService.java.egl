@@ -32,7 +32,7 @@ public class [%= className %] {
         @javax.ws.rs.core.Context javax.ws.rs.core.SecurityContext securityContext[%
         if (asmUtils.isBound(op)) { %]
 ,
-        @javax.ws.rs.HeaderParam("__signedIdentifier") java.lang.String __signedIdentifier[%
+        @javax.ws.rs.HeaderParam("X-Judo-SignedIdentifier") java.lang.String __signedIdentifier[%
         } %][% for (p in op.eParameters) {
           if (p.many) {%]
 ,
