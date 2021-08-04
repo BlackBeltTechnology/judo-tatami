@@ -21,7 +21,7 @@ rule CreateEntityIdParameterDefinition
     to t : OPENAPI!ParameterDefinition {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and asmUtils.isEntityType(s.eContainer)
         
-        t.name = "__signedIdentifier";
+        t.name = "X-Judo-SignedIdentifier";
         t.`in` = OPENAPI!ParameterLocation#header;
         t.type = OPENAPI!JSONDataType#string;
         t.description = "Signed ID of " + s.eContainer.name + " instance";

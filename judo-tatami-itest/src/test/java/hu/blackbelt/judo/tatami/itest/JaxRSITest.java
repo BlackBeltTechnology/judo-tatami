@@ -248,7 +248,7 @@ public class JaxRSITest {
                             break;
                         case "demo.services.OrderInfo#deleteItem":
                             checkArgument(!((Map) payload.get("input")).isEmpty(), "Payload of delete must not be empty");
-                            checkArgument(payload.get("__signedIdentifier") instanceof String, "Bound operations must have identifier");
+                            checkArgument(payload.get("X-Judo_SignedIdentifier") instanceof String, "Bound operations must have identifier");
                             break;
                     }
 
@@ -279,7 +279,7 @@ public class JaxRSITest {
         try {
             testResponse = getWebTarget(pathToMethod)
                     .request("application/json")
-                    .header("__signedIdentifier", UUID.randomUUID().toString())
+                    .header("X-Judo-SignedIdentifier", UUID.randomUUID().toString())
                     .get();
         } catch (Exception e) {
             log.log(LOG_ERROR, "EXCEPTION: ", e);
@@ -292,7 +292,7 @@ public class JaxRSITest {
         try {
             testResponse = getWebTarget(pathToMethod)
                     .request("application/json")
-                    .header("__signedIdentifier", UUID.randomUUID().toString())
+                    .header("X-Judo-SignedIdentifier", UUID.randomUUID().toString())
                     .post(Entity.entity(input, MediaType.APPLICATION_JSON));
         } catch (Exception e) {
             log.log(LOG_ERROR, "EXCEPTION: ", e);
@@ -305,7 +305,7 @@ public class JaxRSITest {
         try {
             testResponse = getWebTarget(pathToMethod)
                     .request("application/json")
-                    .header("__signedIdentifier", UUID.randomUUID().toString())
+                    .header("X-Judo-SignedIdentifier", UUID.randomUUID().toString())
                     .post(Entity.entity("", MediaType.APPLICATION_JSON));
         } catch (Exception e) {
             log.log(LOG_ERROR, "EXCEPTION: ", e);
