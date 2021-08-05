@@ -7,6 +7,7 @@ import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
+import hu.blackbelt.judo.meta.measure.runtime.MeasureUtils;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import lombok.SneakyThrows;
@@ -55,8 +56,8 @@ public class Psm2Measure {
                                 .name("MEASURES")
                                 .resource(measureModel.getResource())
                                 .build()))
-                .injectContexts(ImmutableMap.of(
-                        "psmUtils", new PsmUtils()))
+                .injectContexts(ImmutableMap.of("psmUtils", new PsmUtils(psmModel.getResourceSet()),
+                                                "measureUtils", new MeasureUtils(measureModel.getResourceSet())))
                 .build();
 
         // run the model / metadata loading
