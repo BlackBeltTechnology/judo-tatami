@@ -56,7 +56,7 @@ public class Psm2Measure {
                                 .name("MEASURES")
                                 .resource(measureModel.getResource())
                                 .build()))
-                .injectContexts(ImmutableMap.of("psmUtils", new PsmUtils(psmModel.getResourceSet()),
+                .injectContexts(ImmutableMap.of("psmUtils", new PsmUtils(),
                                                 "measureUtils", new MeasureUtils(measureModel.getResourceSet())))
                 .build();
 
