@@ -10,6 +10,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsUtils;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
@@ -18,18 +19,18 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
-import static hu.blackbelt.epsilon.runtime.execution.model.excel.ExcelModelContext.excelModelContextBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace.resolveAsm2RdbmsTrace;
-import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.*;
+import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
 
+@SuppressWarnings("unchecked")
 @Slf4j
 public class Asm2Rdbms {
 
@@ -70,6 +71,14 @@ public class Asm2Rdbms {
             nameSize = 28;
         }
 
+        final HashMap<String, Object> contexts = new HashMap<>(6);
+        contexts.put("AbbreviateUtils", new AbbreviateUtils());
+        contexts.put("MD5Utils", MD5_UTILS);
+        contexts.put("asmUtils", new AsmUtils(asmModel.getResourceSet()));
+        contexts.put("rdbmsUtils", new RdbmsUtils(rdbmsModel.getResourceSet()));
+        contexts.put("shortNameSize", shortNameSize);
+        contexts.put("nameSize", nameSize);
+
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
                 .log(log)
@@ -86,13 +95,7 @@ public class Asm2Rdbms {
                                 .build()
                         )
                 )
-                .injectContexts(ImmutableMap.of(
-                        "AbbreviateUtils", new AbbreviateUtils(),
-                        "MD5Utils", MD5_UTILS,
-                        "asmUtils", new AsmUtils(asmModel.getResourceSet()),
-                        "shortNameSize", shortNameSize,
-                        "nameSize", nameSize
-                ))
+                .injectContexts(contexts)
                 .build();
 
         // run the model / metadata loading

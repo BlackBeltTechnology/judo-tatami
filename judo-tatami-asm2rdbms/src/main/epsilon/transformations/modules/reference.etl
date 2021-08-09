@@ -6,6 +6,7 @@ rule EReferenceToRdbmsTableForeignKey
         log.debug("    Add foreign key: " + asmUtils.getReferenceFQName(s));
 	     
     	s.eContainingClass.equivalent("EClassToRdbmsTable").fields.add(fk);
+    	fk.setId("(asm/" + s.getId() + ")/TableForeignKey");
     	fk.name = s.name;
     	fk.uuid = asmUtils.getReferenceFQName(s);
     	fk.referenceKey = s.eReferenceType.equivalent("EClassToRdbmsTable").primaryKey;
@@ -33,6 +34,7 @@ rule EReferenceToRdbmsTableInverseForeignKey
 
     	s.eReferenceType.equivalent("EClassToRdbmsTable").fields.add(fk);
 
+        fk.setId("(asm/" + s.getId() + ")/TableInverseForeignKey");
     	fk.name = s.eContainingClass.name.firstToLowerCase() + s.name.firstToUpperCase();
     	fk.uuid = asmUtils.getReferenceFQName(s);
     	
@@ -53,6 +55,7 @@ rule EReferenceToRdbmsJunctionTable
 	    guard:  asmUtils.isEntityType(s.eReferenceType) and asmUtils.isEntityType(s.eContainingClass)
 
 		s.eReferenceType.root().equivalent("rootPackegeToModel").rdbmsTables.add(t);
+		t.setId("(asm/" + s.getId() + ")/JunctionTable");
 		t.sqlName = s.referenceManyToManyTableSqlName();
 		if (s.eOpposite.isDefined()) {
 		    t.name = asmUtils.getReferenceFQName(s) + " to " + asmUtils.getReferenceFQName(s.eOpposite);
@@ -74,6 +77,7 @@ rule EReferenceToRdbmsJunctionTablePrimaryKey
 		var table = s.equivalent("EReferenceToRdbmsJunctionTable");
 		table.fields.add(p);		
 		table.primaryKey = p;
+		p.setId("(asm/" + s.getId() + ")/JunctionTablePrimaryKey");
 	    p.name = table.name + "#id";
 	    p.uuid = table.uuid + "#id";
 		p.sqlName = "ID";
@@ -98,7 +102,7 @@ rule EReferenceToRdbmsJunctionTableForeignKeyBidirectional
 	    }
 	    mainReference.equivalent("EReferenceToRdbmsJunctionTable").fields.add(fk);
 		
-        // 		
+        fk.setId("(asm/" + s.getId() + ")/JunctionTableForeignKeyBidirectional");
     	fk.name = s.name;
     	fk.uuid = asmUtils.getReferenceFQName(s);
     	fk.referenceKey = s.eReferenceType.equivalent("EClassToRdbmsTable").primaryKey;
@@ -125,7 +129,8 @@ rule EReferenceToRdbmsJunctionTableForeignKeyUnidirectional
 		junctionTable.field2 = fk2;
 	    junctionTable.fields.add(fk1);
 	    junctionTable.fields.add(fk2);
-        	
+
+        fk1.setId("(asm/" + s.getId() + ")/JunctionTableForeignKeyUnidirectional1");
     	fk1.name = s.name;
     	fk1.uuid = asmUtils.getReferenceFQName(s);
     	fk1.referenceKey = s.eReferenceType.equivalent("EClassToRdbmsTable").primaryKey;
@@ -138,6 +143,7 @@ rule EReferenceToRdbmsJunctionTableForeignKeyUnidirectional
 		fk1.deleteOnCascade = true;
 
 		// The other side - not navigable
+        fk2.setId("(asm/" + s.getId() + ")/JunctionTableForeignKeyUnidirectional2");
     	fk2.name = s.eContainingClass.name + "#" + s.name;
     	fk2.uuid = asmUtils.getClassifierFQName(s.eContainingClass) + "@" + asmUtils.getReferenceFQName(s);
     	fk2.referenceKey = s.eContainingClass.equivalent("EClassToRdbmsTable").primaryKey;

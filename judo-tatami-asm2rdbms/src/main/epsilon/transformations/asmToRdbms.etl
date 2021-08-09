@@ -36,4 +36,7 @@ post {
 			e.sqlName = sqlNameMapping.rdbmsName;
 		}
 	}
+
+	rdbmsUtils.validateUniqueXmiids();
+
 }
