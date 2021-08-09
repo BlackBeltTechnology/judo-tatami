@@ -1,0 +1,237 @@
+operation ASM!EModelElement getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation ASM!EStringToStringMapEntry getId() : String {
+     return self.eResource.getId(self);
+}
+
+/////////////////////////////////////////
+// API
+
+operation OPENAPI!API getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!API setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// API
+/////////////////////////////////////////
+// Info
+
+operation OPENAPI!Info getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!Info setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// Info
+/////////////////////////////////////////
+// Operation
+
+operation OPENAPI!Operation getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!Operation setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// Operation
+/////////////////////////////////////////
+// OperationResponse
+
+operation OPENAPI!OperationResponse getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!OperationResponse setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// OperationResponse
+/////////////////////////////////////////
+// Path
+
+operation OPENAPI!Path getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!Path setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// Path
+/////////////////////////////////////////
+// Property
+
+operation OPENAPI!Property getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!Property setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// Property
+/////////////////////////////////////////
+// PropertyDeclaration
+
+operation OPENAPI!PropertyDeclaration getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!PropertyDeclaration setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// PropertyDeclaration
+/////////////////////////////////////////
+// ParameterDeclaration
+
+operation OPENAPI!ParameterDeclaration getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!ParameterDeclaration setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// ParameterDeclaration
+/////////////////////////////////////////
+// ParameterDefinition
+
+operation OPENAPI!ParameterDefinition getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!ParameterDefinition setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// ParameterDefinition
+/////////////////////////////////////////
+// ParameterReference
+
+operation OPENAPI!ParameterReference getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!ParameterReference setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// ParameterReference
+/////////////////////////////////////////
+// ResponseDeclaration
+
+operation OPENAPI!ResponseDeclaration getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!ResponseDeclaration setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// ResponseDeclaration
+/////////////////////////////////////////
+// ResponseDefinition
+
+operation OPENAPI!ResponseDefinition getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!ResponseDefinition setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// ResponseDefinition
+/////////////////////////////////////////
+// Schema
+
+operation OPENAPI!Schema getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!Schema setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// Schema
+/////////////////////////////////////////
+// SchemaDeclaration
+
+operation OPENAPI!SchemaDeclaration getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!SchemaDeclaration setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// SchemaDeclaration
+/////////////////////////////////////////
+// SchemaReference
+
+operation OPENAPI!SchemaReference getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!SchemaReference setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// SchemaReference
+/////////////////////////////////////////
+// SecurityRequirement
+
+operation OPENAPI!SecurityRequirement getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!SecurityRequirement setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// SecurityRequirement
+/////////////////////////////////////////
+// SecurityRequirementOption
+
+operation OPENAPI!SecurityRequirementOption getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!SecurityRequirementOption setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// SecurityRequirementOption
+/////////////////////////////////////////
+// SecurityScheme
+
+operation OPENAPI!SecurityScheme getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!SecurityScheme setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// SecurityScheme
+/////////////////////////////////////////
+// SecuritySchemeDeclaration
+
+operation OPENAPI!SecuritySchemeDeclaration getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation OPENAPI!SecuritySchemeDeclaration setId(id: String) {
+    self.eResource.setId(self, id);
+}
+
+// SecuritySchemeDeclaration
+/////////////////////////////////////////

@@ -68,7 +68,7 @@
         <judo-meta-expression-version>1.0.1.20210721_142143_48f981d_develop</judo-meta-expression-version>
         <judo-meta-measure-version>1.0.0.20210518_100915_a009a81_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.0.20210518_093403_d9d15ce_develop</judo-meta-liquibase-version>
-        <judo-meta-openapi-version>1.0.0.20210629_174739_649fd4b_develop</judo-meta-openapi-version>
+        <judo-meta-openapi-version>1.0.0.20210809_131216_5a6ba92_feature_JNG_2833_Asm2OpenApi_custom_xmiid</judo-meta-openapi-version>
         <judo-meta-keycloak-version>1.0.0.20210518_100326_ff22cde_develop</judo-meta-keycloak-version>
         <judo-dao-api-version>1.0.2.20210527_134635_7144d73_develop</judo-dao-api-version>
         <judo-dispatcher-api-version>1.0.2.20210712_071455_ed03d3b_develop</judo-dispatcher-api-version>

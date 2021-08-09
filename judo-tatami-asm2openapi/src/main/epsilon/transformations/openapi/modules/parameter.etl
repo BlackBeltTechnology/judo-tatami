@@ -5,7 +5,7 @@ rule CreateEntityIdParameterDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!ParameterDeclaration {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and asmUtils.isEntityType(s.eContainer)
-        
+        t.setId("(asm/" + s.getId() + ")/EntityIdParameterDeclaration");
         t.name = "__identifier__" + asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName();
         
         var actorType = asmUtils.getResolvedExposedBy(s);
@@ -20,7 +20,7 @@ rule CreateEntityIdParameterDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!ParameterDefinition {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and asmUtils.isEntityType(s.eContainer)
-        
+        t.setId("(asm/" + s.getId() + ")/EntityIdParameterDefinition");
         t.name = "X-Judo-SignedIdentifier";
         t.`in` = OPENAPI!ParameterLocation#header;
         t.type = OPENAPI!JSONDataType#string;
@@ -34,7 +34,7 @@ rule CreateParameterDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!ParameterDeclaration {
         guard: s.eContainer.isKindOf(ASM!EParameter) and s.source == asmUtils.getAnnotationUri("exposedBy")
-        
+        t.setId("(asm/" + s.getId() + ")/ParameterDeclaration");
         t.name = (asmUtils.getOperationFQName(s.eContainer.eOperation) + "__" + s.eContainer.name).toOpenAPIName();
         
         var actorType = asmUtils.getResolvedExposedBy(s);
@@ -49,7 +49,7 @@ rule CreateParameterDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!ParameterDefinition {
         guard: s.eContainer.isKindOf(ASM!EParameter) and s.source == asmUtils.getAnnotationUri("exposedBy")
-        
+        t.setId("(asm/" + s.getId() + ")/ParameterDefinition");
         t.name = s.eContainer.name;
         t.required = s.eContainer.required;
         t.`in` = OPENAPI!ParameterLocation#body;
@@ -61,7 +61,7 @@ rule CreateParameterDefinitionSchema
     transform s : ASM!EAnnotation
     to t : OPENAPI!Schema {
         guard: s.eContainer.isKindOf(ASM!EParameter) and s.source == asmUtils.getAnnotationUri("exposedBy")
-        
+        t.setId("(asm/" + s.getId() + ")/ParameterDefinitionSchema");
         s.equivalent("CreateParameterDefinition").schema = t;
 }
 
@@ -69,6 +69,7 @@ rule CreateParameterDefinitionSchemaReference
     transform s : ASM!EAnnotation
     to t : OPENAPI!SchemaReference {
         guard: s.eContainer.isKindOf(ASM!EParameter) and s.source == asmUtils.getAnnotationUri("exposedBy") and s.eContainer.eType.isDefined()
+        t.setId("(asm/" + s.getId() + ")/ParameterDefinitionSchemaReference");
 
         if (s.eContainer.eType.isKindOf(ASM!EClass)) {
             var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eType, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
@@ -112,28 +113,34 @@ rule CreateParameterDefinitionSchemaReferenceForReferenceChange
     transform s : ASM!EAnnotation
     to t : OPENAPI!SchemaDeclaration {
         guard: s.eContainer.isKindOf(ASM!EParameter) and s.source == asmUtils.getAnnotationUri("exposedBy") and s.eContainer.eType.isDefined() and s.eContainer.eType.isKindOf(ASM!EClass)
+        t.setId("(asm/" + s.getId() + ")/ParameterDefinitionSchemaReferenceForReferenceChange");
 
         t.name = (asmUtils.getOperationFQName(s.eContainer.eOperation) + "__" + s.eContainer.name).toOpenAPIName();
 
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.description = "Schema of change instance reference";
         t.schema.type = OPENAPI!JSONDataType#object;
 
         var signedId = new OPENAPI!PropertyDeclaration;
+        signedId.setId(t.schema.getId() + "/SignedId");
         signedId.name = "__signedIdentifier";
 
         signedId.property = new OPENAPI!Property;
+        signedId.property.setId(signedId.getId() + "/Property");
         signedId.property.description = "Signed ID of instance";
         signedId.property.type = OPENAPI!JSONDataType#string;
 
         t.schema.properties.add(signedId);
 
         var ref = new OPENAPI!PropertyDeclaration;
+        ref.setId(t.schema.getId() + "/Reference");
 
         var reference = asmUtils.getRelationOfOperationWithDefaultBehaviour(s.eContainer.eOperation).get();
         ref.name = reference.name;
 
         ref.property = new OPENAPI!Property;
+        ref.property.setId(ref.getId() + "/Property");
         ref.property.description = "Referenced element(s)";
 
         var refId = new OPENAPI!PropertyDeclaration;
@@ -146,12 +153,16 @@ rule CreateParameterDefinitionSchemaReferenceForReferenceChange
         if (reference.many) {
             ref.property.type = OPENAPI!JSONDataType#array;
             ref.property.items = new OPENAPI!Property;
+            ref.property.items.setId(ref.property.getId() + "/Items");
             ref.property.items.type = OPENAPI!JSONDataType#object;
             ref.property.items.properties.add(refId);
+            refId.setId(ref.property.items.getId() + "/ReferenceId");
         } else {
             ref.property.type = OPENAPI!JSONDataType#object;
             ref.property.properties.add(refId);
+            refId.setId(ref.property.getId() + "/ReferenceId");
         }
+        refId.property.setId(refId.getId() + "/Property");
 
         t.schema.properties.add(ref);
 
@@ -164,17 +175,21 @@ rule CreateSingleReferenceSchema
     transform s : ASM!EClass
     to t : OPENAPI!SchemaDeclaration {
         guard: asmUtils.isActorType(s)
+        t.setId("(asm/" + s.getId() + ")/SingleReferenceSchema");
 
         t.name = "__SingleReference";
 
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.description = "Schema used to set single reference";
         t.schema.type = OPENAPI!JSONDataType#object;
 
         var signedId = new OPENAPI!PropertyDeclaration;
+        signedId.setId(t.schema.getId() + "/SignedId");
         signedId.name = "__signedIdentifier";
 
         signedId.property = new OPENAPI!Property;
+        signedId.property.setId(signedId.getId() + "/Property");
         signedId.property.description = "Signed ID of referenced instance";
         signedId.property.type = OPENAPI!JSONDataType#string;
 
@@ -188,10 +203,12 @@ rule CreateCollectionReferenceSchema
     transform s : ASM!EClass
     to t : OPENAPI!SchemaDeclaration {
         guard: asmUtils.isActorType(s)
+        t.setId("(asm/" + s.getId() + ")/CollectionReferenceSchema");
 
         t.name = "__CollectionReference";
 
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.description = "Schema used to set collection reference";
         t.schema.type = OPENAPI!JSONDataType#array;
 
@@ -203,8 +220,12 @@ rule CreateCollectionReferenceSchema
         refId.property.type = OPENAPI!JSONDataType#string;
 
         t.schema.items = new OPENAPI!Property;
+        t.schema.items.setId(t.schema.getId() + "/Items");
         t.schema.items.type = OPENAPI!JSONDataType#object;
         t.schema.items.properties.add(refId);
+
+        refId.setId(t.schema.items.getId() + "/ReferenceId");
+        refId.property.setId(refId.getId() + "/Property");
 
         s.equivalent("CreateOpenAPIActorType").definitions.add(t);
 }
