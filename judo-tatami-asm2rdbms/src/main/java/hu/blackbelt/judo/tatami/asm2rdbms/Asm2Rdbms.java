@@ -19,7 +19,6 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
-import java.util.HashMap;
 import java.util.List;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -30,7 +29,6 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbm
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace.resolveAsm2RdbmsTrace;
 import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
 
-@SuppressWarnings("unchecked")
 @Slf4j
 public class Asm2Rdbms {
 
@@ -71,14 +69,6 @@ public class Asm2Rdbms {
             nameSize = 28;
         }
 
-        final HashMap<String, Object> contexts = new HashMap<>(6);
-        contexts.put("AbbreviateUtils", new AbbreviateUtils());
-        contexts.put("MD5Utils", MD5_UTILS);
-        contexts.put("asmUtils", new AsmUtils(asmModel.getResourceSet()));
-        contexts.put("rdbmsUtils", new RdbmsUtils(rdbmsModel.getResourceSet()));
-        contexts.put("shortNameSize", shortNameSize);
-        contexts.put("nameSize", nameSize);
-
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
                 .log(log)
@@ -92,10 +82,16 @@ public class Asm2Rdbms {
                                 .log(log)
                                 .name("RDBMS")
                                 .resource(rdbmsModel.getResource())
-                                .build()
-                        )
-                )
-                .injectContexts(contexts)
+                                .build()))
+                .injectContexts(
+                        new ImmutableMap.Builder<String, Object>()
+                                .put("AbbreviateUtils", new AbbreviateUtils())
+                                .put("MD5Utils", MD5_UTILS)
+                                .put("asmUtils", new AsmUtils(asmModel.getResourceSet()))
+                                .put("rdbmsUtils", new RdbmsUtils(rdbmsModel.getResourceSet()))
+                                .put("shortNameSize", shortNameSize)
+                                .put("nameSize", nameSize)
+                                .build())
                 .build();
 
         // run the model / metadata loading
