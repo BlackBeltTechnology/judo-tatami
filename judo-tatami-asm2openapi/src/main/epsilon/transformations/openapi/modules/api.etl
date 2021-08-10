@@ -4,7 +4,8 @@ rule CreateOpenAPIActorType
     transform s : ASM!EClass
     to t : OPENAPI!API {
         guard: asmUtils.isActorType(s)
-        
+        t.setId("(asm/" + s.getId() + ")/OpenAPIActorType");
+
         t.swagger = "2.0";
 
         t.host = "localhost:8181"; // TODO
@@ -25,7 +26,8 @@ rule CreateOpenAPIActorTypeInfo
     transform s : ASM!EClass
     to t : OPENAPI!Info {
         guard: asmUtils.isActorType(s)
-        
+        t.setId("(asm/" + s.getId() + ")/OpenAPIActorTypeInfo");
+
         t.version = "1.0.0"; // TODO
         t.title = s.name;
         
@@ -36,6 +38,7 @@ rule CreateOpenAPIActorTypeInfo
 rule CreateInternalServerErrorDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDeclaration {
+        t.setId("(asm/" + s.getId() + ")/InternalServerErrorDeclaration");
         t.name = "500";
         t.response = s.equivalent("CreateInternalServerErrorDefinition");
 }
@@ -43,6 +46,7 @@ rule CreateInternalServerErrorDeclaration
 rule CreateBadRequestErrorDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDeclaration {
+        t.setId("(asm/" + s.getId() + ")/BadRequestErrorDeclaration");
         t.name = "400";
         t.response = s.equivalent("CreateBadRequestErrorDefinition");
 }
@@ -50,6 +54,7 @@ rule CreateBadRequestErrorDeclaration
 rule CreateAuthenticationRequiredErrorDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDeclaration {
+        t.setId("(asm/" + s.getId() + ")/AuthenticationRequiredErrorDeclaration");
         t.name = "401";
         t.response = s.equivalent("CreateAuthenticationRequiredErrorDefinition");
 }
@@ -57,6 +62,7 @@ rule CreateAuthenticationRequiredErrorDeclaration
 rule CreateForbiddenErrorDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDeclaration {
+        t.setId("(asm/" + s.getId() + ")/ForbiddenErrorDeclaration");
         t.name = "403";
         t.response = s.equivalent("CreateForbiddenErrorDefinition");
 }
@@ -64,6 +70,7 @@ rule CreateForbiddenErrorDeclaration
 rule CreateNotFoundErrorDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDeclaration {
+        t.setId("(asm/" + s.getId() + ")/NotFoundErrorDeclaration");
         t.name = "404";
         t.response = s.equivalent("CreateNotFoundErrorDefinition");
 }
@@ -72,42 +79,55 @@ rule CreateNotFoundErrorDeclaration
 rule CreateInternalServerErrorDefinition
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDefinition {
+        t.setId("(asm/" + s.getId() + ")/InternalServerErrorDefinition");
         t.description = "Internal server error";
 }
 @lazy
 rule CreateBadRequestErrorDefinition
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDefinition {
+        t.setId("(asm/" + s.getId() + ")/BadRequestErrorDefinition");
         t.description = "Bad request (validation failed)";
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
+        t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
         t.schema.ref.ref = s.equivalent("CreateFeedbackItemArraySchemaDeclaration").getReference();
 }
 @lazy
 rule CreateAuthenticationRequiredErrorDefinition
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDefinition {
+        t.setId("(asm/" + s.getId() + ")/AuthenticationRequiredErrorDefinition");
         t.description = "Authentication required";
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
+        t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
         t.schema.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
 }
 @lazy
 rule CreateForbiddenErrorDefinition
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDefinition {
+        t.setId("(asm/" + s.getId() + ")/ForbiddenErrorDefinition");
         t.description = "Forbidden";
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
+        t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
         t.schema.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
 }
 @lazy
 rule CreateNotFoundErrorDefinition
     transform s : ASM!EClass
     to t : OPENAPI!ResponseDefinition {
+        t.setId("(asm/" + s.getId() + ")/NotFoundErrorDefinition");
         t.description = "Not found";
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
+        t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
         t.schema.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
 }
 
@@ -115,23 +135,30 @@ rule CreateNotFoundErrorDefinition
 rule CreateFeedbackItemSchema
     transform s : ASM!EClass
     to t : OPENAPI!Schema {
+        t.setId("(asm/" + s.getId() + ")/FeedbackItemSchema");
         t.type = OPENAPI!JSONDataType#object;
         var codeDeclaration = new OPENAPI!PropertyDeclaration;
+        codeDeclaration.setId(t.getId() + "/CodeDeclaration");
         codeDeclaration.name = "code";
         var codeProperty = new OPENAPI!Property;
+        codeProperty.setId(t.getId() + "/CodeProperty");
         codeProperty.type = OPENAPI!JSONDataType#string;
         codeDeclaration.property = codeProperty;
         t.properties.add(codeDeclaration);
         var levelDeclaration = new OPENAPI!PropertyDeclaration;
+        levelDeclaration.setId(t.getId() + "/LevelDeclaration");
         levelDeclaration.name = "level";
         var levelProperty = new OPENAPI!Property;
+        levelProperty.setId(t.getId() + "/LevelProperty");
         levelProperty.type = OPENAPI!JSONDataType#string;
         levelProperty.enum = Set{"ERROR", "WARNING"};
         levelDeclaration.property = levelProperty;
         t.properties.add(levelDeclaration);
         var locationDeclaration = new OPENAPI!PropertyDeclaration;
+        locationDeclaration.setId(t.getId() + "/LocationDeclaration");
         locationDeclaration.name = "location";
         var locationProperty = new OPENAPI!Property;
+        locationProperty.setId(t.getId() + "/LocationProperty");
         locationProperty.type = OPENAPI!JSONDataType#string;
         locationDeclaration.property = locationProperty;
         t.properties.add(locationDeclaration);
@@ -141,20 +168,25 @@ rule CreateFeedbackItemSchema
 rule CreateFeedbackItemSchemaDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!SchemaDeclaration {
-      t.name = "_FeedbackItem";
-      t.schema = s.equivalent("CreateFeedbackItemSchema");
-      s.equivalent("CreateOpenAPIActorType").definitions.add(t);
+        t.setId("(asm/" + s.getId() + ")/FeedbackItemSchemaDeclaration");
+        t.name = "_FeedbackItem";
+        t.schema = s.equivalent("CreateFeedbackItemSchema");
+        s.equivalent("CreateOpenAPIActorType").definitions.add(t);
 }
 
 @lazy
 rule CreateFeedbackItemArraySchemaDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!SchemaDeclaration {
-      t.name = "_FeedbackItemArray";
-      t.schema = new OPENAPI!Schema;
-      t.schema.type = OPENAPI!JSONDataType#array;
-      t.schema.items = new OPENAPI!Property;
-      t.schema.items.ref = new OPENAPI!SchemaReference;
-      t.schema.items.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
-      s.equivalent("CreateOpenAPIActorType").definitions.add(t);
+        t.setId("(asm/" + s.getId() + ")/FeedbackItemArraySchemaDeclaration");
+        t.name = "_FeedbackItemArray";
+        t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
+        t.schema.type = OPENAPI!JSONDataType#array;
+        t.schema.items = new OPENAPI!Property;
+        t.schema.items.setId(t.schema.getId() + "/Property");
+        t.schema.items.ref = new OPENAPI!SchemaReference;
+        t.schema.items.ref.setId(t.schema.items.getId() + "/SchemaReference");
+        t.schema.items.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
+        s.equivalent("CreateOpenAPIActorType").definitions.add(t);
 }

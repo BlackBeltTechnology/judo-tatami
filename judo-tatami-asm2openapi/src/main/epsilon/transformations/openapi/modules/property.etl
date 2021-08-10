@@ -4,7 +4,7 @@ rule CreateDataPropertyDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!PropertyDeclaration {
         guard: s.eContainer.isKindOf(ASM!EAttribute) and s.source == asmUtils.getAnnotationUri("exposedBy")
-        
+        t.setId("(asm/" + s.getId() + ")/DataPropertyDeclaration");
         t.name = s.eContainer.name;
         
 	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
@@ -15,10 +15,11 @@ rule CreateDataPropertyDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!Property {
         guard: s.eContainer.isKindOf(ASM!EAttribute) and s.source == asmUtils.getAnnotationUri("exposedBy")
-                
         if (s.eContainer.many) {
             throw "Collection attributes are not supported";
         }
+
+        t.setId("(asm/" + s.getId() + ")/DataPropertyDefinition");
 
         if (s.eContainer.eAttributeType.isKindOf(ASM!EEnum)) {
             t.type = OPENAPI!JSONDataType#string;
@@ -89,7 +90,7 @@ rule CreateReferencePropertyDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!PropertyDeclaration {
         guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy")
-
+        t.setId("(asm/" + s.getId() + ")/ReferencePropertyDeclaration");
         t.name = s.eContainer.name;
 	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
 	    transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinition").properties.add(t);
@@ -99,7 +100,8 @@ rule CreateReferencePropertyDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!Property {
         guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy")
-        
+        t.setId("(asm/" + s.getId() + ")/ReferencePropertyDefinition");
+
         if (not s.eContainer.changeable) {
             t.readOnly = true;
         } else if (s.eContainer.required) {
@@ -115,7 +117,8 @@ rule CreateReferencePropertyDefinitionReference
     transform s : ASM!EAnnotation
     to t : OPENAPI!SchemaReference {
         guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy")
-        
+        t.setId("(asm/" + s.getId() + ")/ReferencePropertyDefinitionReference");
+
         var targetTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eReferenceType, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
         
 		if (s.eContainer.many) {
@@ -134,7 +137,7 @@ rule CreateDataPropertyDeclarationForCreateAndUpdate
             s.isForCreateOrUpdate() and
             s.eContainer.changeable and
             not asmUtils.annotatedAsTrue(s.eContainer, "transient")
-
+        t.setId("(asm/" + s.getId() + ")/DataPropertyDeclarationForCreateAndUpdate");
         t.name = s.eContainer.name;
 
 	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
@@ -152,6 +155,8 @@ rule CreateDataPropertyDefinitionForCreateAndUpdate
         if (s.eContainer.many) {
             throw "Collection attributes are not supported";
         }
+
+        t.setId("(asm/" + s.getId() + ")/DataPropertyDefinitionForCreateAndUpdate");
 
         if (s.eContainer.eAttributeType.isKindOf(ASM!EEnum)) {
             t.type = OPENAPI!JSONDataType#string;
@@ -225,7 +230,7 @@ rule CreateReferencePropertyDeclarationForCreateAndUpdate
             s.isForCreateOrUpdate() and
             s.eContainer.changeable and
             not asmUtils.annotatedAsTrue(s.eContainer, "transient")
-
+        t.setId("(asm/" + s.getId() + ")/ReferencePropertyDeclarationForCreateAndUpdate");
         t.name = s.eContainer.name;
 	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
 	    transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate").properties.add(t);
@@ -238,6 +243,7 @@ rule CreateReferencePropertyDefinitionForCreateAndUpdate
             s.isForCreateOrUpdate() and
             s.eContainer.changeable and
             not asmUtils.annotatedAsTrue(s.eContainer, "transient")
+        t.setId("(asm/" + s.getId() + ")/ReferencePropertyDefinitionForCreateAndUpdate");
 
         if (not s.eContainer.changeable) {
             t.readOnly = true;
@@ -250,15 +256,19 @@ rule CreateReferencePropertyDefinitionForCreateAndUpdate
         if (not s.eContainer.containment and asmUtils.isMappedTransferObjectType(s.eContainer.eReferenceType)) {
             t.type = OPENAPI!JSONDataType#object;
             var entityRef = new OPENAPI!PropertyDeclaration;
+            entityRef.setId(t.getId() + "/EntityReference");
             entityRef.name = "__signedIdentifier";
             entityRef.property = new OPENAPI!Property;
+            entityRef.property.setId(entityRef.getId() + "/Property");
             entityRef.property.description = "Signed ID of " + asmUtils.getMappedEntityType(s.eContainer.eReferenceType).get().name + " instance";
             entityRef.property.type = OPENAPI!JSONDataType#string;
             t.properties.add(entityRef);
 
             var referenceId = new OPENAPI!PropertyDeclaration;
+            referenceId.setId(t.getId() + "/ReferenceId");
             referenceId.name = "__referenceId";
             referenceId.property = new OPENAPI!Property;
+            referenceId.property.setId(referenceId.getId() + "/Property");
             referenceId.property.description = "Client generated referenceId of " + asmUtils.getMappedEntityType(s.eContainer.eReferenceType).get().name + " instance";
             referenceId.property.type = OPENAPI!JSONDataType#string;
             t.properties.add(referenceId);
@@ -275,6 +285,7 @@ rule CreateReferencePropertyDefinitionReferenceForCreateAndUpdate
             s.isForCreateOrUpdate() and
             s.eContainer.changeable and
             not asmUtils.annotatedAsTrue(s.eContainer, "transient")
+        t.setId("(asm/" + s.getId() + ")/ReferencePropertyDefinitionReferenceForCreateAndUpdate");
 
         var mappedReference = asmUtils.getMappedReference(s.eContainer).orElse(null);
         if (mappedReference.isDefined() and mappedReference.containment) {
