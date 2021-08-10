@@ -3,6 +3,7 @@ rule EAttributeToRdbmsField
 	transform s : ASM!EAttribute
 	to t : RDBMS!RdbmsField {
 		guard : asmUtils.isEntityType(s.eContainingClass)
+		t.setId("(asm/" + s.getId() + ")/RdbmsField");
 	    t.uuid = asmUtils.getAttributeFQName(s);
 	    log.debug(" Class: " + asmUtils.getClassifierFQName(s.eContainingClass));
 		
@@ -27,6 +28,7 @@ rule EAttributeToTableValueField
 	to t : RDBMS!RdbmsValueField
 	extends EAttributeToRdbmsField { 
 		guard : asmUtils.isEntityType(s.eContainingClass) and not s.derived
+		t.setId("(asm/" + s.getId() + ")/TableValueField");
 		s.eContainingClass.equivalent("EClassToRdbmsTable").fields.add(t);
 		log.debug("    Add attribute: " + asmUtils.getAttributeFQName(s));
 }
@@ -37,6 +39,7 @@ rule EAttributeToTableValueField
 //		guard : asmUtils.isEntityType(s.eContainingClass) and asmUtils.isIdentifier(s) and not s.derived
 //		log.debug("    Add uniquie constraint: " + asmUtils.getAttributeFQName(s));
 //
+//		u.setId("(asm/" + s.getId() + ")/UniqueKey");
 //	    u.uuid = asmUtils.getAttributeFQName(s) + "@uniqueConstraint";
 //		s.eContainingClass.equivalent("EClassToRdbmsTable").uniqueConstraints.add(u);
 //
@@ -51,6 +54,7 @@ rule EAttributeToIndex
 		guard : asmUtils.isEntityType(s.eContainingClass) and asmUtils.isIdentifier(s) and not s.derived
 		log.debug("    Add index: " + asmUtils.getAttributeFQName(s));
 
+        u.setId("(asm/" + s.getId() + ")/Index");
 	    u.uuid = asmUtils.getAttributeFQName(s) + "@uniqueConstraint";
 		s.eContainingClass.equivalent("EClassToRdbmsTable").indexes.add(u);
 
