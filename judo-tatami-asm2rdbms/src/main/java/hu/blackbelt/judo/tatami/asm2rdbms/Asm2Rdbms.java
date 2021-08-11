@@ -10,6 +10,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsUtils;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
@@ -19,16 +20,14 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.util.List;
-import java.util.Map;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
-import static hu.blackbelt.epsilon.runtime.execution.model.excel.ExcelModelContext.excelModelContextBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace.resolveAsm2RdbmsTrace;
-import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.*;
+import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
 
 @Slf4j
 public class Asm2Rdbms {
@@ -83,16 +82,16 @@ public class Asm2Rdbms {
                                 .log(log)
                                 .name("RDBMS")
                                 .resource(rdbmsModel.getResource())
-                                .build()
-                        )
-                )
-                .injectContexts(ImmutableMap.of(
-                        "AbbreviateUtils", new AbbreviateUtils(),
-                        "MD5Utils", MD5_UTILS,
-                        "asmUtils", new AsmUtils(asmModel.getResourceSet()),
-                        "shortNameSize", shortNameSize,
-                        "nameSize", nameSize
-                ))
+                                .build()))
+                .injectContexts(
+                        new ImmutableMap.Builder<String, Object>()
+                                .put("AbbreviateUtils", new AbbreviateUtils())
+                                .put("MD5Utils", MD5_UTILS)
+                                .put("asmUtils", new AsmUtils(asmModel.getResourceSet()))
+                                .put("rdbmsUtils", new RdbmsUtils(rdbmsModel.getResourceSet()))
+                                .put("shortNameSize", shortNameSize)
+                                .put("nameSize", nameSize)
+                                .build())
                 .build();
 
         // run the model / metadata loading

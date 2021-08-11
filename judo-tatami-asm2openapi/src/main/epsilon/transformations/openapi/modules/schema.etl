@@ -6,7 +6,7 @@ rule CreateTransferObjectSingleSchemaDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!SchemaDeclaration {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-        
+        t.setId("(asm/" + s.getId() + ")/TransferObjectSingleSchemaDeclaration");
         t.name = asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName();
         
         var actorType = asmUtils.getResolvedExposedBy(s);
@@ -21,17 +21,21 @@ rule CreateTransferObjectSingleSchemaDeclarationForDelete
     transform s : ASM!EClass
     to t : OPENAPI!SchemaDeclaration {
         guard: asmUtils.isActorType(s)
+        t.setId("(asm/" + s.getId() + ")/TransferObjectSingleSchemaDeclarationForDelete");
 
         t.name = asmUtils.getModel().get().name + "__identifier";
 
         t.schema = new OPENAPI!Schema;
+        t.schema.setId(t.getId() + "/Schema");
         t.schema.description = "Schema of instance reference";
         t.schema.type = OPENAPI!JSONDataType#object;
 
         var signedId = new OPENAPI!PropertyDeclaration;
+        signedId.setId(t.schema.getId() + "/SignedId");
         signedId.name = "__signedIdentifier";
 
         signedId.property = new OPENAPI!Property;
+        signedId.property.setId(signedId.getId() + "/Property");
         signedId.property.description = "Signed ID of instance";
         signedId.property.type = OPENAPI!JSONDataType#string;
 
@@ -46,24 +50,28 @@ rule CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate
         guard: s.eContainer.isKindOf(ASM!EClass) and
             s.isForCreateOrUpdate() and
             (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-
+        t.setId("(asm/" + s.getId() + ")/TransferObjectSingleSchemaDefinitionForCreateAndUpdate");
         t.description = "Schema of " + s.eContainer.name + " instance (for creation and updating)";
         t.type = OPENAPI!JSONDataType#object;
 
         if (asmUtils.isMappedTransferObjectType(s.eContainer) and not s.eContainer.eSuperTypes.exists(sup | asmUtils.isMappedTransferObjectType(sup))) {
             var referenceId = new OPENAPI!PropertyDeclaration;
+            referenceId.setId(t.getId() + "/ReferenceId");
             referenceId.name = "__referenceId";
 
             referenceId.property = new OPENAPI!Property;
+            referenceId.property.setId(referenceId.getId() + "/Property");
             referenceId.property.description = "Reference ID of " + asmUtils.getMappedEntityType(s.eContainer).get().name + " instance";
             referenceId.property.type = OPENAPI!JSONDataType#string;
 
             t.properties.add(referenceId);
             
             var signedId = new OPENAPI!PropertyDeclaration;
+            signedId.setId(t.getId() + "/SignedId");
             signedId.name = "__signedIdentifier";
 
             signedId.property = new OPENAPI!Property;
+            signedId.property.setId(signedId.getId() + "/Property");
             signedId.property.description = "Signed ID of " + asmUtils.getMappedEntityType(s.eContainer).get().name + " instance";
             signedId.property.type = OPENAPI!JSONDataType#string;
 
@@ -78,15 +86,19 @@ rule CreateTransferObjectSingleSchemaDefinition
     to t : OPENAPI!Schema {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
         s.eContainer.getEAllSuperTypes().collect(superType | t.allOf.add(asmUtils.getExtensionAnnotationByName(superType, "exposedBy", false).get().equivalent("CreateTransferObjectSingleSchemaDefinition")));
-             
+
+        t.setId("(asm/" + s.getId() + ")/TransferObjectSingleSchemaDefinition");
+
         t.description = "Schema of " + s.eContainer.name + " instance";
         t.type = OPENAPI!JSONDataType#object;
 
         if (asmUtils.isMappedTransferObjectType(s.eContainer) and not s.eContainer.eSuperTypes.exists(sup | asmUtils.isMappedTransferObjectType(sup))) {
             var id = new OPENAPI!PropertyDeclaration;
+            id.setId(t.getId() + "/Id");
             id.name = "__identifier";
 
             id.property = new OPENAPI!Property;
+            id.property.setId(id.getId() + "/Property");
             id.property.description = "ID of " + asmUtils.getMappedEntityType(s.eContainer).get().name + " instance";
             id.property.type = OPENAPI!JSONDataType#string;
             id.property.readonly = true;
@@ -94,36 +106,44 @@ rule CreateTransferObjectSingleSchemaDefinition
             t.properties.add(id);
 
             var signedId = new OPENAPI!PropertyDeclaration;
+            signedId.setId(t.getId() + "/SignedId");
             signedId.name = "__signedIdentifier";
 
             signedId.property = new OPENAPI!Property;
+            signedId.property.setId(signedId.getId() + "/Property");
             signedId.property.description = "Signed ID of " + asmUtils.getMappedEntityType(s.eContainer).get().name + " instance";
             signedId.property.type = OPENAPI!JSONDataType#string;
 
             t.properties.add(signedId);
 
             var referenceId = new OPENAPI!PropertyDeclaration;
+            referenceId.setId(t.getId() + "/ReferenceId");
             referenceId.name = "__referenceId";
 
             referenceId.property = new OPENAPI!Property;
+            referenceId.property.setId(referenceId.getId() + "/Property");
             referenceId.property.description = "Reference ID of " + asmUtils.getMappedEntityType(s.eContainer).get().name + " instance";
             referenceId.property.type = OPENAPI!JSONDataType#string;
 
             t.properties.add(referenceId);
 
             var updateable = new OPENAPI!PropertyDeclaration;
+            updateable.setId(t.getId() + "/Updateable");
             updateable.name = "__updateable";
 
             updateable.property = new OPENAPI!Property;
+            updateable.property.setId(updateable.getId() + "/Property");
             updateable.property.type = OPENAPI!JSONDataType#boolean;
             updateable.property.readonly = true;
 
             t.properties.add(updateable);
 
             var deleteable = new OPENAPI!PropertyDeclaration;
+            deleteable.setId(t.getId() + "/Deleteable");
             deleteable.name = "__deleteable";
 
             deleteable.property = new OPENAPI!Property;
+            deleteable.property.setId(deleteable.getId() + "/Property");
             deleteable.property.type = OPENAPI!JSONDataType#boolean;
             deleteable.property.readonly = true;
 
@@ -137,7 +157,7 @@ rule CreateTransferObjectArraySchemaDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!SchemaDeclaration {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-        
+        t.setId("(asm/" + s.getId() + ")/TransferObjectArraySchemaDeclaration");
         t.name = "arrayOf__" + asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName();
         
         var actorType = asmUtils.getResolvedExposedBy(s);
@@ -152,7 +172,7 @@ rule CreateTransferObjectArraySchemaDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!Schema {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-        
+        t.setId("(asm/" + s.getId() + ")/TransferObjectArraySchemaDefinition");
         t.description = "Array of " + s.eContainer.name + " instances";
         t.type = OPENAPI!JSONDataType#array;
         
@@ -163,8 +183,9 @@ rule CreateTransferObjectArrayItemsDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!Property {
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-        
+        t.setId("(asm/" + s.getId() + ")/TransferObjectArrayItemsDefinition");
         t.ref = new OPENAPI!SchemaReference;
+        t.ref.setId(t.getId() + "/SchemaReference");
         t.ref.ref = s.equivalent("CreateTransferObjectSingleSchemaDeclaration").getReference();
         
         s.equivalent("CreateTransferObjectArraySchemaDefinition").items = t;
@@ -176,7 +197,7 @@ rule CreateTransferObjectSingleSchemaDeclarationForCreateAndUpdate
         guard: s.eContainer.isKindOf(ASM!EClass) and
             s.isForCreateOrUpdate() and
             (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-
+        t.setId("(asm/" + s.getId() + ")/TransferObjectSingleSchemaDeclarationForCreateAndUpdate");
         t.name = asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName() + "__forCreateAndUpdate";
 
         var actorType = asmUtils.getResolvedExposedBy(s);
@@ -193,7 +214,7 @@ rule CreateTransferObjectArraySchemaDeclarationForCreateAndUpdate
         guard: s.eContainer.isKindOf(ASM!EClass) and
             s.isForCreateOrUpdate() and
             (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-
+        t.setId("(asm/" + s.getId() + ")/TransferObjectArraySchemaDeclarationForCreateAndUpdate");
         t.name = "arrayOf__" + asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName() + "__forCreateAndUpdate";
 
         var actorType = asmUtils.getResolvedExposedBy(s);
@@ -210,7 +231,7 @@ rule CreateTransferObjectArraySchemaDefinitionForCreateAndUpdate
         guard: s.eContainer.isKindOf(ASM!EClass) and
             s.isForCreateOrUpdate() and
             (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-
+        t.setId("(asm/" + s.getId() + ")/TransferObjectArraySchemaDefinitionForCreateAndUpdate");
         t.description = "Array of " + s.eContainer.name + " instances (for creation and updating)";
         t.type = OPENAPI!JSONDataType#array;
 
@@ -223,8 +244,9 @@ rule CreateTransferObjectArrayItemsDefinitionForCreateAndUpdate
         guard: s.eContainer.isKindOf(ASM!EClass) and
             s.isForCreateOrUpdate() and
             (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
-
+        t.setId("(asm/" + s.getId() + ")/TransferObjectArrayItemsDefinitionForCreateAndUpdate");
         t.ref = new OPENAPI!SchemaReference;
+        t.ref.setId(t.getId() + "/SchemaReference");
         t.ref.ref = s.equivalent("CreateTransferObjectSingleSchemaDeclarationForCreateAndUpdate").getReference();
 
         s.equivalent("CreateTransferObjectArraySchemaDefinitionForCreateAndUpdate").items = t;

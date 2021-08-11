@@ -4,7 +4,7 @@ rule CreateSecuritySchemeDeclarationForActorType
         guard: s.eContainer.isKindOf(ASM!EClass) 
 	        and asmUtils.isActorType(s.eContainer)
 	        and s.source == asmUtils.getAnnotationUri("realm")
-
+        t.setId("(asm/" + s.getId() + ")/SecuritySchemeDeclarationForActorType");
         t.name = s.details.get("value");
         s.eContainer.equivalent("CreateOpenAPIActorType").securityDefinitions.add(t);
 
@@ -16,7 +16,7 @@ rule CreateSecuritySchemeForActorType
         guard: s.eContainer.isKindOf(ASM!EClass) 
 	        and asmUtils.isActorType(s.eContainer)
 	        and s.source == asmUtils.getAnnotationUri("realm")
-
+        t.setId("(asm/" + s.getId() + ")/SecuritySchemeForActorType");
         t.type = OPENAPI!SecuritySchemeType#apiKey;
         t.name = "Authorization";
         t.`in` = OPENAPI!APIKeyLocation#header;
