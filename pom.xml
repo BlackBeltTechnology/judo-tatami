@@ -70,7 +70,7 @@
         <judo-meta-liquibase-version>1.0.0.20210518_093403_d9d15ce_develop</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.0.20210810_070728_09b8f43_develop</judo-meta-openapi-version>
         <judo-meta-keycloak-version>1.0.0.20210518_100326_ff22cde_develop</judo-meta-keycloak-version>
-        <judo-dao-api-version>1.0.2.20210527_134635_7144d73_develop</judo-dao-api-version>
+        <judo-dao-api-version>1.0.2.20210812_113852_2a56001_feature_JNG_3008_support_filtering_by_ids</judo-dao-api-version>
         <judo-dispatcher-api-version>1.0.2.20210712_071455_ed03d3b_develop</judo-dispatcher-api-version>
         <judo-script-codegen-version>1.1.0.20210719_112630_d7c4b6e_develop</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.0.20210719_085426_4fe34e6_develop</judo-operation-utils-version>
