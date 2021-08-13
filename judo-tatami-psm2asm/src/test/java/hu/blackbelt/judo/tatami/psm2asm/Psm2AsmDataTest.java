@@ -4,14 +4,12 @@ import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.SaveArguments.asmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
-import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.newAssociationEndBuilder;
-import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.newAttributeBuilder;
-import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.newContainmentBuilder;
-import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.newEntityTypeBuilder;
+import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.*;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newMeasureBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newMeasuredTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newUnitBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newPackageBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardinalityBuilder;
@@ -23,6 +21,8 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStrin
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.calculatePsm2AsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.core.IsEqual.equalTo;
+import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,11 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.util.Optional;
 
-import org.eclipse.emf.ecore.EAnnotation;
-import org.eclipse.emf.ecore.EAttribute;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EDataType;
-import org.eclipse.emf.ecore.EReference;
+import hu.blackbelt.judo.meta.psm.data.*;
+import org.eclipse.emf.ecore.*;
 import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNull;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,10 +44,6 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
-import hu.blackbelt.judo.meta.psm.data.AssociationEnd;
-import hu.blackbelt.judo.meta.psm.data.Attribute;
-import hu.blackbelt.judo.meta.psm.data.Containment;
-import hu.blackbelt.judo.meta.psm.data.EntityType;
 import hu.blackbelt.judo.meta.psm.measure.Measure;
 import hu.blackbelt.judo.meta.psm.measure.MeasuredType;
 import hu.blackbelt.judo.meta.psm.measure.Unit;
@@ -227,11 +220,11 @@ public class Psm2AsmDataTest {
 		assertTrue(asmIntAttr.isPresent());
 		assertTrue(asmMeasuredAttr.isPresent());
 
-		assertThat(asmStrAttr.get().getLowerBound(), IsEqual.equalTo(1));
-		assertThat(asmCustomAttr.get().getLowerBound(), IsEqual.equalTo(0));
-		assertThat(asmBoolAttr.get().getLowerBound(), IsEqual.equalTo(0));
-		assertThat(asmIntAttr.get().getLowerBound(), IsEqual.equalTo(1));
-		assertThat(asmMeasuredAttr.get().getLowerBound(), IsEqual.equalTo(0));
+		assertThat(asmStrAttr.get().getLowerBound(), equalTo(1));
+		assertThat(asmCustomAttr.get().getLowerBound(), equalTo(0));
+		assertThat(asmBoolAttr.get().getLowerBound(), equalTo(0));
+		assertThat(asmIntAttr.get().getLowerBound(), equalTo(1));
+		assertThat(asmMeasuredAttr.get().getLowerBound(), equalTo(0));
 
 		final EAnnotation asmStrAttrIdAnnotation = asmStrAttr.get().getEAnnotation(ID_SOURCE);
 		assertNull(asmStrAttrIdAnnotation);
@@ -264,19 +257,19 @@ public class Psm2AsmDataTest {
 
 		final EAnnotation asmStrAnnotation = asmStrAttr.get().getEAnnotation(CONSTRAINTS_SOURCE);
 		assertThat(asmStrAnnotation, IsNull.notNullValue());
-		assertThat(asmStrAnnotation.getDetails().size(), IsEqual.equalTo(1));
+		assertThat(asmStrAnnotation.getDetails().size(), equalTo(1));
 		assertTrue(asmStrAnnotation.getDetails().containsKey("maxLength"));
 		assertTrue(asmStrAnnotation.getDetails().get("maxLength").equals(String.valueOf(strType.getMaxLength())));
 
 		final EAnnotation asmCustomAnnotation = asmCustomAttr.get().getEAnnotation(CONSTRAINTS_SOURCE);
 		assertThat(asmCustomAnnotation, IsNull.notNullValue());
-		assertThat(asmCustomAnnotation.getDetails().size(), IsEqual.equalTo(1));
+		assertThat(asmCustomAnnotation.getDetails().size(), equalTo(1));
 		assertTrue(asmCustomAnnotation.getDetails().containsKey("customType"));
 		assertTrue(asmCustomAnnotation.getDetails().get("customType").equals(CUSTOM_TYPE_VALUE));
 
 		final EAnnotation asmIntAnnotation = asmIntAttr.get().getEAnnotation(CONSTRAINTS_SOURCE);
 		assertThat(asmIntAnnotation, IsNull.notNullValue());
-		assertThat(asmIntAnnotation.getDetails().size(), IsEqual.equalTo(2));
+		assertThat(asmIntAnnotation.getDetails().size(), equalTo(2));
 		assertTrue(asmIntAnnotation.getDetails().containsKey("precision"));
 		assertTrue(asmIntAnnotation.getDetails().containsKey("scale"));
 		assertTrue(asmIntAnnotation.getDetails().get("precision").equals(String.valueOf(intType.getPrecision())));
@@ -284,7 +277,7 @@ public class Psm2AsmDataTest {
 
 		final EAnnotation asmMeasuredAnnotation = asmMeasuredAttr.get().getEAnnotation(CONSTRAINTS_SOURCE);
 		assertThat(asmMeasuredAnnotation, IsNull.notNullValue());
-		assertThat(asmMeasuredAnnotation.getDetails().size(), IsEqual.equalTo(4));
+		assertThat(asmMeasuredAnnotation.getDetails().size(), equalTo(4));
 		assertTrue(asmMeasuredAnnotation.getDetails().containsKey("precision"));
 		assertTrue(asmMeasuredAnnotation.getDetails().containsKey("scale"));
 		assertTrue(asmMeasuredAnnotation.getDetails().get("precision")
@@ -314,19 +307,19 @@ public class Psm2AsmDataTest {
 		assertTrue(asmAssociationPartner2.get().getEContainingClass().equals(asmEntity4));
 		assertTrue(asmContainment.get().getEContainingClass().equals(asmEntity1));
 
-		assertThat(asmAssociation.get().getLowerBound(), IsEqual.equalTo(association.getCardinality().getLower()));
+		assertThat(asmAssociation.get().getLowerBound(), equalTo(association.getCardinality().getLower()));
 		assertThat(asmAssociationPartner1.get().getLowerBound(),
-				IsEqual.equalTo(associationPartner1.getCardinality().getLower()));
+				equalTo(associationPartner1.getCardinality().getLower()));
 		assertThat(asmAssociationPartner2.get().getLowerBound(),
-				IsEqual.equalTo(associationPartner2.getCardinality().getLower()));
-		assertThat(asmContainment.get().getLowerBound(), IsEqual.equalTo(containment.getCardinality().getLower()));
+				equalTo(associationPartner2.getCardinality().getLower()));
+		assertThat(asmContainment.get().getLowerBound(), equalTo(containment.getCardinality().getLower()));
 
-		assertThat(asmAssociation.get().getUpperBound(), IsEqual.equalTo(association.getCardinality().getUpper()));
+		assertThat(asmAssociation.get().getUpperBound(), equalTo(association.getCardinality().getUpper()));
 		assertThat(asmAssociationPartner1.get().getUpperBound(),
-				IsEqual.equalTo(associationPartner1.getCardinality().getUpper()));
+				equalTo(associationPartner1.getCardinality().getUpper()));
 		assertThat(asmAssociationPartner2.get().getUpperBound(),
-				IsEqual.equalTo(associationPartner2.getCardinality().getUpper()));
-		assertThat(asmContainment.get().getUpperBound(), IsEqual.equalTo(containment.getCardinality().getUpper()));
+				equalTo(associationPartner2.getCardinality().getUpper()));
+		assertThat(asmContainment.get().getUpperBound(), equalTo(containment.getCardinality().getUpper()));
 
 		assertTrue(asmAssociation.get().getEType().equals(asmEntity4));
 		assertTrue(asmAssociationPartner1.get().getEType().equals(asmEntity4));
@@ -340,5 +333,73 @@ public class Psm2AsmDataTest {
 		assertFalse(asmAssociationPartner1.get().isContainment());
 		assertFalse(asmAssociationPartner2.get().isContainment());
 		assertTrue(asmContainment.get().isContainment());
+	}
+
+	@Test
+	public void testSequences() throws Exception {
+		EntityType entity = newEntityTypeBuilder()
+				.withName("Entity")
+				.withSequences(newEntitySequenceBuilder()
+						.withName("EntitySequence")
+						.withInitialValue(1L)
+						.withIncrement(2L)
+						.withCyclic(true)
+						.withMaximumValue(1000L)
+						.build())
+				.build();
+
+		Model model = newModelBuilder()
+				.withName("M")
+				.withPackages(newPackageBuilder()
+						.withName("pkg")
+						.withElements(newNamespaceSequenceBuilder()
+								.withName("NamespaceSequence2")
+								.withInitialValue(3L)
+								.withIncrement(4L)
+								.withCyclic(true)
+								.build())
+						.build())
+				.withElements(entity, newNamespaceSequenceBuilder()
+						.withName("NamespaceSequence1")
+						.withInitialValue(5L)
+						.withIncrement(6L)
+						.withCyclic(false)
+						.withMaximumValue(3000L)
+						.build())
+				.build();
+
+		psmModel.addContent(model);
+
+		transform("testSequences");
+
+		EPackage modelPackage = asmUtils.getModel().get();
+		EPackage pkgPackage = asmUtils.getModel().get().getESubpackages().stream().filter(p -> "pkg".equals(p.getName())).findAny().get();
+		EClass entityType = (EClass) asmUtils.resolve("M.Entity").get();
+
+		Optional<EAnnotation> entitySequence = AsmUtils.getExtensionAnnotationByName(entityType, "sequence", false);
+		Optional<EAnnotation> namespaceSequence1 = AsmUtils.getExtensionAnnotationByName(modelPackage, "sequence", false);
+		Optional<EAnnotation> namespaceSequence2 = AsmUtils.getExtensionAnnotationByName(pkgPackage, "sequence", false);
+
+		assertTrue(entitySequence.isPresent());
+		assertTrue(namespaceSequence1.isPresent());
+		assertTrue(namespaceSequence2.isPresent());
+
+		assertThat(entitySequence.get().getDetails().get("name"), equalTo("EntitySequence"));
+		assertThat(entitySequence.get().getDetails().get("initialValue"), equalTo("1"));
+		assertThat(entitySequence.get().getDetails().get("increment"), equalTo("2"));
+		assertThat(entitySequence.get().getDetails().get("cyclic"), equalTo("true"));
+		assertThat(entitySequence.get().getDetails().get("maximumValue"), equalTo("1000"));
+
+		assertThat(namespaceSequence1.get().getDetails().get("name"), equalTo("NamespaceSequence1"));
+		assertThat(namespaceSequence1.get().getDetails().get("initialValue"), equalTo("5"));
+		assertThat(namespaceSequence1.get().getDetails().get("increment"), equalTo("6"));
+		assertThat(namespaceSequence1.get().getDetails().get("cyclic"), equalTo("false"));
+		assertThat(namespaceSequence1.get().getDetails().get("maximumValue"), equalTo("3000"));
+
+		assertThat(namespaceSequence2.get().getDetails().get("name"), equalTo("NamespaceSequence2"));
+		assertThat(namespaceSequence2.get().getDetails().get("initialValue"), equalTo("3"));
+		assertThat(namespaceSequence2.get().getDetails().get("increment"), equalTo("4"));
+		assertThat(namespaceSequence2.get().getDetails().get("cyclic"), equalTo("true"));
+		assertThat(namespaceSequence2.get().getDetails().get("maximumValue"), nullValue());
 	}
 }

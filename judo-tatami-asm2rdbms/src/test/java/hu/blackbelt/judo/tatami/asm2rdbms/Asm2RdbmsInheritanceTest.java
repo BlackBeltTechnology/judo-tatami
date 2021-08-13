@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.tatami.asm2rdbms;
 
 import com.google.common.collect.ImmutableList;
-import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.rdbms.RdbmsIdentifierField;
 import hu.blackbelt.judo.meta.rdbms.RdbmsTable;
 import org.eclipse.emf.common.util.EList;
@@ -16,6 +15,7 @@ import java.util.Set;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.addExtensionAnnotation;
 import static java.lang.String.format;
 import static org.eclipse.emf.ecore.util.builder.EcoreBuilders.newEClassBuilder;
+import static org.eclipse.emf.ecore.util.builder.EcoreBuilders.newEPackageBuilder;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings("OptionalGetWithoutIsPresent")
@@ -47,20 +47,25 @@ public class Asm2RdbmsInheritanceTest extends Asm2RdbmsMappingTestBase {
     public void testBasicInheritance() {
         ///////////////////
         // setup asm model
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         final EClass fruit = newEClassBuilder()
                 .withName("fruit")
                 .build();
+        ePackage.getEClassifiers().add(fruit);
         addExtensionAnnotation(fruit, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         final EClass apple = newEClassBuilder()
                 .withName("apple")
                 .withESuperTypes(fruit)
                 .build();
+        ePackage.getEClassifiers().add(apple);
         addExtensionAnnotation(apple, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        final EPackage ePackage = newEPackage(ImmutableList.of(fruit, apple));
-
-        asmModel.addContent(ePackage);
 
         executeTransformation("testBasicInheritance");
 
@@ -124,25 +129,31 @@ public class Asm2RdbmsInheritanceTest extends Asm2RdbmsMappingTestBase {
     public void testInheritanceWithTwoParents() {
         ///////////////////
         // setup asm model
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         final EClass vegetable = newEClassBuilder()
                 .withName("vegetable")
                 .build();
+        ePackage.getEClassifiers().add(vegetable);
         addExtensionAnnotation(vegetable, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         final EClass fruit = newEClassBuilder()
                 .withName("fruit")
                 .build();
+        ePackage.getEClassifiers().add(fruit);
         addExtensionAnnotation(fruit, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         final EClass tomato = newEClassBuilder()
                 .withName("tomato")
                 .withESuperTypes(ImmutableList.of(vegetable, fruit))
                 .build();
+        ePackage.getEClassifiers().add(tomato);
         addExtensionAnnotation(tomato, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        final EPackage ePackage = newEPackage(ImmutableList.of(vegetable, fruit, tomato));
-
-        asmModel.addContent(ePackage);
 
         executeTransformation("testInheritanceWithTwoParents");
 
@@ -225,26 +236,32 @@ public class Asm2RdbmsInheritanceTest extends Asm2RdbmsMappingTestBase {
     public void testIndirectInheritance() {
         ///////////////////
         // setup asm model
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         final EClass vehicle = newEClassBuilder()
                 .withName("vehicle")
                 .build();
+        ePackage.getEClassifiers().add(vehicle);
         addExtensionAnnotation(vehicle, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         final EClass car = newEClassBuilder()
                 .withName("car")
                 .withESuperTypes(vehicle)
                 .build();
+        ePackage.getEClassifiers().add(car);
         addExtensionAnnotation(car, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
-        final EClass electric_car = newEClassBuilder()
-                .withName("electric_car")
+        final EClass ev = newEClassBuilder()
+                .withName("ev")
                 .withESuperTypes(car)
                 .build();
-        addExtensionAnnotation(electric_car, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        final EPackage ePackage = newEPackage(ImmutableList.of(vehicle, car, electric_car));
-
-        asmModel.addContent(ePackage);
+        ePackage.getEClassifiers().add(ev);
+        addExtensionAnnotation(ev, ENTITY_ANNOTATION, VALUE_ANNOTATION);
 
         executeTransformation("testIndirectInheritance");
 
@@ -254,7 +271,7 @@ public class Asm2RdbmsInheritanceTest extends Asm2RdbmsMappingTestBase {
 
         final String RDBMS_TABLE_VEHICLE = "TestEpackage.vehicle";
         final String RDBMS_TABLE_CAR = "TestEpackage.car";
-        final String RDBMS_TABLE_ELECTRIC_CAR = "TestEpackage.electric_car";
+        final String RDBMS_TABLE_ELECTRIC_CAR = "TestEpackage.ev";
 
         Set<String> tables = new HashSet<>();
         Set<String> fields1 = new HashSet<>(); //vehicle
@@ -333,29 +350,36 @@ public class Asm2RdbmsInheritanceTest extends Asm2RdbmsMappingTestBase {
     public void testDiamondInheritance() {
         ///////////////////
         // setup asm model
+        final EPackage ePackage = newEPackageBuilder()
+                .withName("TestEpackage")
+                .withNsPrefix("test")
+                .withNsURI("http:///com.example.test.ecore")
+                .build();
+        asmModel.addContent(ePackage);
+
         final EClass A = newEClassBuilder()
                 .withName("A")
                 .build();
+        ePackage.getEClassifiers().add(A);
         addExtensionAnnotation(A, ENTITY_ANNOTATION, VALUE_ANNOTATION);
         final EClass B = newEClassBuilder()
                 .withName("B")
                 .withESuperTypes(A)
                 .build();
+        ePackage.getEClassifiers().add(B);
         addExtensionAnnotation(B, ENTITY_ANNOTATION, VALUE_ANNOTATION);
         final EClass BB = newEClassBuilder()
                 .withName("BB")
                 .withESuperTypes(A)
                 .build();
+        ePackage.getEClassifiers().add(BB);
         addExtensionAnnotation(BB, ENTITY_ANNOTATION, VALUE_ANNOTATION);
         final EClass C = newEClassBuilder()
                 .withName("C")
                 .withESuperTypes(ImmutableList.of(B, BB))
                 .build();
+        ePackage.getEClassifiers().add(C);
         addExtensionAnnotation(C, ENTITY_ANNOTATION, VALUE_ANNOTATION);
-
-        final EPackage ePackage = newEPackage(ImmutableList.of(A, B, BB, C));
-
-        asmModel.addContent(ePackage);
 
         executeTransformation("testDiamondInheritance");
 

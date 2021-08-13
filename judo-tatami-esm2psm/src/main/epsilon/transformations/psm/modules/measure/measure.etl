@@ -7,6 +7,9 @@ rule CreateMeasure
     to t: JUDOPSM!Measure 
     extends CreateNamespaceElement {
         guard: s.terms.isEmpty()
+
+        t.setId("(esm/" + s.getId() + ")/Measure");
+
         t.symbol = s.symbol;
         
         log.debug("Created Measure: " + t.name);
@@ -17,6 +20,9 @@ rule CreateDerivedMeasure
     to t: JUDOPSM!DerivedMeasure
     extends CreateNamespaceElement {
         guard: not s.terms.isEmpty()
+
+        t.setId("(esm/" + s.getId() + ")/DerivedMeasure");
+
         t.symbol = s.symbol;
         
         log.debug("Created Derived Measure: " + t.name);
@@ -26,6 +32,9 @@ rule CreateUnit
     transform s: ESM!Unit
     to t: JUDOPSM!Unit 
     extends CreateNamedElement {
+
+      t.setId("(esm/" + s.getId() + ")/Unit");
+
       t.symbol = s.symbol;
       t.rateDividend = s.rateDividend;
       t.rateDivisor = s.rateDivisor;
@@ -38,6 +47,8 @@ rule CreateDurationUnit
     transform s: ESM!DurationUnit
     to t: JUDOPSM!DurationUnit 
     extends CreateUnit {
+        t.setId("(esm/" + s.getId() + ")/DurationUnit");
+
         switch (s.unitType) {
 	        case ESM!DurationType#millisecond: t.unitType = JUDOPSM!DurationType#millisecond;
 	        case ESM!DurationType#second: t.unitType = JUDOPSM!DurationType#second;
@@ -45,8 +56,6 @@ rule CreateDurationUnit
 	        case ESM!DurationType#hour: t.unitType = JUDOPSM!DurationType#hour;
 	        case ESM!DurationType#day: t.unitType = JUDOPSM!DurationType#day;
 	        case ESM!DurationType#week: t.unitType = JUDOPSM!DurationType#week;
-	        case ESM!DurationType#month: t.unitType = JUDOPSM!DurationType#month;
-	        case ESM!DurationType#year: t.unitType = JUDOPSM!DurationType#year;
 	        case ESM!DurationType#microsecond: t.unitType = JUDOPSM!DurationType#microsecond;
 	        case ESM!DurationType#nanosecond: t.unitType = JUDOPSM!DurationType#nanosecond;
     }
@@ -57,6 +66,8 @@ rule CreateDurationUnit
 rule CreateMeasureDefinitionTerm
     transform s: ESM!MeasureDefinitionTerm
     to t: JUDOPSM!MeasureDefinitionTerm {
+      t.setId("(esm/" + s.getId() + ")/MeasureDefinitionTerm");
+
       t.exponent = s.exponent;
       t.unit = s.unit.getPSMEquivalent();
       s.eContainer.getPSMEquivalent().terms.add(t);
@@ -66,6 +77,8 @@ rule CreateMeasuredType
     transform s: ESM!MeasuredType
     to t: JUDOPSM!MeasuredType
     extends CreateNumericType {
+      t.setId("(esm/" + s.getId() + ")/MeasuredType");
+
       t.storeUnit = s.storeUnit.getPSMEquivalent();
       
       log.debug("Created Measured Type: " + t.name);

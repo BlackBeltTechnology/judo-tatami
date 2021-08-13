@@ -9,6 +9,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
+import hu.blackbelt.judo.meta.openapi.runtime.OpenapiUtils;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
@@ -56,7 +57,8 @@ public class Asm2OpenAPI {
                                 .build()
                         )
                 )
-                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils((asmModel.getResourceSet()))))
+                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils(asmModel.getResourceSet()),
+                                                "openapiUtils", new OpenapiUtils(openAPIModel.getResourceSet())))
                 .build();
 
         // run the model / metadata loading

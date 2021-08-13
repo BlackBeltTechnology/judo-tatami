@@ -12,12 +12,12 @@ operation md5short(name : String) : String {
 
 @cached
 operation shortNameSize() : Integer {
-	return 6;
+	return shortNameSize;
 }
 
 @cached
 operation sqlNameSize() : Integer {
-	return 28;
+	return nameSize;
 }
 
 

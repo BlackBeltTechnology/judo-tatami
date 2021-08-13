@@ -7,7 +7,7 @@ rule CreateExposedServicePath
     transform s : ASM!EAnnotation
     to t : OPENAPI!Path {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy")
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServicePath");
         t.relativePath = "/" + s.eContainer.toOpenAPIPath();
 
         var actorType = asmUtils.getResolvedExposedBy(s);
@@ -23,7 +23,7 @@ rule CreateExposedServiceOperationParameter
     to t : OPENAPI!ParameterReference {
         guard: s.eContainer.isKindOf(ASM!EParameter) and s.source == asmUtils.getAnnotationUri("exposedBy") and
                s.eContainer.eContainer.isDefined() and s.eContainer.eContainer.isKindOf(ASM!EOperation)
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceOperationParameter");
         t.ref = s.equivalent("CreateParameterDeclaration").getReference();
 
         var operationExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
@@ -42,22 +42,29 @@ rule CreateExposedServiceOperationParameter
 rule CreateExposedServiceOperation
     transform s : ASM!EAnnotation
     to t : OPENAPI!Operation {
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceOperation");
         t.`operationId` = asmUtils.getOperationFQName(s.eContainer);
 
         if (not s.eContainer.eExceptions.empty) {
             var faultResponse = new OPENAPI!OperationResponse;
+            faultResponse.setId(t.getId() + "/FaultResponse");
             faultResponse.code = "422";
             faultResponse.response = new OPENAPI!ResponseDefinition;
+            faultResponse.response.setId(faultResponse.getId() + "/ResponseDefinition");
             faultResponse.response.description = "Business faults";
             var schema = new OPENAPI!Schema;
+            schema.setId(faultResponse.response.getId() + "/Schema");
             schema.type = OPENAPI!JSONDataType#object;
             for (f in s.eContainer.eExceptions) {
                 var faultDeclaration = new OPENAPI!PropertyDeclaration;
                 faultDeclaration.name = asmUtils.getClassifierFQName(f);
+                faultDeclaration.setId(schema.getId() + "/FaultDeclaration_" + faultDeclaration.name);
                 schema.properties.add(faultDeclaration);
                 var faultExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(f, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
                 var faultProperty = new OPENAPI!Property;
+                faultProperty.setId(faultDeclaration.getId() + "/FaultProperty");
                 faultProperty.ref = new OPENAPI!SchemaReference;
+                faultProperty.ref.setId(faultProperty.getId() + "/SchemaReference");
                 faultProperty.ref.ref = faultExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDeclaration").getReference();
                 faultDeclaration.property = faultProperty;
             }
@@ -73,7 +80,9 @@ rule CreateExposedServiceOperation
                 var realm = asmUtils.getExtensionAnnotationValue(actorType.get(), "realm", false);
                 if (realm.present) {
                     var securityRequirementOption = new OPENAPI!SecurityRequirementOption;
+                    securityRequirementOption.setId(t.getId() + "/SecurityRequirementOption");
                     var securityRequirement = new OPENAPI!SecurityRequirement;
+                    securityRequirement.setId(securityRequirementOption.getId() + "/SecurityRequirement");
                     securityRequirement.securitySchemeName = realm.get();
                     securityRequirementOption.securityRequirements.add(securityRequirement);
                     t.security.add(securityRequirementOption);
@@ -87,7 +96,7 @@ rule CreateExposedServiceGetOperation
     to t : OPENAPI!Operation
     extends CreateExposedServiceOperation {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and s.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer, "stateful")
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceGetOperation");
         s.equivalent("CreateExposedServicePath").`get` = t;
 }
 
@@ -96,7 +105,7 @@ rule CreateExposedServicePostOperation
     to t : OPENAPI!Operation
     extends CreateExposedServiceOperation {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not s.eContainer.eParameters.isEmpty or asmUtils.annotatedAsTrue(s.eContainer, "stateful"))
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServicePostOperation");
         s.equivalent("CreateExposedServicePath").`post` = t;
         t.consumes.add("application/json");
 }
@@ -105,11 +114,13 @@ rule CreateExposedServicePostOperation
 rule CreateExposedServiceOperationResponse
     transform s : ASM!EAnnotation
     to t : OPENAPI!OperationResponse {
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceOperationResponse");
         if (s.eContainer.eType.isDefined()) {
             t.code = "200";
         } else {
             t.code = "204";
             t.response = new OPENAPI!ResponseDefinition;
+            t.response.setId(t.getId() + "/Response");
             t.response.description = "No content";
         }
 }
@@ -119,7 +130,7 @@ rule CreateExposedServiceGetOperationResponse
     to t : OPENAPI!OperationResponse
     extends CreateExposedServiceOperationResponse {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and s.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer, "stateful")
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceGetOperationResponse");
         s.equivalent("CreateExposedServiceGetOperation").responses.add(t);
 }
 
@@ -128,7 +139,7 @@ rule CreateExposedServicePostOperationResponse
     to t : OPENAPI!OperationResponse
     extends CreateExposedServiceOperationResponse {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not s.eContainer.eParameters.isEmpty or asmUtils.annotatedAsTrue(s.eContainer, "stateful"))
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServicePostOperationResponse");
         s.equivalent("CreateExposedServicePostOperation").responses.add(t);
 }
 
@@ -136,6 +147,7 @@ rule CreateExposedServicePostOperationResponse
 rule CreateExposedServiceOperationResponseDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!ResponseDefinition {
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceOperationResponseDefinition");
         t.description = "Operation completed successfully";
 }
 
@@ -144,7 +156,7 @@ rule CreateExposedServiceGetOperationResponseDefinition
     to t : OPENAPI!ResponseDefinition
     extends CreateExposedServiceOperationResponseDefinition {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and s.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer, "stateful")
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceGetOperationResponseDefinition");
         s.equivalent("CreateExposedServiceGetOperationResponse").response = t;
 }
 
@@ -153,7 +165,7 @@ rule CreateExposedServicePostOperationResponseDefinition
     to t : OPENAPI!ResponseDefinition
     extends CreateExposedServiceOperationResponseDefinition {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not s.eContainer.eParameters.isEmpty or asmUtils.annotatedAsTrue(s.eContainer, "stateful"))
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServicePostOperationResponseDefinition");
         s.equivalent("CreateExposedServicePostOperationResponse").response = t;
 }
 
@@ -161,7 +173,7 @@ rule CreateExposedServiceOperationResponseDefinitionSchema
     transform s : ASM!EAnnotation
     to t : OPENAPI!Schema {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and s.eContainer.eType.isDefined()
-
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceOperationResponseDefinitionSchema");
         if (s.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer, "stateful")) {
             s.equivalent("CreateExposedServiceGetOperationResponseDefinition").schema = t;
         } else if (not s.eContainer.eParameters.isEmpty or asmUtils.annotatedAsTrue(s.eContainer, "stateful")) {
@@ -173,6 +185,7 @@ rule CreateExposedServiceOperationResponseDefinitionSchemaReference
     transform s : ASM!EAnnotation
     to t : OPENAPI!SchemaReference {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and s.eContainer.eType.isDefined()
+        t.setId("(asm/" + s.getId() + ")/ExposedServiceOperationResponseDefinitionSchemaReference");
 
         var operationTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eType, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
         if (s.eContainer.many) {
@@ -188,6 +201,8 @@ rule CreateExposedServiceOperationResponseDefinitionSchemaReference
 rule CreateExposedGraphOperationEntityIdParameter
     transform s : ASM!EAnnotation
     to t : OPENAPI!ParameterReference {
+        t.setId("(asm/" + s.getId() + ")/ExposedGraphOperationEntityIdParameter");
+
         var cl = s.eContainer.eContainingClass;
 
         var mappedEntityType = asmUtils.getMappedEntityType(s.eContainer.eContainingClass);
@@ -200,8 +215,8 @@ rule CreateExposedGraphGetOperationEntityIdParameter
     transform s : ASM!EAnnotation
     to t : OPENAPI!ParameterReference
     extends CreateExposedGraphOperationEntityIdParameter {
-         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and asmUtils.isBound(s.eContainer) and s.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer, "stateful")
-
+        guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and asmUtils.isBound(s.eContainer) and s.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer, "stateful")
+        t.setId("(asm/" + s.getId() + ")/ExposedGraphGetOperationEntityIdParameter");
         s.equivalent("CreateExposedServiceGetOperation").parameters.add(t);
 }
 
@@ -210,6 +225,6 @@ rule CreateExposedGraphPostOperationEntityIdParameter
     to t : OPENAPI!ParameterReference
     extends CreateExposedGraphOperationEntityIdParameter {
         guard: s.eContainer.isKindOf(ASM!EOperation) and s.source == asmUtils.getAnnotationUri("exposedBy") and asmUtils.isBound(s.eContainer) and (not s.eContainer.eParameters.isEmpty or asmUtils.annotatedAsTrue(s.eContainer, "stateful"))
-
+        t.setId("(asm/" + s.getId() + ")/ExposedGraphPostOperationEntityIdParameter");
         s.equivalent("CreateExposedServicePostOperation").parameters.add(t);
 }

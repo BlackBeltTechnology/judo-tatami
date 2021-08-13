@@ -1,4 +1,4 @@
-import "rdbms/util.eol";
+import "../operations/util.eol";
 
 pre {
 	var targetModel : RDBMS!NameMappings = new RDBMS!NameMappings();
