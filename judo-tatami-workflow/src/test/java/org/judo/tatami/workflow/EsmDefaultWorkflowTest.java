@@ -1,10 +1,13 @@
 package org.judo.tatami.workflow;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
 import hu.blackbelt.judo.tatami.workflow.EsmDefaultWorkflow;
+import hu.blackbelt.judo.tatami.workflow.WorkflowHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +21,7 @@ import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave.saveModels;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.judo.tatami.workflow.EsmTestModel.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EsmDefaultWorkflowTest {
@@ -110,5 +114,81 @@ public class EsmDefaultWorkflowTest {
 		
 		assertTrue(asm2sdkBundle.exists());
 		assertTrue(asm2jaxrsapiBundle.exists());
+	}
+
+	@Test
+	void testTrasformationContextLoad() {
+		// Test reload
+		defaultWorkflow = new EsmDefaultWorkflow(DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
+				.esmModelSourceURI(new File(FILE_LOCATION).toURI())
+				.modelName(MODEL_NAME)
+				.dialectList(DIALECT_LIST));
+
+		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
+
+		workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-esm.model").toURI());
+
+		workflowHelper.loadPsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI());
+
+		workflowHelper.loadMeasureModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), null,
+				new File(TARGET_CLASSES, MODEL_NAME + "-psm2measure.model").toURI());
+
+		workflowHelper.loadAsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-asm.model").toURI(), null,
+				new File(TARGET_CLASSES, MODEL_NAME + "-psm2asm.model").toURI());
+
+		workflowHelper.loadExpressionModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-expression.model").toURI());
+
+		workflowHelper.loadScriptModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-script.model").toURI());
+
+		workflowHelper.loadOpenAPIModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-openapi.model").toURI());
+
+		workflowHelper.loadKeycloakModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-keycloak.model").toURI(), null,
+				new File(TARGET_CLASSES, MODEL_NAME + "-asm2keycloak.model").toURI());
+
+		workflowHelper.loadSdk(null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk.jar").toURI(),
+				null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk-internal.jar").toURI());
+
+		workflowHelper.loadScriptOperation(null, new File(TARGET_CLASSES, MODEL_NAME + "-script2operation.jar").toURI());
+
+		workflowHelper.loadJaxrsAPI(null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2jaxrsapi.jar").toURI());
+
+		DIALECT_LIST.forEach(dialect ->
+				workflowHelper.loadRdbmsModel(MODEL_NAME, dialect, null, new File(TARGET_CLASSES, MODEL_NAME + "-rdbms_" + dialect + ".model").toURI(),
+						null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2rdbms_" + dialect + ".model").toURI()));
+
+		DIALECT_LIST.forEach(dialect ->
+				workflowHelper.loadLiquibaseModel(MODEL_NAME, dialect, null, new File(TARGET_CLASSES, MODEL_NAME + "-liquibase_" + dialect + ".changelog.xml").toURI()));
+
+		workReport = defaultWorkflow.startDefaultWorkflow();
+	}
+
+
+	@Test
+	void testTrasformationContextPartialLoad() {
+		// Test reload
+		defaultWorkflow = new EsmDefaultWorkflow(DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
+				.esmModelSourceURI(new File(FILE_LOCATION).toURI())
+				.modelName(MODEL_NAME)
+				.dialectList(DIALECT_LIST));
+
+		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
+
+		workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-esm.model").toURI());
+
+		workflowHelper.loadPsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI());
+
+		workflowHelper.loadMeasureModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), null,
+				new File(TARGET_CLASSES, MODEL_NAME + "-psm2measure.model").toURI());
+
+		workflowHelper.loadAsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-asm.model").toURI(), null,
+				new File(TARGET_CLASSES, MODEL_NAME + "-psm2asm.model").toURI());
+
+
+		assertFalse(defaultWorkflow.getTransformationContext().getByClass(OpenapiModel.class).isPresent());
+
+		workReport = defaultWorkflow.startDefaultWorkflow();
+
+		assertTrue(defaultWorkflow.getTransformationContext().getByClass(OpenapiModel.class).isPresent());
+
 	}
 }

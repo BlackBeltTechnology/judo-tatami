@@ -1,0 +1,182 @@
+package hu.blackbelt.judo.tatami.workflow;
+
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
+import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import hu.blackbelt.judo.tatami.core.workflow.work.Work;
+import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
+import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
+import static hu.blackbelt.judo.tatami.core.workflow.flow.ParallelFlow.Builder.aNewParallelFlow;
+import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
+
+@Slf4j
+public abstract class AbstractTatamiPipelineWorkflow {
+
+	@Getter
+	protected final TransformationContext transformationContext;
+
+	@Getter
+	protected final DefaultWorkflowSetupParameters parameters;
+
+	@Getter
+	protected final WorkflowMetrics metrics;
+
+	public AbstractTatamiPipelineWorkflow(DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder builder) {
+		this(builder.build());
+	}
+
+	public AbstractTatamiPipelineWorkflow(DefaultWorkflowSetupParameters params) {
+		this.parameters = params;
+		this.transformationContext = new TransformationContext(this.parameters.getModelName());
+		this.metrics = parameters.getEnableMetrics() ? new DefaultWorkflowMetricsCollector() : null;
+	}
+
+	abstract public void loadModels(WorkflowHelper workflowFactory, WorkflowMetrics metrics, TransformationContext transformationContext, DefaultWorkflowSetupParameters parameters);
+
+	public WorkReport startDefaultWorkflow() {
+		TransformationContext.TransformationContextVerifier verifier = transformationContext.transformationContextVerifier;
+		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metrics);
+
+		loadModels(workflowHelper, metrics, transformationContext, parameters);
+
+		Optional<Work> validateEsmWork = parameters.getValidateModels() && verifier.verifyClassPresent(EsmModel.class) ?
+				Optional.of(workflowHelper.createEsmValidateWork()) :
+				Optional.empty();
+
+		Optional<Work> validatePsmWork = parameters.getValidateModels() && verifier.verifyClassPresent(PsmModel.class) ?
+				Optional.of(workflowHelper.createPsmValidateWork()) :
+				Optional.empty();
+
+		Optional<Work> createPsmWork = parameters.getIgnoreEsm2Psm() || workflowHelper.esm2PsmOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createEsm2PsmWork());
+
+		Optional<Work> createMeasure = parameters.getIgnorePsm2Measure() || workflowHelper.psm2MeasureOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createPsm2MeasureWork());
+
+		Optional<Work> createAsmWork = parameters.getIgnorePsm2Asm() || workflowHelper.psm2AsmOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createPsm2AsmWork());
+
+		Optional<Work> createExpressionWork = parameters.getIgnoreAsm2Expression() || workflowHelper.asm2ExpressionOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createAsm2ExpressionWork(parameters.getValidateModels()));
+
+		Optional<Work> createScriptWork = parameters.getIgnoreAsm2Script() || workflowHelper.asm2ScriptOutputPredicate().get()  ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createAsm2ScriptWork());
+
+		Optional<Work> createOpenAPIWork = parameters.getIgnoreAsm2Openapi() || workflowHelper.asm2OpenAPIOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createAsm2OpenAPIWork());
+
+		Optional<Work> createJAXRSAPIWork = parameters.getIgnoreAsm2jaxrsapi() || workflowHelper.asm2JAXRSAPIOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createAsm2JAXRSAPIWork());
+
+		Optional<Work> createSDKWork = parameters.getIgnoreAsm2sdk() || workflowHelper.asm2SDKPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createAsm2SDKWork());
+
+		Optional<Work> createKeycloakWork = parameters.getIgnoreAsm2Keycloak() || workflowHelper.asm2KeycloakOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createAsm2KeycloakWork());
+
+		Optional<Work> createOperationWork = parameters.getIgnoreScript2Operation() || workflowHelper.script2OperationOutputPredicate().get() ?
+				Optional.empty() :
+				Optional.of(workflowHelper.createScript2OperationWork());
+
+		Stream<Optional<Work>> createRdbmsWorks = parameters.getIgnoreAsm2Rdbms() ?
+				Stream.empty() :
+				parameters.getDialectList()
+						.stream()
+						.filter(dialect -> !workflowHelper.asm2RdbmsOutputPredicate(dialect).get())
+						.map(dialect -> Optional.of(workflowHelper.createAsm2RdbmsWork(dialect, parameters.getIgnoreRdbms2Liquibase()))
+				);
+
+		Stream<Optional<Work>> createLiquibaseWorks = parameters.getIgnoreRdbms2Liquibase() ?
+				Stream.empty() :
+				parameters.getDialectList()
+						.stream()
+						.filter(dialect -> !workflowHelper.rdbms2LiquibaseOutputPredicate(dialect).get())
+						.map(dialect -> Optional.of(workflowHelper.createRdbms2LiquibaseWork(dialect))
+				);
+
+		WorkFlow workflow;
+
+		if (parameters.getRunInParallel()) {
+			workflow = aNewSequentialFlow()
+					.named("Validate ESM and execute ESM, PSM and ASM transformations")
+					.execute(
+							Optional.of(
+									aNewParallelFlow()
+											.named("Parallel Validations")
+											.execute(Stream.of(validateEsmWork, validatePsmWork))
+											.build()),
+							Optional.of(
+									aNewParallelFlow()
+											.named("Parallel ESM Transformations")
+											.execute(Stream.of(createPsmWork))
+											.build()),
+							Optional.of(
+									aNewParallelFlow()
+											.named("Parallel PSM Transformations")
+											.execute(Stream.of(createAsmWork, createMeasure))
+											.build()),
+							Optional.of(
+									aNewParallelFlow()
+											.named("Parallel ASM Transformations")
+											.execute(Stream.concat(
+													Stream.of(createOpenAPIWork, createExpressionWork, createKeycloakWork, createJAXRSAPIWork, createSDKWork, createScriptWork),
+													createRdbmsWorks
+											))
+											.build()),
+							Optional.of(
+									aNewParallelFlow()
+											.named("Parallel RDBMS, SCRIPT Transformations")
+											.execute(Stream.concat(
+													Stream.of(createOperationWork),
+													createLiquibaseWorks
+											))
+											.build())
+
+					).build();
+		} else {
+			workflow = aNewSequentialFlow()
+					.named("Run all transformations sequentially")
+					.execute(
+							Stream.concat(
+									Stream.of(validateEsmWork, validatePsmWork, createPsmWork,
+											createAsmWork, createMeasure,
+											createExpressionWork, createKeycloakWork, createJAXRSAPIWork, createSDKWork, createScriptWork, createOperationWork, createOpenAPIWork),
+									Stream.concat(createRdbmsWorks, createLiquibaseWorks)
+							)
+					).build();
+		}
+
+		WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
+		WorkReport workReport = workFlowEngine.run(workflow);
+
+		if (workReport.getStatus() == WorkStatus.FAILED) {
+			throw new IllegalStateException("Transformation failed", workReport.getError());
+		}
+
+		if (parameters.getEnableMetrics()) {
+			log.info("Workflow summary: {}", metrics.getExecutionTimes().entrySet().stream()
+					.map(e -> "\n  - " + e.getKey() + ": " + e.getValue()).collect(Collectors.joining()));
+		}
+
+		return workReport;
+	}
+}

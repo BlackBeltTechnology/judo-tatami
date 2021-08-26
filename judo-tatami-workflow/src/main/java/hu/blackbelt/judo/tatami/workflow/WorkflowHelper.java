@@ -1,0 +1,647 @@
+package hu.blackbelt.judo.tatami.workflow;
+
+import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
+import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
+import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
+import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
+import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
+import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
+import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace;
+import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
+import hu.blackbelt.judo.tatami.core.workflow.work.WorkReportPredicate;
+import hu.blackbelt.judo.tatami.psm.validation.PsmValidationWork;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmWork;
+import hu.blackbelt.judo.tatami.asm2expression.Asm2ExpressionWork;
+import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork;
+import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakWork;
+import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPIWork;
+import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork;
+import hu.blackbelt.judo.tatami.asm2script.Asm2ScriptWork;
+import hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import hu.blackbelt.judo.tatami.core.workflow.work.Work;
+import hu.blackbelt.judo.tatami.esm.validation.EsmValidationWork;
+import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmWork;
+import hu.blackbelt.judo.tatami.expression.asm.validation.ExpressionValidationOnAsmWork;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
+import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace;
+import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork;
+import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
+
+import java.io.InputStream;
+import java.net.URI;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.LoadArguments.asmLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.LoadArguments.expressionLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel.LoadArguments.keycloakLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArguments.liquibaseLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.LoadArguments.measureLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.LoadArguments.openapiLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.LoadArguments.scriptLoadArgumentsBuilder;
+import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.JAXRSAPI_OUTPUT;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.SDK_OUTPUT;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.SDK_OUTPUT_INTERNAL;
+import static hu.blackbelt.judo.tatami.core.ThrowingSupplier.sneakyThrows;
+import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
+import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
+import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.OPERATION_OUTPUT;
+import static java.util.Optional.of;
+import static java.util.Optional.ofNullable;
+
+public class WorkflowHelper {
+    final private TransformationContext transformationContext;
+    final private WorkflowMetrics workflowMetrics;
+
+    public WorkflowHelper(AbstractTatamiPipelineWorkflow workflow) {
+        this.transformationContext = workflow.getTransformationContext();
+        this.workflowMetrics = workflow.getMetrics();
+    }
+
+    public WorkflowHelper(TransformationContext transformationContext, WorkflowMetrics workflowMetrics) {
+        this.transformationContext = transformationContext;
+        this.workflowMetrics = workflowMetrics;
+    }
+
+    public void loadEsmModel(final String modelName,
+                             final EsmModel esmModel,
+                             final URI esmModelSourceURI) {
+
+        if (esmModel == null && esmModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put(ofNullable(esmModel).orElseGet(() ->
+                sneakyThrows(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+                        .inputStream(
+                                of(esmModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+    public void loadPsmModel(final String modelName,
+                             final PsmModel psmModel,
+                             final URI psmModelSourceURI) {
+
+        if (psmModel == null && psmModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put(ofNullable(psmModel).orElseGet(() ->
+                sneakyThrows(() -> PsmModel.loadPsmModel(psmLoadArgumentsBuilder()
+                        .inputStream(
+                                of(psmModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("psmModel or psmModelSourceUri have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+    public void loadScriptModel(final String modelName,
+                             final ScriptModel scriptModel,
+                             final URI scriptModelSourceURI) {
+
+        if (scriptModel == null && scriptModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put(ofNullable(scriptModel).orElseGet(() ->
+                sneakyThrows(() -> ScriptModel.loadScriptModel(scriptLoadArgumentsBuilder()
+                        .inputStream(
+                                of(scriptModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("scriptModel or scriptModelSourceURI have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+    public void loadAsmModel(final String modelName,
+                             final AsmModel asmModel,
+                             final URI asmModelSourceURI,
+                             final Psm2AsmTransformationTrace psm2AsmTransformationTrace,
+                             final URI psm2AsmTransformationTraceSourceURI) {
+
+        if (asmModel == null && asmModelSourceURI == null) {
+            return;
+        }
+
+        transformationContext.put(ofNullable(asmModel).orElseGet(() ->
+                sneakyThrows(() -> AsmModel.loadAsmModel(asmLoadArgumentsBuilder()
+                        .inputStream(
+                                of(asmModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+
+        Optional<PsmModel> psmModelFromContext = transformationContext.getByClass(PsmModel.class);
+
+        AsmModel asmModelFromContext = transformationContext.getByClass(AsmModel.class).get();
+
+        transformationContext.put(ofNullable(psm2AsmTransformationTrace).orElseGet(() ->
+                sneakyThrows(() -> Psm2AsmTransformationTrace.fromModelsAndTrace(
+                                        modelName,
+                                        psmModelFromContext.orElseThrow(() ->
+                                                new IllegalArgumentException("psmModel have to be defined")),
+                                        asmModelFromContext,
+                                        of(psm2AsmTransformationTraceSourceURI).orElseThrow(() ->
+                                                new IllegalArgumentException("psm2AsmTransformationTrace or psm2AsmTransformationTraceSourceURI have to be defined"))
+                                                .toURL().openStream()))));
+    }
+
+    public void loadMeasureModel(final String modelName,
+                                 final MeasureModel measureModel,
+                                 final URI measureModelSourceURI,
+                                 final Psm2MeasureTransformationTrace psm2MeasureTransformationTrace,
+                                 final URI psm2MeasureTransformationTraceSourceURI) {
+
+        if (measureModel == null && measureModelSourceURI == null) {
+            return;
+        }
+
+        transformationContext.put(ofNullable(measureModel).orElseGet(() ->
+                sneakyThrows(() -> MeasureModel.loadMeasureModel(measureLoadArgumentsBuilder()
+                        .inputStream(
+                                of(measureModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("measureModel or measureModelSourceURI have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+
+        Optional<PsmModel> psmModelFromContext = transformationContext.getByClass(PsmModel.class);
+
+        MeasureModel measureModelFromContext = transformationContext.getByClass(MeasureModel.class).get();
+
+        transformationContext.put(ofNullable(psm2MeasureTransformationTrace).orElseGet(() ->
+                sneakyThrows(() -> Psm2MeasureTransformationTrace.fromModelsAndTrace(
+                        modelName,
+                        psmModelFromContext.orElseThrow(() ->
+                                new IllegalArgumentException("psmModel have to be defined")),
+                        measureModelFromContext,
+                        of(psm2MeasureTransformationTraceSourceURI).orElseThrow(() ->
+                                new IllegalArgumentException("psm2MeasureTransformationTrace or psm2MeasureTransformationTraceSourceURI have to be defined"))
+                                .toURL().openStream()))));
+    }
+
+    public void loadExpressionModel(final String modelName,
+                                    final ExpressionModel expressionModel,
+                                    final URI expressionModelSourceURI) {
+
+        if (expressionModel == null && expressionModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put(ofNullable(expressionModel).orElseGet(() ->
+                sneakyThrows(() -> ExpressionModel.loadExpressionModel(expressionLoadArgumentsBuilder()
+                        .inputStream(
+                                of(expressionModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("expressionModel or expressionModelSourceUri have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+    public void loadKeycloakModel(final String modelName,
+                                  final KeycloakModel keycloakModel,
+                                  final URI keycloakModelSourceURI,
+                                  final Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace,
+                                  final URI asm2KeycloakTransformationTraceSourceURI) {
+
+        if (keycloakModel == null && keycloakModelSourceURI == null) {
+            return;
+        }
+
+        transformationContext.put(ofNullable(keycloakModel).orElseGet(() ->
+                sneakyThrows(() -> KeycloakModel.loadKeycloakModel(keycloakLoadArgumentsBuilder()
+                        .inputStream(
+                                of(keycloakModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("keycloakModel or keycloakModelSourceURI have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+
+        Optional<AsmModel> asmModelFromContext = transformationContext.getByClass(AsmModel.class);
+
+        KeycloakModel keycloakModelFromContext = transformationContext.getByClass(KeycloakModel.class).get();
+
+        transformationContext.put(ofNullable(asm2KeycloakTransformationTrace).orElseGet(() ->
+                sneakyThrows(() -> Asm2KeycloakTransformationTrace.fromModelsAndTrace(
+                        modelName,
+                        asmModelFromContext.orElseThrow(() ->
+                                new IllegalArgumentException("psmModel have to be defined")),
+                        keycloakModelFromContext,
+                        of(asm2KeycloakTransformationTraceSourceURI).orElseThrow(() ->
+                                new IllegalArgumentException("asm2KeycloakTransformationTrace or asm2KeycloakTransformationTraceSourceURI have to be defined"))
+                                .toURL().openStream()))));
+    }
+
+    public void loadOpenAPIModel(final String modelName,
+                                 final OpenapiModel openapiModel,
+                                 final URI openapiModelSourceURI) {
+
+        if (openapiModel == null && openapiModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put(ofNullable(openapiModel).orElseGet(() ->
+                sneakyThrows(() -> OpenapiModel.loadOpenapiModel(openapiLoadArgumentsBuilder()
+                        .inputStream(
+                                of(openapiModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("openapiModel or openapiModelSourceURI have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+    public void loadRdbmsModel(final String modelName,
+                               final String dialect,
+                               final RdbmsModel rdbmsModel,
+                               final URI rdbmsModelSourceURI,
+                               final Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace,
+                               final URI asm2RdbmsTransformationTraceSourceURI) {
+
+        if (rdbmsModel == null && rdbmsModelSourceURI == null) {
+            return;
+        }
+
+        transformationContext.put("rdbms:" + dialect, ofNullable(rdbmsModel).orElseGet(() ->
+                sneakyThrows(() -> RdbmsModel.loadRdbmsModel(rdbmsLoadArgumentsBuilder()
+                        .inputStream(
+                                of(rdbmsModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+
+        Optional<AsmModel> asmModelFromContext = transformationContext.getByClass(AsmModel.class);
+
+        RdbmsModel rdbmsModelFromContext = transformationContext.get(RdbmsModel.class, "rdbms:" + dialect).get();
+
+        transformationContext.put("asm2rdbmstrace:" + dialect, ofNullable(asm2RdbmsTransformationTrace).orElseGet(() ->
+                sneakyThrows(() -> Asm2RdbmsTransformationTrace.fromModelsAndTrace(
+                        modelName,
+                        asmModelFromContext.orElseThrow(() ->
+                                new IllegalArgumentException("asmModel have to be defined")),
+                        rdbmsModelFromContext,
+                        of(asm2RdbmsTransformationTraceSourceURI).orElseThrow(() ->
+                                new IllegalArgumentException("asm2RdbmsTransformationTrace or asm2RdbmsTransformationTraceSourceURI have to be defined"))
+                                .toURL().openStream()))));
+    }
+
+    public void loadLiquibaseModel(final String modelName,
+                                   final String dialect,
+                                   final LiquibaseModel liquibaseModel,
+                                   final URI liquibaseModelSourceURI) {
+
+        if (liquibaseModel == null && liquibaseModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put("liquibase:" + dialect, ofNullable(liquibaseModel).orElseGet(() ->
+                sneakyThrows(() -> LiquibaseModel.loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
+                        .inputStream(
+                                of(liquibaseModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("liquibaseModel or liquibaseModelSourceURI have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+    public void loadJaxrsAPI(final InputStream jaxrsAPI,
+                             final URI jaxrsAPISourceURI) {
+
+        if (jaxrsAPI == null && jaxrsAPISourceURI == null) {
+            return;
+        }
+        transformationContext.put(JAXRSAPI_OUTPUT, ofNullable(jaxrsAPI).orElseGet(() ->
+                sneakyThrows(() -> of(jaxrsAPISourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("jaxrsAPI or jaxrsAPISourceURI have to be defined"))
+                                        .toURL().openStream())));
+    }
+
+    public void loadScriptOperation(final InputStream scriptOperation,
+                             final URI scriptOperationSourceURI) {
+
+        if (scriptOperation == null && scriptOperationSourceURI == null) {
+            return;
+        }
+        transformationContext.put(OPERATION_OUTPUT, ofNullable(scriptOperation).orElseGet(() ->
+                sneakyThrows(() -> of(scriptOperationSourceURI).orElseThrow(() ->
+                        new IllegalArgumentException("scriptOperation or scriptOperationSourceURI have to be defined"))
+                        .toURL().openStream())));
+    }
+
+    public void loadSdk(final InputStream sdk,
+                        final URI sdkSourceURI,
+                        final InputStream sdkInternal,
+                        final URI sdkInternalSourceURI
+    ) {
+
+        if (sdk == null && sdkSourceURI == null || sdkInternal == null && sdkInternalSourceURI == null ) {
+            return;
+        }
+        transformationContext.put(SDK_OUTPUT, ofNullable(sdk).orElseGet(() ->
+                sneakyThrows(() -> of(sdkSourceURI).orElseThrow(() ->
+                        new IllegalArgumentException("sdk or sdkSourceURI have to be defined"))
+                        .toURL().openStream())));
+
+        transformationContext.put(SDK_OUTPUT_INTERNAL, ofNullable(sdkInternal).orElseGet(() ->
+                sneakyThrows(() -> of(sdkInternalSourceURI).orElseThrow(() ->
+                        new IllegalArgumentException("sdkInternal or sdkInternalSourceURI have to be defined"))
+                        .toURL().openStream())));
+
+    }
+
+    public Work createEsmValidateWork() {
+        return aNewConditionalFlow()
+                .named("Conditional when Esm model exists then Execute EsmValidation")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        new EsmValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Work createPsmValidateWork() {
+        return aNewConditionalFlow()
+                .named("Conditional when Psm model exists then Execute PsmValidation")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        new PsmValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> esm2PsmOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class);
+    }
+
+    public Work createEsm2PsmWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Esm model exists then Execute Esm2Psm")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Esm2Psm")
+                                .execute(
+                                        new Esm2PsmWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(esm2PsmOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> psm2MeasureOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(MeasureModel.class) &&
+                transformationContext.transformationContextVerifier.verifyClassPresent(Psm2MeasureTransformationTrace.class);
+    }
+    
+    public Work createPsm2MeasureWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Psm model exists then Execute Psm2Measure")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Psm2Measure")
+                                .execute(
+                                        new Psm2MeasureWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(psm2MeasureOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> psm2AsmOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class) &&
+                transformationContext.transformationContextVerifier.verifyClassPresent(Psm2AsmTransformationTrace.class);
+    }
+
+    public Work createPsm2AsmWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Psm model exists then Execute Psm2Asm")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Psm2Asm")
+                                .execute(
+                                        new Psm2AsmWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(psm2AsmOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> asm2ExpressionOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(ExpressionModel.class);
+    }
+
+    public Work createAsm2ExpressionWork(boolean validateExpression) {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2Expression")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2Expression")
+                                .execute(
+                                        aNewSequentialFlow().named("").execute(
+                                                Stream.of(
+                                                        Optional.of(new Asm2ExpressionWork(transformationContext).withMetricsCollector(workflowMetrics)),
+                                                        validateExpression ? Optional.of(new ExpressionValidationOnAsmWork(transformationContext).withMetricsCollector(workflowMetrics)) : Optional.empty()
+                                                ).filter(Optional::isPresent).map(Optional::get).toArray(Work[]::new)
+                                        ).build(),
+                                        new CheckWork(asm2ExpressionOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> asm2ScriptOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(ScriptModel.class);
+    }
+    public Work createAsm2ScriptWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2Script")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2Script")
+                                .execute(
+                                        new Asm2ScriptWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(asm2ScriptOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> asm2KeycloakOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(KeycloakModel.class) &&
+                transformationContext.transformationContextVerifier.verifyClassPresent(Asm2KeycloakTransformationTrace.class);
+    }
+
+    public Work createAsm2KeycloakWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2Keycloak")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2Keycloak")
+                                .execute(
+                                        new Asm2KeycloakWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(asm2KeycloakOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> asm2OpenAPIOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(OpenapiModel.class);
+    }
+
+    public Work createAsm2OpenAPIWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2OpenAPI")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2OpenAPI")
+                                .execute(
+                                        new Asm2OpenAPIWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(asm2OpenAPIOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> asm2JAXRSAPIOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, JAXRSAPI_OUTPUT);
+    }
+
+    public Work createAsm2JAXRSAPIWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2JAXRSAPIWork")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2JAXRSAPIWork")
+                                .execute(
+                                        new Asm2JAXRSAPIWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(asm2JAXRSAPIOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> asm2SDKPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT) &&
+                transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_INTERNAL);
+    }
+    
+    public Work createAsm2SDKWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2SDK")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2SDK")
+                                .execute(
+                                        new Asm2SDKWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(asm2SDKPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> script2OperationOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, OPERATION_OUTPUT);
+    }
+
+    public Work createScript2OperationWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Script model exists then Execute Script2Operation")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(ScriptModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Script2Operation")
+                                .execute(
+                                        new Script2OperationWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(script2OperationOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> asm2RdbmsOutputPredicate(String dialect) {
+        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(RdbmsModel.class, "rdbms:" + dialect) &&
+                transformationContext.transformationContextVerifier.verifyKeyPresent(Asm2RdbmsTransformationTrace.class, "asm2rdbmstrace:" + dialect);
+    }
+
+    public Work createAsm2RdbmsWork(String dialect, boolean ignoreLiquibase) {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2Rdbms")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2Rdbms")
+                                .execute(
+                                        new Asm2RdbmsWork(transformationContext, dialect).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(asm2RdbmsOutputPredicate(dialect))
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> rdbms2LiquibaseOutputPredicate(String dialect) {
+        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(LiquibaseModel.class, "liquibase:" + dialect);
+    }
+
+    public Work createRdbms2LiquibaseWork(String dialect) {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Rdbms model exists then Execute Rdbms2Liquibase")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyKeyPresent(RdbmsModel.class, "rdbms:" + dialect)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Rdbms2Liquibase")
+                                .execute(
+                                        new Rdbms2LiquibaseWork(transformationContext, dialect).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(rdbms2LiquibaseOutputPredicate(dialect))
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+}

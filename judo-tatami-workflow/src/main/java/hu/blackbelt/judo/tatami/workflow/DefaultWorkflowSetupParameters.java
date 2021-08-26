@@ -5,7 +5,6 @@ import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
-
 import java.net.URI;
 import java.util.List;
 
@@ -14,14 +13,14 @@ import java.util.List;
 public class DefaultWorkflowSetupParameters {
 
 	/**
-	 * When PsmModel is defined psmModelURI is ignored.
+	 * When psmModel is defined psmModelSourceURI is ignored.
 	 */
 	private PsmModel psmModel;
 
 	private URI psmModelSourceURI;
 
 	/**
-	 * When EsmModel is defined esmModelURI is ignored.
+	 * When esmModel is defined esmModelSourceURI is ignored.
 	 */
 	private EsmModel esmModel;
 
