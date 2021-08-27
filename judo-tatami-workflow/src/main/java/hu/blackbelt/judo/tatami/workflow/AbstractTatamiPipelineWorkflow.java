@@ -69,35 +69,35 @@ public abstract class AbstractTatamiPipelineWorkflow {
 				Optional.empty() :
 				Optional.of(workflowHelper.createPsm2AsmWork());
 
-		Optional<Work> createExpressionWork = parameters.getIgnoreAsm2Expression() || workflowHelper.asm2ExpressionOutputPredicate().get() ?
+		Optional<Work> createExpressionWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Expression() || workflowHelper.asm2ExpressionOutputPredicate().get() ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createAsm2ExpressionWork(parameters.getValidateModels()));
 
-		Optional<Work> createScriptWork = parameters.getIgnoreAsm2Script() || workflowHelper.asm2ScriptOutputPredicate().get()  ?
+		Optional<Work> createScriptWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Script() || workflowHelper.asm2ScriptOutputPredicate().get()  ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createAsm2ScriptWork());
 
-		Optional<Work> createOpenAPIWork = parameters.getIgnoreAsm2Openapi() || workflowHelper.asm2OpenAPIOutputPredicate().get() ?
+		Optional<Work> createOpenAPIWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Openapi() || workflowHelper.asm2OpenAPIOutputPredicate().get() ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createAsm2OpenAPIWork());
 
-		Optional<Work> createJAXRSAPIWork = parameters.getIgnoreAsm2jaxrsapi() || workflowHelper.asm2JAXRSAPIOutputPredicate().get() ?
+		Optional<Work> createJAXRSAPIWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2jaxrsapi() || workflowHelper.asm2JAXRSAPIOutputPredicate().get() ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createAsm2JAXRSAPIWork());
 
-		Optional<Work> createSDKWork = parameters.getIgnoreAsm2sdk() || workflowHelper.asm2SDKPredicate().get() ?
+		Optional<Work> createSDKWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2sdk() || workflowHelper.asm2SDKPredicate().get() ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createAsm2SDKWork());
 
-		Optional<Work> createKeycloakWork = parameters.getIgnoreAsm2Keycloak() || workflowHelper.asm2KeycloakOutputPredicate().get() ?
+		Optional<Work> createKeycloakWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Keycloak() || workflowHelper.asm2KeycloakOutputPredicate().get() ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createAsm2KeycloakWork());
 
-		Optional<Work> createOperationWork = parameters.getIgnoreScript2Operation() || workflowHelper.script2OperationOutputPredicate().get() ?
+		Optional<Work> createOperationWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Script() || parameters.getIgnoreScript2Operation() || workflowHelper.script2OperationOutputPredicate().get() ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createScript2OperationWork());
 
-		Stream<Optional<Work>> createRdbmsWorks = parameters.getIgnoreAsm2Rdbms() ?
+		Stream<Optional<Work>> createRdbmsWorks = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Rdbms() ?
 				Stream.empty() :
 				parameters.getDialectList()
 						.stream()
@@ -105,7 +105,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
 						.map(dialect -> Optional.of(workflowHelper.createAsm2RdbmsWork(dialect, parameters.getIgnoreRdbms2Liquibase()))
 				);
 
-		Stream<Optional<Work>> createLiquibaseWorks = parameters.getIgnoreRdbms2Liquibase() ?
+		Stream<Optional<Work>> createLiquibaseWorks = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Rdbms() || parameters.getIgnoreRdbms2Liquibase() ?
 				Stream.empty() :
 				parameters.getDialectList()
 						.stream()
