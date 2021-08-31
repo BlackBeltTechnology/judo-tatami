@@ -18,6 +18,8 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
@@ -79,12 +81,10 @@ public class Asm2OpenAPI {
         executionContext.commit();
         executionContext.close();
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
-
         return Asm2OpenAPITransformationTrace.asm2OpenAPITransformationTraceBuilder()
                 .asmModel(asmModel)
                 .openAPIModel(openAPIModel)
-                .trace(resolveAsm2OpenAPITrace(traceModel, asmModel, openAPIModel)).build();
+                .trace(new ConcurrentHashMap<>()).build();
     }
 
     @SneakyThrows(URISyntaxException.class)
