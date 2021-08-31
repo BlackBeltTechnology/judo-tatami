@@ -18,6 +18,8 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -32,15 +34,19 @@ public class Psm2Measure {
     public static final String SCRIPT_ROOT_TATAMI_PSM_2_MEASURE = "tatami/psm2measure/transformations/measure/";
 
     public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel) throws Exception {
-        return executePsm2MeasureTransformation(psmModel, measureModel, new Slf4jLog(log), calculatePsm2MeasureTransformationScriptURI());
+        return executePsm2MeasureTransformation(psmModel, measureModel, new Slf4jLog(log), calculatePsm2MeasureTransformationScriptURI(), true);
     }
 
-    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel, Log log) throws Exception {
-        return executePsm2MeasureTransformation(psmModel, measureModel, log, calculatePsm2MeasureTransformationScriptURI());
+    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel, boolean createTrace) throws Exception {
+        return executePsm2MeasureTransformation(psmModel, measureModel, new Slf4jLog(log), calculatePsm2MeasureTransformationScriptURI(), createTrace);
+    }
+
+    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel, Log log, boolean createTrace) throws Exception {
+        return executePsm2MeasureTransformation(psmModel, measureModel, log, calculatePsm2MeasureTransformationScriptURI(), createTrace);
     }
 
     public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel, Log log,
-                                                                                  URI scriptUri) throws Exception {
+                                                                                  URI scriptUri, boolean createTrace) throws Exception {
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
                 .log(log)
@@ -74,11 +80,16 @@ public class Psm2Measure {
         executionContext.commit();
         executionContext.close();
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(PSM_2_MEASURE_URI_POSTFIX, etlExecutionContext);
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+        if (createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(PSM_2_MEASURE_URI_POSTFIX, etlExecutionContext);
+            traceMap = resolvePsm2MeasureTrace(traceModel, psmModel, measureModel);
+        }
+
         return Psm2MeasureTransformationTrace.psm2MeasureTransformationTraceBuilder()
                 .measureModel(measureModel)
                 .psmModel(psmModel)
-                .trace(resolvePsm2MeasureTrace(traceModel, psmModel, measureModel)).build();
+                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)

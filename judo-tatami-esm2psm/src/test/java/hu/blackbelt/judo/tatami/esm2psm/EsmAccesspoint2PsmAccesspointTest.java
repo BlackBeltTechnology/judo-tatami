@@ -109,7 +109,7 @@ public class EsmAccesspoint2PsmAccesspointTest {
 
         // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel, psmModel, new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI());
+                calculateEsm2PsmTransformationScriptURI(), false);
 
         log.debug("PSM diagnostics: {}", psmModel.getDiagnosticsAsString());
         assertTrue(psmModel.isValid());

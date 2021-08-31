@@ -111,7 +111,7 @@ public class EsmStructure2PsmServiceTest {
     	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
 		// Make transformation which returns the trace with the serialized URI's
 		esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel, psmModel, new Slf4jLog(log),
-				calculateEsm2PsmTransformationScriptURI());
+				calculateEsm2PsmTransformationScriptURI(), false);
 		assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
 	}

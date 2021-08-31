@@ -56,7 +56,7 @@ public class Psm2AsmTransformationSerivce {
                             .resolve(".");
 
             Psm2AsmTransformationTrace transformationTrace = executePsm2AsmTransformation(psmModel, asmModel, logger,
-                    scriptUri);
+                    scriptUri, false);
 
             psm2AsmTransformationTraceRegistration.put(psmModel,
                     bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>()));

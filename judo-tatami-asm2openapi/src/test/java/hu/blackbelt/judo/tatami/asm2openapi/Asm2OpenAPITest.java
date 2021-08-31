@@ -65,7 +65,7 @@ public class Asm2OpenAPITest {
     public void testAsm2OpenAPITransformation() throws Exception {
 
         Asm2OpenAPITransformationTrace asm2OpenAPITransformationTrace = executeAsm2OpenAPITransformation(asmModel,
-                openapiModel);
+                openapiModel, false);
 
         // Saving trace map
         asm2OpenAPITransformationTrace.save(new File(TARGET_TEST_CLASSES, NORTHWIND_ASM_2_OPENAPI_MODEL));

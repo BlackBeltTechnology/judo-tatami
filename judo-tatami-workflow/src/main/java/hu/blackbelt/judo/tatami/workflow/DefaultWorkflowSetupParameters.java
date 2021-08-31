@@ -42,22 +42,37 @@ public class DefaultWorkflowSetupParameters {
 	private Boolean ignoreEsm2Psm = false;
 
 	@Builder.Default
-	private Boolean ignoreEsm2Ui = false;
+	private Boolean ignoreEsm2PsmTrace = false;
 
 	@Builder.Default
 	private Boolean ignorePsm2Asm = false;
 
 	@Builder.Default
+	private Boolean ignorePsm2AsmTrace = false;
+
+	@Builder.Default
 	private Boolean ignorePsm2Measure = false;
+
+	@Builder.Default
+	private Boolean ignorePsm2MeasureTrace = false;
 
 	@Builder.Default
 	private Boolean ignoreAsm2Openapi = false;
 
 	@Builder.Default
+	private Boolean ignoreAsm2OpenapiTrace = false;
+
+	@Builder.Default
 	private Boolean ignoreAsm2Rdbms = false;
 
 	@Builder.Default
+	private Boolean ignoreAsm2RdbmsTrace = false;
+
+	@Builder.Default
 	private Boolean ignoreAsm2Keycloak = false;
+
+	@Builder.Default
+	private Boolean ignoreAsm2KeycloakTrace = false;
 
 	@Builder.Default
 	private Boolean ignoreRdbms2Liquibase = false;
