@@ -126,7 +126,8 @@ public class EsmStrucutre2PsmDerivedTest {
                 esmModel,
                 psmModel,
                 new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI());
+                calculateEsm2PsmTransformationScriptURI(),
+                false);
 
         log.info(psmModel.getDiagnosticsAsString());
         assertTrue(psmModel.isValid());

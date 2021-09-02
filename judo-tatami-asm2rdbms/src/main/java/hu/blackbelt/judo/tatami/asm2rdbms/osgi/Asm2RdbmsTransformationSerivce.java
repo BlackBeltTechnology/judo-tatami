@@ -72,7 +72,8 @@ public class Asm2RdbmsTransformationSerivce {
                     logger,
                     scriptUri,
                     excelModelUri,
-                    dialect);
+                    dialect,
+                    true);
 
             asm2rdbmsTransformationTraceRegistration.put(asmModel,
                     bundleContext.registerService(TransformationTrace.class, asm2RdbmsTransformationTrace, new Hashtable<>()));

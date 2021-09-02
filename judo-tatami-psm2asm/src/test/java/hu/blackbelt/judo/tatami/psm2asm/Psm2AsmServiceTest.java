@@ -141,7 +141,7 @@ public class Psm2AsmServiceTest {
 		assertTrue(psmModel.isValid());
 		validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
 
-		executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI());
+		executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), false);
 
 		assertTrue(asmModel.isValid());
 		asmModel.saveAsmModel(asmSaveArgumentsBuilder()
@@ -755,7 +755,8 @@ public class Psm2AsmServiceTest {
                 esmModel,
                 psmModel,
                 new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI());
+                calculateEsm2PsmTransformationScriptURI(),
+				true);
         
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());

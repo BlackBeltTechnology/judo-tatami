@@ -18,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 public class Asm2KeycloakWork extends AbstractTransformationWork {
 
 	public static final String ASM_VALIDATION_SCRIPT_URI = "asmValidationScriptUri";
+	public static final String ASM_2_KEYCLOAK_CREATE_TRACE = "Asm2KeycloakCreateTrace";
+
 
 	final URI transformationScriptRoot;
 
@@ -40,9 +42,11 @@ public class Asm2KeycloakWork extends AbstractTransformationWork {
 
 		getTransformationContext().put(keycloakModel);
 
+		Boolean createTrace = getTransformationContext().get(Boolean.class, ASM_2_KEYCLOAK_CREATE_TRACE).orElse(true);
+
 		Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(asmModel.get(),
 				keycloakModel, getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot);
+				transformationScriptRoot, createTrace);
 
 		getTransformationContext().put(asm2KeycloakTransformationTrace);
 	}

@@ -56,7 +56,8 @@ public class Asm2OpenAPITransformationService {
                     asmModel,
                     openapiModel,
                     logger,
-                    scriptUri);
+                    scriptUri,
+                    false);
 
             asm2openAPITransformationTraceRegistration.put(asmModel, bundleContext.registerService(
                             TransformationTrace.class, asm2OpenAPITransformationTrace, new Hashtable<>()));

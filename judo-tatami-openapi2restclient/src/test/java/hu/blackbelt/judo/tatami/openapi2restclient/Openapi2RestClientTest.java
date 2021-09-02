@@ -48,7 +48,7 @@ public class Openapi2RestClientTest {
         executeAsm2Expression(asmModel, measureModel, expressionModel);
 
         openapiModel = OpenapiModel.buildOpenapiModel().name(NORTHWIND).build();
-        executeAsm2OpenAPITransformation(asmModel, openapiModel);
+        executeAsm2OpenAPITransformation(asmModel, openapiModel, false);
 
         transformationContext = new TransformationContext(NORTHWIND);
         transformationContext.put(expressionModel);

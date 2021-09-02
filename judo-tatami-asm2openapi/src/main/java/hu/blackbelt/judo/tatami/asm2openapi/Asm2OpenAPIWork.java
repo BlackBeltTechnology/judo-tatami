@@ -17,7 +17,7 @@ import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.buildOpenapiMo
 @Slf4j
 public class Asm2OpenAPIWork extends AbstractTransformationWork {
 
-    public static final String ASM_VALIDATION_SCRIPT_URI = "AsmValidationScriptUri";
+    public static final String ASM_2_OPENAPI_CREATE_TRACE = "Asm2OpenAPICreateTrace";
 
     final URI transformationScriptRoot;
 
@@ -39,11 +39,13 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         		.orElseGet( () -> buildOpenapiModel().name(asmModel.get().getName()).build());
         getTransformationContext().put(openapiModel);
 
+        Boolean createTrace = getTransformationContext().get(Boolean.class, ASM_2_OPENAPI_CREATE_TRACE).orElse(true);
+
         Asm2OpenAPITransformationTrace asm2OpenapiTransformationTrace = executeAsm2OpenAPITransformation(
                 asmModel.get(),
                 openapiModel,
                 getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-                transformationScriptRoot);
+                transformationScriptRoot, createTrace);
 
         getTransformationContext().put(asm2OpenapiTransformationTrace);
     }

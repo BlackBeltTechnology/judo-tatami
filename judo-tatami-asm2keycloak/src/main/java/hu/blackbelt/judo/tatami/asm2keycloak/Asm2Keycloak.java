@@ -19,6 +19,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -34,17 +36,21 @@ public class Asm2Keycloak {
 
     public static final String ASM_2_KEYCLOAK_URI_POSTFIX = "asm2keycloak";
 
-    public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(AsmModel asmModel, KeycloakModel keycloakModel) throws Exception {
-        return executeAsm2KeycloakTransformation(asmModel, keycloakModel, new Slf4jLog(log), calculateAsm2KeycloakTransformationScriptURI());
 
+    public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(AsmModel asmModel, KeycloakModel keycloakModel) throws Exception {
+        return executeAsm2KeycloakTransformation(asmModel, keycloakModel, new Slf4jLog(log), calculateAsm2KeycloakTransformationScriptURI(), true);
     }
 
-    public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(AsmModel asmModel, KeycloakModel keycloakModel, Log log) throws Exception {
-        return executeAsm2KeycloakTransformation(asmModel, keycloakModel, log, calculateAsm2KeycloakTransformationScriptURI());
+    public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(AsmModel asmModel, KeycloakModel keycloakModel, boolean createTrace) throws Exception {
+        return executeAsm2KeycloakTransformation(asmModel, keycloakModel, new Slf4jLog(log), calculateAsm2KeycloakTransformationScriptURI(), createTrace);
+    }
+
+    public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(AsmModel asmModel, KeycloakModel keycloakModel, Log log, boolean createTrace) throws Exception {
+        return executeAsm2KeycloakTransformation(asmModel, keycloakModel, log, calculateAsm2KeycloakTransformationScriptURI(), createTrace);
     }
 
     public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(AsmModel asmModel, KeycloakModel keycloakModel, Log log,
-                                                                              java.net.URI scriptUri) throws Exception {
+                                                                              java.net.URI scriptUri, boolean createTrace) throws Exception {
 
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
@@ -82,12 +88,17 @@ public class Asm2Keycloak {
         executionContext.commit();
         executionContext.close();
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_KEYCLOAK_URI_POSTFIX, asm2keycloakExecutionContext);
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+        if (createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_KEYCLOAK_URI_POSTFIX, asm2keycloakExecutionContext);
+            traceMap = resolveAsm2KeycloakTrace(traceModel, asmModel, keycloakModel);
+        }
+
 
         return Asm2KeycloakTransformationTrace.asm2KeycloakTransformationTraceBuilder()
                 .asmModel(asmModel)
                 .keycloakModel(keycloakModel)
-                .trace(resolveAsm2KeycloakTrace(traceModel, asmModel, keycloakModel)).build();
+                .trace(traceMap).build();
     }
 
     public static URI calculateAsm2KeycloakTransformationScriptURI() {

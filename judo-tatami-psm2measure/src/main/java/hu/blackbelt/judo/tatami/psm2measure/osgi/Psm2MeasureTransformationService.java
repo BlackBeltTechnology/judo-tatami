@@ -53,7 +53,7 @@ public class Psm2MeasureTransformationService {
                             .resolve(".");
 
             Psm2MeasureTransformationTrace psm2MeasureTransformationTrace =
-                    executePsm2MeasureTransformation(psmModel, measureModel, logger, scriptUri);
+                    executePsm2MeasureTransformation(psmModel, measureModel, logger, scriptUri, false);
 
             psm2MeasureTransformationTraceRegistration.put(psmModel,
                     bundleContext.registerService(TransformationTrace.class, psm2MeasureTransformationTrace, new Hashtable<>()));

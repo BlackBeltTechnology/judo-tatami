@@ -20,6 +20,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -41,15 +43,19 @@ public class Asm2Rdbms {
 
 
     public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, String dialect) throws Exception {
-        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, new Slf4jLog(log), calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect);
+        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, new Slf4jLog(log), calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect, true);
     }
 
-    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, Log log,  String dialect) throws Exception {
-        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, log, calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect);
+    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, String dialect, boolean createTrace) throws Exception {
+        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, new Slf4jLog(log), calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect, createTrace);
+    }
+
+    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, Log log,  String dialect, boolean createTrace) throws Exception {
+        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, log, calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect, createTrace);
     }
 
     public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, Log log,
-                                                                              java.net.URI scriptUri, java.net.URI excelModelUri, String dialect) throws Exception {
+                                                                              java.net.URI scriptUri, java.net.URI excelModelUri, String dialect, boolean createTrace) throws Exception {
 
         RdbmsModel mappingModel = RdbmsModel.loadRdbmsModel(
                 rdbmsLoadArgumentsBuilder()
@@ -113,12 +119,16 @@ public class Asm2Rdbms {
         executionContext.commit();
         executionContext.close();
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_RDBMS_URI_POSTFIX, asm2rdbmsExecutionContext);
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+        if (createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_RDBMS_URI_POSTFIX, asm2rdbmsExecutionContext);
+            traceMap = resolveAsm2RdbmsTrace(traceModel, asmModel, rdbmsModel);
+        }
 
         return Asm2RdbmsTransformationTrace.asm2RdbmsTransformationTraceBuilder()
                 .asmModel(asmModel)
                 .rdbmsModel(rdbmsModel)
-                .trace(resolveAsm2RdbmsTrace(traceModel, asmModel, rdbmsModel)).build();
+                .trace(traceMap).build();
     }
 
     public static URI calculateAsm2RdbmsTransformationScriptURI() {

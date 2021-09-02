@@ -110,7 +110,7 @@ public class Esm2PsmTwoWayRelationOperationTest {
 
         // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(
-                esmModel, psmModel, new Slf4jLog(log), calculateEsm2PsmTransformationScriptURI());
+                esmModel, psmModel, new Slf4jLog(log), calculateEsm2PsmTransformationScriptURI(), false);
 
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());

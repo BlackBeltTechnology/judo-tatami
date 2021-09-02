@@ -55,7 +55,8 @@ public class Asm2KeycloakTransformationSerivce {
                     asmModel,
                     keycloakModel,
                     logger,
-                    scriptUri);
+                    scriptUri,
+                    true);
 
             asm2keycloakTransformationTraceRegistration.put(asmModel,
                     bundleContext.registerService(TransformationTrace.class, asm2KeycloakTransformationTrace, new Hashtable<>()));

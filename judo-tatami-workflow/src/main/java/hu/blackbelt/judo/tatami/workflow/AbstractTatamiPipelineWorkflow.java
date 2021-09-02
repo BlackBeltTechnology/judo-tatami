@@ -2,12 +2,21 @@ package hu.blackbelt.judo.tatami.workflow;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak;
+import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakWork;
+import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPIWork;
+import hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms;
+import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
+import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmWork;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmWork;
+import hu.blackbelt.judo.tatami.psm2measure.Psm2Measure;
+import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -46,6 +55,13 @@ public abstract class AbstractTatamiPipelineWorkflow {
 	public WorkReport startDefaultWorkflow() {
 		TransformationContext.TransformationContextVerifier verifier = transformationContext.transformationContextVerifier;
 		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metrics);
+
+		transformationContext.put(Esm2PsmWork.ESM_2_PSM_CREATE_TRACE, !parameters.getIgnoreEsm2PsmTrace());
+		transformationContext.put(Psm2AsmWork.PSM_2_ASM_CREATE_TRACE, !parameters.getIgnorePsm2AsmTrace());
+		transformationContext.put(Psm2MeasureWork.PSM_2_MEASURE_CREATE_TRACE, !parameters.getIgnorePsm2MeasureTrace());
+		transformationContext.put(Asm2OpenAPIWork.ASM_2_OPENAPI_CREATE_TRACE, !parameters.getIgnoreAsm2OpenapiTrace());
+		transformationContext.put(Asm2KeycloakWork.ASM_2_KEYCLOAK_CREATE_TRACE, !parameters.getIgnoreAsm2KeycloakTrace());
+		transformationContext.put(Asm2RdbmsWork.ASM_2_RDBMS_CREATE_TRACE, !parameters.getIgnoreAsm2RdbmsTrace());
 
 		loadModels(workflowHelper, metrics, transformationContext, parameters);
 

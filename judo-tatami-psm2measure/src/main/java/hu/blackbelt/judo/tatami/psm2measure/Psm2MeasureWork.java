@@ -20,7 +20,8 @@ import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureMo
 public class Psm2MeasureWork extends AbstractTransformationWork {
 
 	public static final String PSM_VALIDATION_SCRIPT_URI = "psmValidationScriptUri";
-	
+	public static final String PSM_2_MEASURE_CREATE_TRACE = "Psm2MeasureCreateTrace";
+
 	final URI transformationScriptRoot;
 	
 	public Psm2MeasureWork(TransformationContext transformationContext, URI transformationScriptRoot) {
@@ -48,11 +49,14 @@ public class Psm2MeasureWork extends AbstractTransformationWork {
 				.orElseGet(() -> buildMeasureModel().name(psmModel.get().getName()).build());
 		getTransformationContext().put(measureModel);
 
+		Boolean createTrace = getTransformationContext().get(Boolean.class, PSM_2_MEASURE_CREATE_TRACE).orElse(true);
+
 		Psm2MeasureTransformationTrace psm2measureTransformationTrace = executePsm2MeasureTransformation(
 				psmModel.get(),
 				measureModel,
 				getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot);
+				transformationScriptRoot,
+				createTrace);
 
 		getTransformationContext().put(psm2measureTransformationTrace);
 

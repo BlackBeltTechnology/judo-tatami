@@ -1,5 +1,7 @@
 package hu.blackbelt.judo.tatami.workflow.maven.plugin;
 
+import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.tatami.workflow.*;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
@@ -26,12 +28,20 @@ import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.aether.resolution.ArtifactRequest;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.ArtifactResult;
+import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import java.io.*;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.*;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
+import static java.util.Optional.of;
 
 @Mojo(name = "default-workflow",
 		defaultPhase = LifecyclePhase.COMPILE,
@@ -121,23 +131,38 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "ignoreEsm2Psm", defaultValue = "false")
 	private Boolean ignoreEsm2Psm = false;
 
-	@Parameter(property = "ignoreEsm2Ui", defaultValue = "false")
-	private Boolean ignoreEsm2Ui = false;
+	@Parameter(property = "ignoreEsm2PsmTrace", defaultValue = "true")
+	private Boolean ignoreEsm2PsmTrace = true;
 
 	@Parameter(property = "ignorePsm2Asm", defaultValue = "false")
 	private Boolean ignorePsm2Asm = false;
 
+	@Parameter(property = "ignorePsm2AsmTrace", defaultValue = "true")
+	private Boolean ignorePsm2AsmTrace = true;
+
 	@Parameter(property = "ignorePsm2Measure", defaultValue = "false")
 	private Boolean ignorePsm2Measure = false;
+
+	@Parameter(property = "ignorePsm2MeasureTrace", defaultValue = "true")
+	private Boolean ignorePsm2MeasureTrace = true;
 
 	@Parameter(property = "ignoreAsm2Openapi", defaultValue = "false")
 	private Boolean ignoreAsm2Openapi = false;
 
+	@Parameter(property = "ignoreAsm2OpenapiTrace", defaultValue = "true")
+	private Boolean ignoreAsm2OpenapiTrace = true;
+
 	@Parameter(property = "ignoreAsm2Rdbms", defaultValue = "false")
 	private Boolean ignoreAsm2Rdbms = false;
 
+	@Parameter(property = "ignoreAsm2RdbmsTrace", defaultValue = "false")
+	private Boolean ignoreAsm2RdbmsTrace = false;
+
 	@Parameter(property = "ignoreAsm2Keycloak", defaultValue = "false")
 	private Boolean ignoreAsm2Keycloak = false;
+
+	@Parameter(property = "ignoreAsm2KeycloakTrace", defaultValue = "false")
+	private Boolean ignoreAsm2KeycloakTrace = false;
 
 	@Parameter(property = "ignoreRdbms2Liquibase", defaultValue = "false")
 	private Boolean ignoreRdbms2Liquibase = false;
@@ -159,6 +184,9 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "validateModels", defaultValue = "false")
 	private Boolean validateModels = false;
+
+	@Parameter(property = "saveModels", defaultValue = "true")
+	private Boolean saveModels = true;
 
 	Set<URL> classPathUrls = new HashSet<>();
 
@@ -322,6 +350,31 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			throw new MojoExecutionException("Failed to set classloader", e);
 		}
 
+		EsmModel esmModel = null;
+		URI esmUri = null;
+
+		if (esm != null && !esm.trim().equals("")) {
+			esmUri = getArtifact(esm).toURI();
+
+			if (modelName == null || modelName.trim().equals("")) {
+				try {
+					EsmModel esmModelForName = EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+							.inputStream(
+									of(esmUri).orElseThrow(() ->
+													new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
+											.toURL().openStream())
+							.validateModel(false)
+							.name("forName"));
+
+					modelName = getStreamOf(esmModelForName.getResourceSet(), Model.class)
+							.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find Model element")).getName();
+				} catch (IOException | EsmModel.EsmValidationException  e) {
+					throw new MojoExecutionException("Could not load model: ", e);
+				}
+			}
+		}
+
+
 		DefaultWorkflow defaultWorkflow;
 
 		DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
@@ -330,7 +383,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				.runInParallel(runInParallel)
 				.enableMetrics(enableMetrics)
 				.ignoreEsm2Psm(ignoreEsm2Psm)
-				.ignoreEsm2Ui(ignoreEsm2Ui)
 				.ignorePsm2Asm(ignorePsm2Asm)
 				.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
 				.ignoreAsm2Openapi(ignoreAsm2Openapi)
@@ -342,6 +394,12 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				.ignorePsm2Measure(ignorePsm2Measure)
 				.ignoreScript2Operation(ignoreScript2Operation)
 				.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+				.ignoreEsm2PsmTrace(ignoreEsm2PsmTrace)
+				.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
+				.ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
+				.ignoreAsm2OpenapiTrace(ignoreAsm2OpenapiTrace)
+				.ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
+				.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
 				.validateModels(validateModels)
 				.modelName(modelName)
 				.dialectList(dialectList);
@@ -350,20 +408,20 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
-		if (esm != null) {
-			workflowHelper.loadEsmModel(modelName, null, getArtifact(esm).toURI());
+		if (esm != null && !esm.trim().equals("")) {
+			workflowHelper.loadEsmModel(modelName, esmModel, esmUri);
 		}
 
 		if (psm != null) {
 			workflowHelper.loadPsmModel(modelName, null, getArtifact(psm).toURI());
 		}
 
-		if (asm != null && psm2AsmTrace != null) {
+		if (asm != null && (ignorePsm2AsmTrace || psm2AsmTrace != null)) {
 			workflowHelper.loadAsmModel(modelName, null, getArtifact(asm).toURI(),
 					null, getArtifact(psm2AsmTrace).toURI());
 		}
 
-		if (measure != null && psm2MeasureTrace != null) {
+		if (measure != null && (ignorePsm2MeasureTrace || psm2MeasureTrace != null)) {
 			workflowHelper.loadMeasureModel(modelName, null, getArtifact(measure).toURI(),
 					null, getArtifact(psm2MeasureTrace).toURI());
 		}
@@ -380,7 +438,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			workflowHelper.loadExpressionModel(modelName, null, getArtifact(expression).toURI());
 		}
 
-		if (keycloak != null && asm2KeycloakTrace != null) {
+		if (keycloak != null && (ignoreAsm2KeycloakTrace || asm2KeycloakTrace != null)) {
 			workflowHelper.loadKeycloakModel(modelName, null, getArtifact(keycloak).toURI(),
 					null, getArtifact(asm2KeycloakTrace).toURI());
 		}
@@ -410,24 +468,29 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			}
 		}
 
-
-
+		boolean error = false;
 		try {
 			defaultWorkflow.startDefaultWorkflow();
 		} catch (IllegalStateException e) {
-			try {
-				DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
-			} catch (Exception e2) {
-			}
-			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
+			error = true;
 		}
 
-		destination.mkdirs();
-		try {
-			DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
-		} catch (Exception e) {
-			throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
+		if (error || saveModels) {
+			destination.mkdirs();
+			try {
+				DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
+			} catch (Exception e) {
+				if (error) {
+					throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
+				}
+				throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
+			}
 		}
 	}
 
+	public <T> Stream<T> getStreamOf(ResourceSet resourceSet, final Class<T> clazz) {
+		final Iterable<Notifier> contents = resourceSet::getAllContents;
+		return StreamSupport.stream(contents.spliterator(), false)
+				.filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
+	}
 }

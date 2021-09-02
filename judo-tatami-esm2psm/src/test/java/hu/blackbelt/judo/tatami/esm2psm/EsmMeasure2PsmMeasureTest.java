@@ -112,7 +112,8 @@ public class EsmMeasure2PsmMeasureTest {
                 esmModel,
                 psmModel,
                 new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI());
+                calculateEsm2PsmTransformationScriptURI(),
+                false);
         
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
