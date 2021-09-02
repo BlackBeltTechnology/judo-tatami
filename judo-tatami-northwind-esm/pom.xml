@@ -14,15 +14,8 @@
     <name>Judo :: Tatami :: Northwind Model Deployable ESM</name>
 
     <properties>
-        <modelFile>${project.basedir}/target/classes/model/northwind-esm.model</modelFile>
-        <modelName>northwind</modelName>
-        <client-target-dir>${project.basedir}/target/frontend</client-target-dir>
-        <client-project-name>${project.artifactId}</client-project-name>
-        <client-generated-actors>*</client-generated-actors>
-        <flutter-home>${project.basedir}/.flutter</flutter-home>
         <slf4j-version>1.6.2</slf4j-version>
     </properties>
-
 
     <build>
         <plugins>
@@ -88,41 +81,6 @@
 
             <build>
                 <plugins>
-                    <!-- 1. Unpack ESM model -->
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-dependency-plugin</artifactId>
-                        <version>3.1.2</version>
-                        <executions>
-                            <execution>
-                                <id>unpack-northwind-esm-model</id>
-                                <phase>generate-sources</phase>
-                                <goals>
-                                    <goal>unpack</goal>
-                                </goals>
-                                <configuration>
-                                    <artifactItems>
-                                        <artifactItem>
-                                            <groupId>hu.blackbelt.judo.meta</groupId>
-                                            <artifactId>hu.blackbelt.judo.meta.esm.model.northwind</artifactId>
-                                            <version>${judo-meta-esm-version}</version>
-                                            <outputDirectory>${basedir}/target/classes/model</outputDirectory>
-                                        </artifactItem>
-                                    </artifactItems>
-                                </configuration>
-                            </execution>
-                        </executions>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.slf4j</groupId>
-                                <artifactId>slf4j-simple</artifactId>
-                                <version>${slf4j-version}</version>
-                            </dependency>
-                        </dependencies>
-                    </plugin>
-
-
-
                     <plugin>
                         <groupId>hu.blackbelt.judo.tatami</groupId>
                         <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
@@ -132,12 +90,11 @@
                                 <id>execute-model-from-file</id>
                                 <phase>generate-sources</phase>
                                 <goals>
-                                    <goal>esm-default-workflow</goal>
+                                    <goal>default-workflow</goal>
                                 </goals>
                                 <configuration>
-                                    <modelName>northwind</modelName>
                                     <destination>${basedir}/target/classes/model</destination>
-                                    <esmModelFile>${basedir}/target/classes/model/northwind-esm.model</esmModelFile>
+                                    <esm>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.esm.model.northwind:${judo-meta-esm-version}!northwind-esm.model</esm>
                                     <dialectList>hsqldb,postgresql,oracle</dialectList>
                                     <validateModels>true</validateModels>
                                 </configuration>

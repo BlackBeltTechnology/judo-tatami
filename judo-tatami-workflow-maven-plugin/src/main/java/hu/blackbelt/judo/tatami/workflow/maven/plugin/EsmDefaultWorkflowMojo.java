@@ -179,7 +179,6 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
 					.runInParallel(runInParallel)
 					.enableMetrics(enableMetrics)
 					.ignoreEsm2Psm(ignoreEsm2Psm)
-					.ignoreEsm2Ui(ignoreEsm2Ui)
 					.ignorePsm2Asm(ignorePsm2Asm)
 					.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
 					.ignoreAsm2Openapi(ignoreAsm2Openapi)

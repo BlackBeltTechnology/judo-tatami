@@ -18,6 +18,9 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
@@ -32,15 +35,19 @@ public class Asm2OpenAPI {
     public static final String SCRIPT_ROOT_TATAMI_ASM_2_OPENAPI = "tatami/asm2openapi/transformations/openapi/";
 
     public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel) throws Exception {
-        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, new Slf4jLog(log), calculateAsm2OpenapiTransformationScriptURI());
+        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, new Slf4jLog(log), calculateAsm2OpenapiTransformationScriptURI(), false);
     }
 
-    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel, Log log) throws Exception {
-        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, log, calculateAsm2OpenapiTransformationScriptURI());
+    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel, boolean createTrace) throws Exception {
+        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, new Slf4jLog(log), calculateAsm2OpenapiTransformationScriptURI(), createTrace);
+    }
+
+    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel, Log log, boolean createTrace) throws Exception {
+        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, log, calculateAsm2OpenapiTransformationScriptURI(), createTrace);
     }
 
     public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel, Log log,
-                                                                                  URI scriptDir) throws Exception {
+                                                                                  URI scriptDir, boolean createTrace) throws Exception {
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
                 .log(log)
@@ -79,12 +86,17 @@ public class Asm2OpenAPI {
         executionContext.commit();
         executionContext.close();
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+
+        if (createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
+            traceMap = resolveAsm2OpenAPITrace(traceModel, asmModel, openAPIModel);
+        }
 
         return Asm2OpenAPITransformationTrace.asm2OpenAPITransformationTraceBuilder()
                 .asmModel(asmModel)
                 .openAPIModel(openAPIModel)
-                .trace(resolveAsm2OpenAPITrace(traceModel, asmModel, openAPIModel)).build();
+                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)

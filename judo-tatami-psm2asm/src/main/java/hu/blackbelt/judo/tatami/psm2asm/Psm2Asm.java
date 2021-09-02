@@ -19,6 +19,9 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
@@ -40,7 +43,19 @@ public class Psm2Asm {
      * @throws Exception
      */
     public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel) throws Exception {
-        return executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI());
+        return executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), true);
+    }
+
+    /**
+     * Execute PSM to ASM model transformation,
+     * @param psmModel The PSM model definition and loaded resources
+     * @param asmModel The asm model definition (target)
+     * @param createTrace Create trace or return empty one
+     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
+     * @throws Exception
+     */
+    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel, boolean createTrace) throws Exception {
+        return executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), createTrace);
     }
 
     /**
@@ -48,11 +63,12 @@ public class Psm2Asm {
      * @param psmModel The PSM model definition and loaded resources
      * @param asmModel The asm model definition (target)
      * @param log The log instance used in scripts
+     * @param createTrace Create trace or return empty one
      * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
      * @throws Exception
      */
-    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel, Log log) throws Exception {
-        return executePsm2AsmTransformation(psmModel, asmModel, log, calculatePsm2AsmTransformationScriptURI());
+    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel, Log log, boolean createTrace) throws Exception {
+        return executePsm2AsmTransformation(psmModel, asmModel, log, calculatePsm2AsmTransformationScriptURI(), createTrace);
     }
 
     /**
@@ -61,11 +77,12 @@ public class Psm2Asm {
      * @param asmModel The asm model definition (target)
      * @param log The log instance used in scripts
      * @param scriptUri The URI base where the script root is
+     * @param createTrace Create trace or return empty one
      * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
      * @throws Exception
      */
     public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel, Log log,
-                                                                          URI scriptUri) throws Exception {
+                                                                          URI scriptUri, boolean createTrace) throws Exception {
 
         // Executrion context
         ExecutionContext executionContext = executionContextBuilder()
@@ -104,12 +121,16 @@ public class Psm2Asm {
         executionContext.commit();
         executionContext.close();
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(
-                Psm2AsmTransformationTrace.PSM_2_ASM_URI_POSTFIX, etlExecutionContext);
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+        if (createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(
+                    Psm2AsmTransformationTrace.PSM_2_ASM_URI_POSTFIX, etlExecutionContext);
+            traceMap = resolvePsm2AsmTrace(traceModel, psmModel, asmModel);
+        }
         return Psm2AsmTransformationTrace.psm2AsmTransformationTraceBuilder()
                 .asmModel(asmModel)
                 .psmModel(psmModel)
-                .trace(resolvePsm2AsmTrace(traceModel, psmModel, asmModel)).build();
+                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)

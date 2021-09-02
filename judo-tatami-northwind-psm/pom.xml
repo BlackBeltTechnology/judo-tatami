@@ -58,12 +58,12 @@
                         <id>execute-model-from-file</id>
                         <phase>compile</phase>
                         <goals>
-                            <goal>psm-default-workflow</goal>
+                            <goal>default-workflow</goal>
                         </goals>
                         <configuration>
                             <modelName>northwind</modelName>
                             <destination>${basedir}/target/classes/model</destination>
-                            <psmModelFile>${basedir}/target/classes/model/northwind-psm.model</psmModelFile>
+                            <psm>${basedir}/target/classes/model/northwind-psm.model</psm>
                             <dialectList>hsqldb,postgresql,oracle</dialectList>
                         </configuration>
                     </execution>

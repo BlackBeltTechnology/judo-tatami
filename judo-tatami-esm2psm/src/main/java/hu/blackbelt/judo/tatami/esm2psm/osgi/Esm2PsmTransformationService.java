@@ -54,7 +54,8 @@ public class Esm2PsmTransformationService {
                     esmModel,
                     psmModel,
                     logger,
-                    scriptUri);
+                    scriptUri,
+                    false);
 
             esm2PsmTransformationTraceRegistration.put(esmModel,
                     bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>()));

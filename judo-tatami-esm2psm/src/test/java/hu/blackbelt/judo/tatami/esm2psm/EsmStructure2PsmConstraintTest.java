@@ -108,7 +108,8 @@ public class EsmStructure2PsmConstraintTest {
                 esmModel,
                 psmModel,
                 new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI());
+                calculateEsm2PsmTransformationScriptURI(),
+                false);
         
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());

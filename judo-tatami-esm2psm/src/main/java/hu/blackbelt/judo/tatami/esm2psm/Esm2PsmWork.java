@@ -30,7 +30,9 @@ import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.*;
 
 @Slf4j
 public class Esm2PsmWork extends AbstractTransformationWork {
-   final URI transformationScriptRoot;
+	public static final String ESM_2_PSM_CREATE_TRACE = "Esm2PsmCreateTrace";
+
+	final URI transformationScriptRoot;
 
     public Esm2PsmWork(TransformationContext transformationContext, URI transformationScriptRoot) {
         super(transformationContext);
@@ -50,9 +52,11 @@ public class Esm2PsmWork extends AbstractTransformationWork {
                 .orElseGet(() -> buildPsmModel().name(esmModel.get().getName()).build());
         getTransformationContext().put(psmModel);
 
-        Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel.get(), psmModel,
+		Boolean createTrace = getTransformationContext().get(Boolean.class, ESM_2_PSM_CREATE_TRACE).orElse(true);
+
+		Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel.get(), psmModel,
                 getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-                transformationScriptRoot);
+                transformationScriptRoot, createTrace);
 
 		getTransformationContext().put(esm2PsmTransformationTrace);
 	}

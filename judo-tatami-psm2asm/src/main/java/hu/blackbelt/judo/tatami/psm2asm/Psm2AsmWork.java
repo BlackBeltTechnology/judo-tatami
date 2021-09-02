@@ -20,6 +20,7 @@ import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 public class Psm2AsmWork extends AbstractTransformationWork {
 
 	public static final String PSM_VALIDATON_SCRIPT_URI = "psmValidationScriptUri";
+	public static final String PSM_2_ASM_CREATE_TRACE = "Psm2AsmCreateTrace";
 
 	final URI transformationScriptRoot;
 
@@ -47,10 +48,12 @@ public class Psm2AsmWork extends AbstractTransformationWork {
 				.orElseGet(() -> buildAsmModel().name(psmModel.get().getName()).build());
 		getTransformationContext().put(asmModel);
 
+		Boolean createTrace = getTransformationContext().get(Boolean.class, PSM_2_ASM_CREATE_TRACE).orElse(true);
+
 		Psm2AsmTransformationTrace psm2AsmTransformationTrace = executePsm2AsmTransformation(psmModel.get(),
 				asmModel,
 				getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot);
+				transformationScriptRoot, createTrace);
 
 		getTransformationContext().put(psm2AsmTransformationTrace);
 	}

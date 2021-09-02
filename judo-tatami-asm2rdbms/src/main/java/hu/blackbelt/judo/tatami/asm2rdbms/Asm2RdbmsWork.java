@@ -7,7 +7,10 @@ import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesMo
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
 
 import java.net.URI;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
@@ -16,11 +19,13 @@ import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.ecore.EObject;
 
 @Slf4j
 public class Asm2RdbmsWork extends AbstractTransformationWork {
 
 	public static final String ASM_VALIDATION_SCRIPT_URI = "asmValidationScriptUri";
+	public static final String ASM_2_RDBMS_CREATE_TRACE = "Asm2RdbmsCreateTrace";
 
 	final URI transformationScriptRoot;
 	final URI modelRoot;
@@ -56,9 +61,11 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 
 		getTransformationContext().put("rdbms:" + dialect, rdbmsModel);
 
+		Boolean createTrace = getTransformationContext().get(Boolean.class, ASM_2_RDBMS_CREATE_TRACE).orElse(true);
+
 		Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(asmModel.get(),
 				rdbmsModel, getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot, modelRoot, dialect);
+				transformationScriptRoot, modelRoot, dialect, createTrace);
 
 		getTransformationContext().put("asm2rdbmstrace:" + dialect, asm2RdbmsTransformationTrace);
 	}
