@@ -236,7 +236,7 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
         public [%= dtoTypeName %].[%= name %].QueryCustomizer orderBy([%= dtoTypeName %].Attribute attribute) {
             java.util.Objects.requireNonNull(attribute, "Attribute must not be null");
             orderByList.add(hu.blackbelt.judo.dao.api.DAO.OrderBy.builder()
-                    .attribute(asmUtils.resolveAttribute("[%= dtoTypeName %]#" + attribute.getName()).get())
+                    .attribute(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#" + attribute.getName()).get())
                     .descending(false)
                     .build());
             return this;
@@ -249,7 +249,7 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
         public [%= dtoTypeName %].[%= name %].QueryCustomizer orderByDescending([%= dtoTypeName %].Attribute attribute) {
             java.util.Objects.requireNonNull(attribute, "Attribute must not be null");
             orderByList.add(hu.blackbelt.judo.dao.api.DAO.OrderBy.builder()
-                    .attribute(asmUtils.resolveAttribute("[%= dtoTypeName %]#" + attribute.getName()).get())
+                    .attribute(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#" + attribute.getName()).get())
                     .descending(true)
                     .build());
             return this;
