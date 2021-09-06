@@ -144,6 +144,11 @@
                                             <type>jar</type>
                                             <classifier>sdk</classifier>
                                         </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/northwind-asm2sdk-internal.jar</file>
+                                            <type>jar</type>
+                                            <classifier>sdk-internal</classifier>
+                                        </artifact>
                                     </artifacts>
                                 </configuration>
                             </execution>
