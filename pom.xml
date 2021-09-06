@@ -72,7 +72,7 @@
         <judo-meta-keycloak-version>1.0.0.20210518_100326_ff22cde_develop</judo-meta-keycloak-version>
         <judo-dao-api-version>1.0.2.20210830_140644_42d048a_develop</judo-dao-api-version>
         <judo-dispatcher-api-version>1.0.2.20210712_071455_ed03d3b_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20210902_172354_15a4b19_feature_JNG_3037_Extend_spawning_on_assigments</judo-script-codegen-version>
+        <judo-script-codegen-version>1.1.0.20210906_130011_54489c1_feature_JNG_3037_Extend_spawning_on_assigments</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.0.20210901_141204_bfb6bf7_feature_JNG_3037_Extend_spawning_on_assigments</judo-operation-utils-version>
 
         <structured-map-proxy-version>1.0.6.20210728_232647_7cb356d_develop</structured-map-proxy-version>
