@@ -11,9 +11,6 @@ executionContext.getContext().put("internalJavaClasses", internalJavaClasses);
 executionContext.getContext().put("internalScrXmls", internalScrXmls);
 executionContext.getContext().put("providedSdkInterfaces", providedSdkInterfaces);
 
-internalJavaClasses.add(genUtil("AbstractSdkDao"));
-internalJavaClasses.add(genUtil("SdkUtil"));
-
 for (c in getAllEnums()) {
     sdkJavaClasses.add(genEnum(c));
 }

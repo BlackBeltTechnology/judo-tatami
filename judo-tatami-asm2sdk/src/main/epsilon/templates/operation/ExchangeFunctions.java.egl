@@ -5,7 +5,7 @@
 
 package [%= getInternalPrefix() + dto.getClassifierPackageName() %];
 
-import static [%= getInternalPrefix() + getModelPackageName() %].util.SdkUtil.*;
+import static hu.blackbelt.judo.sdk.SdkUtil.*;
 
 public interface [%= dto.getClassName() %]ExchangeFunctions {
 

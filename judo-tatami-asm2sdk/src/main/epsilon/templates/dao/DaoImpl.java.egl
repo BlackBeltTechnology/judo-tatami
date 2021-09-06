@@ -7,7 +7,7 @@
     var dtoTypeName = getSdkPrefix() + dto.getDtoTypeName();
     var name = dto.getClassName() + "Dao";     
     
-    var sdkUtil =  getInternalPrefix() + getModelPackageName() + ".util.SdkUtil";    
+    var sdkUtil = "hu.blackbelt.judo.sdk.SdkUtil";
     
 %]
 
@@ -16,7 +16,7 @@ package [%= getInternalPrefix() + dto.getClassifierPackageName() %];
 /**
 * {@inheritdoc}
 */
-public class [%= name%]Impl extends [%= getInternalPrefix() + getModelPackageName() %].util.AbstractSdkDao implements [%= dtoTypeName %].[%= name %] {
+public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao implements [%= dtoTypeName %].[%= name %] {
     private final static String FQ_NAME = "[%= asmUtils.getClassifierFqName(dto) %]";
 
     /**
@@ -155,5 +155,140 @@ public class [%= name%]Impl extends [%= getInternalPrefix() + getModelPackageNam
     }
     
     [% } %]
-        
+
+    /**
+    * {@inheritdoc}
+    */
+    @Override
+    public QueryCustomizer search() {
+        return new QueryCustomizerImpl(asmUtils, dao);
+    }
+
+    [% for (ref in dto.eAllReferences.select(r | asmUtils.isMappedTransferObjectType(r.eReferenceType))) { %]
+    /**
+    * {@inheritdoc}
+    */
+    @Override
+    public [%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.QueryCustomizer search[%=ref.name.firstToUpperCase() %](java.util.UUID id) {
+        return new [%= getInternalPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %]DaoImpl.QueryCustomizerImpl(asmUtils, dao) {
+            @Override
+            public java.util.List<[%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %]> execute() {
+                return dao.searchNavigationResultAt(id, asmUtils.resolveReference("[%= asmUtils.getClassifierFQName(dto) %]#[%= ref.name %]").get(), hu.blackbelt.judo.dao.api.DAO.QueryCustomizer.<java.util.UUID>builder()
+                    .filter(!filters.isEmpty() ? filters.stream().collect(java.util.stream.Collectors.joining(" and ")) : null)
+                    .orderByList(orderByList)
+                    .mask(mask)
+                    .seek(limit != null ? hu.blackbelt.judo.dao.api.DAO.Seek.builder().limit(limit).build() : null)
+                    .build())
+                    .stream()
+                    .map(payload -> [%= sdkUtil %].fromPayload([%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %].class, payload))
+                    .collect(java.util.stream.Collectors.toList());
+            }
+        };
+    }
+    [% } %]
+
+    public static class QueryCustomizerImpl implements QueryCustomizer {
+
+        protected final hu.blackbelt.judo.meta.asm.runtime.AsmUtils asmUtils;
+        protected final hu.blackbelt.judo.dao.api.DAO<java.util.UUID> dao;
+
+        protected java.util.Collection<java.lang.String> filters = new java.util.ArrayList<>();
+        protected java.util.List<hu.blackbelt.judo.dao.api.DAO.OrderBy> orderByList = new java.util.ArrayList<>();
+        protected java.util.Map<java.lang.String, java.lang.Object> mask;
+        protected java.lang.Integer limit;
+
+        public QueryCustomizerImpl(hu.blackbelt.judo.meta.asm.runtime.AsmUtils asmUtils, hu.blackbelt.judo.dao.api.DAO<java.util.UUID> dao) {
+            this.asmUtils = asmUtils;
+            this.dao = dao;
+        }
+
+        [% for (attr in dto.eAllAttributes) {
+            var literal = transformationUtils.camelCaseToSnakeCase(attr.name);
+            var filterType = attr.getFilterType();
+            if (filterType.isDefined()) { %]
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public [%= dtoTypeName %].[%= name %].QueryCustomizer filterBy[%= attr.name.firstToUpperCase() %]([%= filterType %] filter) {
+            java.util.Objects.requireNonNull(filter, "Filter must not be null");
+            filters.add(filter.toString(hu.blackbelt.judo.sdk.query.Filter.THIS_NAME + ".[%= attr.name %]"));
+            return this;
+        }
+            [% } %]
+        [% } %]
+
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public [%= dtoTypeName %].[%= name %].QueryCustomizer filterBy(java.lang.String customFilter) {
+            java.util.Objects.requireNonNull(customFilter, "Custom filter must not be null");
+            filters.add(customFilter);
+            return this;
+        }
+
+        [% if (not dto.eAllAttributes.empty) { %]
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public [%= dtoTypeName %].[%= name %].QueryCustomizer orderBy([%= dtoTypeName %].Attribute attribute) {
+            java.util.Objects.requireNonNull(attribute, "Attribute must not be null");
+            orderByList.add(hu.blackbelt.judo.dao.api.DAO.OrderBy.builder()
+                    .attribute(asmUtils.resolveAttribute("[%= dtoTypeName %]#" + attribute.getName()).get())
+                    .descending(false)
+                    .build());
+            return this;
+        }
+
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public [%= dtoTypeName %].[%= name %].QueryCustomizer orderByDescending([%= dtoTypeName %].Attribute attribute) {
+            java.util.Objects.requireNonNull(attribute, "Attribute must not be null");
+            orderByList.add(hu.blackbelt.judo.dao.api.DAO.OrderBy.builder()
+                    .attribute(asmUtils.resolveAttribute("[%= dtoTypeName %]#" + attribute.getName()).get())
+                    .descending(true)
+                    .build());
+            return this;
+        }
+
+        [% } %]
+
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public [%= dtoTypeName %].[%= name %].QueryCustomizer maskedBy([%= dtoTypeName %].[%= name %].Mask mask) {
+            this.mask = mask;
+            return this;
+        }
+
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public [%= dtoTypeName %].[%= name %].QueryCustomizer limit(int limit) {
+            this.limit = limit;
+            return this;
+        }
+
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public java.util.List<[%= dtoTypeName %]> execute() {
+            return dao.search((org.eclipse.emf.ecore.EClass) asmUtils.resolve("[%= asmUtils.getClassifierFQName(dto) %]").get(), hu.blackbelt.judo.dao.api.DAO.QueryCustomizer.<java.util.UUID>builder()
+                .filter(!filters.isEmpty() ? filters.stream().collect(java.util.stream.Collectors.joining(" and ")) : null)
+                .orderByList(orderByList)
+                .mask(mask)
+                .seek(limit != null ? hu.blackbelt.judo.dao.api.DAO.Seek.builder().limit(limit).build() : null)
+                .build())
+                .stream()
+                .map(payload -> [%= sdkUtil %].fromPayload([%= dtoTypeName %].class, payload))
+                .collect(java.util.stream.Collectors.toList());
+        }
+    }
 }
