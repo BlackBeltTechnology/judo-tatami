@@ -5,7 +5,7 @@
 
 package [%= getInternalPrefix() + dto.getClassifierPackageName() %];
 
-import static [%= getInternalPrefix() + getModelPackageName() %].util.SdkUtil.*;
+import static hu.blackbelt.judo.sdk.SdkUtil.*;
 
 public class [%= dto.getClassName() %]OperationsDispatcherWrapper implements [%= getSdkPrefix() + dto.getClassifierPackageName() %].[%= dto.getClassName() %].[%= dto.getClassName() %]Operations {
 

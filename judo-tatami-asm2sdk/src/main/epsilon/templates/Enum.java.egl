@@ -11,7 +11,7 @@ package [%= getSdkPrefix() + e.getClassifierPackageName() %];
  * [%= eDoc %]
  */
 [% } %]
-public enum [%= e.getClassName() %] {
+public enum [%= e.getClassName() %] implements hu.blackbelt.judo.sdk.Enumeration {
 
     [% for (literal in e.eLiterals) { %]
         [% var enumerator = literal.instance;
@@ -34,17 +34,14 @@ public enum [%= e.getClassName() %] {
         this.__name = __name;
     }
 
-    /**
-     * Get the name of this enum constant.
-     *
-     * @return String
-     */
+    @Override
     public String getName() { return __name; }
 
-    /**
-     * Get the ordinal of this enum constant.
-     *
-     * @return String
-     */
+    @Override
     public int getOrdinal() { return __ordinal; }
+
+    @Override
+    public String getFqName() {
+        return "[%= asmUtils.getClassifierFQName(e).replace('\\.', '::') %]#" + getName();
+    }
 }

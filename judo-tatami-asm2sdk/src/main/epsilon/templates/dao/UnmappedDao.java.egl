@@ -1,0 +1,44 @@
+[%
+  import "../../operations/sdk.eol";
+  out.setContentType("Java");
+%]
+
+[%
+    var dtoTypeName = getSdkPrefix() + dto.getDtoTypeName();
+    var name = dto.getClassName() + "Dao";
+    var dtoDoc = dto.getDocumentation();
+%]
+
+[% if (dtoDoc <> "") {%]
+/**
+* [%= dtoDoc %]
+*/
+[% } %]
+interface [%= name %] {
+    [% for (attr in dto.eAttributes.select(a | a.derived)) {%]
+    /**
+     * Get attribute: [%= attr.name %].
+     *
+     * @return value of derived attribute
+     */
+    [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %]();
+    [% } %]
+
+    [% for (ref in dto.eReferences.select(r | r.derived)) { %]
+    /**
+     * Get referenced instances: [%= ref.name %].
+     *
+     * @return referenced instances of derived relation
+     */
+    [%= ref.getTypeDefinition() %] get[%= ref.name.firstToUpperCase() %]();
+    [% } %]
+
+    [% for (ref in dto.eReferences.select(r | r.derived and r.many)) { %]
+    /**
+     * Search derived referenced instances: [%= ref.name %].
+     *
+     * @return search result of referenced instances of derived relation
+     */
+    [%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.QueryCustomizer search[%= ref.name.firstToUpperCase() %]();
+    [% } %]
+}

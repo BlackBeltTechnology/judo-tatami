@@ -67,7 +67,10 @@ public class Asm2SDK {
                                 .build()
                         )
                 )
-                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils((asmModel.getResourceSet()))))
+                .injectContexts(ImmutableMap.of(
+                        "asmUtils", new AsmUtils((asmModel.getResourceSet())),
+                        "transformationUtils", new TransformationUtils()
+                        ))
                 .build();
 
         // run the model / metadata loading

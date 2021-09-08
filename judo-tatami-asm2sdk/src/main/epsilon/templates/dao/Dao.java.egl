@@ -133,5 +133,131 @@ interface [%= name %] {
      */
     void add[%= rel.name.firstToUpperCase() %]([%= dtoTypeName %] object, [%= relatedType %] relatedObjects);
 
-    [% } %]        
+    [% } %]
+
+    /**
+     * Search {@link [%= dto.getClassName() %]} instances by filter defined programmatically.
+     *
+     * @return filter builder for searching
+     */
+    QueryCustomizer search();
+
+    [% for (ref in dto.eAllReferences.select(r | asmUtils.isMappedTransferObjectType(r.eReferenceType))) { %]
+    /**
+     * Search {@link [%= ref.eReferenceType.getClassName() %]} instances by filter defined programmatically linked to a(n) {@link [%= dtoTypeName %]} instance by the reference [%= ref.name %].
+     *
+     * @param id referencing instance ID
+     * @result filter builder for searching
+     */
+    [%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.QueryCustomizer search[%=ref.name.firstToUpperCase() %](java.util.UUID id);
+    [% } %]
+
+    /**
+     * Mask used by query customizer to return only a subset of features of {@link [%= dto.getClassName() %]} instances.
+     */
+    class Mask extends java.util.TreeMap<java.lang.String, java.lang.Object> {
+        private Mask() {
+        }
+        [% for (attr in dto.eAllAttributes) {
+            var literal = transformationUtils.camelCaseToSnakeCase(attr.name); %]
+        /**
+         * Include attribute '[%= attr.name %]'.
+         *
+         * @return mask (builder)
+         */
+        public Mask [%=attr.name %]() {
+            put([%= dto.getClassName() %].Attribute.[%=literal %].name, true);
+            return this;
+        }
+        [% } %]
+        [% for (ref in dto.eAllReferences.select(r | asmUtils.isEmbedded(r) and asmUtils.isMappedTransferObjectType(r.eReferenceType))) {
+            var literal = transformationUtils.camelCaseToSnakeCase(ref.name); %]
+        /**
+         * Include (aggregated) relation '[%= ref.name %]'.
+         *
+         * @param mask mask of relation type
+         * @return mask (builder)
+         */
+        public Mask [%=ref.name %]([%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.Mask mask) {
+            put([%= dto.getClassName() %].Reference.[%=literal %].name, mask);
+            return this;
+        }
+        [% } %]
+
+        /**
+         * Get empty mask of [%= dto.getClassName() %] for query customizer.
+         */
+        public static Mask [%=dto.getClassName().firstToLowerCase() %]Mask() {
+            return new [%= dto.getClassName() %].[%= name %].Mask();
+        }
+    }
+
+    /**
+     * Query customizer for searching {@link [%= dtoTypeName %]} instances.
+     */
+    interface QueryCustomizer {
+
+        [% for (attr in dto.eAllAttributes) {
+            var literal = transformationUtils.camelCaseToSnakeCase(attr.name);
+            var filterType = attr.getFilterType();
+            if (filterType.isDefined()) { %]
+        /**
+          * Filter by attribute '[%= attr.name %]'.
+          *
+          * @param filter filter criteria
+          * @return query customizer (builder)
+          */
+        QueryCustomizer filterBy[%= attr.name.firstToUpperCase() %]([%= filterType %] filter);
+            [% } %]
+        [% } %]
+
+        /**
+          * Filter by custom filter.
+          *
+          * @param customFilter custom filter criteria
+          * @return query customizer (builder)
+          */
+        QueryCustomizer filterBy(java.lang.String customFilter);
+
+        [% if (not dto.eAllAttributes.empty) { %]
+        /**
+          * Order results.
+          *
+          * @param attribute order by attribute (ascending)
+          * @return query customizer (builder)
+          */
+        QueryCustomizer orderBy([%= dto.getClassName() %].Attribute attribute);
+
+        /**
+          * Order results.
+          *
+          * @param attribute order by attribute (descending)
+          * @return query customizer (builder)
+          */
+        QueryCustomizer orderByDescending([%= dto.getClassName() %].Attribute attribute);
+
+        [% } %]
+        /**
+          * Mask result.
+          *
+          * @param mask used to define which features are returned by query.
+          * @return query customizer (builder)
+          */
+        QueryCustomizer maskedBy([%= dto.getClassName() %].[%= name %].Mask mask);
+
+        /**
+          * Limit result set.
+          *
+          * @param limit maximum number of result data
+          * @return query customizer (builder)
+          */
+        QueryCustomizer limit(int limit);
+
+        /**
+         * Search instances defined by query customizer.
+         *
+         * @return search result
+         */
+        java.util.List<[%= dto.getClassName() %]> execute();
+    }
 }

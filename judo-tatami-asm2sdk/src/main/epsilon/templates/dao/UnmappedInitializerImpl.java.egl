@@ -6,13 +6,12 @@
 [% 
 	var dtoTypeName = getSdkPrefix() + dto.getDtoTypeName();
 	var name = dto.getClassName() + "StaticInitializer";
-	
-	var sdkUtil =  getInternalPrefix() + getModelPackageName() + ".util.SdkUtil";	
+	var sdkUtil = "hu.blackbelt.judo.sdk.SdkUtil";
 %]
 
 package [%= getInternalPrefix() + dto.getClassifierPackageName() %];
 
-public class [%= name%]Impl extends [%= getInternalPrefix() + getModelPackageName() %].util.AbstractSdkDao implements [%= dtoTypeName %].[%= name %] {
+public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao implements [%= dtoTypeName %].[%= name %] {
 
 	private final static String FQ_NAME = "[%= asmUtils.getClassifierFqName(dto) %]";
 

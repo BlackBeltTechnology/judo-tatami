@@ -101,6 +101,10 @@
 		</dependency>
 		<dependency>
 			<groupId>hu.blackbelt.judo</groupId>
+			<artifactId>judo-sdk-common</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>hu.blackbelt.judo</groupId>
 			<artifactId>judo-dispatcher-api</artifactId>
 		</dependency>
 

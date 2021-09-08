@@ -169,8 +169,66 @@ public interface [%= dto.getClassName() %] {
         } else {
             var t = TemplateFactory.load("dao/UnmappedInitializer.java.egl");
             out.print(t.process);
+
+            if (dto.eStructuralFeatures.exists(f | f.derived)) {
+                var t2 = TemplateFactory.load("dao/UnmappedDao.java.egl");
+                out.print(t2.process);
+            }
         }
     %]
-        
+
+    [% if (asmUtils.isMappedTransferObjectType(dto) and not dto.eAllAttributes.empty) { %]
+    /**
+     * Attributes of [%= dto.getClassName() %]
+     */
+    enum Attribute implements hu.blackbelt.judo.sdk.NamedElement {
+        [% for (attr in dto.eAllAttributes) {
+            var literal = transformationUtils.camelCaseToSnakeCase(attr.name); %]
+        [%=literal %]("[%=attr.name %]"),
+        [% } %]
+        ;
+
+        private java.lang.String name;
+
+        Attribute(java.lang.String name) {
+            this.name = name;
+        }
+
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public java.lang.String getName() {
+            return name;
+        }
+    }
+    [% } %]
+
+    [% if (asmUtils.isMappedTransferObjectType(dto) and not dto.eAllReferences.empty) { %]
+    /**
+     * References of [%= dto.getClassName() %]
+     */
+    enum Reference implements hu.blackbelt.judo.sdk.NamedElement {
+        [% for (ref in dto.eAllReferences) {
+            var literal = transformationUtils.camelCaseToSnakeCase(ref.name); %]
+        [%=literal %]("[%=ref.name %]"),
+        [% } %]
+        ;
+
+        private java.lang.String name;
+
+        Reference(java.lang.String name) {
+            this.name = name;
+        }
+
+        /**
+        * {@inheritdoc}
+        */
+        @Override
+        public java.lang.String getName() {
+            return name;
+        }
+    }
+    [% } %]
 }
 
