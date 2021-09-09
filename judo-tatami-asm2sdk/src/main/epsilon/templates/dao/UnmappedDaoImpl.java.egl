@@ -1,0 +1,66 @@
+[%
+  import "../../operations/sdk.eol";
+  out.setContentType("Java");
+%]
+
+[%
+    var dtoTypeName = getSdkPrefix() + dto.getDtoTypeName();
+    var name = dto.getClassName() + "Dao";
+    var sdkUtil = "hu.blackbelt.judo.sdk.SdkUtil";
+%]
+
+package [%= getInternalPrefix() + dto.getClassifierPackageName() %];
+
+/**
+* {@inheritdoc}
+*/
+public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao implements [%= dtoTypeName %].[%= name %] {
+    private final static String FQ_NAME = "[%= asmUtils.getClassifierFqName(dto) %]";
+
+    [% for (attr in dto.eAttributes.select(a | a.derived)) {%]
+    /**
+    * {@inheritdoc}
+    */
+    @Override
+    public [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %]() {
+        return ([%= attr.getTypeDefinition() %]) dao.getStaticData(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#[%= attr.name %]").get()).get("[%= attr.name %]");
+    }
+    [% } %]
+
+    [% for (ref in dto.eReferences.select(r | r.derived)) { %]
+    /**
+    * {@inheritdoc}
+    */
+    @Override
+    public [%= ref.getTypeDefinition() %] get[%= ref.name.firstToUpperCase() %]() {
+        org.eclipse.emf.ecore.EReference reference = asmUtils.resolveReference("[%= asmUtils.getClassifierFqName(dto) %]#[%= ref.name %]").get();
+        return dao.getAllReferencedInstancesOf(reference, reference.getEReferenceType()).stream()
+            .map(payload -> hu.blackbelt.judo.sdk.SdkUtil.fromPayload([%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %].class, payload))
+            .collect(java.util.stream.Collectors.toList());
+    }
+    [% } %]
+
+    [% for (ref in dto.eReferences.select(r | r.derived and r.many)) { %]
+    /**
+    * {@inheritdoc}
+    */
+    @Override
+    public [%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.QueryCustomizer search[%= ref.name.firstToUpperCase() %]() {
+        org.eclipse.emf.ecore.EReference reference = asmUtils.resolveReference("[%= asmUtils.getClassifierFqName(dto) %]#[%= ref.name %]").get();
+        return new [%= getInternalPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %]DaoImpl.QueryCustomizerImpl(asmUtils, dao) {
+            @Override
+            public java.util.List<[%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %]> execute() {
+                return dao.searchReferencedInstancesOf(reference, reference.getEReferenceType(), hu.blackbelt.judo.dao.api.DAO.QueryCustomizer.<java.util.UUID>builder()
+                    .filter(!filters.isEmpty() ? filters.stream().collect(java.util.stream.Collectors.joining(" and ")) : null)
+                    .orderByList(orderByList)
+                    .mask(mask)
+                    .seek(limit != null ? hu.blackbelt.judo.dao.api.DAO.Seek.builder().limit(limit).build() : null)
+                    .build())
+                    .stream()
+                    .map(payload -> [%= sdkUtil %].fromPayload([%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %].class, payload))
+                    .collect(java.util.stream.Collectors.toList());
+            }
+        };
+    }
+    [% } %]
+}

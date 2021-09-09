@@ -157,6 +157,10 @@ operation genUnmappedInitializerFiles(dto : ASM!EClass) : Set {
     var result = new Set();
     result.add(genUnmappedInitializerScrXml(dto));
     result.add(genUnmappedInitializerImpl(dto));
+    if (dto.eStructuralFeatures.exists(f | f.derived)) {
+        result.add(genUnmappedDaoScrXml(dto));
+        result.add(genUnmappedDaoImpl(dto));
+    }
     return result;
 }        
 
@@ -179,6 +183,20 @@ operation genDaoImpl(dto: ASM!EClass) : String {
     var fileName = dto.getClassNameBase(getInternalPrefix())+ "DaoImpl.java";
     template.generate(fileName);
     return fileName;
+}
+
+operation genUnmappedDaoImpl(dto: ASM!EClass) : String {
+    var template = TemplateFactory.load("dao/UnmappedDaoImpl.java.egl");
+    var fileName = dto.getClassNameBase(getInternalPrefix()) + "DaoImpl.java";
+    template.generate(fileName);
+    return fileName;
+}
+
+operation genUnmappedDaoScrXml(dto : ASM!EClass) {
+    var template = TemplateFactory.load("dao/UnmappedDaoInterface.scr.xml.egl");
+    var filename =  "OSGI-INF/" + getInternalPrefix() + dto.getClassifierPackageName() + "." + dto.getClassName() + "DaoImpl.xml";
+    template.generate(filename);
+    return filename;
 }
 
 operation genUnmappedInitializerImpl(dto: ASM!EClass) : String {
@@ -564,4 +582,23 @@ operation ASM!ENamedElement getDocumentation() : String {
 
 operation String decorateWithAsterisks() : String {
     return self.replace("\n", "\n* ");
+}
+
+@cached
+operation ASM!EAttribute getFilterType() : String {
+    if (asmUtils.isNumeric(self.eAttributeType)) {
+        return "hu.blackbelt.judo.sdk.query.NumberFilter";
+    } else if (asmUtils.isString(self.eAttributeType)) {
+        return "hu.blackbelt.judo.sdk.query.StringFilter";
+    } else if (asmUtils.isBoolean(self.eAttributeType)) {
+        return "hu.blackbelt.judo.sdk.query.BooleanFilter";
+    } else if (asmUtils.isDate(self.eAttributeType)) {
+        return "hu.blackbelt.judo.sdk.query.DateFilter";
+    } else if (asmUtils.isTimestamp(self.eAttributeType)) {
+        return "hu.blackbelt.judo.sdk.query.TimestampFilter";
+    } else if (asmUtils.isEnumeration(self.eAttributeType)) {
+        return "hu.blackbelt.judo.sdk.query.EnumerationFilter";
+    } else {
+        return null;
+    }
 }
