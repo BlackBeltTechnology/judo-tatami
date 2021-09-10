@@ -165,7 +165,7 @@ interface [%= name %] {
          *
          * @return mask (builder)
          */
-        public Mask [%=attr.name %]() {
+        public Mask with[%=attr.name.firstToUpperCase() %]() {
             put([%= dto.getClassName() %].Attribute.[%=literal %].name, true);
             return this;
         }
@@ -178,7 +178,7 @@ interface [%= name %] {
          * @param mask mask of relation type
          * @return mask (builder)
          */
-        public Mask [%=ref.name %]([%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.Mask mask) {
+        public Mask with[%=ref.name.firstToUpperCase() %]([%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.Mask mask) {
             put([%= dto.getClassName() %].Reference.[%=literal %].name, mask);
             return this;
         }
