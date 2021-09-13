@@ -168,27 +168,27 @@ public class Excel2RdbmsTest {
         saveLiquibase(dbDropBackupLiquibaseModel, dialect);
 
         assertEquals(8, missingScripts.keySet().size());
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_2_table_1_11_type_after.sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_9_value_5_size.sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_3_value_1_create.sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_2_table_1_to_value_field_after.sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_2_table_1_12_to_value_field_before.sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_2_table_1_10_mandatory.sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_2_table_1_6_to_foreign_key_after.sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("hsqldb_table_2_table_1_5_to_foreign_key_before.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_2_table_1_11_type_after.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_9_value_5_size.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_3_value_1_create.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_2_table_1_to_value_field_after.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_2_table_1_12_to_value_field_before.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_2_table_1_10_mandatory.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_2_table_1_6_to_foreign_key_after.sql")));
+        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith(dialect + "_table_2_table_1_5_to_foreign_key_before.sql")));
 
         LiquibaseUtils liquibaseUtils = new LiquibaseUtils(updateDataBeforeIncrementalModel.getResourceSet());
         Optional<EList<ChangeSet>> optionalChangeSets = liquibaseUtils.getChangeSets();
         assertTrue(optionalChangeSets.isPresent());
-        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith("hsqldb_table_9_value_4_size.sql"))));
-        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith("hsqldb_table_2_table_1_11_type_before.sql"))));
-        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith("hsqldb_table_1_value_12_type_before.sql"))));
+        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith(dialect + "_table_9_value_4_size.sql"))));
+        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith(dialect + "_table_2_table_1_11_type_before.sql"))));
+        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith(dialect + "_table_1_value_12_type_before.sql"))));
 
         liquibaseUtils = new LiquibaseUtils(updateDataAfterIncrementalModel.getResourceSet());
         optionalChangeSets = liquibaseUtils.getChangeSets();
         assertTrue(optionalChangeSets.isPresent());
-        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith("hsqldb_table_1_value_7_mandatory.sql"))));
-        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith("hsqldb_table_1_value_13_type_after.sql"))));
+        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith(dialect + "_table_1_value_7_mandatory.sql"))));
+        assertTrue(optionalChangeSets.get().stream().noneMatch(cs -> cs.getSqlFile().stream().anyMatch(f -> f.getPath().endsWith(dialect + "_table_1_value_13_type_after.sql"))));
 
         Connection connection = datasource.getDataSource().getConnection();
         final Database liquibaseDb = datasource.getLiquibaseDb();
@@ -229,7 +229,7 @@ public class Excel2RdbmsTest {
 
     private static void runLiquibaseChangeSet(LiquibaseModel liquibaseModel, Database liquibaseDb, String dialect) throws LiquibaseException {
         new Liquibase(getLiquibaseFileName(liquibaseModel, dialect),
-                      new FileSystemResourceAccessor(TARGET_TEST_CLASSES), liquibaseDb)
+                      new FileSystemResourceAccessor(new File(TARGET_TEST_CLASSES).getAbsoluteFile()), liquibaseDb)
                 .update("");
     }
 
