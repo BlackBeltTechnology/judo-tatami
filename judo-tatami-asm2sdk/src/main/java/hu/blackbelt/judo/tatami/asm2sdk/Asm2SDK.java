@@ -197,7 +197,9 @@ public class Asm2SDK {
         
         sdkBundle.set( Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-sdk" )
     	.set(Constants.IMPORT_PACKAGE,
-    			"org.osgi.framework;version=\"[1.8,2.0)\"," +    					
+    			"org.osgi.framework;version=\"[1.8,2.0)\"," +
+                "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
+                "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
 				"hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\""
     			);
 
@@ -208,6 +210,8 @@ public class Asm2SDK {
               "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
               "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
               "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
+              "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
+              "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
               "org.eclipse.emf.ecore," +
               "org.eclipse.emf.common," +
               "org.eclipse.emf.common.util," +
