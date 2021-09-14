@@ -90,8 +90,8 @@ public class Rdbms2LiquibaseTest {
         Database liquibaseDb = new HsqlDatabase();
         liquibaseDb.setConnection(new HsqlConnection(connection));
         Liquibase liquibase = new Liquibase(
-                new File(TARGET_TEST_CLASSES, NORTHWIND_LIQUIBASE_MODEL).getAbsolutePath(),
-                new FileSystemResourceAccessor(),
+                NORTHWIND_LIQUIBASE_MODEL,
+                new FileSystemResourceAccessor(new File(TARGET_TEST_CLASSES)),
                 liquibaseDb);
 
         liquibase.update("full,1.0.0");

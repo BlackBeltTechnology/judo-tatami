@@ -7,6 +7,7 @@ import hu.blackbelt.judo.meta.keycloak.Realm;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.exporter.KeycloakConfigurationExporter;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
+import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModelStreamProvider;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.openapi.API;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
@@ -22,8 +23,7 @@ import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace;
 
-import java.io.File;
-import java.io.InputStream;
+import java.io.*;
 import java.nio.file.Files;
 import java.util.List;
 
@@ -32,6 +32,7 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveA
 import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.SaveArguments.expressionSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel.SaveArguments.keycloakSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler.fixUriOutputStream;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.SaveArguments.measureSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.SaveArguments.openapiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.openapi.runtime.exporter.OpenAPIExporter.convertModelToFile;
@@ -98,8 +99,8 @@ public class DefaultWorkflowSave {
 				new KeycloakConfigurationExporter((Realm) realm).writeConfigurationToFile(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + ((Realm) realm).getRealm() + "-keycloak.json"))))));
 
 		dialectList.forEach(dialect -> transformationContext.get(LiquibaseModel.class, "liquibase:" + dialect)
-				.ifPresent(executeWrapper(catchError, (m) -> m.saveLiquibaseModel(liquibaseSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE)
-						.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "liquibase_" + dialect + ".changelog.xml")))))));
+				.ifPresent(executeWrapper(catchError,
+						(m) -> saveFixedLiquibaseModel(m, new FileOutputStream(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "liquibase_" + dialect + ".changelog.xml")))))));
 
 		transformationContext.getByClass(Esm2PsmTransformationTrace.class).ifPresent(executeWrapper(catchError, (m) ->
 				m.save(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "esm2psm.model")))));
@@ -148,4 +149,13 @@ public class DefaultWorkflowSave {
 		}
 		return file;
 	}
+
+	public static void saveFixedLiquibaseModel(LiquibaseModel liquibaseModel, OutputStream outputStream) throws IOException, LiquibaseModel.LiquibaseValidationException {
+		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+			liquibaseModel.saveLiquibaseModel(liquibaseSaveArgumentsBuilder()
+					.validateModel(VALIDATE_MODELS_ON_SAVE)
+					.outputStream(fixUriOutputStream(byteArrayOutputStream)));
+			byteArrayOutputStream.writeTo(outputStream);
+	}
+
 }

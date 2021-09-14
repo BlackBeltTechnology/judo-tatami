@@ -6,7 +6,6 @@
         <groupId>hu.blackbelt.judo.tatami</groupId>
         <artifactId>judo-tatami-parent</artifactId>
         <version>1.1.0-SNAPSHOT</version>
-        <relativePath>..</relativePath>
     </parent>
 
     <artifactId>judo-tatami-northwind-esm</artifactId>
@@ -70,12 +69,8 @@
             <id>esm-transformation-pipeline</id>
             <activation>
                 <property>
-                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
-                    <value>
-                        <![CDATA[
-                            return !value["skipTests"] || value["northwindEsm"]
-                        ]]>
-                    </value>
+                    <name>skipTests</name>
+                    <value>!true</value>
                 </property>
             </activation>
 
