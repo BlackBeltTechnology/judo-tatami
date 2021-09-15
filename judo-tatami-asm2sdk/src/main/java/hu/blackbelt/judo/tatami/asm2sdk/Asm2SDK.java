@@ -14,6 +14,8 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.tatami.core.CachingInputStream;
 import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.epsilon.common.util.UriUtil;
@@ -40,35 +42,42 @@ public class Asm2SDK {
 
     public static final String SCRIPT_ROOT_TATAMI_ASM_2_SDK = "tatami/asm2sdk/templates/";
 
-    public static Asm2SDKBundleStreams executeAsm2SDKGeneration(AsmModel asmModel, Log log,
-                                                       File sourceCodeOutputDir) throws Exception {
-        return executeAsm2SDKGeneration(asmModel, log, calculateAsm2SDKTemplateScriptURI(), sourceCodeOutputDir);
+    @Builder(builderMethodName = "asm2SDKParameter")
+    public static final class Asm2SDKParameter {
+
+        @NonNull
+        AsmModel asmModel;
+
+        @NonNull
+        File sourceCodeOutputDir;
+
+        @Builder.Default
+        java.net.URI scriptUri = calculateAsm2SDKTemplateScriptURI();
+
+        @Builder.Default
+        Log log = new Slf4jLog(Asm2SDK.log);
+
+        MetricsCollector metricsCollector;
     }
 
-    public static Asm2SDKBundleStreams executeAsm2SDKGeneration(AsmModel asmModel, File sourceCodeOutputDir) throws Exception {
-        return executeAsm2SDKGeneration(asmModel, new Slf4jLog(log), calculateAsm2SDKTemplateScriptURI(), sourceCodeOutputDir);
+    public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter.Asm2SDKParameterBuilder builder) throws Exception {
+        return executeAsm2SDKGeneration(builder.build());
     }
 
-    public static Asm2SDKBundleStreams executeAsm2SDKGeneration(AsmModel asmModel, Log log,
-                                                                URI scriptUri, File sourceCodeOutputDir) throws Exception {
-        return executeAsm2SDKGeneration(asmModel, log, scriptUri, sourceCodeOutputDir, null);
-    }
-
-    public static Asm2SDKBundleStreams executeAsm2SDKGeneration(AsmModel asmModel, Log log,
-                                                                URI scriptUri, File sourceCodeOutputDir, MetricsCollector metricsCollector) throws Exception {
+    public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter parameter) throws Exception {
 
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
+                .log(parameter.log)
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("ASM")
-                                .resource(asmModel.getResourceSet().getResource(asmModel.getUri(), false))
+                                .resource(parameter.asmModel.getResourceSet().getResource(parameter.asmModel.getUri(), false))
                                 .build()
                         )
                 )
                 .injectContexts(ImmutableMap.of(
-                        "asmUtils", new AsmUtils((asmModel.getResourceSet())),
+                        "asmUtils", new AsmUtils((parameter.asmModel.getResourceSet())),
                         "transformationUtils", new TransformationUtils()
                         ))
                 .build();
@@ -77,10 +86,10 @@ public class Asm2SDK {
         executionContext.load();
 
         EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
-                .source(UriUtil.resolve("main.egl", scriptUri))
-                .outputRoot(sourceCodeOutputDir.getAbsolutePath())
+                .source(UriUtil.resolve("main.egl", parameter.scriptUri))
+                .outputRoot(parameter.sourceCodeOutputDir.getAbsolutePath())
                 .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelVersion").value(asmModel.getVersion()).build(),
+                        programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
                         programParameterBuilder().name("extendedMetadataURI")
                                 .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
                 ))
@@ -108,32 +117,32 @@ public class Asm2SDK {
         final Long compilerStartTs = System.nanoTime();
         boolean compilerFailed = false;
         try {
-            if (metricsCollector != null) {
-                metricsCollector.invokedTransformation("SDK-compile");
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.invokedTransformation("SDK-compile");
             }
 
-            compiled = compile(sourceCodeOutputDir, allJavaFiles);
+            compiled = compile(parameter.sourceCodeOutputDir, allJavaFiles);
         } catch (Exception ex) {
             compilerFailed = true;
             throw ex;
         } finally {
-            if (metricsCollector != null) {
-                metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
             }
         }
 
         final Long packagingStartTs = System.nanoTime();
         boolean packagingFailed = false;
         try {
-            if (metricsCollector != null) {
-                metricsCollector.invokedTransformation("SDK-package");
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.invokedTransformation("SDK-package");
             }
 
             // Generating bundle
             return generateBundlesAsStream(
-                    asmModel.getName(),
-                    asmModel.getVersion(),
-                    sourceCodeOutputDir,
+                    parameter.asmModel.getName(),
+                    parameter.asmModel.getVersion(),
+                    parameter.sourceCodeOutputDir,
                     sdkJavaFileNames,
                     internalJavaFileNames,
                     internalXmlFileNames,
@@ -143,8 +152,8 @@ public class Asm2SDK {
             packagingFailed = true;
             throw ex;
         } finally {
-            if (metricsCollector != null) {
-                metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
             }
         }
     }

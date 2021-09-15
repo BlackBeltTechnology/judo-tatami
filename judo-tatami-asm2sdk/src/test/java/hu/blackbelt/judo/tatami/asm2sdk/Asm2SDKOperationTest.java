@@ -8,6 +8,7 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EOperation;
@@ -35,6 +36,7 @@ import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.ne
 import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.*;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.loadAsmModel;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.Asm2SDKParameter.asm2SDKParameter;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.calculateAsm2SDKTemplateScriptURI;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.calculatePsm2AsmTransformationScriptURI;
@@ -74,7 +76,10 @@ public class Asm2SDKOperationTest {
 
     @Test
     public void testExecuteAsm2SDKGeneration() throws Exception {
-        Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(asmModel, new File(TARGET_TEST_CLASSES, GENERATED_JAVA));
+        Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(asm2SDKParameter()
+						.asmModel(asmModel)
+						.sourceCodeOutputDir(new File(TARGET_TEST_CLASSES, GENERATED_JAVA)));
+
         OutputStream sdkOutputStream = new FileOutputStream(new File(TARGET_TEST_CLASSES, String.format("%s-sdk.jar", MODEL_NAME)));
         ByteStreams.copy(bundleStreams.getSdkBundleStream(), sdkOutputStream);
         bundleStreams.getSdkBundleStream();
@@ -87,7 +92,11 @@ public class Asm2SDKOperationTest {
                 .file(new File(TARGET_TEST_CLASSES, getClass().getName() + "-" + testName + "-psm.model"))
                 .build());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
-        executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), false);
+
+        executePsm2AsmTransformation(Psm2Asm.Psm2AsmParameter.psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel));
+
         asmModel.saveAsmModel(asmSaveArgumentsBuilder()
                 .file(new File(TARGET_TEST_CLASSES, getClass().getName() + "-" + testName + "-asm.model"))
                 .build());

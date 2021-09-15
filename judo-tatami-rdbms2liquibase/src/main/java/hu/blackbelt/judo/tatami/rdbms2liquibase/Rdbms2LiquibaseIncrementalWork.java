@@ -55,21 +55,21 @@ public class Rdbms2LiquibaseIncrementalWork extends AbstractTransformationWork {
             sqlScriptOptional = Optional.of(tempDir.getAbsolutePath());
         }
 
-        executeRdbms2LiquibaseIncrementalTransformation(
-                incrementalRdbmsModel,
-                getLiquibaseModel("liquibase-dbCheckup:" + dialect, "DbCheckup"),
-                getLiquibaseModel("liquibase-dbBackup:" + dialect, "DbBackup"),
-                getLiquibaseModel("liquibase-beforeIncremental:" + dialect, "BeforeIncremental"),
-                getLiquibaseModel("liquibase-updateDataBeforeIncremental:" + dialect, "UpdateDataBeforeIncremental"),
-                getLiquibaseModel("liquibase-incremental:" + dialect, "Incremental"),
-                getLiquibaseModel("liquibase-updateDataAfterIncremental:" + dialect, "UpdateDataAfterIncremental"),
-                getLiquibaseModel("liquibase-afterIncremental:" + dialect, "AfterIncremental"),
-                getLiquibaseModel("liquibase-dbDropBackup:" + dialect, "DbDropBackup"),
-                (Log) getTransformationContext().get(Log.class).orElseGet(() -> new Slf4jLog(log)),
-                transformationScriptRoot,
-                dialect,
-                sqlOutputOptional.get(),
-                sqlScriptOptional.get());
+        executeRdbms2LiquibaseIncrementalTransformation(Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter()
+                .incrementalRdbmsModel(incrementalRdbmsModel)
+                .dbCheckupLiquibaseModel(getLiquibaseModel("liquibase-dbCheckup:" + dialect, "DbCheckup"))
+                .dbBackupLiquibaseModel(getLiquibaseModel("liquibase-dbBackup:" + dialect, "DbBackup"))
+                .beforeIncrementalLiquibaseModel(getLiquibaseModel("liquibase-beforeIncremental:" + dialect, "BeforeIncremental"))
+                .updateDataBeforeIncrementalLiquibaseModel(getLiquibaseModel("liquibase-updateDataBeforeIncremental:" + dialect, "UpdateDataBeforeIncremental"))
+                .incrementalLiquibaseModel(getLiquibaseModel("liquibase-incremental:" + dialect, "Incremental"))
+                .updateDataAfterIncrementalLiquibaseModel(getLiquibaseModel("liquibase-updateDataAfterIncremental:" + dialect, "UpdateDataAfterIncremental"))
+                .afterIncrementalLiquibaseModel(getLiquibaseModel("liquibase-afterIncremental:" + dialect, "AfterIncremental"))
+                .dbDropBackupLiquibaseModel(getLiquibaseModel("liquibase-dbDropBackup:" + dialect, "DbDropBackup"))
+                .log((Log) getTransformationContext().get(Log.class).orElseGet(() -> new Slf4jLog(log)))
+                .scriptUri(transformationScriptRoot)
+                .dialect(dialect)
+                .sqlOutput(sqlOutputOptional.get())
+                .sqlScriptPath(sqlScriptOptional.get()));
     }
 
     private LiquibaseModel getLiquibaseModel(String key, String modelName) {

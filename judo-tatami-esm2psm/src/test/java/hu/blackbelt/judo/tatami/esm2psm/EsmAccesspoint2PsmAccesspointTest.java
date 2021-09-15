@@ -46,6 +46,7 @@ import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidat
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
+import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.junit.jupiter.api.Assertions.*;
@@ -108,8 +109,10 @@ public class EsmAccesspoint2PsmAccesspointTest {
     	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
 
         // Make transformation which returns the trace with the serialized URI's
-        esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel, psmModel, new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI(), false);
+        esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(psmModel)
+                .createTrace(true));
 
         log.debug("PSM diagnostics: {}", psmModel.getDiagnosticsAsString());
         assertTrue(psmModel.isValid());

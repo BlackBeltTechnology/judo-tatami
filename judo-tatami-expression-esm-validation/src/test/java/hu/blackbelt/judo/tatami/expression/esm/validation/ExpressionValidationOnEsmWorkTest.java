@@ -3,11 +3,15 @@ package hu.blackbelt.judo.tatami.expression.esm.validation;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.buildExpressionModel;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureModel;
+import static hu.blackbelt.judo.tatami.asm2expression.Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter;
 import static hu.blackbelt.judo.tatami.asm2expression.Asm2Expression.executeAsm2Expression;
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
+import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -43,17 +47,34 @@ class ExpressionValidationOnEsmWorkTest {
 
 		EsmModel esmModel = NorthwindEsmModel.fullDemo();
 
-		PsmModel psmModel = PsmModel.buildPsmModel().name(NORTHWIND).build();
-		executeEsm2PsmTransformation(esmModel, psmModel);
+		PsmModel psmModel = PsmModel.buildPsmModel()
+				.name(NORTHWIND).build();
 
-		AsmModel asmModel = buildAsmModel().name(NORTHWIND).build();
-		executePsm2AsmTransformation(psmModel, asmModel);
+		executeEsm2PsmTransformation(esm2PsmParameter()
+				.esmModel(esmModel)
+				.psmModel(psmModel));
 
-		MeasureModel measureModel = buildMeasureModel().name(NORTHWIND).build();
-		executePsm2MeasureTransformation(psmModel, measureModel);
+		AsmModel asmModel = buildAsmModel()
+				.name(NORTHWIND).build();
 
-		ExpressionModel expressionModel = buildExpressionModel().name(NORTHWIND).build();
-		executeAsm2Expression(asmModel, measureModel, expressionModel);
+		executePsm2AsmTransformation(psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel));
+
+		MeasureModel measureModel = buildMeasureModel()
+				.name(NORTHWIND).build();
+
+		executePsm2MeasureTransformation(psm2MeasureParameter()
+				.psmModel(psmModel)
+				.measureModel(measureModel));
+
+		ExpressionModel expressionModel = buildExpressionModel()
+				.name(NORTHWIND).build();
+
+		executeAsm2Expression(asm2ExpressionParameter()
+				.asmModel(asmModel)
+				.measureModel(measureModel)
+				.expressionModel(expressionModel));
 
 		transformationContext = new TransformationContext(NORTHWIND);
 		transformationContext.put(expressionModel);

@@ -22,10 +22,14 @@ public class ExpressionValidationOnEsmWork extends AbstractTransformationWork {
     @Override
     public void execute() throws Exception {
 
-        Optional<ExpressionModel> expressionModel = getTransformationContext().getByClass(ExpressionModel.class);
+        Optional<ExpressionModel> expressionModel = getTransformationContext()
+                .getByClass(ExpressionModel.class);
+
         expressionModel.orElseThrow(() -> new IllegalArgumentException("Expression Model does not found in transformation context"));
 
-        Optional<EsmModel> esmModel = getTransformationContext().getByClass(EsmModel.class);
+        Optional<EsmModel> esmModel = getTransformationContext()
+                .getByClass(EsmModel.class);
+
         esmModel.orElseThrow(() -> new IllegalArgumentException("ESM Model does not found in transformation context"));
 
         ExpressionEpsilonValidatorOnEsm.validateExpressionOnEsm(new Slf4jLog(log),

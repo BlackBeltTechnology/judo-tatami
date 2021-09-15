@@ -1,8 +1,10 @@
 package hu.blackbelt.judo.tatami.asm2openapi;
 
 import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.SaveArguments.openapiSaveArgumentsBuilder;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace.fromModelsAndTrace;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 
 import java.io.File;
@@ -12,6 +14,7 @@ import java.io.Writer;
 import java.util.List;
 import java.util.Map;
 
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,7 +56,9 @@ public class Asm2OpenAPITest {
                 .name(NORTHWIND)
                 .build();
         
-        executePsm2AsmTransformation(psmModel, asmModel);
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
         // Create empty OPENAPI model
         openapiModel = OpenapiModel.buildOpenapiModel()
@@ -64,8 +69,10 @@ public class Asm2OpenAPITest {
     @Test
     public void testAsm2OpenAPITransformation() throws Exception {
 
-        Asm2OpenAPITransformationTrace asm2OpenAPITransformationTrace = executeAsm2OpenAPITransformation(asmModel,
-                openapiModel, false);
+        Asm2OpenAPITransformationTrace asm2OpenAPITransformationTrace = executeAsm2OpenAPITransformation(asm2OpenAPIParameter()
+                .asmModel(asmModel)
+                .openAPIModel(openapiModel)
+                .createTrace(true));
 
         // Saving trace map
         asm2OpenAPITransformationTrace.save(new File(TARGET_TEST_CLASSES, NORTHWIND_ASM_2_OPENAPI_MODEL));

@@ -2,7 +2,9 @@ package hu.blackbelt.judo.tatami.asm2expression;
 
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -44,9 +46,9 @@ public class Asm2ExpressionWorkTest {
         MeasureModel measureModel = MeasureModel.buildMeasureModel()
                 .name(NORTHWIND)
                 .build();
-        
-        executePsm2AsmTransformation(psmModel, asmModel);
-        executePsm2MeasureTransformation(psmModel, measureModel);
+
+		executePsm2AsmTransformation(psm2AsmParameter().psmModel(psmModel).asmModel(asmModel));
+		executePsm2MeasureTransformation(psm2MeasureParameter().psmModel(psmModel).measureModel(measureModel));
 
 		transformationContext = new TransformationContext(NORTHWIND);
 		transformationContext.put(asmModel);

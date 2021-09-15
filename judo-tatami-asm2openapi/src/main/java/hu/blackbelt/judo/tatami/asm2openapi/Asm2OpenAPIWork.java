@@ -6,6 +6,7 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
@@ -17,7 +18,13 @@ import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.buildOpenapiMo
 @Slf4j
 public class Asm2OpenAPIWork extends AbstractTransformationWork {
 
-    public static final String ASM_2_OPENAPI_CREATE_TRACE = "Asm2OpenAPICreateTrace";
+    @Builder(builderMethodName = "asm2OpenAPIWork")
+    public static final class Asm2OpenAPIWorkParameter {
+        @Builder.Default
+        Boolean createTrace = false;
+        @Builder.Default
+        Boolean parallel = true;
+    }
 
     final URI transformationScriptRoot;
 
@@ -39,13 +46,17 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         		.orElseGet( () -> buildOpenapiModel().name(asmModel.get().getName()).build());
         getTransformationContext().put(openapiModel);
 
-        Boolean createTrace = getTransformationContext().get(Boolean.class, ASM_2_OPENAPI_CREATE_TRACE).orElse(true);
+        Asm2OpenAPIWorkParameter workParameter = getTransformationContext().getByClass(Asm2OpenAPIWorkParameter.class)
+                .orElseGet(() -> Asm2OpenAPIWork.Asm2OpenAPIWorkParameter.asm2OpenAPIWork().build());
 
         Asm2OpenAPITransformationTrace asm2OpenapiTransformationTrace = executeAsm2OpenAPITransformation(
-                asmModel.get(),
-                openapiModel,
-                getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-                transformationScriptRoot, createTrace);
+                Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
+                        .asmModel(asmModel.get())
+                        .openAPIModel(openapiModel)
+                        .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
+                .scriptUri(transformationScriptRoot)
+                .createTrace(workParameter.createTrace)
+                .parallel(workParameter.parallel));
 
         getTransformationContext().put(asm2OpenapiTransformationTrace);
     }

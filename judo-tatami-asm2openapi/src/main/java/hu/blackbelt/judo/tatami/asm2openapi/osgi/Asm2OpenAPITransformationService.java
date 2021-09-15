@@ -6,6 +6,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
+import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI;
 import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace;
 import hu.blackbelt.judo.tatami.core.TransformationTrace;
 import lombok.extern.slf4j.Slf4j;
@@ -53,11 +54,12 @@ public class Asm2OpenAPITransformationService {
                             .resolve(".");
 
             Asm2OpenAPITransformationTrace asm2OpenAPITransformationTrace = executeAsm2OpenAPITransformation(
-                    asmModel,
-                    openapiModel,
-                    logger,
-                    scriptUri,
-                    false);
+                    Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
+                            .asmModel(asmModel)
+                            .openAPIModel(openapiModel)
+                            .log(logger)
+                            .scriptUri(scriptUri)
+                            .createTrace(false));
 
             asm2openAPITransformationTraceRegistration.put(asmModel, bundleContext.registerService(
                             TransformationTrace.class, asm2OpenAPITransformationTrace, new Hashtable<>()));

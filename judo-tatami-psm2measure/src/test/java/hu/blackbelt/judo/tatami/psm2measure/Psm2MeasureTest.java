@@ -20,6 +20,7 @@ import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureMo
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.loadPsmModel;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.*;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace.fromModelsAndTrace;
 
 @Slf4j
@@ -51,7 +52,9 @@ public class Psm2MeasureTest {
     @Test
     public void testPsm2MeasureTransformation() throws Exception {
         Psm2MeasureTransformationTrace psm2MeasureTransformationTrace =
-                executePsm2MeasureTransformation(psmModel, measureModel);
+                executePsm2MeasureTransformation(psm2MeasureParameter()
+                        .psmModel(psmModel)
+                        .measureModel(measureModel));
 
         // Saving trace map
         psm2MeasureTransformationTrace.save(new File(TARGET_TEST_CLASSES, NORTHWIND_PSM_2_MEASURE_MODEL));

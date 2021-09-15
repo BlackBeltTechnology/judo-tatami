@@ -44,7 +44,9 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiqui
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.executeRdbms2LiquibaseTransformation;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.datasource.RdbmsDatasourceFixture.DIALECT_HSQLDB;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.datasource.RdbmsDatasourceFixture.DIALECT_POSTGRESQL;
@@ -122,7 +124,10 @@ public class Excel2RdbmsTest {
         /////////////////////////////////////////
         // rdbms2liquibase (original)
         LiquibaseModel originalLiquibaseModel = buildLiquibaseModel().name(ORIGINAL_MODEL_NAME).build();
-        executeRdbms2LiquibaseTransformation(originalModel, originalLiquibaseModel, dialect);
+        executeRdbms2LiquibaseTransformation(rdbms2LiquibaseParameter()
+                .rdbmsModel(originalModel)
+                .liquibaseModel(originalLiquibaseModel)
+                .dialect(dialect));
 
         saveLiquibase(originalLiquibaseModel, dialect);
 
@@ -144,19 +149,19 @@ public class Excel2RdbmsTest {
         LiquibaseModel afterIncrementalModel = buildLiquibaseModel().name("AfterIncremental").build();
         LiquibaseModel dbDropBackupLiquibaseModel = buildLiquibaseModel().name("DbDropBackup").build();
 
-        Map<String, String> missingScripts = executeRdbms2LiquibaseIncrementalTransformation(
-                incrementalModel,
-                dbCheckupModel,
-                dbBackupLiquibaseModel,
-                beforeIncrementalModel,
-                updateDataBeforeIncrementalModel,
-                incrementalLiquibaseModel,
-                updateDataAfterIncrementalModel,
-                afterIncrementalModel,
-                dbDropBackupLiquibaseModel,
-                dialect,
-                GENERATED_SQL_LOCATION,
-                GENERATED_REVIEW_LOCATION);
+        Map<String, String> missingScripts = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
+                        .incrementalRdbmsModel(incrementalModel)
+                        .dbCheckupLiquibaseModel(dbCheckupModel)
+                        .dbBackupLiquibaseModel(dbBackupLiquibaseModel)
+                        .beforeIncrementalLiquibaseModel(beforeIncrementalModel)
+                        .updateDataBeforeIncrementalLiquibaseModel(updateDataBeforeIncrementalModel)
+                        .incrementalLiquibaseModel(incrementalLiquibaseModel)
+                        .updateDataAfterIncrementalLiquibaseModel(updateDataAfterIncrementalModel)
+                        .afterIncrementalLiquibaseModel(afterIncrementalModel)
+                        .dbDropBackupLiquibaseModel(dbDropBackupLiquibaseModel)
+                        .dialect(dialect)
+                        .sqlOutput(GENERATED_SQL_LOCATION)
+                        .sqlScriptPath(GENERATED_REVIEW_LOCATION));
 
         saveLiquibase(dbCheckupModel, dialect);
         saveLiquibase(dbBackupLiquibaseModel, dialect);

@@ -17,11 +17,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
-import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.LoadArguments.scriptLoadArgumentsBuilder;
-import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.loadScriptModel;
+import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.Asm2ScriptParameter.asm2ScriptParameter;
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
+import static hu.blackbelt.judo.tatami.script2operation.Script2Operation.Script2OperationParameter.script2OperationParameter;
 import static hu.blackbelt.judo.tatami.script2operation.Script2Operation.executeScript2OperationGeneration;
 
 @Slf4j
@@ -29,7 +31,6 @@ public class Script2OperationTest {
 
     public static final String NORTHWIND = "northwind";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
-    public static final String NORTHWIND_SCRIPT_MODEL = "northwind-script.model";
 
     Log slf4jlog;
     ScriptModel scriptModel;
@@ -55,9 +56,18 @@ public class Script2OperationTest {
                 .name(NORTHWIND)
                 .build();
         
-        executePsm2AsmTransformation(psmModel, asmModel);
-        executePsm2MeasureTransformation(psmModel, measureModel);
-        executeAsm2Script(asmModel, measureModel, scriptModel);
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
+
+        executePsm2MeasureTransformation(psm2MeasureParameter()
+                .psmModel(psmModel)
+                .measureModel(measureModel));
+
+        executeAsm2Script(asm2ScriptParameter()
+                .asmModel(asmModel)
+                .measureModel(measureModel)
+                .scriptModel(scriptModel));
     }
 
     @Test
@@ -65,7 +75,9 @@ public class Script2OperationTest {
         try (OutputStream outputStream =
                      new FileOutputStream(new File(TARGET_TEST_CLASSES, NORTHWIND + "-script2operation.jar"))) {
             ByteStreams.copy(
-                    executeScript2OperationGeneration(scriptModel), outputStream);
+                    executeScript2OperationGeneration(script2OperationParameter()
+                            .scriptModel(scriptModel)),
+                    outputStream);
         }
     }
 }

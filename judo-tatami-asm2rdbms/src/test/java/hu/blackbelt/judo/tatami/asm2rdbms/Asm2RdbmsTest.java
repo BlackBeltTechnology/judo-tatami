@@ -4,14 +4,17 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbm
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
+import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace.fromModelsAndTrace;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 
 import java.io.File;
 import java.util.List;
 import java.util.Map;
 
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +50,9 @@ public class Asm2RdbmsTest {
                 .name(NORTHWIND)
                 .build();
 
-        executePsm2AsmTransformation(psmModel, asmModel);
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
         
         // Create empty RDBMS model
         rdbmsModel = RdbmsModel.buildRdbmsModel()
@@ -64,7 +69,11 @@ public class Asm2RdbmsTest {
     public void testAsm2RdbmsTransformation() throws Exception {
 
         Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace =
-                executeAsm2RdbmsTransformation(asmModel, rdbmsModel, "hsqldb");
+                executeAsm2RdbmsTransformation(asm2RdbmsParameter()
+                        .asmModel(asmModel)
+                        .rdbmsModel(rdbmsModel)
+                        .createTrace(true)
+                        .dialect("hsqldb"));
 
         // Saving trace map
         asm2RdbmsTransformationTrace.save(new File(TARGET_TEST_CLASSES, NORTHWIND_ASM_2_RDBMS_MODEL));
