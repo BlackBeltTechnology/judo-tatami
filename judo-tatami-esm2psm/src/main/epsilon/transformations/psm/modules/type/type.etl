@@ -27,6 +27,14 @@ rule CreatePasswordType
 	  log.debug("Created PasswordType: " + t.name);
 }
 
+rule CreateBinaryType
+	transform s: ESM!BinaryType
+	to t: JUDOPSM!BinaryType
+	extends CreateNamespaceElement {
+      t.setId("(esm/" + s.getId() + ")/BinaryType");
+	  log.debug("Created BinaryType: " + t.name);
+}
+
 rule CreateStringType
 	transform s: ESM!StringType
 	to t: JUDOPSM!StringType

@@ -37,7 +37,9 @@ operation ASM!ETypedElement getTypeDocumentation() : String {
 @cached
 operation ASM!ETypedElement getSingleTypeDefinition() : String {
     var typeName;
-    if (self.eType.instanceClass.isDefined()) {
+    if (asmUtils.isByteArray(self.eType)) {
+        typeName = "hu.blackbelt.judo.sdk.FileType";
+    } else if (self.eType.instanceClass.isDefined()) {
         typeName = asmUtils.safeName(self.eType.instanceClass.name);
     } else if (self.eType.isKindOf(ASM!EEnum)) {
         typeName = self.eType.getBareTypeDefinition();

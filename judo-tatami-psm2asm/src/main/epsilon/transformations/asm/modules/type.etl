@@ -126,6 +126,31 @@ rule CreatePasswordType
     }
 
 @greedy
+rule CreateBinaryType
+    transform s : JUDOPSM!BinaryType
+    to t : ASM!EDataType {
+        t.setId("(psm/" + s.getId() + ")/BinaryType");
+        t.name = s.name;
+        t.instanceClassName = "byte[]";
+
+        if (s.mimeTypes.isDefined() and not s.mimeTypes.isEmpty()) {
+            var a = new ASM!EAnnotation();
+            a.setId("(psm/" + s.getId() + ")/BinaryTypeMimeTypes");
+            a.source = asmUtils.getAnnotationUri("mimeTypes");
+
+            var mimeTypes = new ASM!EStringToStringMapEntry;
+            mimeTypes.setId(t.getId() + "/BinaryTypeMimeTypesValue");
+            mimeTypes.key = "value";
+            mimeTypes.value = s.mimeTypes.concat(",");
+            a.details.add(mimeTypes);
+
+            t.eAnnotations.add(a);
+        }
+
+        s.eContainer.asmEquivalent().eClassifiers.add(t);
+    }
+
+@greedy
 rule CreateXMLType
     transform s : JUDOPSM!XMLType
     to t : ASM!EDataType {
