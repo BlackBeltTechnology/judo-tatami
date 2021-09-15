@@ -36,7 +36,11 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
         org.eclipse.emf.ecore.EReference reference = asmUtils.resolveReference("[%= asmUtils.getClassifierFqName(dto) %]#[%= ref.name %]").get();
         return dao.getAllReferencedInstancesOf(reference, reference.getEReferenceType()).stream()
             .map(payload -> hu.blackbelt.judo.sdk.SdkUtil.fromPayload([%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %].class, payload))
+        [% if (ref.many) { %]
             .collect(java.util.stream.Collectors.toList());
+        [% } else { %]
+            .findAny().orElse(null);
+        [% } %]
     }
     [% } %]
 
