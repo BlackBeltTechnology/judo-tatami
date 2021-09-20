@@ -76,7 +76,7 @@
         <judo-sdk-common-version>1.0.0.20210919_144803_0336ad8_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2.20210712_071455_ed03d3b_develop</judo-dispatcher-api-version>
         <judo-script-codegen-version>1.1.0.20210919_152856_e5ee539_develop</judo-script-codegen-version>
-        <judo-operation-utils-version>1.1.0.20210919_145056_9ff1523_develop</judo-operation-utils-version>
+        <judo-operation-utils-version>1.1.0.20210920_113754_e0a5dd1_feature_JNG_3081_Transient_reference_is_not_returned_with_operation_output</judo-operation-utils-version>
 
         <structured-map-proxy-version>1.0.6.20210728_232647_7cb356d_develop</structured-map-proxy-version>
 
