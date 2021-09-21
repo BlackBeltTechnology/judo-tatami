@@ -32,6 +32,8 @@ rule CreateBinaryType
 	to t: JUDOPSM!BinaryType
 	extends CreateNamespaceElement {
       t.setId("(esm/" + s.getId() + ")/BinaryType");
+      t.maxFileSize = s.maxFileSize;
+      t.mimeTypes = s.mimeTypes.collect(m | m.type + "/" + m.subType);
 	  log.debug("Created BinaryType: " + t.name);
 }
 
