@@ -53,7 +53,7 @@
         <tycho-version>1.4.0</tycho-version>
 
         <liquibase-version>4.4.3</liquibase-version>
-        <epsilon-runtime-version>1.4.0.20210921_140336_655861e_feature_JNG_3110_MultithreadStabilityImprove</epsilon-runtime-version>
+        <epsilon-runtime-version>1.4.0.20210921_185448_a76a454_develop</epsilon-runtime-version>
 
         <judo-framework-version>2.0.0.20210709_144847_4e9fd79_develop</judo-framework-version>
 
