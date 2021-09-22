@@ -37,3 +37,7 @@ operation ESM!EnumerationType getPSMEquivalent(): JUDOPSM!EnumerationType {
 operation ESM!MeasuredType getPSMEquivalent(): JUDOPSM!MeasuredType {
 	return self.equivalent("CreateMeasuredType");
 }
+
+operation ESM!BinaryType getPSMEquivalent(): JUDOPSM!BinaryType {
+	return self.equivalent("CreateBinaryType");
+}

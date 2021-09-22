@@ -215,6 +215,7 @@
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-meta-asm</feature>
         <feature dependency="true">tinybundles</feature>
+        <feature dependency="true">gson</feature>
         <bundle dependency="true">mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
         <bundle dependency="true">mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
         <bundle dependency="true">mvn:hu.blackbelt.judo/judo-sdk-common/${judo-sdk-common-version}</bundle>
