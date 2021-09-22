@@ -78,7 +78,7 @@
         <judo-script-codegen-version>1.1.0.20210919_152856_e5ee539_develop</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.0.20210919_145056_9ff1523_develop</judo-operation-utils-version>
 
-        <structured-map-proxy-version>1.0.6.20210921_165554_268dc38_feature_JNG_2510_support_binary_type</structured-map-proxy-version>
+        <structured-map-proxy-version>1.0.6.20210922_111431_5252f35_feature_JNG_2510_support_binary_type</structured-map-proxy-version>
 
 
         <!-- Xtend / Xcore -->
