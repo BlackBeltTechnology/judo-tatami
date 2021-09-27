@@ -36,9 +36,3 @@ pre {
     var afterIncrementalModel : AFTER_INCREMENTAL!databaseChangeLog = new AFTER_INCREMENTAL!databaseChangeLog();
     var dbDropBackupModel : DBDROPBACKUP!databaseChangeLog = new DBDROPBACKUP!databaseChangeLog(preConditions = new DBCHECKUP!PreConditions());
 }
-
-post {
-    var folder = new Native("java.io.File")(sqlScriptPath);
-    addSqlFilesToChangeSet(dataUpdateBeforeIncrementalModel, folder, "before");
-    addSqlFilesToChangeSet(dataUpdateAfterIncrementalModel, folder, "after");
-}

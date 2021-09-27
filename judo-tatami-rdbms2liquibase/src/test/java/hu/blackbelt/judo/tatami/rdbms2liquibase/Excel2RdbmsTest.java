@@ -17,6 +17,7 @@ import hu.blackbelt.judo.tatami.rdbms2liquibase.datasource.RdbmsDatasourceFixtur
 import liquibase.Liquibase;
 import liquibase.database.Database;
 import liquibase.exception.LiquibaseException;
+import liquibase.resource.CompositeResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.EList;
@@ -229,8 +230,10 @@ public class Excel2RdbmsTest {
 
     private static void runLiquibaseChangeSet(LiquibaseModel liquibaseModel, Database liquibaseDb, String dialect) throws LiquibaseException {
         new Liquibase(getLiquibaseFileName(liquibaseModel, dialect),
-                      new FileSystemResourceAccessor(new File(TARGET_TEST_CLASSES).getAbsoluteFile()), liquibaseDb)
-                .update("");
+                new CompositeResourceAccessor(
+                    new FileSystemResourceAccessor(new File(TARGET_TEST_CLASSES).getAbsoluteFile()),
+                    new FileSystemResourceAccessor(new File(GENERATED_SQL_LOCATION).getAbsoluteFile())
+                ), liquibaseDb).update("");
     }
 
     private static void saveRdbms(RdbmsModel rdbmsModel, String dialect) {
