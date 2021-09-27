@@ -35,37 +35,39 @@ public class Rdbms2LiquibaseIncremental {
     private static final String BACKUP_PREFIX = "BACKUP";
 
     public static Map<String, String> executeRdbms2LiquibaseIncrementalTransformation(RdbmsModel incrementalRdbmsModel,
-                                                                       LiquibaseModel dbCheckupLiquibaseModel,
-                                                                       LiquibaseModel dbBackupLiquibaseModel,
-                                                                       LiquibaseModel beforeIncrementalLiquibaseModel,
-                                                                       LiquibaseModel updateDataBeforeIncrementalLiquibaseModel,
-                                                                       LiquibaseModel incrementalLiquibaseModel,
-                                                                       LiquibaseModel updateDataAfterIncrementalLiquibaseModel,
-                                                                       LiquibaseModel afterIncrementalLiquibaseModel,
-                                                                       LiquibaseModel dbDropBackupLiquibaseModel,
-                                                                       String dialect,
-                                                                       String sqlOutput,
-                                                                       String sqlScriptPath) throws Exception {
+                                                                                      LiquibaseModel dbCheckupLiquibaseModel,
+                                                                                      LiquibaseModel dbBackupLiquibaseModel,
+                                                                                      LiquibaseModel beforeIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel updateDataBeforeIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel incrementalLiquibaseModel,
+                                                                                      LiquibaseModel updateDataAfterIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel afterIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel dbDropBackupLiquibaseModel,
+                                                                                      String dialect,
+                                                                                      String sqlOutput,
+                                                                                      String sqlScriptPath) throws Exception {
         return executeRdbms2LiquibaseIncrementalTransformation(incrementalRdbmsModel, dbCheckupLiquibaseModel, dbBackupLiquibaseModel,
-                beforeIncrementalLiquibaseModel, updateDataBeforeIncrementalLiquibaseModel, incrementalLiquibaseModel, updateDataAfterIncrementalLiquibaseModel, afterIncrementalLiquibaseModel, dbDropBackupLiquibaseModel,
+                beforeIncrementalLiquibaseModel, updateDataBeforeIncrementalLiquibaseModel, incrementalLiquibaseModel,
+                updateDataAfterIncrementalLiquibaseModel, afterIncrementalLiquibaseModel, dbDropBackupLiquibaseModel,
                 new Slf4jLog(log), calculateRdbms2LiquibaseTransformationScriptURI(), dialect, sqlOutput, sqlScriptPath);
     }
 
     public static Map<String, String> executeRdbms2LiquibaseIncrementalTransformation(RdbmsModel incrementalRdbmsModel,
-                                                                       LiquibaseModel dbCheckupLiquibaseModel,
-                                                                       LiquibaseModel dbBackupLiquibaseModel,
-                                                                       LiquibaseModel beforeIncrementalLiquibaseModel,
-                                                                       LiquibaseModel updateDataBeforeIncrementalLiquibaseModel,
-                                                                       LiquibaseModel incrementalLiquibaseModel,
-                                                                       LiquibaseModel updateDataAfterIncrementalLiquibaseModel,
-                                                                       LiquibaseModel afterIncrementalLiquibaseModel,
-                                                                       LiquibaseModel dbDropBackupLiquibaseModel,
-                                                                       Log log,
-                                                                       String dialect,
-                                                                       String sqlOutput,
-                                                                       String sqlScriptPath) throws Exception {
+                                                                                      LiquibaseModel dbCheckupLiquibaseModel,
+                                                                                      LiquibaseModel dbBackupLiquibaseModel,
+                                                                                      LiquibaseModel beforeIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel updateDataBeforeIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel incrementalLiquibaseModel,
+                                                                                      LiquibaseModel updateDataAfterIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel afterIncrementalLiquibaseModel,
+                                                                                      LiquibaseModel dbDropBackupLiquibaseModel,
+                                                                                      Log log,
+                                                                                      String dialect,
+                                                                                      String sqlOutput,
+                                                                                      String sqlScriptPath) throws Exception {
         return executeRdbms2LiquibaseIncrementalTransformation(incrementalRdbmsModel, dbCheckupLiquibaseModel, dbBackupLiquibaseModel,
-                beforeIncrementalLiquibaseModel, updateDataBeforeIncrementalLiquibaseModel, incrementalLiquibaseModel, updateDataAfterIncrementalLiquibaseModel, afterIncrementalLiquibaseModel, dbDropBackupLiquibaseModel,
+                beforeIncrementalLiquibaseModel, updateDataBeforeIncrementalLiquibaseModel, incrementalLiquibaseModel,
+                updateDataAfterIncrementalLiquibaseModel, afterIncrementalLiquibaseModel, dbDropBackupLiquibaseModel,
                 log, calculateRdbms2LiquibaseTransformationScriptURI(), dialect, sqlOutput, sqlScriptPath);
     }
 
@@ -110,7 +112,6 @@ public class Rdbms2LiquibaseIncremental {
     }
 
 
-
     public static void executeRdbms2LiquibaseIncrementalTransformation(RdbmsModel incrementalRdbmsModel,
                                                                        LiquibaseModel dbCheckupLiquibaseModel,
                                                                        LiquibaseModel dbBackupLiquibaseModel,
@@ -126,7 +127,7 @@ public class Rdbms2LiquibaseIncremental {
                                                                        Map<String, String> missingReviewScripts,
                                                                        ReviewResolver reviewResolver,
                                                                        Map<String, String> backupDataSqlFiles
-                                                                       ) throws Exception {
+    ) throws Exception {
 
 
         // Execution context
