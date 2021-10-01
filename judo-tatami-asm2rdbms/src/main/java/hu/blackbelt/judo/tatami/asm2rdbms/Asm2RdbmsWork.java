@@ -7,6 +7,8 @@ import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesMo
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
 
 import java.net.URI;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +18,8 @@ import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
+import hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
@@ -48,9 +52,10 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 		Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
 		asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
 
-		RdbmsModel rdbmsModel = getTransformationContext().getByClass(RdbmsModel.class)
-				.orElseGet(() -> buildRdbmsModel().name(asmModel.get().getName()).build());
+		String modelVersion = getTransformationContext().get(String.class, "modelVersion").orElse("1.0.0");
 
+		RdbmsModel rdbmsModel = getTransformationContext().getByClass(RdbmsModel.class)
+				.orElseGet(() -> buildRdbmsModel().version(modelVersion).name(asmModel.get().getName()).build());
 
 		// The RDBMS model resources have to know the mapping models
 		registerRdbmsNameMappingMetamodel(rdbmsModel.getResourceSet());
@@ -68,5 +73,11 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 				transformationScriptRoot, modelRoot, dialect, createTrace);
 
 		getTransformationContext().put("asm2rdbmstrace:" + dialect, asm2RdbmsTransformationTrace);
+
+		RdbmsModelResourceSupport rdbmsModelResourceSupport = RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
+				.resourceSet(rdbmsModel.getResourceSet())
+				.build();
+		rdbmsModelResourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get().setVersion(modelVersion);
+
 	}
 }

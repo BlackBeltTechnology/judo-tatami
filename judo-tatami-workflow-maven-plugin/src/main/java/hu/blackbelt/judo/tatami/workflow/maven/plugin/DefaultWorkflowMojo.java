@@ -118,7 +118,10 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "modelName")
 	private String modelName;
-	
+
+	@Parameter(property = "saveModels", defaultValue = "${project.version}")
+	private String modelVersion;
+
 	@Parameter(property = "dialectList")
 	private List<String> dialectList;
 
@@ -380,6 +383,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
 				DefaultWorkflowSetupParameters
 				.defaultWorkflowSetupParameters()
+				.modelVersion(modelVersion)
 				.runInParallel(runInParallel)
 				.enableMetrics(enableMetrics)
 				.ignoreEsm2Psm(ignoreEsm2Psm)

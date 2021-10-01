@@ -20,6 +20,8 @@ import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -31,6 +33,7 @@ import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder
 @Slf4j
 public abstract class AbstractTatamiPipelineWorkflow {
 
+	public static final String MODEL_VERSION = "modelVersion";
 	@Getter
 	protected final TransformationContext transformationContext;
 
@@ -56,6 +59,14 @@ public abstract class AbstractTatamiPipelineWorkflow {
 		TransformationContext.TransformationContextVerifier verifier = transformationContext.transformationContextVerifier;
 		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metrics);
 
+		String modelVersion = parameters.getModelVersion();
+		if (modelVersion == null || modelVersion.trim().equals("")) {
+			modelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "-SNAPSHOT";
+		} else if (modelVersion.endsWith("-SNAPSHOT")) {
+			modelVersion = modelVersion.replace("-SNAPSHOT", "." +
+					new SimpleDateFormat("yyyyMMdd_HHmmss_SNAPSHOT").format(new Date()));
+		}
+		transformationContext.put(MODEL_VERSION, modelVersion);
 		transformationContext.put(Esm2PsmWork.ESM_2_PSM_CREATE_TRACE, !parameters.getIgnoreEsm2PsmTrace());
 		transformationContext.put(Psm2AsmWork.PSM_2_ASM_CREATE_TRACE, !parameters.getIgnorePsm2AsmTrace());
 		transformationContext.put(Psm2MeasureWork.PSM_2_MEASURE_CREATE_TRACE, !parameters.getIgnorePsm2MeasureTrace());
