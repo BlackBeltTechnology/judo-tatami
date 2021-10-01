@@ -64,7 +64,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
 			modelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "-SNAPSHOT";
 		} else if (modelVersion.endsWith("-SNAPSHOT")) {
 			modelVersion = modelVersion.replace("-SNAPSHOT", "." +
-					new SimpleDateFormat("yyyyMMdd_HHmmss_SNAPSHOT").format(new Date()));
+					new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT");
 		}
 		transformationContext.put(MODEL_VERSION, modelVersion);
 		transformationContext.put(Esm2PsmWork.ESM_2_PSM_CREATE_TRACE, !parameters.getIgnoreEsm2PsmTrace());

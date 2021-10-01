@@ -30,6 +30,8 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 
 	public static final String ASM_VALIDATION_SCRIPT_URI = "asmValidationScriptUri";
 	public static final String ASM_2_RDBMS_CREATE_TRACE = "Asm2RdbmsCreateTrace";
+	public static final String MODEL_VERSION = "modelVersion";
+	public static final String V1 = "1.0.0";
 
 	final URI transformationScriptRoot;
 	final URI modelRoot;
@@ -52,7 +54,7 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 		Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
 		asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
 
-		String modelVersion = getTransformationContext().get(String.class, "modelVersion").orElse("1.0.0");
+		String modelVersion = getTransformationContext().get(String.class, MODEL_VERSION).orElse(V1);
 
 		RdbmsModel rdbmsModel = getTransformationContext().getByClass(RdbmsModel.class)
 				.orElseGet(() -> buildRdbmsModel().version(modelVersion).name(asmModel.get().getName()).build());
