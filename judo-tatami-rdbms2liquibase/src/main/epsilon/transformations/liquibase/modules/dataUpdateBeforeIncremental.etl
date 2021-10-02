@@ -44,7 +44,7 @@ rule CreateSqlFileForTypeChangeBefore
 
         var tableName : String = s.eContainer.table.sqlName;
         var columnName : String = s.field.sqlName;
-        var changeSet : LIQUIBASE!ChangeSet = dataUpdateBeforeIncrementalModel.getOrCreateChangeSet("modify-type-in-" + tableName + "-" + context, "modify-type", dialect, context);
+        var changeSet : LIQUIBASE!ChangeSet = dataUpdateBeforeIncrementalModel.getOrCreateChangeSet("modify-type-in-before-" + tableName + "-" + context, "modify-type", dialect, context);
         var sqlName : String = tableName.toLowerCase() + "_" + columnName.toLowerCase() + "_type_before_" + dialect + ".sql";
         var msg : String = "Sql script not found for changed type of field [" + columnName + "] of [" + tableName + "]";
         t.addSqlFileToChangeSet(changeSet, sqlName, msg);
