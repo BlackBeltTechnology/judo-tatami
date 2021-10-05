@@ -148,6 +148,17 @@ rule CreateTransferObjectSingleSchemaDefinition
             deleteable.property.readonly = true;
 
             t.properties.add(deleteable);
+
+            var immutable = new OPENAPI!PropertyDeclaration;
+            immutable.setId(t.getId() + "/Immutable");
+            immutable.name = "__immutable";
+
+            immutable.property = new OPENAPI!Property;
+            immutable.property.setId(immutable.getId() + "/Property");
+            immutable.property.type = OPENAPI!JSONDataType#boolean;
+            immutable.property.readonly = true;
+
+            t.properties.add(immutable);
         }
         
         s.equivalent("CreateTransferObjectSingleSchemaDeclaration").schema = t;
