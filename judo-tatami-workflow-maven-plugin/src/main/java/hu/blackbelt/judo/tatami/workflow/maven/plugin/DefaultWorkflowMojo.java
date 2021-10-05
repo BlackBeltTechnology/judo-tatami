@@ -119,7 +119,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "modelName")
 	private String modelName;
 
-	@Parameter(property = "saveModels", defaultValue = "${project.version}")
+	@Parameter(property = "modelVersion", defaultValue = "${project.version}")
 	private String modelVersion;
 
 	@Parameter(property = "dialectList")

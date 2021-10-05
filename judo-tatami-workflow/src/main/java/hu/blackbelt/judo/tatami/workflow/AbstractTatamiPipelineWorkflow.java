@@ -61,7 +61,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
 
 		String modelVersion = parameters.getModelVersion();
 		if (modelVersion == null || modelVersion.trim().equals("")) {
-			modelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "-SNAPSHOT";
+			modelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT";
 		} else if (modelVersion.endsWith("-SNAPSHOT")) {
 			modelVersion = modelVersion.replace("-SNAPSHOT", "." +
 					new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT");
