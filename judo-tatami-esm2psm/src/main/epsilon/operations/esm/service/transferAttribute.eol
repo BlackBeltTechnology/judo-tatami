@@ -1,0 +1,20 @@
+operation ESM!DataMember getPSMTransferAttributeEquivalent() : JUDOPSM!TransferAttribute {
+
+    if (self.eContainer.isKindOf(ESM!EntityType)) {
+        if (self.memberType == ESM!MemberType#STORED) {
+            return self.equivalent("CreateTransferAttributeFromAttributeForDefaultTransferObjectType");
+        } else if (self.memberType == ESM!MemberType#DERIVED) {
+            return self.equivalent("CreateTransferAttributeFromPropertyForDefaultTransferObjectType");
+        } else {
+            return self.equivalent("CreateTransferAttributeFromAttribute");
+        }        
+    } else if (self.eContainer.isKindOf(ESM!TransferObjectType) and not self.eContainer.isKindOf(ESM!EntityType)){
+        if (self.memberType == ESM!MemberType#DERIVED) {
+            return self.equivalent("CreateTransferAttributeFromProperty");
+        } else if (self.memberType == ESM!MemberType#MAPPED) {
+             return self.equivalent("CreateTransferAttributeFromBound");
+        } else {
+            return self.equivalent("CreateTransferAttributeFromAttribute");
+        }
+    }
+}

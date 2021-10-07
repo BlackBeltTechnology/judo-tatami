@@ -14,6 +14,8 @@ operation JUDOPSM!Primitive asmEquivalent() : ASM!EDataType {
         return self.equivalent("CreateDateType");
     } else if (self.isTimestamp()) {
         return self.equivalent("CreateTimestampType");
+    } else if (self.isKindOf(JUDOPSM!BinaryType)) {
+        return self.equivalent("CreateBinaryType");
 	} else {
 	    return self.equivalent("CreateCustomType");
 	}

@@ -27,6 +27,8 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 		Boolean createTrace = true;
 		@Builder.Default
 		Boolean parallel = true;
+		@Builder.Default
+		String modelVersion = "1.0.0";
 	}
 
 	final URI transformationScriptRoot;
@@ -66,9 +68,11 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 		Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
 		asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
 
-		RdbmsModel rdbmsModel = getTransformationContext().getByClass(RdbmsModel.class)
-				.orElseGet(() -> buildRdbmsModel().name(asmModel.get().getName()).build());
+		Asm2RdbmsWorkParameter workParameter = getTransformationContext().getByClass(Asm2RdbmsWorkParameter.class)
+				.orElseGet(() -> Asm2RdbmsWork.Asm2RdbmsWorkParameter.asm2RdbmsWorkParameter().build());
 
+		RdbmsModel rdbmsModel = getTransformationContext().getByClass(RdbmsModel.class)
+				.orElseGet(() -> buildRdbmsModel().name(asmModel.get().getName()).version(workParameter.modelVersion).build());
 
 		// The RDBMS model resources have to know the mapping models
 		registerRdbmsNameMappingMetamodel(rdbmsModel.getResourceSet());
@@ -79,9 +83,6 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 
 		putModel(getTransformationContext(), rdbmsModel, dialect);
 
-		Asm2RdbmsWorkParameter workParameter = getTransformationContext().getByClass(Asm2RdbmsWorkParameter.class)
-				.orElseGet(() -> Asm2RdbmsWork.Asm2RdbmsWorkParameter.asm2RdbmsWorkParameter().build());
-
 		Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter()
 				.asmModel(asmModel.get())
 				.rdbmsModel(rdbmsModel)
@@ -90,6 +91,7 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 				.excelModelUri(modelRoot)
 				.dialect(dialect)
 				.parallel(workParameter.parallel)
+				.modelVersion(workParameter.modelVersion)
 				.createTrace(workParameter.createTrace));
 
 		putAsm2RdbmsTrace(getTransformationContext(), asm2RdbmsTransformationTrace, dialect);

@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.tatami.rdbms2liquibase;
 
+import com.google.common.base.Charsets;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
@@ -10,14 +11,18 @@ import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsUtils;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.epsilon.common.util.UriUtil;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext.eglExecutionContextBuilder;
@@ -86,23 +91,38 @@ public class Rdbms2LiquibaseIncremental {
 
         @Builder.Default
         Boolean parallel = true;
+
+        ReviewResolver reviewResolver;
     }
 
-    public static Map<String, String> executeRdbms2LiquibaseIncrementalTransformation(Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.Rdbms2LiquibaseIncrementalParameterBuilder builder) throws Exception {
+    @Builder(builderMethodName = "rdbms2LiquibaseIncrementalResult")
+    @Getter
+    public static final class Rdbms2LiquibaseIncrementalResult {
+        @Builder.Default
+        Map<String, String> backupDataSqlFiles = new HashMap();
+
+        @Builder.Default
+        Map<String, String> missingReviewScripts = new HashMap();
+    }
+
+    public static Rdbms2LiquibaseIncrementalResult executeRdbms2LiquibaseIncrementalTransformation(Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.Rdbms2LiquibaseIncrementalParameterBuilder builder) throws Exception {
         return executeRdbms2LiquibaseIncrementalTransformation(builder.build());
     }
 
-    public static Map<String, String> executeRdbms2LiquibaseIncrementalTransformation(Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter parameter) throws Exception {
+    public static Rdbms2LiquibaseIncrementalResult executeRdbms2LiquibaseIncrementalTransformation(Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter parameter) throws Exception {
 
-        Map<String, String> missingReviewScripts = new HashMap<>();
-
+        Rdbms2LiquibaseIncrementalResult result = Rdbms2LiquibaseIncrementalResult.rdbms2LiquibaseIncrementalResult()
+                .build();
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
                 .log(parameter.log)
                 .resourceSet(parameter.incrementalRdbmsModel.getResourceSet())
                 .injectContexts(ImmutableMap.of(
                         "rdbmsUtils", new RdbmsUtils(),
-                        "missingReviewScripts", missingReviewScripts))
+                        "reviewResolver", Optional.ofNullable(parameter.reviewResolver)
+                                .orElse(new FileSystemReviewResolver(new File(parameter.sqlScriptPath))),
+                        "missingReviewScripts", result.missingReviewScripts,
+                        "backupDataSqlFiles", result.backupDataSqlFiles))
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
                                 .name("RDBMS")
@@ -155,9 +175,7 @@ public class Rdbms2LiquibaseIncremental {
         final ImmutableList<ProgramParameter> parameters = ImmutableList.of(
                 programParameterBuilder().name("dialect").value(parameter.dialect).build(),
                 programParameterBuilder().name("backupTableNamePrefix").value(parameter.backupPrefix).build(),
-                programParameterBuilder().name("backupChangeSetNamePrefix").value(parameter.backupPrefix.toLowerCase()).build(),
-                programParameterBuilder().name("sqlOutput").value(new File(parameter.sqlOutput).getAbsolutePath()).build(),
-                programParameterBuilder().name("sqlScriptPath").value(parameter.sqlScriptPath).build()
+                programParameterBuilder().name("backupChangeSetNamePrefix").value(parameter.backupPrefix.toLowerCase()).build()
         );
 
         // Transformation script
@@ -172,7 +190,6 @@ public class Rdbms2LiquibaseIncremental {
         executionContext.executeProgram(
                 eglExecutionContextBuilder()
                         .source(UriUtil.resolve("../generations/sql/main.egl", parameter.scriptUri))
-                        .outputRoot(parameter.sqlOutput)
                         .parameters(parameters)
                         .parallel(parameter.parallel)
                         .build());
@@ -180,7 +197,19 @@ public class Rdbms2LiquibaseIncremental {
         executionContext.commit();
         executionContext.close();
 
-        return missingReviewScripts;
+        if (parameter.sqlOutput != null && !"".equals(parameter.sqlOutput.trim())) {
+            File out = new File(parameter.sqlOutput);
+            out.mkdirs();
+
+            result.backupDataSqlFiles.forEach((name, content) -> {
+                try {
+                    Files.write(new File(out, name).toPath(), content.getBytes(Charsets.UTF_8));
+                } catch (IOException e) {
+                    throw new RuntimeException("Could not create file: " + name, e);
+                }
+            });
+        }
+        return result;
     }
 
 }

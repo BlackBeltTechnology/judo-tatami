@@ -12,6 +12,8 @@ import java.util.List;
 @Getter
 public class DefaultWorkflowSetupParameters {
 
+	private String modelVersion;
+
 	/**
 	 * When psmModel is defined psmModelSourceURI is ignored.
 	 */

@@ -18,9 +18,6 @@ rule CreateTables
                     constraint.primaryKey = true;
                     constraint.primaryKeyName = "PK_" + field.sqlName;
                 }
-                if (field.mandatory) {
-                    constraint.nullable = false;
-                }
                 column.constraints = constraint;
             }
             t.column.add(column);
@@ -93,9 +90,6 @@ rule AddColumnDefs
             if (s.field == s.field.eContainer.primaryKey) {
                 constraint.primaryKey = true;
                 constraint.primaryKeyName = "PK_" + s.field.sqlName;
-            }
-            if (s.field.mandatory) {
-                constraint.nullable = false;
             }
             t.constraints = constraint;
         }

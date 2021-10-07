@@ -67,6 +67,10 @@ public class Asm2Rdbms {
 
         @Builder.Default
         Boolean parallel = true;
+
+        @Builder.Default
+        String modelVersion = "1.0.0";
+
     }
 
     private static MD5Utils MD5_UTILS = new MD5Utils();
@@ -126,7 +130,7 @@ public class Asm2Rdbms {
         EtlExecutionContext asm2rdbmsExecutionContext = etlExecutionContextBuilder()
                 .source(UriUtil.resolve("asmToRdbms.etl", parameter.scriptUri))
                 .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
+                        programParameterBuilder().name("modelVersion").value(parameter.modelVersion).build(),
                         programParameterBuilder().name("dialect").value(parameter.dialect).build(),
                         programParameterBuilder().name("extendedMetadataURI")
                                 .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()

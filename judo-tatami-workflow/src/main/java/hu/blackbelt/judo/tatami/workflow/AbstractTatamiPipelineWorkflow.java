@@ -2,24 +2,17 @@ package hu.blackbelt.judo.tatami.workflow;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak;
-import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakWork;
-import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPIWork;
-import hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms;
-import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
-import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmWork;
-import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmWork;
-import hu.blackbelt.judo.tatami.psm2measure.Psm2Measure;
-import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -61,10 +54,19 @@ public abstract class AbstractTatamiPipelineWorkflow {
 		TransformationContext.TransformationContextVerifier verifier = transformationContext.transformationContextVerifier;
 		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metrics);
 
+		String modelVersion = parameters.getModelVersion();
+		if (modelVersion == null || modelVersion.trim().equals("")) {
+			modelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT";
+		} else if (modelVersion.endsWith("-SNAPSHOT")) {
+			modelVersion = modelVersion.replace("-SNAPSHOT", "." +
+					new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT");
+		}
+
 		transformationContext.put(esm2PsmWorkParameter().createTrace(!parameters.getIgnoreEsm2PsmTrace()).build());
 		transformationContext.put(psm2AsmWorkParameter().createTrace(!parameters.getIgnorePsm2AsmTrace()).build());
 		transformationContext.put(psm2MeasureWorkParameter().createTrace(!parameters.getIgnorePsm2MeasureTrace()).build());
-		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2OpenapiTrace()).build());
+		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2OpenapiTrace())
+				.modelVersion(modelVersion).build());
 		transformationContext.put(asm2KeycloakWorkParameter().createTrace(!parameters.getIgnoreAsm2KeycloakTrace()).build());
 		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2RdbmsTrace()).build());
 
