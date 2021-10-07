@@ -412,3 +412,19 @@ rule CreateDocumentationAnnotationForTransferOperation
         t.setId("(psm/" + s.getId() + ")/DocumentationAnnotationForTransferOperation");
         s.asmEquivalent().eAnnotations.add(t);
     }
+
+@greedy
+rule CreateImmutableFlagForTransferOperation
+    transform s : JUDOPSM!TransferOperation
+    to t : ASM!EAnnotation {
+        t.setId("(psm/" + s.getId() + ")/ImmutableAnnotationOnOperation");
+        t.source = asmUtils.getAnnotationUri("immutable");
+
+		var immutable = new ASM!EStringToStringMapEntry;
+		immutable.setId(t.getId() + "/Immutable");
+        immutable.key = "value";
+        immutable.value = s.immutable.asString();
+        t.details.add(immutable);
+
+        s.asmEquivalent().eAnnotations.add(t);
+    }

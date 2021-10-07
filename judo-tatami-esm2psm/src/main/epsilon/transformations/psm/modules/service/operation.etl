@@ -1008,6 +1008,7 @@ rule CreateGetRangeReferenceTransferOperationForRelationFeature
         t.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature");
 
         t.name = "_getRangeReference" + s.name.firstToUpperCase();
+        t.immutable = true;
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#GET_RANGE;
@@ -1043,6 +1044,7 @@ rule CreateGetTemplateTransferOperation
         t.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation");
 
         t.name = "_getTemplate" + s.name.firstToUpperCase();
+        t.immutable = true;
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#GET_TEMPLATE;
