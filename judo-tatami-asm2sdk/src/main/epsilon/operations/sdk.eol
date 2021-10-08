@@ -379,7 +379,7 @@ operation getOperationGenerationData(dto : ASM!EClass, op : ASM!EOperation) : Ma
     var exchangeReturn;
     var exchangeVariable;
     if (opHasReturn) {
-        exchangeVariable = '        {ReturnType} result =';
+        exchangeVariable = '        {ReturnType} result = ';
         exchangeReturn = '        return hu.blackbelt.judo.dao.api.Payload.map("{ReturnName}", asMap(result));';
     } else {
         exchangeVariable = "";
