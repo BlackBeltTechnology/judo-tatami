@@ -7,21 +7,20 @@ import hu.blackbelt.judo.meta.keycloak.Realm;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.exporter.KeycloakConfigurationExporter;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
-import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModelStreamProvider;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.openapi.API;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.meta.openapi.runtime.exporter.OpenAPIExporter;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
+import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork;
 import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace;
 import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace;
-import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace;
+import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -39,11 +38,12 @@ import static hu.blackbelt.judo.meta.openapi.runtime.exporter.OpenAPIExporter.co
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.SaveArguments.scriptSaveArgumentsBuilder;
-import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.JAXRSAPI_OUTPUT;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.SDK_OUTPUT;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.SDK_OUTPUT_INTERNAL;
+import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getAsm2RdbmsTrace;
+import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getRdbmsModel;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkInternalStream;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkStream;
 import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
-import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.OPERATION_OUTPUT;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork.getLiquibaseModel;
 
 public class DefaultWorkflowSave {
 
@@ -63,42 +63,70 @@ public class DefaultWorkflowSave {
 		}
 
 		transformationContext.getByClass(EsmModel.class).ifPresent(executeWrapper(catchError, (m) ->
-				m.saveEsmModel(esmSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-esm.model"))))));
+				m.saveEsmModel(esmSaveArgumentsBuilder()
+						.validateModel(VALIDATE_MODELS_ON_SAVE)
+						.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-esm.model"))))));
 
 		transformationContext.getByClass(PsmModel.class).ifPresent(executeWrapper(catchError, (m) ->
-				m.savePsmModel(psmSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-psm.model"))))));
+				m.savePsmModel(psmSaveArgumentsBuilder()
+						.validateModel(VALIDATE_MODELS_ON_SAVE)
+						.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-psm.model"))))));
 
 		transformationContext.getByClass(AsmModel.class).ifPresent(executeWrapper(catchError, (m) ->
-			m.saveAsmModel(asmSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-asm.model"))))));
+			m.saveAsmModel(asmSaveArgumentsBuilder()
+					.validateModel(VALIDATE_MODELS_ON_SAVE)
+					.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-asm.model"))))));
 
 		transformationContext.getByClass(MeasureModel.class).ifPresent(executeWrapper(catchError, (m) ->
-			m.saveMeasureModel(measureSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-measure.model"))))));
+			m.saveMeasureModel(measureSaveArgumentsBuilder()
+					.validateModel(VALIDATE_MODELS_ON_SAVE)
+					.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-measure.model"))))));
 
-		dialectList.forEach(dialect -> transformationContext.get(RdbmsModel.class, "rdbms:" + dialect)
+		dialectList.forEach(dialect -> getRdbmsModel(transformationContext, dialect)
 				.ifPresent(executeWrapper(catchError, (m) -> m.saveRdbmsModel(rdbmsSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE)
 						.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "rdbms_" + dialect + ".model")))))));
 
 		transformationContext.getByClass(ExpressionModel.class).ifPresent(executeWrapper(catchError, (m) ->
-				m.saveExpressionModel(expressionSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-expression.model"))))));
+				m.saveExpressionModel(expressionSaveArgumentsBuilder()
+						.validateModel(VALIDATE_MODELS_ON_SAVE)
+						.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-expression.model"))))));
 
 		transformationContext.getByClass(ScriptModel.class).ifPresent(executeWrapper(catchError, (m) ->
-				m.saveScriptModel(scriptSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-script.model"))))));
+				m.saveScriptModel(scriptSaveArgumentsBuilder()
+						.validateModel(VALIDATE_MODELS_ON_SAVE)
+						.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-script.model"))))));
 
 		transformationContext.getByClass(OpenapiModel.class).ifPresent(executeWrapper(catchError, (m) ->
-			m.saveOpenapiModel(openapiSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-openapi.model"))))));
+			m.saveOpenapiModel(openapiSaveArgumentsBuilder()
+					.validateModel(VALIDATE_MODELS_ON_SAVE)
+					.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-openapi.model"))))));
 
 		transformationContext.getByClass(KeycloakModel.class).ifPresent(executeWrapper(catchError, (m) ->
-				m.saveKeycloakModel(keycloakSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-keycloak.model"))))));
+				m.saveKeycloakModel(keycloakSaveArgumentsBuilder()
+						.validateModel(VALIDATE_MODELS_ON_SAVE)
+						.file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-keycloak.model"))))));
 
-		transformationContext.getByClass(OpenapiModel.class).ifPresent(executeWrapper(catchError, (m) -> m.getResourceSet().getResource(m.getUri(), false).getContents().forEach(api -> {
-			convertModelToFile((API) api, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + ((API) api).getInfo().getTitle() + "-openapi.yaml")).getAbsolutePath(), OpenAPIExporter.Format.YAML);
-			convertModelToFile((API) api, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + ((API) api).getInfo().getTitle() + "-openapi.json")).getAbsolutePath(), OpenAPIExporter.Format.JSON);
+		transformationContext.getByClass(OpenapiModel.class)
+				.ifPresent(executeWrapper(catchError, (m) -> m.getResourceSet().getResource(m.getUri(), false).getContents()
+						.forEach(api -> {
+							convertModelToFile((API) api,
+									deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-"
+											+ ((API) api).getInfo().getTitle() + "-openapi.yaml")).getAbsolutePath(),
+									OpenAPIExporter.Format.YAML);
+							convertModelToFile((API) api,
+									deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-"
+											+ ((API) api).getInfo().getTitle() + "-openapi.json")).getAbsolutePath(),
+									OpenAPIExporter.Format.JSON);
 		})));
 
-		transformationContext.getByClass(KeycloakModel.class).ifPresent(executeWrapper(catchError, (m) -> m.getResourceSet().getResource(m.getUri(), false).getContents().stream().forEach(realm ->
-				new KeycloakConfigurationExporter((Realm) realm).writeConfigurationToFile(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + ((Realm) realm).getRealm() + "-keycloak.json"))))));
+		transformationContext.getByClass(KeycloakModel.class)
+				.ifPresent(executeWrapper(catchError, (m) -> m.getResourceSet().getResource(m.getUri(), false).getContents().stream()
+						.forEach(realm ->
+							new KeycloakConfigurationExporter((Realm) realm)
+									.writeConfigurationToFile(deleteFileIfExists(
+											new File(dest, transformationContext.getModelName() + "-" + ((Realm) realm).getRealm() + "-keycloak.json"))))));
 
-		dialectList.forEach(dialect -> transformationContext.get(LiquibaseModel.class, "liquibase:" + dialect)
+		dialectList.forEach(dialect -> getLiquibaseModel(transformationContext, dialect)
 				.ifPresent(executeWrapper(catchError,
 						(m) -> saveFixedLiquibaseModel(m, new FileOutputStream(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "liquibase_" + dialect + ".changelog.xml")))))));
 
@@ -111,8 +139,7 @@ public class DefaultWorkflowSave {
 		transformationContext.getByClass(Psm2MeasureTransformationTrace.class).ifPresent(executeWrapper(catchError, (m) ->
 			m.save(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "psm2measure.model")))));
 
-		dialectList.forEach(dialect -> transformationContext
-				.get(Asm2RdbmsTransformationTrace.class, "asm2rdbmstrace:" + dialect)
+		dialectList.forEach(dialect -> getAsm2RdbmsTrace(transformationContext, dialect)
 				.ifPresent(executeWrapper(catchError, (m) -> m.save(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2rdbms_" + dialect + ".model"))))));
 
 
@@ -122,22 +149,22 @@ public class DefaultWorkflowSave {
 		transformationContext.getByClass(Asm2KeycloakTransformationTrace.class).ifPresent(executeWrapper(catchError, (m) ->
 				m.save(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2keycloak.model")))));
 
-		transformationContext.get(InputStream.class, SDK_OUTPUT).ifPresent(executeWrapper(catchError, (m) -> {
+		getSdkStream(transformationContext).ifPresent(executeWrapper(catchError, (m) -> {
 			Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2sdk.jar")).toPath());
 			m.close();
 		}));
-		
-		transformationContext.get(InputStream.class, SDK_OUTPUT_INTERNAL).ifPresent(executeWrapper(catchError, (m) -> {
+
+		getSdkInternalStream(transformationContext).ifPresent(executeWrapper(catchError, (m) -> {
 			Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2sdk-internal.jar")).toPath());
 			m.close();
 		}));
 
-		transformationContext.get(InputStream.class, OPERATION_OUTPUT).ifPresent(executeWrapper(catchError, (m) -> {
+		Script2OperationWork.getOperationStream(transformationContext).ifPresent(executeWrapper(catchError, (m) -> {
 			Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "script2operation.jar")).toPath());
 			m.close();
 		}));
 		
-		transformationContext.get(InputStream.class, JAXRSAPI_OUTPUT).ifPresent(executeWrapper(catchError, (m)-> {
+		Asm2JAXRSAPIWork.getJaxrsStream(transformationContext).ifPresent(executeWrapper(catchError, (m)-> {
 			Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2jaxrsapi.jar")).toPath());
 			m.close();
 		}));

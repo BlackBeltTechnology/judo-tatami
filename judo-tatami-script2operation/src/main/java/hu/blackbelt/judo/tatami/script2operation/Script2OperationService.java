@@ -9,7 +9,6 @@ import org.osgi.framework.BundleException;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 
-import java.io.File;
 import java.util.Map;
 
 import static hu.blackbelt.judo.tatami.script2operation.Script2Operation.executeScript2OperationGeneration;
@@ -32,7 +31,8 @@ public class Script2OperationService {
         try {
             script2OperationBundles.put(scriptModel,
                     bundleContext.installBundle(this.getClass().getName(),
-                            executeScript2OperationGeneration(scriptModel)));
+                            executeScript2OperationGeneration(Script2Operation.Script2OperationParameter
+                                    .script2OperationParameter().scriptModel(scriptModel))));
         } catch (Exception e) {
             throw e;
         }

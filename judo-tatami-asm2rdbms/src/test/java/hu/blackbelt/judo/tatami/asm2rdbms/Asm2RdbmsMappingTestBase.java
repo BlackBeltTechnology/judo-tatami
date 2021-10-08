@@ -20,6 +20,7 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
+import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
 import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -57,7 +58,12 @@ public class Asm2RdbmsMappingTestBase {
         Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = null;
         try {
             logger.debug("Executing asm2rdbms transformation");
-            asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(asmModel, rdbmsModel, "hsqldb");
+            asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(asm2RdbmsParameter()
+                    .asmModel(asmModel)
+                    .rdbmsModel(rdbmsModel)
+                    .createTrace(true)
+                    .dialect("hsqldb"));
+
         } catch (Exception e) {
             fail("Unable to execute transformation", e);
         }

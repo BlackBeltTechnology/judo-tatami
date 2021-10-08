@@ -28,8 +28,10 @@ public class Asm2ExpressionTranformationSerivce {
         Log logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
 
         try {
-
-            Asm2Expression.executeAsm2Expression(asmModel, measureModel, expressionModel);
+            Asm2Expression.executeAsm2Expression(Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter()
+                    .asmModel(asmModel)
+                    .measureModel(measureModel)
+                    .expressionModel(expressionModel));
 
             log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
         } catch (Exception e) {

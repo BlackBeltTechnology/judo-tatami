@@ -32,6 +32,7 @@ import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork;
+import hu.blackbelt.judo.tatami.script2operation.Script2Operation;
 import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
 
 import java.io.InputStream;
@@ -50,13 +51,13 @@ import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.LoadArguments.
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.LoadArguments.scriptLoadArgumentsBuilder;
-import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.JAXRSAPI_OUTPUT;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.SDK_OUTPUT;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.SDK_OUTPUT_INTERNAL;
+import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.putJaxrsStream;
+import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.verifyJaxrsStream;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.*;
 import static hu.blackbelt.judo.tatami.core.ThrowingSupplier.sneakyThrows;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
-import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.OPERATION_OUTPUT;
+import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.putOperationStream;
 import static java.util.Optional.of;
 import static java.util.Optional.ofNullable;
 
@@ -310,7 +311,7 @@ public class WorkflowHelper {
         if (jaxrsAPI == null && jaxrsAPISourceURI == null) {
             return;
         }
-        transformationContext.put(JAXRSAPI_OUTPUT, ofNullable(jaxrsAPI).orElseGet(() ->
+        putJaxrsStream(transformationContext, ofNullable(jaxrsAPI).orElseGet(() ->
                 sneakyThrows(() -> of(jaxrsAPISourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("jaxrsAPI or jaxrsAPISourceURI have to be defined"))
                                         .toURL().openStream())));
@@ -322,7 +323,8 @@ public class WorkflowHelper {
         if (scriptOperation == null && scriptOperationSourceURI == null) {
             return;
         }
-        transformationContext.put(OPERATION_OUTPUT, ofNullable(scriptOperation).orElseGet(() ->
+
+        putOperationStream(transformationContext, ofNullable(scriptOperation).orElseGet(() ->
                 sneakyThrows(() -> of(scriptOperationSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("scriptOperation or scriptOperationSourceURI have to be defined"))
                         .toURL().openStream())));
@@ -337,12 +339,12 @@ public class WorkflowHelper {
         if (sdk == null && sdkSourceURI == null || sdkInternal == null && sdkInternalSourceURI == null ) {
             return;
         }
-        transformationContext.put(SDK_OUTPUT, ofNullable(sdk).orElseGet(() ->
+        putSdkStream(transformationContext, ofNullable(sdk).orElseGet(() ->
                 sneakyThrows(() -> of(sdkSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("sdk or sdkSourceURI have to be defined"))
                         .toURL().openStream())));
 
-        transformationContext.put(SDK_OUTPUT_INTERNAL, ofNullable(sdkInternal).orElseGet(() ->
+        putSdkInternalStream(transformationContext, ofNullable(sdkInternal).orElseGet(() ->
                 sneakyThrows(() -> of(sdkInternalSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("sdkInternal or sdkInternalSourceURI have to be defined"))
                         .toURL().openStream())));
@@ -533,7 +535,7 @@ public class WorkflowHelper {
     }
 
     public Supplier<Boolean> asm2JAXRSAPIOutputPredicate() {
-        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, JAXRSAPI_OUTPUT);
+        return () -> verifyJaxrsStream(transformationContext);
     }
 
     public Work createAsm2JAXRSAPIWork() {
@@ -555,8 +557,7 @@ public class WorkflowHelper {
     }
 
     public Supplier<Boolean> asm2SDKPredicate() {
-        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT) &&
-                transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_INTERNAL);
+        return () -> verifySdkStream(transformationContext) && verifySdkInternalStream(transformationContext);
     }
     
     public Work createAsm2SDKWork() {
@@ -578,7 +579,7 @@ public class WorkflowHelper {
     }
 
     public Supplier<Boolean> script2OperationOutputPredicate() {
-        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, OPERATION_OUTPUT);
+        return () -> Script2OperationWork.verifyOperationStream(transformationContext);
     }
 
     public Work createScript2OperationWork() {

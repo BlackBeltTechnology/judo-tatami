@@ -10,6 +10,8 @@ import hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport;
 import hu.blackbelt.judo.script.codegen.generator.Script2JavaGenerator;
 import hu.blackbelt.judo.tatami.core.CachingInputStream;
 import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
+import lombok.Builder;
+import lombok.NonNull;
 import org.ops4j.pax.tinybundles.core.TinyBundle;
 import org.osgi.framework.Constants;
 import org.slf4j.Logger;
@@ -30,16 +32,27 @@ import static org.ops4j.pax.tinybundles.core.TinyBundles.bundle;
 
 public class Script2Operation {
 
-    static Logger log = LoggerFactory.getLogger(Script2Operation.class);
+    @Builder(builderMethodName = "script2OperationParameter")
+    public static final class Script2OperationParameter {
 
-    public static InputStream executeScript2OperationGeneration(ScriptModel scriptModel) throws Exception {
-        return executeScript2OperationGeneration(scriptModel, null);
+        @NonNull
+        ScriptModel scriptModel;
+
+        MetricsCollector metricsCollector;
     }
 
-    public static InputStream executeScript2OperationGeneration(ScriptModel scriptModel, MetricsCollector metricsCollector) throws Exception {
+
+
+    static Logger log = LoggerFactory.getLogger(Script2Operation.class);
+
+    public static InputStream executeScript2OperationGeneration(Script2OperationParameter.Script2OperationParameterBuilder builder) throws Exception {
+        return executeScript2OperationGeneration(builder.build());
+    }
+
+    public static InputStream executeScript2OperationGeneration(Script2OperationParameter parameter) throws Exception {
 
         ScriptModelResourceSupport scriptModelResourceSupport =
-                scriptModelResourceSupportBuilder().resourceSet(scriptModel.getResourceSet()).build();
+                scriptModelResourceSupportBuilder().resourceSet(parameter.scriptModel.getResourceSet()).build();
 
         Script2JavaGenerator scriptGenerator = new Script2JavaGenerator();
 
@@ -55,7 +68,7 @@ public class Script2Operation {
 
                     String operationFQName = String.valueOf(binding.getTypeName()).replace("::", ".") + "#" + binding.getOperationName();
 
-                    String modelName = scriptModel.getName();
+                    String modelName = parameter.scriptModel.getName();
 
                     sourceCodesByFqName.put(packageName + "." + unitName, sourceCode);
                     scrXmlFilesByFqName.put(packageName + "." + unitName,
@@ -89,8 +102,8 @@ public class Script2Operation {
         final Long compilerStartTs = System.nanoTime();
         boolean compilerFailed = false;
         try {
-            if (metricsCollector != null) {
-                metricsCollector.invokedTransformation("script-compile");
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.invokedTransformation("script-compile");
             }
 
             compiled = compile(sourceCodesByFqName);
@@ -98,22 +111,22 @@ public class Script2Operation {
             compilerFailed = true;
             throw ex;
         } finally {
-            if (metricsCollector != null) {
-                metricsCollector.stoppedTransformation("script-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.stoppedTransformation("script-compile", System.nanoTime() - compilerStartTs, compilerFailed);
             }
         }
 
         final Long packagingStartTs = System.nanoTime();
         boolean packagingFailed = false;
         try {
-            if (metricsCollector != null) {
-                metricsCollector.invokedTransformation("script-package");
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.invokedTransformation("script-package");
             }
 
             // Generating bundle
             return generateBundle(
-                    scriptModel.getName(),
-                    scriptModel.getVersion(),
+                    parameter.scriptModel.getName(),
+                    parameter.scriptModel.getVersion(),
                     compiled,
                     sourceCodesByFqName,
                     scrXmlFilesByFqName
@@ -122,8 +135,8 @@ public class Script2Operation {
             packagingFailed = true;
             throw ex;
         } finally {
-            if (metricsCollector != null) {
-                metricsCollector.stoppedTransformation("script-package", System.nanoTime() - packagingStartTs, packagingFailed);
+            if (parameter.metricsCollector != null) {
+                parameter.metricsCollector.stoppedTransformation("script-package", System.nanoTime() - packagingStartTs, packagingFailed);
             }
         }
     }

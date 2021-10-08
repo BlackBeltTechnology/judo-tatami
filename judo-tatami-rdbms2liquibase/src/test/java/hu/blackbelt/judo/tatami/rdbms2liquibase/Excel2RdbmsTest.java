@@ -45,7 +45,9 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.buildLiqui
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsIncremental.transformRdbmsIncrementalModel;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.executeRdbms2LiquibaseTransformation;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalParameter.rdbms2LiquibaseIncrementalParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseIncremental.executeRdbms2LiquibaseIncrementalTransformation;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.datasource.RdbmsDatasourceFixture.DIALECT_HSQLDB;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.datasource.RdbmsDatasourceFixture.DIALECT_POSTGRESQL;
@@ -123,7 +125,10 @@ public class Excel2RdbmsTest {
         /////////////////////////////////////////
         // rdbms2liquibase (original)
         LiquibaseModel originalLiquibaseModel = buildLiquibaseModel().name(ORIGINAL_MODEL_NAME).build();
-        executeRdbms2LiquibaseTransformation(originalModel, originalLiquibaseModel, dialect);
+        executeRdbms2LiquibaseTransformation(rdbms2LiquibaseParameter()
+                .rdbmsModel(originalModel)
+                .liquibaseModel(originalLiquibaseModel)
+                .dialect(dialect));
 
         saveLiquibase(originalLiquibaseModel, dialect);
 
@@ -145,19 +150,19 @@ public class Excel2RdbmsTest {
         LiquibaseModel afterIncrementalModel = buildLiquibaseModel().name("AfterIncremental").build();
         LiquibaseModel dbDropBackupLiquibaseModel = buildLiquibaseModel().name("DbDropBackup").build();
 
-        Map<String, String> missingScripts = executeRdbms2LiquibaseIncrementalTransformation(
-                incrementalModel,
-                dbCheckupModel,
-                dbBackupLiquibaseModel,
-                beforeIncrementalModel,
-                updateDataBeforeIncrementalModel,
-                incrementalLiquibaseModel,
-                updateDataAfterIncrementalModel,
-                afterIncrementalModel,
-                dbDropBackupLiquibaseModel,
-                dialect,
-                GENERATED_SQL_LOCATION,
-                GENERATED_REVIEW_LOCATION);
+        Rdbms2LiquibaseIncremental.Rdbms2LiquibaseIncrementalResult result = executeRdbms2LiquibaseIncrementalTransformation(rdbms2LiquibaseIncrementalParameter()
+                        .incrementalRdbmsModel(incrementalModel)
+                        .dbCheckupLiquibaseModel(dbCheckupModel)
+                        .dbBackupLiquibaseModel(dbBackupLiquibaseModel)
+                        .beforeIncrementalLiquibaseModel(beforeIncrementalModel)
+                        .updateDataBeforeIncrementalLiquibaseModel(updateDataBeforeIncrementalModel)
+                        .incrementalLiquibaseModel(incrementalLiquibaseModel)
+                        .updateDataAfterIncrementalLiquibaseModel(updateDataAfterIncrementalModel)
+                        .afterIncrementalLiquibaseModel(afterIncrementalModel)
+                        .dbDropBackupLiquibaseModel(dbDropBackupLiquibaseModel)
+                        .dialect(dialect)
+                        .sqlOutput(GENERATED_SQL_LOCATION)
+                        .sqlScriptPath(GENERATED_REVIEW_LOCATION));
 
         saveLiquibase(dbCheckupModel, dialect);
         saveLiquibase(dbBackupLiquibaseModel, dialect);
@@ -168,15 +173,15 @@ public class Excel2RdbmsTest {
         saveLiquibase(afterIncrementalModel, dialect);
         saveLiquibase(dbDropBackupLiquibaseModel, dialect);
 
-        assertEquals(8, missingScripts.keySet().size());
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_11_type_after_" + dialect +".sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_9_value_5_size_" + dialect +".sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_3_value_1_create_" + dialect +".sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_to_value_field_after_" + dialect +".sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_12_to_value_field_before_" + dialect +".sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_10_mandatory_" + dialect +".sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_6_to_foreign_key_after_" + dialect +".sql")));
-        assertTrue(missingScripts.keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_5_to_foreign_key_before_" + dialect +".sql")));
+        assertEquals(8, result.getMissingReviewScripts().keySet().size());
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_11_type_after_" + dialect +".sql")));
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_9_value_5_size_" + dialect +".sql")));
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_3_value_1_create_" + dialect +".sql")));
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_to_value_field_after_" + dialect +".sql")));
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_12_to_value_field_before_" + dialect +".sql")));
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_10_mandatory_" + dialect +".sql")));
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_6_to_foreign_key_after_" + dialect +".sql")));
+        assertTrue(result.getMissingReviewScripts().keySet().stream().anyMatch(k -> k.endsWith("table_2_table_1_5_to_foreign_key_before_" + dialect +".sql")));
 
         LiquibaseUtils liquibaseUtils = new LiquibaseUtils(updateDataBeforeIncrementalModel.getResourceSet());
         Optional<EList<ChangeSet>> optionalChangeSets = liquibaseUtils.getChangeSets();

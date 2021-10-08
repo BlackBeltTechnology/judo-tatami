@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.tatami.asm2sdk;
 
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 
 import java.io.File;
@@ -9,6 +10,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Collection;
 
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,16 +44,24 @@ public class Asm2SDKTest {
 		// Create empty ASM model
 		asmModel = AsmModel.buildAsmModel().name(MODEL_NAME).build();
 
-		executePsm2AsmTransformation(psmModel, asmModel);
+		executePsm2AsmTransformation(psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel));
 	}
 
 	@Test
 	public void testExecuteAsm2SDKGeneration() throws Exception {
-        Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(asmModel, new File(TARGET_TEST_CLASSES, GENERATED_JAVA));
-        OutputStream sdkOutputStream = new FileOutputStream(new File(TARGET_TEST_CLASSES, String.format("%s-sdk.jar", MODEL_NAME)));
+        Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(
+				Asm2SDK.Asm2SDKParameter.asm2SDKParameter()
+						.asmModel(asmModel)
+						.sourceCodeOutputDir(new File(TARGET_TEST_CLASSES, GENERATED_JAVA)));
+
+        OutputStream sdkOutputStream = new FileOutputStream(
+				new File(TARGET_TEST_CLASSES, String.format("%s-sdk.jar", MODEL_NAME)));
         ByteStreams.copy(bundleStreams.getSdkBundleStream(), sdkOutputStream);
         bundleStreams.getSdkBundleStream();
-        OutputStream internalOutputStream = new FileOutputStream(new File(TARGET_TEST_CLASSES, String.format("%s-sdk-internal.jar", MODEL_NAME)));
+        OutputStream internalOutputStream = new FileOutputStream(
+				new File(TARGET_TEST_CLASSES, String.format("%s-sdk-internal.jar", MODEL_NAME)));
         ByteStreams.copy(bundleStreams.getInternalBundleStream(), internalOutputStream);
 
 	}

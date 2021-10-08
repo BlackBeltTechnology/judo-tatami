@@ -7,7 +7,10 @@ import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.openapi.API;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
+import hu.blackbelt.judo.tatami.psm2measure.Psm2Measure;
 import hu.blackbelt.model.northwind.Demo;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,9 +22,13 @@ import java.util.Map;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.buildExpressionModel;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureModel;
+import static hu.blackbelt.judo.tatami.asm2expression.Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter;
 import static hu.blackbelt.judo.tatami.asm2expression.Asm2Expression.executeAsm2Expression;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
 
 @Slf4j
@@ -39,16 +46,19 @@ public class Openapi2RestClientTest {
         PsmModel psmModel = demo.fullDemo();
 
         AsmModel asmModel = buildAsmModel().name(NORTHWIND).build();
-        executePsm2AsmTransformation(psmModel, asmModel);
+        executePsm2AsmTransformation(psm2AsmParameter().psmModel(psmModel).asmModel(asmModel));
 
         MeasureModel measureModel = buildMeasureModel().name(NORTHWIND).build();
-        executePsm2MeasureTransformation(psmModel, measureModel);
+        executePsm2MeasureTransformation(psm2MeasureParameter().psmModel(psmModel).measureModel(measureModel));
 
         ExpressionModel expressionModel = buildExpressionModel().name(NORTHWIND).build();
-        executeAsm2Expression(asmModel, measureModel, expressionModel);
+        executeAsm2Expression(asm2ExpressionParameter()
+                .asmModel(asmModel)
+                .measureModel(measureModel)
+                .expressionModel(expressionModel));
 
         openapiModel = OpenapiModel.buildOpenapiModel().name(NORTHWIND).build();
-        executeAsm2OpenAPITransformation(asmModel, openapiModel, false);
+        executeAsm2OpenAPITransformation(asm2OpenAPIParameter().asmModel(asmModel).openAPIModel(openapiModel));
 
         transformationContext = new TransformationContext(NORTHWIND);
         transformationContext.put(expressionModel);

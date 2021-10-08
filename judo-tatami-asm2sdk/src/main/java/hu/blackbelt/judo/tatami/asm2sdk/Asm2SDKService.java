@@ -15,7 +15,6 @@ import org.osgi.service.component.annotations.Deactivate;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -23,8 +22,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
 
@@ -65,7 +62,12 @@ public class Asm2SDKService {
                             .getEntry("/tatami/asm2sdk/templates/main.egl")
                             .toURI()
                             .resolve(".");
-            Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(asmModel, logger, scriptUri, tempDir);
+            Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(Asm2SDK.Asm2SDKParameter.asm2SDKParameter()
+                    .asmModel(asmModel)
+                    .log(logger)
+                    .scriptUri(scriptUri)
+                    .sourceCodeOutputDir(tempDir));
+
             Collection<Bundle> bundles = new HashSet<>();
             bundles.add(bundleContext.installBundle(this.getClass().getName(), bundleStreams.getSdkBundleStream()));
             bundles.add(bundleContext.installBundle(this.getClass().getName(), bundleStreams.getInternalBundleStream()));

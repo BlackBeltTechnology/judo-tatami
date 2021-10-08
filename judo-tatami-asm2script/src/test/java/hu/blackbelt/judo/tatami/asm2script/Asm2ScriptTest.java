@@ -2,7 +2,11 @@ package hu.blackbelt.judo.tatami.asm2script;
 
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.SaveArguments.scriptSaveArgumentsBuilder;
+import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.Asm2ScriptParameter.asm2ScriptParameter;
+import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
 
 import java.io.File;
@@ -50,9 +54,9 @@ public class Asm2ScriptTest {
         measureModel = MeasureModel.buildMeasureModel()
                 .name(NORTHWIND)
                 .build();
-        
-        executePsm2AsmTransformation(psmModel, asmModel);
-        executePsm2MeasureTransformation(psmModel, measureModel);
+
+        executePsm2AsmTransformation(psm2AsmParameter().psmModel(psmModel).asmModel(asmModel));
+        executePsm2MeasureTransformation(psm2MeasureParameter().psmModel(psmModel).measureModel(measureModel));
 
         // Create empty Expression model
         scriptModel = buildScriptModel()
@@ -62,7 +66,10 @@ public class Asm2ScriptTest {
 
     @Test
     public void testExecuteAsm2ExpressionGeneration() throws Exception {
-        Asm2Script.executeAsm2Script(asmModel, measureModel, scriptModel);
+        executeAsm2Script(asm2ScriptParameter()
+                .asmModel(asmModel)
+                .measureModel(measureModel)
+                .scriptModel(scriptModel));
 
         scriptModel.saveScriptModel(scriptSaveArgumentsBuilder()
                 .outputStream(new FileOutputStream(new File(TARGET_TEST_CLASSES, NORTHWIND_SCRIPT_MODEL))));

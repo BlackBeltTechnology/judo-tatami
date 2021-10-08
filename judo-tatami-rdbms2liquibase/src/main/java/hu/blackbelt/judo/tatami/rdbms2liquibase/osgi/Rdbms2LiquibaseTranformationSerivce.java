@@ -7,6 +7,7 @@ import hu.blackbelt.epsilon.runtime.osgi.BundleURIHandler;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.URIHandler;
@@ -52,7 +53,12 @@ public class Rdbms2LiquibaseTranformationSerivce {
                             .toURI()
                             .resolve(".");
 
-            executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, logger, scriptUri, "hsqldb");
+            executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter()
+                    .rdbmsModel(rdbmsModel)
+                    .liquibaseModel(liquibaseModel)
+                    .log(logger)
+                    .scriptUri(scriptUri)
+                    .dialect("hsqldb"));
 
             log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
         } catch (Exception e) {

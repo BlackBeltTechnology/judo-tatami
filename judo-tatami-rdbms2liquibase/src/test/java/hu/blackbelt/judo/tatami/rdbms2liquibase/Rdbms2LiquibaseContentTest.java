@@ -27,6 +27,7 @@ import static hu.blackbelt.judo.meta.rdbms.util.builder.RdbmsBuilders.*;
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.executeRdbms2LiquibaseTransformation;
 import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.*;
@@ -186,7 +187,11 @@ public class Rdbms2LiquibaseContentTest {
                     rdbmsSaveArgumentsBuilder()
                             .file(new File(TARGET_TEST_CLASSES, format("testContents-%s-rdbms.model", rdbmsModel.getName())))
                             .build());
-            executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, "hsqldb");
+            executeRdbms2LiquibaseTransformation(rdbms2LiquibaseParameter()
+                    .rdbmsModel(rdbmsModel)
+                    .liquibaseModel(liquibaseModel)
+                    .dialect("hsqldb"));
+
             liquibaseModel.saveLiquibaseModel(
                     liquibaseSaveArgumentsBuilder()
                             .file(new File(TARGET_TEST_CLASSES, format("testContents-%s-liquibase.xml", liquibaseModel.getName())))
