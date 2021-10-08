@@ -156,7 +156,10 @@ public interface [%= dto.getClassName() %] {
          */
         [% } %]
 
-        [%= map.get("operationMethod") %];
+        [%= map.get("operationMethod") %][%
+        if (not op.eExceptions.isEmpty()) {
+        %] throws [%= op.eExceptions.collect(ex | ex.getBareTypeDefinition() + ".Exception").concat(",") %][%
+        } %];
             
         [% } %]
     }
@@ -230,5 +233,20 @@ public interface [%= dto.getClassName() %] {
         }
     }
     [% } %]
-}
 
+    /**
+     * Business fault with details represented as [%= dto.getClassName() %].
+     */
+    [% if (ASM!EOperation.all.exists(o | o.eExceptions.contains(dto))) { %]
+    class Exception extends java.lang.Exception {
+        private [%= dto.getClassName() %] details;
+
+        public Exception([%= dto.getClassName() %] details) {
+        }
+
+        public [%= dto.getClassName() %] getDetails() {
+            return details;
+        }
+    }
+    [% } %]
+}

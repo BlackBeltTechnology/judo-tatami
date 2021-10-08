@@ -14,7 +14,10 @@ public class [%= dto.getClassName() %]OperationsDispatcherWrapper implements [%=
 	[% for (op in dto.getSdkOperations()) { %]
 		[% var map = getOperationGenerationData(dto, op); %]
 		@Override
-		public [%= map.get("operationMethod") %] {
+		public [%= map.get("operationMethod") %][%
+            if (not op.eExceptions.isEmpty()) {
+            %] throws [%= op.eExceptions.collect(ex | ex.getBareTypeDefinition() + ".Exception").concat(",") %][%
+            } %] {
 			String fqName = "[%= asmUtils.getOperationFqName(op) %]";		
 			[%= map.get("wrapperImpl") %]
 		}
