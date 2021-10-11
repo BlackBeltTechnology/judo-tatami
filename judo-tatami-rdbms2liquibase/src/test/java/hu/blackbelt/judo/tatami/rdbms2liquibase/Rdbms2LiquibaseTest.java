@@ -6,6 +6,8 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import hu.blackbelt.model.northwind.Demo;
 import liquibase.Liquibase;
 import liquibase.database.Database;
@@ -27,8 +29,11 @@ import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriH
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
+import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.executeRdbms2LiquibaseTransformation;
 
 @Slf4j
@@ -56,7 +61,9 @@ public class Rdbms2LiquibaseTest {
                 .name(NORTHWIND)
                 .build();
 
-        executePsm2AsmTransformation(psmModel, asmModel);
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
         // Create empty RDBMS model
         rdbmsModel = RdbmsModel.buildRdbmsModel()
@@ -67,7 +74,10 @@ public class Rdbms2LiquibaseTest {
         registerRdbmsDataTypesMetamodel(rdbmsModel.getResourceSet());
         registerRdbmsTableMappingRulesMetamodel(rdbmsModel.getResourceSet());
 
-        executeAsm2RdbmsTransformation(asmModel, rdbmsModel, "hsqldb");
+        executeAsm2RdbmsTransformation(asm2RdbmsParameter()
+                .asmModel(asmModel)
+                .rdbmsModel(rdbmsModel)
+                .dialect("hsqldb"));
 
         // Create empty LIQUIBASE model
         liquibaseModel = buildLiquibaseModel()
@@ -78,7 +88,10 @@ public class Rdbms2LiquibaseTest {
     @Test
     public void testRdbms2LiquibaseTransformation() throws Exception {
 
-        executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, "hsqldb");
+        executeRdbms2LiquibaseTransformation(rdbms2LiquibaseParameter()
+                .rdbmsModel(rdbmsModel)
+                .liquibaseModel(liquibaseModel)
+                .dialect("hsqldb"));
 
         liquibaseModel.saveLiquibaseModel(liquibaseSaveArgumentsBuilder()
                                                   .outputStream(fixUriOutputStream(

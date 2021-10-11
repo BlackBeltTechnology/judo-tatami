@@ -3,6 +3,7 @@ package hu.blackbelt.judo.tatami.asm2openapi;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.calculateAsm2OpenapiTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -36,8 +37,10 @@ class Asm2OpenAPIWorkTest {
         AsmModel asmModel = AsmModel.buildAsmModel()
                 .name(NORTHWIND)
                 .build();
-        
-        executePsm2AsmTransformation(psmModel, asmModel);
+
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
         transformationContext = new TransformationContext(NORTHWIND);
         transformationContext.put(asmModel);

@@ -16,6 +16,7 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardi
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCustomTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStringTypeBuilder;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -93,7 +94,9 @@ public class Psm2AsmDerivedTest {
 		assertTrue(psmModel.isValid());
 		validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
 
-		executePsm2AsmTransformation(psmModel, asmModel);
+		executePsm2AsmTransformation(psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel));
 
 		log.info(asmModel.getDiagnosticsAsString());
 		assertTrue(asmModel.isValid());

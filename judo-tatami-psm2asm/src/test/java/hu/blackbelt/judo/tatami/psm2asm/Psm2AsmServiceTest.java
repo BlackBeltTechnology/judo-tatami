@@ -37,6 +37,7 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newNumer
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.calculatePsm2AsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -46,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.util.Optional;
 
+import hu.blackbelt.judo.tatami.esm2psm.Esm2Psm;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
@@ -141,7 +143,11 @@ public class Psm2AsmServiceTest {
 		assertTrue(psmModel.isValid());
 		validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
 
-		executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), false);
+		executePsm2AsmTransformation(psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel)
+				.log(new Slf4jLog(log))
+				.scriptUri(calculatePsm2AsmTransformationScriptURI()));
 
 		assertTrue(asmModel.isValid());
 		asmModel.saveAsmModel(asmSaveArgumentsBuilder()
@@ -751,12 +757,11 @@ public class Psm2AsmServiceTest {
         assertTrue(esmModel.isValid());
     	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
     
-        executeEsm2PsmTransformation(
-                esmModel,
-                psmModel,
-                new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI(),
-				true);
+        executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
+				.esmModel(esmModel)
+				.psmModel(psmModel)
+				.log(new Slf4jLog(log))
+				.scriptUri(calculateEsm2PsmTransformationScriptURI()));
         
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());

@@ -5,7 +5,10 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.epsilon.common.util.UriUtil;
@@ -22,32 +25,51 @@ public class Rdbms2Liquibase {
 
     public static final String SCRIPT_ROOT_TATAMI_RDBMS_2_LIQUIBASE = "tatami/rdbms2liquibase/transformations/";
 
-    public static void executeRdbms2LiquibaseTransformation(RdbmsModel rdbmsModel, hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel liquibaseModel, String dialect) throws Exception {
-        executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, new Slf4jLog(log), calculateRdbms2LiquibaseTransformationScriptURI(), dialect);
+
+    @Builder(builderMethodName = "rdbms2LiquibaseParameter")
+    public static final class Rdbms2LiquibaseParameter {
+
+        @NonNull
+        RdbmsModel rdbmsModel;
+
+        @NonNull
+        LiquibaseModel liquibaseModel;
+
+        @NonNull
+        String dialect;
+
+        @Builder.Default
+        Log log = new Slf4jLog(Rdbms2Liquibase.log);
+
+        @Builder.Default
+        java.net.URI scriptUri = calculateRdbms2LiquibaseTransformationScriptURI();
+
+        @Builder.Default
+        Boolean createTrace = false;
+
+        @Builder.Default
+        Boolean parallel = true;
     }
 
-    public static void executeRdbms2LiquibaseTransformation(RdbmsModel rdbmsModel, hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel liquibaseModel, Log log, String dialect) throws Exception {
-        executeRdbms2LiquibaseTransformation(rdbmsModel, liquibaseModel, log, calculateRdbms2LiquibaseTransformationScriptURI(), dialect);
+    public static void executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter.Rdbms2LiquibaseParameterBuilder builder) throws Exception {
+        executeRdbms2LiquibaseTransformation(builder.build());
     }
 
-
-    public static void executeRdbms2LiquibaseTransformation(RdbmsModel rdbmsModel, hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel liquibaseModel, Log log,
-                                                            URI scriptUri, String dialect) throws Exception {
-
+    public static void executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter parameter) throws Exception {
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
-                .resourceSet(liquibaseModel.getResourceSet())
+                .log(parameter.log)
+                .resourceSet(parameter.liquibaseModel.getResourceSet())
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("RDBMS")
-                                .resource(rdbmsModel.getResourceSet().getResource(rdbmsModel.getUri(), false))
+                                .resource(parameter.rdbmsModel.getResourceSet().getResource(parameter.rdbmsModel.getUri(), false))
                                 .build(),
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("LIQUIBASE")
-                                .resource(liquibaseModel.getResource())
+                                .resource(parameter.liquibaseModel.getResource())
                                 .build()))
                 .build();
 
@@ -57,10 +79,11 @@ public class Rdbms2Liquibase {
         // Transformation script
         executionContext.executeProgram(
                 etlExecutionContextBuilder()
-                        .source(UriUtil.resolve("rdbmsToLiquibase.etl", scriptUri))
+                        .source(UriUtil.resolve("rdbmsToLiquibase.etl", parameter.scriptUri))
                         .parameters(ImmutableList.of(
-                                ProgramParameter.programParameterBuilder().name("dialect").value(dialect).build()
+                                ProgramParameter.programParameterBuilder().name("dialect").value(parameter.dialect).build()
                         ))
+                        .parallel(parameter.parallel)
                         .build());
 
         executionContext.commit();

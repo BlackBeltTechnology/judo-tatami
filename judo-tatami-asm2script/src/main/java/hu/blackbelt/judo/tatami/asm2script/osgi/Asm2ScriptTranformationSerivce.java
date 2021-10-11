@@ -6,6 +6,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
+import hu.blackbelt.judo.tatami.asm2script.Asm2Script;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.osgi.service.component.annotations.Component;
@@ -29,8 +30,10 @@ public class Asm2ScriptTranformationSerivce {
         Log logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
 
         try {
-
-            executeAsm2Script(asmModel, measureModel, scriptModel);
+            executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
+                    .asmModel(asmModel)
+                    .measureModel(measureModel)
+                    .scriptModel(scriptModel));
 
             log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
         } catch (Exception e) {

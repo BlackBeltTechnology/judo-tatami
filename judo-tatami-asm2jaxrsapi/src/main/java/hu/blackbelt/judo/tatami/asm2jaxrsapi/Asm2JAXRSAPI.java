@@ -14,6 +14,8 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.tatami.core.CachingInputStream;
 import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.epsilon.common.util.UriUtil;
@@ -40,45 +42,52 @@ public class Asm2JAXRSAPI {
 
     public static final String SCRIPT_ROOT_TATAMI_ASM_2_JAXRSAPI = "tatami/asm2jaxrsapi/templates/";
 
-    public static InputStream executeAsm2JAXRSAPIGeneration(AsmModel asmModel, File sourceCodeOutputDir) throws Exception {
-        return executeAsm2JAXRSAPIGeneration(asmModel, new Slf4jLog(log), calculateAsm2JaxrsapiTemplateScriptURI(), sourceCodeOutputDir);
+    @Builder(builderMethodName = "asm2JAXRSAPIParameter")
+    public static final class Asm2JAXRSAPIParameters {
+        @NonNull
+        AsmModel asmModel;
+
+        @Builder.Default
+        Log log = new Slf4jLog(Asm2JAXRSAPI.log);
+
+        @Builder.Default
+        URI scriptDir = calculateAsm2JaxrsapiTemplateScriptURI();
+
+        @NonNull
+        File sourceCodeOutputDir;
+
+        MetricsCollector metricsCollector;
+
     }
 
-    public static InputStream executeAsm2JAXRSAPIGeneration(AsmModel asmModel, Log log,
-                                                            File sourceCodeOutputDir) throws Exception {
-        return executeAsm2JAXRSAPIGeneration(asmModel, log, calculateAsm2JaxrsapiTemplateScriptURI(), sourceCodeOutputDir);
+    public static InputStream executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.Asm2JAXRSAPIParametersBuilder builder) throws Exception {
+        return executeAsm2JAXRSAPIGeneration(builder.build());
     }
 
-    public static InputStream executeAsm2JAXRSAPIGeneration(AsmModel asmModel, Log log,
-                                                            URI scriptDir, File sourceCodeOutputDir) throws Exception {
-        return executeAsm2JAXRSAPIGeneration(asmModel, log, scriptDir, sourceCodeOutputDir, null);
-    }
-
-    public static InputStream executeAsm2JAXRSAPIGeneration(AsmModel asmModel, Log log,
-                                                            URI scriptDir, File sourceCodeOutputDir, MetricsCollector metricsCollector) throws Exception {
+    public static InputStream executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters parameters) throws Exception {
 
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
+                .log(parameters.log)
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameters.log)
                                 .name("ASM")
-                                .resource(asmModel.getResourceSet().getResource(asmModel.getUri(), false))
+                                .resource(parameters.asmModel.getResourceSet().getResource(parameters.asmModel.getUri(), false))
                                 .build()
                         )
                 )
-                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils((asmModel.getResourceSet()))))
+                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils((parameters.asmModel.getResourceSet()))))
                 .build();
 
         // run the model / metadata loading
         executionContext.load();
 
         EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
-                .source(UriUtil.resolve("main.egl", scriptDir))
-                .outputRoot(sourceCodeOutputDir.getAbsolutePath())
+                .source(UriUtil.resolve("main.egl", parameters.scriptDir))
+                .outputRoot(parameters.sourceCodeOutputDir.getAbsolutePath())
                 .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelVersion").value(asmModel.getVersion()).build(),
+                        programParameterBuilder().name("modelVersion").value(parameters.asmModel.getVersion()).build(),
                         programParameterBuilder().name("extendedMetadataURI")
                                 .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
                 ))
@@ -98,33 +107,33 @@ public class Asm2JAXRSAPI {
         final Long compilerStartTs = System.nanoTime();
         boolean compilerFailed = false;
         try {
-            if (metricsCollector != null) {
-                metricsCollector.invokedTransformation("JAXRS-compile");
+            if (parameters.metricsCollector != null) {
+                parameters.metricsCollector.invokedTransformation("JAXRS-compile");
             }
 
-            compiled = compile(sourceCodeOutputDir, javaFileNames);
+            compiled = compile(parameters.sourceCodeOutputDir, javaFileNames);
         } catch (Exception ex) {
             compilerFailed = true;
             throw ex;
         } finally {
-            if (metricsCollector != null) {
-                metricsCollector.stoppedTransformation("JAXRS-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+            if (parameters.metricsCollector != null) {
+                parameters.metricsCollector.stoppedTransformation("JAXRS-compile", System.nanoTime() - compilerStartTs, compilerFailed);
             }
         }
 
         final Long packagingStartTs = System.nanoTime();
         boolean packagingFailed = false;
         try {
-            if (metricsCollector != null) {
-                metricsCollector.invokedTransformation("JAXRS-package");
+            if (parameters.metricsCollector != null) {
+                parameters.metricsCollector.invokedTransformation("JAXRS-package");
             }
 
             // Generating bundle
             return generateBundle(
-                    asmModel.getName(),
-                    asmModel.getVersion(),
+                    parameters.asmModel.getName(),
+                    parameters.asmModel.getVersion(),
                     compiled,
-                    sourceCodeOutputDir,
+                    parameters.sourceCodeOutputDir,
                     javaFileNames,
                     scrXmlFileNames
             );
@@ -132,8 +141,8 @@ public class Asm2JAXRSAPI {
             packagingFailed = true;
             throw ex;
         } finally {
-            if (metricsCollector != null) {
-                metricsCollector.stoppedTransformation("JAXRS-package", System.nanoTime() - packagingStartTs, packagingFailed);
+            if (parameters.metricsCollector != null) {
+                parameters.metricsCollector.stoppedTransformation("JAXRS-package", System.nanoTime() - packagingStartTs, packagingFailed);
             }
         }
     }

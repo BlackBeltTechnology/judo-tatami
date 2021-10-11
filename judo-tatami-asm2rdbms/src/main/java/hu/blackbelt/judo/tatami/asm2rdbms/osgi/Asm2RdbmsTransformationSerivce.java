@@ -6,6 +6,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
 import hu.blackbelt.judo.tatami.core.TransformationTrace;
 import lombok.extern.slf4j.Slf4j;
@@ -66,14 +67,13 @@ public class Asm2RdbmsTransformationSerivce {
                             .toURI()
                             .resolve(".");
 
-            Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(
-                    asmModel,
-                    rdbmsModel,
-                    logger,
-                    scriptUri,
-                    excelModelUri,
-                    dialect,
-                    true);
+            Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter()
+                            .asmModel(asmModel)
+                            .rdbmsModel(rdbmsModel)
+                            .log(logger)
+                            .scriptUri(scriptUri)
+                            .excelModelUri(excelModelUri)
+                            .dialect(dialect));
 
             asm2rdbmsTransformationTraceRegistration.put(asmModel,
                     bundleContext.registerService(TransformationTrace.class, asm2RdbmsTransformationTrace, new Hashtable<>()));

@@ -16,6 +16,7 @@ import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.type.BooleanType;
 import hu.blackbelt.judo.meta.psm.type.NumericType;
 import hu.blackbelt.judo.meta.psm.type.StringType;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import hu.blackbelt.model.northwind.Demo;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.ECollections;
@@ -40,8 +41,10 @@ import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilder
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newPackageBuilder;
 import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.newTransferAttributeBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.*;
+import static hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter;
 import static hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak.executeAsm2KeycloakTransformation;
 import static hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace.fromModelsAndTrace;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -246,7 +249,9 @@ public class Asm2KeycloakTest {
                 .name(NORTHWIND)
                 .build();
 
-        executePsm2AsmTransformation(psmModel, asmModel);
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
         // Create empty KEYCLOAK model
         keycloakModel = KeycloakModel.buildKeycloakModel()
@@ -254,7 +259,10 @@ public class Asm2KeycloakTest {
                 .build();
 
         final Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace =
-                executeAsm2KeycloakTransformation(asmModel, keycloakModel);
+                executeAsm2KeycloakTransformation(asm2KeycloakParameter()
+                        .asmModel(asmModel)
+                        .keycloakModel(keycloakModel)
+                        .createTrace(true));
 
         // Saving trace map
         asm2KeycloakTransformationTrace.save(new File(TARGET_TEST_CLASSES, psmModel.getName() + NORTHWIND_ASM_2_KEYCLOAK_MODEL_POSTFIX));

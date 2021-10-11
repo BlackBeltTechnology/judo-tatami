@@ -7,6 +7,7 @@ import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.isAllowedToDeleteEmbed
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.isAllowedToUpdateEmbeddedObject;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace.fromModelsAndTrace;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -70,7 +71,9 @@ public class Psm2AsmTest {
     public void testPsm2AsmTransformation() throws Exception {
 
         // Make transformation which returns the trace with the serialized URI's
-        Psm2AsmTransformationTrace psm2AsmTransformationTrace = executePsm2AsmTransformation(psmModel, asmModel);
+        Psm2AsmTransformationTrace psm2AsmTransformationTrace = executePsm2AsmTransformation(psm2AsmParameter()
+                        .psmModel(psmModel)
+                        .asmModel(asmModel));
 
         psm2AsmTransformationTrace.save(new File(TARGET_TEST_CLASSES, NORTHWIND_PSM_2_ASM_MODEL));
 

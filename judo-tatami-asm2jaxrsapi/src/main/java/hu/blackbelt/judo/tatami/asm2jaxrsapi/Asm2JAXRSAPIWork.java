@@ -17,8 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
-	
-	public static final String JAXRSAPI_OUTPUT = "asm2JAXRSAPI:output";
+
+	private static final String JAXRSAPI_OUTPUT = "asm2JAXRSAPI:output";
 
 	final URI transformationScriptRoot;
 
@@ -29,6 +29,18 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
 
 	public Asm2JAXRSAPIWork(TransformationContext transformationContext) {
 		this(transformationContext, Asm2JAXRSAPI.calculateAsm2JaxrsapiTemplateScriptURI());
+	}
+
+	public static void putJaxrsStream(TransformationContext transformationContext, InputStream inputStream) {
+		transformationContext.put(JAXRSAPI_OUTPUT, inputStream);
+	}
+
+	public static Optional<InputStream> getJaxrsStream(TransformationContext transformationContext) {
+		return transformationContext.get(InputStream.class, JAXRSAPI_OUTPUT);
+	}
+
+	public static boolean verifyJaxrsStream(TransformationContext transformationContext) {
+		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, JAXRSAPI_OUTPUT);
 	}
 
 	@Override
@@ -44,11 +56,11 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
 		temporaryDirectory.deleteOnExit();
 		temporaryDirectory.mkdir();
 
-		InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(asmModel.get(),
-				getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot,
-				temporaryDirectory,
-				metricsCollector);
+		InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
+				.asmModel(asmModel.get())
+				.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
+				.scriptDir(transformationScriptRoot).sourceCodeOutputDir(temporaryDirectory)
+				.metricsCollector(metricsCollector));
 		
 		checkState(asm2JAXRSBundle != null, "No InputStream created");
 

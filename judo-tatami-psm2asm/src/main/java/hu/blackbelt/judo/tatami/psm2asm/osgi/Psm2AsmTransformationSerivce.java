@@ -7,6 +7,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.core.TransformationTrace;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
@@ -55,8 +56,11 @@ public class Psm2AsmTransformationSerivce {
                             .toURI()
                             .resolve(".");
 
-            Psm2AsmTransformationTrace transformationTrace = executePsm2AsmTransformation(psmModel, asmModel, logger,
-                    scriptUri, false);
+            Psm2AsmTransformationTrace transformationTrace = executePsm2AsmTransformation(Psm2Asm.Psm2AsmParameter.psm2AsmParameter()
+                    .psmModel(psmModel)
+                    .asmModel(asmModel)
+                    .log(logger)
+                    .scriptUri(scriptUri));
 
             psm2AsmTransformationTraceRegistration.put(psmModel,
                     bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>()));
