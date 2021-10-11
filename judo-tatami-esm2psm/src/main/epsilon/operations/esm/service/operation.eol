@@ -14,3 +14,17 @@ operation ESM!Operation getPSMEquivalent() : JUDOPSM!OperationDeclaration {
         throw "Unsupported operation type";
     }
 }
+
+operation ESM!Operation isUpdateAllowed() : Boolean {
+    if (self.output.isDefined()){
+        return self.output.isUpdateAllowed();
+    }
+    return false;
+}
+
+operation ESM!Operation isDeleteAllowed() : Boolean {
+    if (self.output.isDefined()){
+        return self.output.isDeleteAllowed();
+    }
+    return false;
+}
