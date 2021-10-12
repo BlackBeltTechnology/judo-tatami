@@ -242,6 +242,7 @@ public interface [%= dto.getClassName() %] {
         private [%= dto.getClassName() %] details;
 
         public Exception([%= dto.getClassName() %] details) {
+            this.details = details;
         }
 
         public [%= dto.getClassName() %] getDetails() {
