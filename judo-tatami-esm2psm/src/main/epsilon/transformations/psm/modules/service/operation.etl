@@ -78,8 +78,8 @@ rule CreateBoundTransferOperationInDefaultTransferObjectType
           t.faults.add(fault);
       }
 
-      t.embeddedUpdate = s.isUpdateAllowed();
-      t.embeddedDelete = s.isDeleteAllowed();
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.equivalent("CreateDefaultMappedTransferObjectTypeForEntity").operations.add(t);
 }
 
@@ -95,8 +95,8 @@ rule CreateBoundTransferOperation
       if (resolvedBinding.isDefined()) {
           t.binding = resolvedBinding.equivalent("CreateBoundOperation");
       }
-      t.embeddedUpdate = s.isUpdateAllowed();
-      t.embeddedDelete = s.isDeleteAllowed();
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.getPSMEquivalent().operations.add(t);
 }
 
@@ -111,8 +111,8 @@ rule CreateUnboundTransferOperationInDefaultTransferObjectType
       t.implementation = s.equivalent("CreateOperationBody");
       t.initializer = s.initializer;
 
-      t.embeddedUpdate = s.isUpdateAllowed();
-      t.embeddedDelete = s.isDeleteAllowed();
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.equivalent("CreateDefaultMappedTransferObjectTypeForEntity").operations.add(t);
 }
 
@@ -127,8 +127,8 @@ rule CreateInPlaceUnboundOperation
       t.implementation = s.equivalent("CreateOperationBody");
       t.initializer = s.initializer;
 
-      t.embeddedUpdate = s.isUpdateAllowed();
-      t.embeddedDelete = s.isDeleteAllowed();
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.getPSMEquivalent().operations.add(t);
 }
 

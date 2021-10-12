@@ -405,35 +405,6 @@ rule AddBehaviourAnnotation
 }
 
 @greedy
-rule CreateOperationEmbeddedFlags
-    transform s : JUDOPSM!TransferOperation
-    to t : ASM!EAnnotation {
-
-        t.setId("(psm/" + s.getId() + ")/OperationEmbeddedFlags");
-        t.source = asmUtils.getAnnotationUri("embedded");
-
-        var flag = new ASM!EStringToStringMapEntry;
-        flag.setId(t.getId() + "/Flag");
-        flag.key = "value";
-        flag.value = "true";
-        t.details.add(flag);
-
-        var updateEntry = new ASM!EStringToStringMapEntry;
-        updateEntry.setId(t.getId() + "/Update");
-        updateEntry.key = "update";
-        updateEntry.value = s.embeddedUpdate.asString();
-        t.details.add(updateEntry);
-
-        var deleteEntry = new ASM!EStringToStringMapEntry;
-        deleteEntry.setId(t.getId() + "/Delete");
-        deleteEntry.key = "delete";
-        deleteEntry.value = s.embeddedDelete.asString();
-        t.details.add(deleteEntry);
-
-        s.asmEquivalent().eAnnotations.add(t);
-}
-
-@greedy
 rule CreateOperationPermissions
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
@@ -443,13 +414,13 @@ rule CreateOperationPermissions
         var updateEntry = new ASM!EStringToStringMapEntry;
         updateEntry.setId(t.getId() + "/Update");
         updateEntry.key = "update";
-        updateEntry.value = s.embeddedUpdate.asString();
+        updateEntry.value = s.updateOnResult.asString();
         t.details.add(updateEntry);
 
         var deleteEntry = new ASM!EStringToStringMapEntry;
         deleteEntry.setId(t.getId() + "/Delete");
         deleteEntry.key = "delete";
-        deleteEntry.value = s.embeddedDelete.asString();
+        deleteEntry.value = s.deleteOnResult.asString();
         t.details.add(deleteEntry);
 
         s.asmEquivalent().eAnnotations.add(t);

@@ -581,8 +581,8 @@ public class Psm2AsmServiceTest {
 				.withInput(newParameterBuilder().withName("input").withType(type)
 						.withCardinality(newCardinalityBuilder().withLower(1).withUpper(1).build()).build())
 				.withBinding(boundOp1)
-				.withEmbeddedUpdate(true)
-				.withEmbeddedDelete(true)
+				.withUpdateOnResult(true)
+				.withDeleteOnResult(true)
 				.build();
 
 		UnboundOperation unbound1 = newUnboundOperationBuilder().withName("list")
@@ -712,19 +712,12 @@ public class Psm2AsmServiceTest {
 		assertTrue(asmBoundTr1Annotation4.getDetails().containsKey("owner"));
 		assertTrue(asmBoundTr1Annotation4.getDetails().get("owner").equals(asmUtils.getReferenceFQName(asmTR1)));
 
-		final EAnnotation asmBoundTr1Annotation5 = asmBoundTr1.get().getEAnnotation(EMBEDDED_SOURCE);
-		assertThat(asmBoundTr1Annotation5, IsNull.notNullValue());
-		assertTrue(asmBoundTr1Annotation5.getDetails().containsKey("update"));
-		assertTrue(asmBoundTr1Annotation5.getDetails().containsKey("delete"));
-		assertTrue(asmBoundTr1Annotation5.getDetails().get("update").equals(String.valueOf(boundTransferOp1.isEmbeddedUpdate())));
-		assertTrue(asmBoundTr1Annotation5.getDetails().get("delete").equals(String.valueOf(boundTransferOp1.isEmbeddedDelete())));
-
 		final EAnnotation asmBoundTr1Annotation6 = asmBoundTr1.get().getEAnnotation(PERMISSIONS_SOURCE);
 		assertThat(asmBoundTr1Annotation6, IsNull.notNullValue());
 		assertTrue(asmBoundTr1Annotation6.getDetails().containsKey("update"));
 		assertTrue(asmBoundTr1Annotation6.getDetails().containsKey("delete"));
-		assertTrue(asmBoundTr1Annotation6.getDetails().get("update").equals(String.valueOf(boundTransferOp1.isEmbeddedUpdate())));
-		assertTrue(asmBoundTr1Annotation6.getDetails().get("delete").equals(String.valueOf(boundTransferOp1.isEmbeddedDelete())));
+		assertTrue(asmBoundTr1Annotation6.getDetails().get("update").equals(String.valueOf(boundTransferOp1.isUpdateOnResult())));
+		assertTrue(asmBoundTr1Annotation6.getDetails().get("delete").equals(String.valueOf(boundTransferOp1.isDeleteOnResult())));
 
 		final Optional<EOperation> asmUnboundInit = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(unbound2Init.getName())).findAny();
