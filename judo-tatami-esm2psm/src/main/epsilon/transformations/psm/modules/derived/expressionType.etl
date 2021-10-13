@@ -15,8 +15,8 @@ rule CreateGetterExpressionForDataProperty
             and s.getterExpression.trim().length() > 0   
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForDataProperty");
         t.expression = s.getterExpression;
-        if (s.getterParameterType.isDefined()) {
-            t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
         }
         log.debug("Created Data Expression Type for Data Property: " + s.name);
 }
@@ -29,8 +29,8 @@ rule CreateGetterExpressionForStaticData
             and s.getterExpression.trim().length() > 0
          t.setId("(esm/" + s.getId() + ")/GetterExpressionForStaticData");
          t.expression = s.getterExpression;
-         if (s.getterParameterType.isDefined()) {
-             t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+         if (s.input.isDefined()) {
+             t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
          }
          log.debug("Created Data Expression Type for Static Data: " + s.name);
 }
@@ -50,8 +50,8 @@ rule CreateGetterExpressionForNavigationProperty
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForNavigationProperty");
         t.expression = s.getterExpression;
-        if (s.getterParameterType.isDefined()) {
-            t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
         }
         log.debug("Created Reference Expression Type for Navigation Property: " + s.name);
 }
@@ -62,8 +62,8 @@ rule CreateGetterExpressionForStaticNavigation
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForStaticNavigation");
         t.expression = s.getterExpression;
-        if (s.getterParameterType.isDefined()) {
-            t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
         }
         log.debug("Created Reference Expression Type for Static Navigation: " + s.name);
 }
@@ -103,8 +103,8 @@ rule CreateGetterExpressionForTransferObjectRelationBinding
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForTransferObjectRelationBinding");
         t.expression = s.getterExpression;
-        if (s.getterParameterType.isDefined()) {
-            t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
         }
         log.debug("Created Reference Expression Type for Transfer Object Relation Binding: " + s.name);
 }
@@ -115,8 +115,8 @@ rule CreateGetterExpressionForAccessTransferObjectRelationWithBinding
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForAccessTransferObjectRelationWithBinding");
         t.expression = s.getterExpression;
-        if (s.getterParameterType.isDefined()) {
-            t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
         }
         log.debug("Created Reference Expression Type for access Transfer Object Relation With Binding: " + s.name);
 }
@@ -128,8 +128,8 @@ rule CreateGetterExpressionForExposedGraphSelector
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForExposedGraphSelector");
         t.expression = s.getterExpression;
-        if (s.getterParameterType.isDefined()) {
-            t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
         }
         log.debug("Created Reference Expression Type for Exposed Graph Selector: " + s.name);
 }
@@ -140,8 +140,8 @@ rule CreateGetterExpressionForStaticDataAsTransferAttributeBinding
        to t: JUDOPSM!DataExpressionType {
      t.setId("(esm/" + s.getId() + ")/GetterExpressionForStaticDataAsTransferAttributeBinding");
      t.expression = s.getterExpression;
-     if (s.getterParameterType.isDefined()) {
-         t.parameterType = s.getterParameterType.getPSMTransferObjectTypeEquivalent();
+     if (s.input.isDefined()) {
+         t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
      }
      log.debug("Created Data Expression Type for Static Data for Transfer Attribute Binding: " + s.name);
 }
