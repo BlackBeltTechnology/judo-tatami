@@ -25,6 +25,8 @@ public interface [%= dto.getClassName() %]ExchangeFunctions {
 			    [% for (ex in op.eExceptions) { %]
 			    } catch ([%= ex.getBareTypeDefinition() %].Exception ex) {
 			        java.util.Map<String, Object> map = asMap(ex.getDetails());
+			        map.put("_errorCode", ex.getErrorCode());
+			        map.put("_cause", ex.getCause());
 			        map.put("_type", "[%= asmUtils.getClassifierFQName(ex) %]");
 			        return hu.blackbelt.judo.dao.api.Payload.map("_fault", map);
 			    [% } %]

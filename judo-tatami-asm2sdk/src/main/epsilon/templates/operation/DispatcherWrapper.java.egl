@@ -30,7 +30,7 @@ public class [%= dto.getClassName() %]OperationsDispatcherWrapper implements [%=
 			    }
                 [% for (ex in op.eExceptions) { %]
                 if ("[%= asmUtils.getClassifierFQName(ex) %]".equals(ex.getType())) {
-                    throw new [%= ex.getBareTypeDefinition() %].Exception(fromPayload([%= ex.getBareTypeDefinition() %].class, ex.getDetails()));
+                    throw new [%= ex.getBareTypeDefinition() %].Exception(ex.getErrorCode(), fromPayload([%= ex.getBareTypeDefinition() %].class, ex.getDetails()), ex.getCause());
                 }
                 [% } %]
 			    throw new java.lang.IllegalStateException(ex);

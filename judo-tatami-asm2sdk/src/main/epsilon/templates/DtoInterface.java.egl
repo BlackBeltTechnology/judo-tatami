@@ -245,6 +245,20 @@ public interface [%= dto.getClassName() %] {
             this.details = details;
         }
 
+        public Exception(java.lang.String errorCode, [%= dto.getClassName() %] details) {
+            super(errorCode);
+            this.details = details;
+        }
+
+        public Exception(java.lang.String errorCode, [%= dto.getClassName() %] details, java.lang.Throwable cause) {
+            super(errorCode, cause);
+            this.details = details;
+        }
+
+        public java.lang.String getErrorCode() {
+            return getMessage();
+        }
+
         public [%= dto.getClassName() %] getDetails() {
             return details;
         }
