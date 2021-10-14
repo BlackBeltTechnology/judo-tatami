@@ -57,7 +57,7 @@ operation getIdTypeName() : String {
 
 @cached
 operation ASM!EClassifier getBareTypeDefinition() : String {    
-    return getSdkPrefix() + self.getClassifierPackageName() + "." + asmUtils.safeName(self.name);
+    return getSdkPrefix() + self.getClassifierPackageName() + "." + self.getClassName();
 }
 
 @cached
