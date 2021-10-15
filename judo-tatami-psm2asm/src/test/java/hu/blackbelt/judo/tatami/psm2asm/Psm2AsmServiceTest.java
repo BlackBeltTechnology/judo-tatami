@@ -106,6 +106,7 @@ public class Psm2AsmServiceTest {
 	public static final String CONSTRAINTS_SOURCE = AsmUtils.getAnnotationUri("constraints");
 	public static final String BINDING_SOURCE = AsmUtils.getAnnotationUri("binding");
 	public static final String EMBEDDED_SOURCE = AsmUtils.getAnnotationUri("embedded");
+	public static final String PERMISSIONS_SOURCE = AsmUtils.getAnnotationUri("permissions");
 	public static final String SCRIPT_SOURCE = AsmUtils.getAnnotationUri("script");
 	public static final String OUTPUTPARAMETERNAME_SOURCE = AsmUtils.getAnnotationUri("outputParameterName");
 	public static final String STATEFUL_SOURCE = AsmUtils.getAnnotationUri("stateful");
@@ -575,10 +576,14 @@ public class Psm2AsmServiceTest {
 				.withBehaviour(newTransferOperationBehaviourBuilder()
 						.withBehaviourType(TransferOperationBehaviourType.CREATE_INSTANCE).withOwner(ownerRel).build())
 				.withOutput(newParameterBuilder().withName("output").withType(type)
-						.withCardinality(newCardinalityBuilder().withLower(1).withUpper(1).build()).build())
+						.withCardinality(newCardinalityBuilder().withLower(1).withUpper(1).build())
+						.build())
 				.withInput(newParameterBuilder().withName("input").withType(type)
 						.withCardinality(newCardinalityBuilder().withLower(1).withUpper(1).build()).build())
-				.withBinding(boundOp1).build();
+				.withBinding(boundOp1)
+				.withUpdateOnResult(true)
+				.withDeleteOnResult(true)
+				.build();
 
 		UnboundOperation unbound1 = newUnboundOperationBuilder().withName("list")
 				.withBehaviour(newTransferOperationBehaviourBuilder()
@@ -706,6 +711,13 @@ public class Psm2AsmServiceTest {
 		assertTrue(asmBoundTr1Annotation4.getDetails().get("type").equals("createInstance"));
 		assertTrue(asmBoundTr1Annotation4.getDetails().containsKey("owner"));
 		assertTrue(asmBoundTr1Annotation4.getDetails().get("owner").equals(asmUtils.getReferenceFQName(asmTR1)));
+
+		final EAnnotation asmBoundTr1Annotation6 = asmBoundTr1.get().getEAnnotation(PERMISSIONS_SOURCE);
+		assertThat(asmBoundTr1Annotation6, IsNull.notNullValue());
+		assertTrue(asmBoundTr1Annotation6.getDetails().containsKey("update"));
+		assertTrue(asmBoundTr1Annotation6.getDetails().containsKey("delete"));
+		assertTrue(asmBoundTr1Annotation6.getDetails().get("update").equals(String.valueOf(boundTransferOp1.isUpdateOnResult())));
+		assertTrue(asmBoundTr1Annotation6.getDetails().get("delete").equals(String.valueOf(boundTransferOp1.isDeleteOnResult())));
 
 		final Optional<EOperation> asmUnboundInit = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(unbound2Init.getName())).findAny();

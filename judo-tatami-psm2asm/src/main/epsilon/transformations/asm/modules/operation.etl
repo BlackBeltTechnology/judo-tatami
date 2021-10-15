@@ -18,8 +18,8 @@ rule CreateScriptBodyAnnotation
         t.setId("(psm/" + s.getId() + ")/ScriptBodyAnnotation");
         t.source = asmUtils.getAnnotationUri("script");
 
-		var script = new ASM!EStringToStringMapEntry;
-		script.setId(t.getId() + "/Body");
+        var script = new ASM!EStringToStringMapEntry;
+        script.setId(t.getId() + "/Body");
         script.key = "body";
         script.value = s.implementation.body;
         t.details.add(script);
@@ -84,8 +84,8 @@ rule CreateCustomImplementationAnnotationOnOperation
         t.setId("(psm/" + s.getId() + ")/CustomImplementationAnnotationOnOperation");
         t.source = asmUtils.getAnnotationUri("customImplementation");
 
-		var customImplementation = new ASM!EStringToStringMapEntry;
-		customImplementation.setId(t.getId() + "/CustomImplementation");
+        var customImplementation = new ASM!EStringToStringMapEntry;
+        customImplementation.setId(t.getId() + "/CustomImplementation");
         customImplementation.key = "value";
         customImplementation.value = s.implementation.customImplementation.asString();
         t.details.add(customImplementation);
@@ -118,8 +118,8 @@ rule CreateStatefulAnnotationOnOperationWithoutImplementationAndBehaviour
         t.setId("(psm/" + s.getId() + ")/StatefulAnnotationOnOperationWithoutImplementationAndBehaviour");
         t.source = asmUtils.getAnnotationUri("stateful");
 
-		var stateful = new ASM!EStringToStringMapEntry;
-		stateful.setId(t.getId() + "/Stateful");
+        var stateful = new ASM!EStringToStringMapEntry;
+        stateful.setId(t.getId() + "/Stateful");
         stateful.key = "value";
         stateful.value = "true";
         t.details.add(stateful);
@@ -135,13 +135,13 @@ rule CreateStatefulAnnotationOnOperationWithBehaviour
         t.setId("(psm/" + s.getId() + ")/StatefulAnnotationOnOperationWithBehaviour");
         t.source = asmUtils.getAnnotationUri("stateful");
 
-		var stateful = new ASM!EStringToStringMapEntry;
-		stateful.setId(t.getId() + "/Stateful");
+        var stateful = new ASM!EStringToStringMapEntry;
+        stateful.setId(t.getId() + "/Stateful");
         stateful.key = "value";
         switch (s.behaviour.behaviourType) {
-        	case JUDOPSM!TransferOperationBehaviourType#VALIDATE_CREATE:
+            case JUDOPSM!TransferOperationBehaviourType#VALIDATE_CREATE:
                 stateful.value = "false";
-        	case JUDOPSM!TransferOperationBehaviourType#VALIDATE_UPDATE:
+            case JUDOPSM!TransferOperationBehaviourType#VALIDATE_UPDATE:
                 stateful.value = "false";
             case JUDOPSM!TransferOperationBehaviourType#LIST:
                 stateful.value = "false";
@@ -168,8 +168,8 @@ rule CreateOperation
         t.setId("(psm/" + s.getId() + ")/Operation");
 
         if (s.output.isDefined()) {
-        	t.lowerBound = s.output.cardinality.lower;
-	        t.upperBound = s.output.cardinality.upper;
+            t.lowerBound = s.output.cardinality.lower;
+            t.upperBound = s.output.cardinality.upper;
             t.eType = s.output.type.asmEquivalent();
         }
 
@@ -405,6 +405,28 @@ rule AddBehaviourAnnotation
 }
 
 @greedy
+rule CreateOperationPermissions
+    transform s : JUDOPSM!TransferOperation
+    to t : ASM!EAnnotation {
+        t.setId("(psm/" + s.getId() + ")/OperationPermissions");
+        t.source = asmUtils.getAnnotationUri("permissions");
+
+        var updateEntry = new ASM!EStringToStringMapEntry;
+        updateEntry.setId(t.getId() + "/Update");
+        updateEntry.key = "update";
+        updateEntry.value = s.updateOnResult.asString();
+        t.details.add(updateEntry);
+
+        var deleteEntry = new ASM!EStringToStringMapEntry;
+        deleteEntry.setId(t.getId() + "/Delete");
+        deleteEntry.key = "delete";
+        deleteEntry.value = s.deleteOnResult.asString();
+        t.details.add(deleteEntry);
+
+        s.asmEquivalent().eAnnotations.add(t);
+}
+
+@greedy
 rule CreateDocumentationAnnotationForTransferOperation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation
@@ -420,8 +442,8 @@ rule CreateImmutableFlagForTransferOperation
         t.setId("(psm/" + s.getId() + ")/ImmutableAnnotationOnOperation");
         t.source = asmUtils.getAnnotationUri("immutable");
 
-		var immutable = new ASM!EStringToStringMapEntry;
-		immutable.setId(t.getId() + "/Immutable");
+        var immutable = new ASM!EStringToStringMapEntry;
+        immutable.setId(t.getId() + "/Immutable");
         immutable.key = "value";
         immutable.value = s.immutable.asString();
         t.details.add(immutable);

@@ -24,7 +24,7 @@ rule CreateBoundOperation
       t.`abstract` = s.operationType == ESM!OperationType#ABSTRACT;
 
       if (s.operationType <> ESM!OperationType#ABSTRACT) {
-      	t.implementation = s.equivalent("CreateOperationBody");
+          t.implementation = s.equivalent("CreateOperationBody");
       }
 
       t.instanceRepresentation = s.eContainer.equivalent("CreateDefaultMappedTransferObjectTypeForEntity");
@@ -78,6 +78,8 @@ rule CreateBoundTransferOperationInDefaultTransferObjectType
           t.faults.add(fault);
       }
 
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.equivalent("CreateDefaultMappedTransferObjectTypeForEntity").operations.add(t);
 }
 
@@ -93,6 +95,8 @@ rule CreateBoundTransferOperation
       if (resolvedBinding.isDefined()) {
           t.binding = resolvedBinding.equivalent("CreateBoundOperation");
       }
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.getPSMEquivalent().operations.add(t);
 }
 
@@ -107,6 +111,8 @@ rule CreateUnboundTransferOperationInDefaultTransferObjectType
       t.implementation = s.equivalent("CreateOperationBody");
       t.initializer = s.initializer;
 
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.equivalent("CreateDefaultMappedTransferObjectTypeForEntity").operations.add(t);
 }
 
@@ -114,44 +120,46 @@ rule CreateInPlaceUnboundOperation
     transform s: ESM!Operation
     to t: JUDOPSM!UnboundOperation
     extends CreateNamedElement {
-	  guard: s.operationType == ESM!OperationType#STATIC and not s.eContainer.isKindOf(ESM!EntityType)
+      guard: s.operationType == ESM!OperationType#STATIC and not s.eContainer.isKindOf(ESM!EntityType)
 
       t.setId("(esm/" + s.getId() + ")/InPlaceUnboundOperation");
 
-	  t.implementation = s.equivalent("CreateOperationBody");
-	  t.initializer = s.initializer;
+      t.implementation = s.equivalent("CreateOperationBody");
+      t.initializer = s.initializer;
 
-	  s.eContainer.getPSMEquivalent().operations.add(t);
+      t.updateOnResult = s.isUpdateAllowed();
+      t.deleteOnResult = s.isDeleteAllowed();
+      s.eContainer.getPSMEquivalent().operations.add(t);
 }
 
 @lazy
 @greedy
 rule CreateCardinalityForParameter
-	transform s: ESM!Parameter
-	to t: JUDOPSM!Cardinality {
+    transform s: ESM!Parameter
+    to t: JUDOPSM!Cardinality {
       t.setId("(esm/" + s.getId() + ")/CardinalityForParameter");
 
-	  t.upper = s.upper;
-  	  t.lower = s.lower;
+      t.upper = s.upper;
+        t.lower = s.lower;
 }
 
 rule CreateParameter
-	transform s : ESM!Parameter
-	to t : JUDOPSM!Parameter
-	extends CreateNamedElement {
+    transform s : ESM!Parameter
+    to t : JUDOPSM!Parameter
+    extends CreateNamedElement {
       t.setId("(esm/" + s.getId() + ")/Parameter");
 
-	  t.cardinality = s.equivalent("CreateCardinalityForParameter");
+      t.cardinality = s.equivalent("CreateCardinalityForParameter");
 
-	  t.type = s.target.getPSMTransferObjectTypeEquivalent();
+      t.type = s.target.getPSMTransferObjectTypeEquivalent();
 
-	  if (s.eContainer.input == s) {
-	  	s.eContainer.getPSMEquivalent().input = t;
-	  } else if (s.eContainer.output == s) {
-	  	s.eContainer.getPSMEquivalent().output = t;
-	  } else if (s.eContainer.faults.contains(s)) {
-	  	s.eContainer.getPSMEquivalent().faults.add(t);
-	  }
+      if (s.eContainer.input == s) {
+          s.eContainer.getPSMEquivalent().input = t;
+      } else if (s.eContainer.output == s) {
+          s.eContainer.getPSMEquivalent().output = t;
+      } else if (s.eContainer.faults.contains(s)) {
+          s.eContainer.getPSMEquivalent().faults.add(t);
+      }
 }
 
 @greedy
@@ -302,7 +310,7 @@ rule CreateListUnboundOperation
         t.behaviour.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#LIST;
 
-	    t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
+        t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
 
         t.input = new JUDOPSM!Parameter;
         t.input.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Input");
