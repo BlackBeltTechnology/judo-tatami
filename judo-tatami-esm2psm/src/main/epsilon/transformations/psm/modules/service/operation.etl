@@ -273,6 +273,8 @@ rule CreateListTransferOperationForRelation
         t.behaviour.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#LIST;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
+        t.updateOnResult = t.behaviour.owner.embeddedUpdate;
+        t.deleteOnResult = t.behaviour.owner.embeddedDelete;
 
         t.input = new JUDOPSM!Parameter;
         t.input.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation/Input");
@@ -311,6 +313,8 @@ rule CreateListUnboundOperation
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#LIST;
 
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
+        t.updateOnResult = t.behaviour.owner.embeddedUpdate;
+        t.deleteOnResult = t.behaviour.owner.embeddedDelete;
 
         t.input = new JUDOPSM!Parameter;
         t.input.setId("(esm/" + s.getId() + ")/ListUnboundOperation/Input");
@@ -380,6 +384,8 @@ rule CreateCreateTransferOperationForRelationFeature
 
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#CREATE_INSTANCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
+        t.updateOnResult = t.behaviour.owner.embeddedUpdate;
+        t.deleteOnResult = t.behaviour.owner.embeddedDelete;
 
         t.input = new JUDOPSM!Parameter;
         t.input.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature/Input");
@@ -417,6 +423,8 @@ rule CreateCreateUnboundOperationForAccess
         t.behaviour.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#CREATE_INSTANCE;
         t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
+        t.updateOnResult = t.behaviour.owner.embeddedUpdate;
+        t.deleteOnResult = t.behaviour.owner.embeddedDelete;
 
         t.input = new JUDOPSM!Parameter;
         t.input.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess/Input");
