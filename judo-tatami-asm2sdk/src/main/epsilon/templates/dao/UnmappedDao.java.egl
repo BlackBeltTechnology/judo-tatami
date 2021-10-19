@@ -35,8 +35,17 @@ interface [%= name %] {
 
     [% for (ref in dto.eReferences.select(r | r.derived and r.many)) { %]
 
-        [% if (asmUtils.annotatedAsTrue(ref, "parameterized")) { %]
+        [% if (asmUtils.annotatedAsTrue(ref, "parameterized")) {
+               var parameterType = asmUtils.resolve(asmUtils.getExtensionAnnotationCustomValue(ref, "parameterized", "type", false).get()).get(); %]
     interface QueryCustomizerFor[%= ref.name.firstToUpperCase() %] extends [%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.QueryCustomizer {
+
+        /**
+         * Search instances defined by query customizer.
+         *
+         * @param parameter query parameter
+         * @return search result
+         */
+        java.util.List<[%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %]> execute([%= getSdkPrefix() + parameterType.getClassifierPackageName() %].[%= parameterType.getClassName() %] parameter);
     }
         [% } %]
 
