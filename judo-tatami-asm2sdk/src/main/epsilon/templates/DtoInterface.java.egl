@@ -69,7 +69,7 @@ public interface [%= dto.getClassName() %] {
      */
     void set__entityType(String __entityType);
 
-    [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
+    [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences).select(f | not asmUtils.annotatedAsTrue(f, "parameterized"))) { %]
 
     /**
      * Get the [%= field.name %] of a(n) [%= dto.getClassName() %] instance.
@@ -79,7 +79,7 @@ public interface [%= dto.getClassName() %] {
     [%= field.getTypeDefinition() %] [%= field.getterName() %]();
     [% } %]
 
-    [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
+    [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences).select(f | not asmUtils.annotatedAsTrue(f, "parameterized"))) { %]
 
     /**
      * Sets the [%= field.name %] of a(n) [%= dto.getClassName() %] instance.
@@ -91,7 +91,7 @@ public interface [%= dto.getClassName() %] {
 
     interface [%= dto.getClassName() %]Builder {
 
-        [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences)) { %]
+        [% for (field in dto.eAllAttributes.includingAll(dto.eAllReferences).select(f | not asmUtils.annotatedAsTrue(f, "parameterized"))) { %]
         /**
          * Sets the [%= field.name %] value of a(n) [%= dto.getClassName() %]Builder instance and the returns the updated builder instance.
          *
