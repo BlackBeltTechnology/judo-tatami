@@ -267,6 +267,12 @@ rule CreateTransferAttributeParameterizedAnnotation
         parameterized.value = "true";
         t.details.add(parameterized);
 
+        var parameterizedType = new ASM!EStringToStringMapEntry;
+        parameterizedType.setId(t.getId() + "/parameterizedType");
+        parameterizedType.key = "type";
+        parameterizedType.value = asmUtils.getClassifierFQName(s.binding.getterExpression.parameterType.asmEquivalent());
+        t.details.add(parameterizedType);
+
         s.equivalent("CreateTransferObjectAttribute").eAnnotations.add(t);
     }
 
@@ -330,6 +336,12 @@ rule CreateTransferObjectRelationParameterizedAnnotation
         parameterized.key = "value";
         parameterized.value = "true";
         t.details.add(parameterized);
+
+        var parameterizedType = new ASM!EStringToStringMapEntry;
+        parameterizedType.setId(t.getId() + "/parameterizedType");
+        parameterizedType.key = "type";
+        parameterizedType.value = asmUtils.getClassifierFQName(s.binding.getterExpression.parameterType.asmEquivalent());
+        t.details.add(parameterizedType);
 
         s.equivalent("CreateTransferObjectRelation").eAnnotations.add(t);
     }
