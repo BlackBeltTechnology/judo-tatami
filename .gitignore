@@ -60,3 +60,4 @@ wercker.env
 .vscode
 .release
 /build.log
+**/.flattened-pom.xml
