@@ -53,6 +53,13 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
             super(asmUtils, dao);
         }
 
+[%
+    var t = TemplateFactory.load("dao/QueryCustomizerBuilderImpl.java.egl");
+    var queryCustomizer = "QueryCustomizerImplFor" + ref.name.firstToUpperCase();
+    var queryCustomizerDto = ref.eReferenceType;
+    out.print(t.process);
+%]
+
         @Override
         public java.util.List<[%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %]> execute() {
             throw new java.lang.UnsupportedOperationException("Executing search operation needs query parameter");
