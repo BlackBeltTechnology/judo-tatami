@@ -160,7 +160,7 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
     * {@inheritdoc}
     */
     @Override
-    public QueryCustomizer search() {
+    public [%= dtoTypeName %].[%= name %].QueryCustomizer search() {
         return new QueryCustomizerImpl(asmUtils, dao);
     }
 
@@ -172,6 +172,13 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
         public QueryCustomizerImplFor[%= ref.name.firstToUpperCase() %](hu.blackbelt.judo.meta.asm.runtime.AsmUtils asmUtils, hu.blackbelt.judo.dao.api.DAO<java.util.UUID> dao) {
             super(asmUtils, dao);
         }
+
+[%
+    var t = TemplateFactory.load("dao/QueryCustomizerBuilderImpl.java.egl");
+    var queryCustomizer = "QueryCustomizerImplFor" + ref.name.firstToUpperCase();
+    var queryCustomizerDto = ref.eReferenceType;
+    out.print(t.process);
+%]
 
         @Override
         public java.util.List<[%= getSdkPrefix() + ref.eReferenceType.getDtoTypeName() %]> execute() {
@@ -212,7 +219,7 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
     }
     [% } %]
 
-    public static class QueryCustomizerImpl implements QueryCustomizer {
+    public static class QueryCustomizerImpl implements [%= dtoTypeName %].[%= name %].QueryCustomizer {
 
         protected final hu.blackbelt.judo.meta.asm.runtime.AsmUtils asmUtils;
         protected final hu.blackbelt.judo.dao.api.DAO<java.util.UUID> dao;
@@ -227,78 +234,12 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
             this.dao = dao;
         }
 
-        [% for (attr in dto.eAllAttributes) {
-            var literal = transformationUtils.camelCaseToSnakeCase(attr.name);
-            var filterType = attr.getFilterType();
-            if (filterType.isDefined()) { %]
-        /**
-        * {@inheritdoc}
-        */
-        @Override
-        public [%= dtoTypeName %].[%= name %].QueryCustomizer filterBy[%= attr.name.firstToUpperCase() %]([%= filterType %] filter) {
-            java.util.Objects.requireNonNull(filter, "Filter must not be null");
-            filters.add(filter.toString(hu.blackbelt.judo.sdk.query.Filter.THIS_NAME + ".[%= attr.name %]"));
-            return this;
-        }
-            [% } %]
-        [% } %]
-
-        /**
-        * {@inheritdoc}
-        */
-        @Override
-        public [%= dtoTypeName %].[%= name %].QueryCustomizer filterBy(java.lang.String customFilter) {
-            java.util.Objects.requireNonNull(customFilter, "Custom filter must not be null");
-            filters.add(customFilter);
-            return this;
-        }
-
-        [% if (not dto.eAllAttributes.empty) { %]
-        /**
-        * {@inheritdoc}
-        */
-        @Override
-        public [%= dtoTypeName %].[%= name %].QueryCustomizer orderBy([%= dtoTypeName %].Attribute attribute) {
-            java.util.Objects.requireNonNull(attribute, "Attribute must not be null");
-            orderByList.add(hu.blackbelt.judo.dao.api.DAO.OrderBy.builder()
-                    .attribute(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#" + attribute.getName()).get())
-                    .descending(false)
-                    .build());
-            return this;
-        }
-
-        /**
-        * {@inheritdoc}
-        */
-        @Override
-        public [%= dtoTypeName %].[%= name %].QueryCustomizer orderByDescending([%= dtoTypeName %].Attribute attribute) {
-            java.util.Objects.requireNonNull(attribute, "Attribute must not be null");
-            orderByList.add(hu.blackbelt.judo.dao.api.DAO.OrderBy.builder()
-                    .attribute(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#" + attribute.getName()).get())
-                    .descending(true)
-                    .build());
-            return this;
-        }
-
-        [% } %]
-
-        /**
-        * {@inheritdoc}
-        */
-        @Override
-        public [%= dtoTypeName %].[%= name %].QueryCustomizer maskedBy([%= dtoTypeName %].[%= name %].Mask mask) {
-            this.mask = mask;
-            return this;
-        }
-
-        /**
-        * {@inheritdoc}
-        */
-        @Override
-        public [%= dtoTypeName %].[%= name %].QueryCustomizer limit(int limit) {
-            this.limit = limit;
-            return this;
-        }
+[%
+    var t = TemplateFactory.load("dao/QueryCustomizerBuilderImpl.java.egl");
+    var queryCustomizer = dtoTypeName + "." + name + ".QueryCustomizer";
+    var queryCustomizerDto = dto;
+    out.print(t.process);
+%]
 
         /**
         * {@inheritdoc}

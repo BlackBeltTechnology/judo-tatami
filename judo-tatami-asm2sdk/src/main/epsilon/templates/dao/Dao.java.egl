@@ -150,6 +150,13 @@ interface [%= name %] {
      */
     interface QueryCustomizerFor[%= ref.name.firstToUpperCase() %] extends [%= getSdkPrefix() + ref.eReferenceType.getClassifierPackageName() %].[%= ref.eReferenceType.getClassName() %].[%= ref.eReferenceType.getClassName() %]Dao.QueryCustomizer {
 
+[%
+    var t = TemplateFactory.load("dao/QueryCustomizerBuilder.java.egl");
+    var queryCustomizer = "QueryCustomizerFor" + ref.name.firstToUpperCase();
+    var queryCustomizerDto = ref.eReferenceType;
+    out.print(t.process);
+%]
+
         /**
          * Search instances defined by query customizer.
          *
@@ -220,62 +227,12 @@ interface [%= name %] {
      * Query customizer for searching {@link [%= dtoTypeName %]} instances.
      */
     interface QueryCustomizer {
-
-        [% for (attr in dto.eAllAttributes) {
-            var literal = transformationUtils.camelCaseToSnakeCase(attr.name);
-            var filterType = attr.getFilterType();
-            if (filterType.isDefined()) { %]
-        /**
-          * Filter by attribute '[%= attr.name %]'.
-          *
-          * @param filter filter criteria
-          * @return query customizer (builder)
-          */
-        QueryCustomizer filterBy[%= attr.name.firstToUpperCase() %]([%= filterType %] filter);
-            [% } %]
-        [% } %]
-
-        /**
-          * Filter by custom filter.
-          *
-          * @param customFilter custom filter criteria
-          * @return query customizer (builder)
-          */
-        QueryCustomizer filterBy(java.lang.String customFilter);
-
-        [% if (not dto.eAllAttributes.empty) { %]
-        /**
-          * Order results.
-          *
-          * @param attribute order by attribute (ascending)
-          * @return query customizer (builder)
-          */
-        QueryCustomizer orderBy([%= dto.getClassName() %].Attribute attribute);
-
-        /**
-          * Order results.
-          *
-          * @param attribute order by attribute (descending)
-          * @return query customizer (builder)
-          */
-        QueryCustomizer orderByDescending([%= dto.getClassName() %].Attribute attribute);
-
-        [% } %]
-        /**
-          * Mask result.
-          *
-          * @param mask used to define which features are returned by query.
-          * @return query customizer (builder)
-          */
-        QueryCustomizer maskedBy([%= dto.getClassName() %].[%= name %].Mask mask);
-
-        /**
-          * Limit result set.
-          *
-          * @param limit maximum number of result data
-          * @return query customizer (builder)
-          */
-        QueryCustomizer limit(int limit);
+[%
+    var t = TemplateFactory.load("dao/QueryCustomizerBuilder.java.egl");
+    var queryCustomizer = "QueryCustomizer";
+    var queryCustomizerDto = dto;
+    out.print(t.process);
+%]
 
         /**
          * Search instances defined by query customizer.
