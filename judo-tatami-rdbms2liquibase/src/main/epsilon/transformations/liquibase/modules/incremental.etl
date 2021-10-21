@@ -16,7 +16,6 @@ rule CreateTables
                 var constraint = new LIQUIBASE!Constraints;
                 if (field == field.eContainer.primaryKey) {
                     constraint.primaryKey = true;
-                    constraint.primaryKeyName = "PK_" + field.sqlName;
                 }
                 column.constraints = constraint;
             }
