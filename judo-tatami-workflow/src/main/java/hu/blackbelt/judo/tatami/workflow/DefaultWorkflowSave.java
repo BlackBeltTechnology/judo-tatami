@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.tatami.workflow;
 
+import com.pivovarit.function.ThrowingConsumer;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
@@ -25,6 +26,7 @@ import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
 import java.io.*;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.SaveArguments.asmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
@@ -42,8 +44,8 @@ import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getAsm2RdbmsTrace
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getRdbmsModel;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkInternalStream;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkStream;
-import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork.getLiquibaseModel;
+import static hu.blackbelt.judo.tatami.workflow.ThrowingCosumerWrapper.executeWrapper;
 
 public class DefaultWorkflowSave {
 
@@ -184,5 +186,4 @@ public class DefaultWorkflowSave {
 					.outputStream(fixUriOutputStream(byteArrayOutputStream)));
 			byteArrayOutputStream.writeTo(outputStream);
 	}
-
 }

@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>hu.blackbelt.judo.tatami</groupId>
     <artifactId>judo-tatami-parent</artifactId>
-    <version>1.1.0-SNAPSHOT</version>
+    <version>${revision}</version>
     <packaging>pom</packaging>
 
     <name>JUDO Tatami parent</name>
@@ -28,6 +28,9 @@
     </developers>
 
     <properties>
+        <revision>1.1.0-SNAPSHOT</revision>
+        <maven>3.8.3</maven>
+
         <project-shortname>judo-tatami</project-shortname>
         <project-repositoryId>BlackBeltTechnology/judo-tatami</project-repositoryId>
         <deployOnly>false</deployOnly>
@@ -44,59 +47,42 @@
         <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
         <src.dir>src/main</src.dir>
 
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
 
-        <karaf-version>4.2.9</karaf-version>
-        <pax-exam-version>4.13.3</pax-exam-version>
+        <karaf-version>4.2.11</karaf-version>
+        <pax-exam-version>4.13.4</pax-exam-version>
         <slf4j-version>1.6.6</slf4j-version>
-        <tycho-version>1.4.0</tycho-version>
 
         <liquibase-version>4.4.3</liquibase-version>
-        <epsilon-runtime-version>1.4.0.20210921_185448_a76a454_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>1.4.0.20211018_055810_e578b20f_develop</epsilon-runtime-version>
 
-        <judo-framework-version>2.0.0.20210709_144847_4e9fd79_develop</judo-framework-version>
+        <judo-framework-version>2.0.0.20211020_093147_a9f31a7e_develop</judo-framework-version>
 
-        <judo-tatami-core-version>1.1.0.20210919_133819_4ad9e8a_develop</judo-tatami-core-version>
+        <judo-tatami-core-version>1.1.0.20211020_093631_a2ee6dc4_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-meta-rdbms-version>1.0.0.20210919_142417_c006159_develop</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.1.0.20211015_093937_87468ff_develop</judo-meta-esm-version>
-        <judo-meta-psm-version>1.1.0.20211015_091041_a2f83c1_develop</judo-meta-psm-version>
-        <judo-meta-jql-version>1.0.1.20210919_133205_0520f4d_develop</judo-meta-jql-version>
-        <judo-meta-jcl-version>1.0.1.20210919_143234_48f6fa4_develop</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.1.20210919_151739_2f1ee0b_develop</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.0.20210922_114135_d6bcf98_develop</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.1.20210919_150046_0ee1bd1_develop</judo-meta-expression-version>
-        <judo-meta-measure-version>1.0.0.20210919_141554_2ebeb8e_develop</judo-meta-measure-version>
-        <judo-meta-liquibase-version>1.0.0.20210919_141453_868115d_develop</judo-meta-liquibase-version>
-        <judo-meta-openapi-version>1.0.0.20210919_142300_8acf5a9_develop</judo-meta-openapi-version>
-        <judo-meta-keycloak-version>1.0.0.20210919_143225_99eb7c4_develop</judo-meta-keycloak-version>
-        <judo-dao-api-version>1.0.2.20210830_140644_42d048a_develop</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.0.20210922_120340_311a52c_develop</judo-sdk-common-version>
-        <judo-dispatcher-api-version>1.0.2.20211013_145900_8ced92c_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20210919_152856_e5ee539_develop</judo-script-codegen-version>
-        <judo-operation-utils-version>1.1.0.20210919_145056_9ff1523_develop</judo-operation-utils-version>
+        <judo-meta-rdbms-version>1.0.0.20211020_100420_054a1e25_develop</judo-meta-rdbms-version>
+        <judo-meta-esm-version>1.1.0.20211020_100123_f4c5a2ee_develop</judo-meta-esm-version>
+        <judo-meta-psm-version>1.1.0.20211020_100857_8244a8b8_develop</judo-meta-psm-version>
+        <judo-meta-jql-version>1.0.1.20211020_101101_2b5dcc42_develop</judo-meta-jql-version>
+        <judo-meta-jcl-version>1.0.1.20211020_100146_9889eaad_develop</judo-meta-jcl-version>
+        <judo-meta-script-version>1.0.1.20211020_100710_4002f39d_develop</judo-meta-script-version>
+        <judo-meta-asm-version>1.1.0.20211020_100115_d98766a8_develop</judo-meta-asm-version>
+        <judo-meta-expression-version>1.0.1.20211020_115408_3ecb33bc_develop</judo-meta-expression-version>
+        <judo-meta-measure-version>1.0.0.20211020_100611_bff93f1d_develop</judo-meta-measure-version>
+        <judo-meta-liquibase-version>1.0.0.20211020_100807_dda58e67_develop</judo-meta-liquibase-version>
+        <judo-meta-openapi-version>1.0.0.20211019_174806_bdcc2262_develop</judo-meta-openapi-version>
+        <judo-meta-keycloak-version>1.0.0.20211020_100617_488de039_develop</judo-meta-keycloak-version>
+        <judo-dao-api-version>1.0.2.20211020_092353_95d06682_develop</judo-dao-api-version>
+        <judo-sdk-common-version>1.0.0.20211020_093241_669167ed_develop</judo-sdk-common-version>
+        <judo-dispatcher-api-version>1.0.2.20211020_093128_7fabade8_develop</judo-dispatcher-api-version>
+        <judo-script-codegen-version>1.1.0.20211020_093910_13421238_develop</judo-script-codegen-version>
+        <judo-operation-utils-version>1.1.0.20211020_093201_4a190fe9_develop</judo-operation-utils-version>
 
-        <structured-map-proxy-version>1.0.6.20210922_141229_a3c97ac_develop</structured-map-proxy-version>
+        <structured-map-proxy-version>1.0.6.20211018_084125_34e432f5_develop</structured-map-proxy-version>
 
-
-        <!-- Xtend / Xcore -->
-        <emf-version>2.21.0</emf-version>
-        <emf-common-version>2.18.0</emf-common-version>
-        <core-resources-version>3.12.0</core-resources-version>
-        <eclipse-text-version>3.5.101</eclipse-text-version>
-        <emf-codegen-version>2.19.0</emf-codegen-version>
-        <emf-codegen-ecore-version>2.21.0</emf-codegen-ecore-version>
-        <emf-ecore-xmi-version>2.16.0</emf-ecore-xmi-version>
-        <xtext-version>2.17.0</xtext-version>
-        <ecore-xtext-version>1.2.0</ecore-xtext-version>
-        <ecore-xcore-version>1.3.1</ecore-xcore-version>
-        <ecore-xcore-lib-version>1.3.0</ecore-xcore-lib-version>
-        <emf-mwe2-launch-version>2.10.0</emf-mwe2-launch-version>
-        <emf-mwe-utils-version>1.4.0</emf-mwe-utils-version>
-        <xpand-version>2.0.0</xpand-version>
-        <emf-mapping-ecore2xml>2.11.0</emf-mapping-ecore2xml>
+        <xtext-version>2.22.0</xtext-version>
 
         <cxf-version>3.4.4</cxf-version>
         <osgi-utils-version>1.0.11</osgi-utils-version>
@@ -247,45 +233,6 @@
                 <artifactId>jcl-over-slf4j</artifactId>
                 <version>${slf4j-version}</version>
             </dependency>
-
-            <dependency>
-                <groupId>org.eclipse.emf</groupId>
-                <artifactId>org.eclipse.emf.ecore</artifactId>
-                <version>${emf-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.emf</groupId>
-                <artifactId>org.eclipse.emf.common</artifactId>
-                <version>${emf-common-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.emf</groupId>
-                <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
-                <version>${emf-ecore-xmi-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.jdt</groupId>
-                <artifactId>org.eclipse.jdt.core</artifactId>
-                <version>3.13.102</version>
-            </dependency>
-
-            <!--
-            <dependency>
-                <groupId>org.eclipse.epsilon</groupId>
-                <artifactId>epsilon-core</artifactId>
-                <version>${epsilon-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.epsilon</groupId>
-                <artifactId>epsilon-emf</artifactId>
-                <version>${epsilon-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.epsilon</groupId>
-                <artifactId>epsilon-spreadsheets</artifactId>
-                <version>${epsilon-version}</version>
-            </dependency>
-            -->
 
             <dependency>
                 <groupId>hu.blackbelt.judo.meta</groupId>
@@ -548,127 +495,127 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-workflow</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2expression</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2script</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2jaxrsapi</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2openapi</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2rdbms</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2keycloak</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2sdk</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-script2operation</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-itest</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-esm2psm</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-psm2asm</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-psm2measure</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-rdbms2liquibase</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-esm-validation</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-psm-validation</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm-validation</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-expression-asm-validation</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-expression-psm-validation</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-expression-esm-validation</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-openapi2restclient</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
 
@@ -703,6 +650,12 @@
                 <version>${judo-meta-psm-version}</version>
             </dependency>
 
+            <dependency>
+                <groupId>hu.blackbelt.bundles.throwing-function</groupId>
+                <artifactId>com.pivovarit.throwing-function</artifactId>
+                <version>1.5.1_1</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
     <build>
@@ -719,8 +672,8 @@
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.7.0</version>
                     <configuration>
-                        <source>1.8</source>
-                        <target>1.8</target>
+                        <source>11</source>
+                        <target>11</target>
                     </configuration>
                 </plugin>
 
@@ -779,7 +732,7 @@
                 <plugin>
                     <groupId>org.apache.felix</groupId>
                     <artifactId>maven-bundle-plugin</artifactId>
-                    <version>4.2.1</version>
+                    <version>5.1.2</version>
                 </plugin>
 
                 <!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself.-->
@@ -835,6 +788,33 @@
                 </plugin>
             </plugins>
         </pluginManagement>
+        <plugins>
+			<plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.1.0</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
     <profiles>
@@ -903,7 +883,7 @@
             <id>modules</id>
             <activation>
                 <property>
-                    <name>github_release</name>
+                    <name>skipModules</name>
                     <value>!true</value>
                 </property>
             </activation>
@@ -971,18 +951,18 @@
         </profile>
 
         <profile>
-            <id>release-dummy</id>
-            <distributionManagement>
-                <snapshotRepository>
-                    <id>dummy-distribution</id>
-                    <url>file:///tmp/maven-snapshot/</url>
-                </snapshotRepository>
-                <repository>
-                    <id>dummy-distribution</id>
-                    <url>file:///tmp/maven-release/</url>
-                </repository>
-            </distributionManagement>
-        </profile>
+			<id>release-dummy</id>
+			<distributionManagement>
+				<snapshotRepository>
+					<id>dummy-distribution</id>
+					<url>file:///tmp/${project.groupId}-${project.artifactId}-${project.version}/maven-snapshot/</url>
+				</snapshotRepository>
+				<repository>
+					<id>dummy-distribution</id>
+					<url>file:///tmp/${project.groupId}-${project.artifactId}-${project.version}/maven-release/</url>
+				</repository>
+			</distributionManagement>
+		</profile>
 
         <profile>
             <id>release-judong</id>
@@ -990,12 +970,12 @@
                 <snapshotRepository>
                     <id>judong-nexus-distribution</id>
                     <!--suppress UnresolvedMavenProperty -->
-                    <url>${env.JUDONG_MAVEN_UPSTREAM_SNAPSHOT}</url>
+                    <url>https://nexus.judo.technology/repository/maven-judong-snapshots/</url>
                 </snapshotRepository>
                 <repository>
                     <id>judong-nexus-distribution</id>
                     <!--suppress UnresolvedMavenProperty -->
-                    <url>${env.JUDONG_MAVEN_UPSTREAM_RELEASE}</url>
+                    <url>https://nexus.judo.technology/repository/maven-judong-snapshots/</url>
                 </repository>
             </distributionManagement>
         </profile>
@@ -1039,46 +1019,6 @@
                     <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
                 </repository>
             </distributionManagement>
-        </profile>
-
-        <profile>
-            <id>generate-github-release-body</id>
-            <activation>
-                <property>
-                    <name>github_release</name>
-                    <value>true</value>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-resources-plugin</artifactId>
-                        <version>3.2.0</version>
-                        <executions>
-                            <execution>
-                                <id>template-github-release-body</id>
-                                <phase>process-resources</phase>
-                                <goals>
-                                    <goal>copy-resources</goal>
-                                </goals>
-                                <configuration>
-                                    <outputDirectory>${basedir}/.release</outputDirectory>
-                                    <resources>
-                                        <resource>
-                                            <directory>${project.basedir}</directory>
-                                            <filtering>true</filtering>
-                                            <includes>
-                                                <include>.releasetemplate</include>
-                                            </includes>
-                                        </resource>
-                                    </resources>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
         </profile>
     </profiles>
 </project>

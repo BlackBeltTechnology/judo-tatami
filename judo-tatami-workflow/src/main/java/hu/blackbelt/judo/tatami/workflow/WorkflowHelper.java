@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.tatami.workflow;
 
+import com.pivovarit.function.ThrowingSupplier;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
@@ -54,7 +55,6 @@ import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.LoadArguments.sc
 import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.putJaxrsStream;
 import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.verifyJaxrsStream;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.*;
-import static hu.blackbelt.judo.tatami.core.ThrowingSupplier.sneakyThrows;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
 import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.putOperationStream;
@@ -82,8 +82,8 @@ public class WorkflowHelper {
         if (esmModel == null && esmModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(esmModel).orElseGet(() ->
-                sneakyThrows(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(esmModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
                         .inputStream(
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
@@ -98,8 +98,8 @@ public class WorkflowHelper {
         if (psmModel == null && psmModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(psmModel).orElseGet(() ->
-                sneakyThrows(() -> PsmModel.loadPsmModel(psmLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(psmModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> PsmModel.loadPsmModel(psmLoadArgumentsBuilder()
                         .inputStream(
                                 of(psmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("psmModel or psmModelSourceUri have to be defined"))
@@ -114,8 +114,8 @@ public class WorkflowHelper {
         if (scriptModel == null && scriptModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(scriptModel).orElseGet(() ->
-                sneakyThrows(() -> ScriptModel.loadScriptModel(scriptLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(scriptModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> ScriptModel.loadScriptModel(scriptLoadArgumentsBuilder()
                         .inputStream(
                                 of(scriptModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("scriptModel or scriptModelSourceURI have to be defined"))
@@ -133,8 +133,8 @@ public class WorkflowHelper {
             return;
         }
 
-        transformationContext.put(ofNullable(asmModel).orElseGet(() ->
-                sneakyThrows(() -> AsmModel.loadAsmModel(asmLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(asmModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> AsmModel.loadAsmModel(asmLoadArgumentsBuilder()
                         .inputStream(
                                 of(asmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
@@ -145,8 +145,8 @@ public class WorkflowHelper {
 
         AsmModel asmModelFromContext = transformationContext.getByClass(AsmModel.class).get();
 
-        transformationContext.put(ofNullable(psm2AsmTransformationTrace).orElseGet(() ->
-                sneakyThrows(() -> Psm2AsmTransformationTrace.fromModelsAndTrace(
+        transformationContext.put(ofNullable(psm2AsmTransformationTrace).orElseGet(
+                ThrowingSupplier.sneaky(() -> Psm2AsmTransformationTrace.fromModelsAndTrace(
                                         modelName,
                                         psmModelFromContext.orElseThrow(() ->
                                                 new IllegalArgumentException("psmModel have to be defined")),
@@ -166,8 +166,8 @@ public class WorkflowHelper {
             return;
         }
 
-        transformationContext.put(ofNullable(measureModel).orElseGet(() ->
-                sneakyThrows(() -> MeasureModel.loadMeasureModel(measureLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(measureModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> MeasureModel.loadMeasureModel(measureLoadArgumentsBuilder()
                         .inputStream(
                                 of(measureModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("measureModel or measureModelSourceURI have to be defined"))
@@ -178,8 +178,8 @@ public class WorkflowHelper {
 
         MeasureModel measureModelFromContext = transformationContext.getByClass(MeasureModel.class).get();
 
-        transformationContext.put(ofNullable(psm2MeasureTransformationTrace).orElseGet(() ->
-                sneakyThrows(() -> Psm2MeasureTransformationTrace.fromModelsAndTrace(
+        transformationContext.put(ofNullable(psm2MeasureTransformationTrace).orElseGet(
+                ThrowingSupplier.sneaky(() -> Psm2MeasureTransformationTrace.fromModelsAndTrace(
                         modelName,
                         psmModelFromContext.orElseThrow(() ->
                                 new IllegalArgumentException("psmModel have to be defined")),
@@ -196,8 +196,8 @@ public class WorkflowHelper {
         if (expressionModel == null && expressionModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(expressionModel).orElseGet(() ->
-                sneakyThrows(() -> ExpressionModel.loadExpressionModel(expressionLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(expressionModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> ExpressionModel.loadExpressionModel(expressionLoadArgumentsBuilder()
                         .inputStream(
                                 of(expressionModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("expressionModel or expressionModelSourceUri have to be defined"))
@@ -215,8 +215,8 @@ public class WorkflowHelper {
             return;
         }
 
-        transformationContext.put(ofNullable(keycloakModel).orElseGet(() ->
-                sneakyThrows(() -> KeycloakModel.loadKeycloakModel(keycloakLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(keycloakModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> KeycloakModel.loadKeycloakModel(keycloakLoadArgumentsBuilder()
                         .inputStream(
                                 of(keycloakModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("keycloakModel or keycloakModelSourceURI have to be defined"))
@@ -227,8 +227,8 @@ public class WorkflowHelper {
 
         KeycloakModel keycloakModelFromContext = transformationContext.getByClass(KeycloakModel.class).get();
 
-        transformationContext.put(ofNullable(asm2KeycloakTransformationTrace).orElseGet(() ->
-                sneakyThrows(() -> Asm2KeycloakTransformationTrace.fromModelsAndTrace(
+        transformationContext.put(ofNullable(asm2KeycloakTransformationTrace).orElseGet(
+                ThrowingSupplier.sneaky(() -> Asm2KeycloakTransformationTrace.fromModelsAndTrace(
                         modelName,
                         asmModelFromContext.orElseThrow(() ->
                                 new IllegalArgumentException("psmModel have to be defined")),
@@ -245,8 +245,8 @@ public class WorkflowHelper {
         if (openapiModel == null && openapiModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(openapiModel).orElseGet(() ->
-                sneakyThrows(() -> OpenapiModel.loadOpenapiModel(openapiLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(openapiModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> OpenapiModel.loadOpenapiModel(openapiLoadArgumentsBuilder()
                         .inputStream(
                                 of(openapiModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("openapiModel or openapiModelSourceURI have to be defined"))
@@ -265,8 +265,8 @@ public class WorkflowHelper {
             return;
         }
 
-        transformationContext.put("rdbms:" + dialect, ofNullable(rdbmsModel).orElseGet(() ->
-                sneakyThrows(() -> RdbmsModel.loadRdbmsModel(rdbmsLoadArgumentsBuilder()
+        transformationContext.put("rdbms:" + dialect, ofNullable(rdbmsModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> RdbmsModel.loadRdbmsModel(rdbmsLoadArgumentsBuilder()
                         .inputStream(
                                 of(rdbmsModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
@@ -277,8 +277,8 @@ public class WorkflowHelper {
 
         RdbmsModel rdbmsModelFromContext = transformationContext.get(RdbmsModel.class, "rdbms:" + dialect).get();
 
-        transformationContext.put("asm2rdbmstrace:" + dialect, ofNullable(asm2RdbmsTransformationTrace).orElseGet(() ->
-                sneakyThrows(() -> Asm2RdbmsTransformationTrace.fromModelsAndTrace(
+        transformationContext.put("asm2rdbmstrace:" + dialect, ofNullable(asm2RdbmsTransformationTrace).orElseGet(
+                ThrowingSupplier.sneaky(() -> Asm2RdbmsTransformationTrace.fromModelsAndTrace(
                         modelName,
                         asmModelFromContext.orElseThrow(() ->
                                 new IllegalArgumentException("asmModel have to be defined")),
@@ -296,8 +296,8 @@ public class WorkflowHelper {
         if (liquibaseModel == null && liquibaseModelSourceURI == null) {
             return;
         }
-        transformationContext.put("liquibase:" + dialect, ofNullable(liquibaseModel).orElseGet(() ->
-                sneakyThrows(() -> LiquibaseModel.loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
+        transformationContext.put("liquibase:" + dialect, ofNullable(liquibaseModel).orElseGet(
+                ThrowingSupplier.sneaky(() -> LiquibaseModel.loadLiquibaseModel(liquibaseLoadArgumentsBuilder()
                         .inputStream(
                                 of(liquibaseModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("liquibaseModel or liquibaseModelSourceURI have to be defined"))
@@ -311,8 +311,8 @@ public class WorkflowHelper {
         if (jaxrsAPI == null && jaxrsAPISourceURI == null) {
             return;
         }
-        putJaxrsStream(transformationContext, ofNullable(jaxrsAPI).orElseGet(() ->
-                sneakyThrows(() -> of(jaxrsAPISourceURI).orElseThrow(() ->
+        putJaxrsStream(transformationContext, ofNullable(jaxrsAPI).orElseGet(
+                ThrowingSupplier.sneaky(() -> of(jaxrsAPISourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("jaxrsAPI or jaxrsAPISourceURI have to be defined"))
                                         .toURL().openStream())));
     }
@@ -324,8 +324,8 @@ public class WorkflowHelper {
             return;
         }
 
-        putOperationStream(transformationContext, ofNullable(scriptOperation).orElseGet(() ->
-                sneakyThrows(() -> of(scriptOperationSourceURI).orElseThrow(() ->
+        putOperationStream(transformationContext, ofNullable(scriptOperation).orElseGet(
+                ThrowingSupplier.sneaky(() -> of(scriptOperationSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("scriptOperation or scriptOperationSourceURI have to be defined"))
                         .toURL().openStream())));
     }
@@ -339,13 +339,13 @@ public class WorkflowHelper {
         if (sdk == null && sdkSourceURI == null || sdkInternal == null && sdkInternalSourceURI == null ) {
             return;
         }
-        putSdkStream(transformationContext, ofNullable(sdk).orElseGet(() ->
-                sneakyThrows(() -> of(sdkSourceURI).orElseThrow(() ->
+        putSdkStream(transformationContext, ofNullable(sdk).orElseGet(
+                ThrowingSupplier.sneaky(() -> of(sdkSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("sdk or sdkSourceURI have to be defined"))
                         .toURL().openStream())));
 
-        putSdkInternalStream(transformationContext, ofNullable(sdkInternal).orElseGet(() ->
-                sneakyThrows(() -> of(sdkInternalSourceURI).orElseThrow(() ->
+        putSdkInternalStream(transformationContext, ofNullable(sdkInternal).orElseGet(
+                ThrowingSupplier.sneaky(() -> of(sdkInternalSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("sdkInternal or sdkInternalSourceURI have to be defined"))
                         .toURL().openStream())));
 
