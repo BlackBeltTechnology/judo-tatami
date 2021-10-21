@@ -34,9 +34,9 @@ import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.getJaxrsStr
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getAsm2RdbmsTrace;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getRdbmsModel;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkStream;
-import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.throwingConsumerWrapper;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork.getLiquibaseModel;
 import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.getOperationStream;
+import static hu.blackbelt.judo.tatami.workflow.ThrowingCosumerWrapper.throwingConsumerWrapper;
 
 /**
  * This class manages the OSGi lifecycle of transformed models / bundles
