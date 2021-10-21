@@ -31,6 +31,7 @@ import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.p
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2Liquibase.calculateRdbms2LiquibaseTransformationScriptURI;
 import static java.util.Collections.singletonList;
+import static java.util.Optional.ofNullable;
 
 @Slf4j
 public class Rdbms2LiquibaseIncremental {
@@ -77,12 +78,6 @@ public class Rdbms2LiquibaseIncremental {
         @NonNull
         String dialect;
 
-        @NonNull
-        String sqlOutput;
-
-        @NonNull
-        String sqlScriptPath;
-
         @Builder.Default
         String backupPrefix = BACKUP_PREFIX;
 
@@ -93,6 +88,11 @@ public class Rdbms2LiquibaseIncremental {
         Boolean parallel = true;
 
         ReviewResolver reviewResolver;
+
+        String sqlOutput;
+
+        String sqlScriptPath;
+
     }
 
     @Builder(builderMethodName = "rdbms2LiquibaseIncrementalResult")
@@ -119,8 +119,11 @@ public class Rdbms2LiquibaseIncremental {
                 .resourceSet(parameter.incrementalRdbmsModel.getResourceSet())
                 .injectContexts(ImmutableMap.of(
                         "rdbmsUtils", new RdbmsUtils(),
-                        "reviewResolver", Optional.ofNullable(parameter.reviewResolver)
-                                .orElse(new FileSystemReviewResolver(new File(parameter.sqlScriptPath))),
+                        "reviewResolver", ofNullable(parameter.reviewResolver)
+                                .orElseGet(() -> new FileSystemReviewResolver(new File(
+                                        ofNullable(parameter.sqlScriptPath)
+                                                .orElseThrow(() -> new IllegalArgumentException(
+                                                        "One of ReviewResolver or scriptPath have to be set"))))),
                         "missingReviewScripts", result.missingReviewScripts,
                         "backupDataSqlFiles", result.backupDataSqlFiles))
                 .modelContexts(ImmutableList.of(
