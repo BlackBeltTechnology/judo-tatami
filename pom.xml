@@ -63,7 +63,7 @@
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0.20211020_100420_054a1e25_develop</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.1.0.20211021_172114_04d2f8c7_feature_JNG_3164_parameterized_features</judo-meta-esm-version>
+        <judo-meta-esm-version>1.1.0.20211022_134858_cc9ed80d_feature_JNG_3164_parameterized_features</judo-meta-esm-version>
         <judo-meta-psm-version>1.1.0.20211020_100857_8244a8b8_develop</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1.20211020_101101_2b5dcc42_develop</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.1.20211020_100146_9889eaad_develop</judo-meta-jcl-version>
