@@ -234,10 +234,10 @@ public interface [%= dto.getClassName() %] {
     }
     [% } %]
 
+    [% if (ASM!EOperation.all.exists(o | o.eExceptions.contains(dto))) { %]
     /**
      * Business fault with details represented as [%= dto.getClassName() %].
      */
-    [% if (ASM!EOperation.all.exists(o | o.eExceptions.contains(dto))) { %]
     class Exception extends java.lang.Exception {
         private [%= dto.getClassName() %] details;
 
