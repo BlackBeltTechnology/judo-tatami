@@ -17,13 +17,25 @@ package [%= getInternalPrefix() + dto.getClassifierPackageName() %];
 public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao implements [%= dtoTypeName %].[%= name %] {
     private final static String FQ_NAME = "[%= asmUtils.getClassifierFqName(dto) %]";
 
-    [% for (attr in dto.eAttributes.select(a | a.derived)) {%]
+    [% for (attr in dto.eAttributes.select(a | a.derived and not asmUtils.annotatedAsTrue(a, "parameterized"))) {%]
     /**
     * {@inheritdoc}
     */
     @Override
     public [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %]() {
         return ([%= attr.getTypeDefinition() %]) dao.getStaticData(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#[%= attr.name %]").get()).get("[%= attr.name %]");
+    }
+    [% } %]
+
+    [% for (attr in dto.eAllAttributes.select(a | a.derived and asmUtils.annotatedAsTrue(a, "parameterized"))) {
+        var parameterType = asmUtils.resolve(asmUtils.getExtensionAnnotationCustomValue(attr, "parameterized", "type", false).get()).get(); %]
+    /**
+    * {@inheritdoc}
+    */
+    @Override
+    public [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %]([%= getSdkPrefix() + parameterType.getClassifierPackageName() %].[%= parameterType.getClassName() %] parameter) {
+        return java.util.Optional.ofNullable(dao.getParameterizedStaticData(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#[%= attr.name %]").get(), hu.blackbelt.judo.sdk.SdkUtil.asMap(parameter)))
+            .map(r -> ([%= attr.getTypeDefinition() %])r.get("[%= attr.name %]")).orElse(null);
     }
     [% } %]
 

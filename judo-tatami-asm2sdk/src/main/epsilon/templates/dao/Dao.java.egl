@@ -135,6 +135,18 @@ interface [%= name %] {
 
     [% } %]
 
+    [% for (attr in dto.eAllAttributes.select(a | a.derived and asmUtils.annotatedAsTrue(a, "parameterized"))) {
+        var parameterType = asmUtils.resolve(asmUtils.getExtensionAnnotationCustomValue(attr, "parameterized", "type", false).get()).get(); %]
+    /**
+     * Get parameterized attribute: [%= attr.name %].
+     *
+     * @param id        instance ID
+     * @param parameter query parameter
+     * @return value of derived attribute
+     */
+    [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %](java.util.UUID id, [%= getSdkPrefix() + parameterType.getClassifierPackageName() %].[%= parameterType.getClassName() %] parameter);
+    [% } %]
+
     /**
      * Search {@link [%= dto.getClassName() %]} instances by filter defined programmatically.
      *
