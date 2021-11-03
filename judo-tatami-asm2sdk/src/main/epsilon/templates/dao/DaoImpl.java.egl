@@ -164,9 +164,9 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
     @Override
     public [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %](java.util.UUID id, [%= getSdkPrefix() + parameterType.getClassifierPackageName() %].[%= parameterType.getClassName() %] parameter) {
         java.util.Optional<hu.blackbelt.judo.dao.api.Payload> result = dao.search(getEClass(FQ_NAME), hu.blackbelt.judo.dao.api.DAO.QueryCustomizer.<java.util.UUID>builder()
-            .mask(Collections.singletonMap("[%= attr.name %]", true))
-            .instanceIds(Collections.singleton(id))
-            .parameters(parameter)
+            .mask(java.util.Collections.singletonMap("[%= attr.name %]", true))
+            .instanceIds(java.util.Collections.singleton(id))
+            .parameters(hu.blackbelt.judo.sdk.SdkUtil.asMap(parameter))
             .build()).stream().findAny();
         return result.map(r -> ([%= attr.getTypeDefinition() %])r.get("[%= attr.name %]")).orElse(null);
     }
