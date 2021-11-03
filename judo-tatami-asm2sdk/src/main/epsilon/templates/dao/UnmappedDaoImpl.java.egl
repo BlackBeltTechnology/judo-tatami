@@ -34,7 +34,8 @@ public class [%= name%]Impl extends hu.blackbelt.judo.sdk.AbstractSdkDao impleme
     */
     @Override
     public [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %]([%= getSdkPrefix() + parameterType.getClassifierPackageName() %].[%= parameterType.getClassName() %] parameter) {
-        throw new java.lang.UnsupportedOperationException("Parameterized attributes of unmapped transfer object types are not supported yet");
+        return java.util.Optional.ofNullable(dao.getParameterizedStaticData(asmUtils.resolveAttribute("[%= asmUtils.getClassifierFQName(dto) %]#[%= attr.name %]").get(), hu.blackbelt.judo.sdk.SdkUtil.asMap(parameter)))
+            .map(r -> ([%= attr.getTypeDefinition() %])r.get("[%= attr.name %]")).orElse(null);
     }
     [% } %]
 
