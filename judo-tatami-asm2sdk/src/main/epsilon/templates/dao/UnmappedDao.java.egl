@@ -15,13 +15,24 @@
 */
 [% } %]
 interface [%= name %] {
-    [% for (attr in dto.eAttributes.select(a | a.derived)) {%]
+    [% for (attr in dto.eAttributes.select(a | a.derived and not asmUtils.annotatedAsTrue(a, "parameterized"))) {%]
     /**
      * Get attribute: [%= attr.name %].
      *
      * @return value of derived attribute
      */
     [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %]();
+    [% } %]
+
+    [% for (attr in dto.eAllAttributes.select(a | a.derived and asmUtils.annotatedAsTrue(a, "parameterized"))) {
+        var parameterType = asmUtils.resolve(asmUtils.getExtensionAnnotationCustomValue(attr, "parameterized", "type", false).get()).get(); %]
+    /**
+     * Get parameterized attribute: [%= attr.name %].
+     *
+     * @param parameter query parameter
+     * @return value of derived attribute
+     */
+    [%= attr.getTypeDefinition() %] get[%= attr.name.firstToUpperCase() %]([%= getSdkPrefix() + parameterType.getClassifierPackageName() %].[%= parameterType.getClassName() %] parameter);
     [% } %]
 
     [% for (ref in dto.eReferences.select(r | r.derived)) { %]
