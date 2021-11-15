@@ -94,6 +94,23 @@ rule CreateCustomImplementationAnnotationOnOperation
 }
 
 @greedy
+rule CreateCustomImplementationAnnotationOnOperation
+    transform s : JUDOPSM!BoundOperation
+    to t : ASM!EAnnotation {
+        guard: s.implementation.isDefined()
+        t.setId("(psm/" + s.getId() + ")/CustomImplementationAnnotationOnBoundOperation");
+        t.source = asmUtils.getAnnotationUri("customImplementation");
+
+        var customImplementation = new ASM!EStringToStringMapEntry;
+        customImplementation.setId(t.getId() + "/CustomImplementation");
+        customImplementation.key = "value";
+        customImplementation.value = s.implementation.customImplementation.asString();
+        t.details.add(customImplementation);
+
+        s.asmEquivalent().eAnnotations.add(t);
+}
+
+@greedy
 rule CreateStatefulAnnotationOnOperation
     transform s : JUDOPSM!TransferOperation
     to t : ASM!EAnnotation {
