@@ -3,7 +3,7 @@ import "schema.etl";
 rule CreateDataPropertyDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!PropertyDeclaration {
-        guard: s.eContainer.isKindOf(ASM!EAttribute) and s.source == asmUtils.getAnnotationUri("exposedBy")
+        guard: s.eContainer.isKindOf(ASM!EAttribute) and s.source == asmUtils.getAnnotationUri("exposedBy") and not asmUtils.annotatedAsTrue(s.eContainer, "parameterized")
         t.setId("(asm/" + s.getId() + ")/DataPropertyDeclaration");
         t.name = s.eContainer.name;
         
@@ -14,7 +14,7 @@ rule CreateDataPropertyDeclaration
 rule CreateDataPropertyDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!Property {
-        guard: s.eContainer.isKindOf(ASM!EAttribute) and s.source == asmUtils.getAnnotationUri("exposedBy")
+        guard: s.eContainer.isKindOf(ASM!EAttribute) and s.source == asmUtils.getAnnotationUri("exposedBy") and not asmUtils.annotatedAsTrue(s.eContainer, "parameterized")
         if (s.eContainer.many) {
             throw "Collection attributes are not supported";
         }
@@ -89,7 +89,7 @@ rule CreateDataPropertyDefinition
 rule CreateReferencePropertyDeclaration
     transform s : ASM!EAnnotation
     to t : OPENAPI!PropertyDeclaration {
-        guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy")
+        guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy") and not asmUtils.annotatedAsTrue(s.eContainer, "parameterized")
         t.setId("(asm/" + s.getId() + ")/ReferencePropertyDeclaration");
         t.name = s.eContainer.name;
 	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
@@ -99,7 +99,7 @@ rule CreateReferencePropertyDeclaration
 rule CreateReferencePropertyDefinition
     transform s : ASM!EAnnotation
     to t : OPENAPI!Property {
-        guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy")
+        guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy") and not asmUtils.annotatedAsTrue(s.eContainer, "parameterized")
         t.setId("(asm/" + s.getId() + ")/ReferencePropertyDefinition");
 
         if (not s.eContainer.changeable) {
@@ -116,7 +116,7 @@ rule CreateReferencePropertyDefinition
 rule CreateReferencePropertyDefinitionReference
     transform s : ASM!EAnnotation
     to t : OPENAPI!SchemaReference {
-        guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy")
+        guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy") and not asmUtils.annotatedAsTrue(s.eContainer, "parameterized")
         t.setId("(asm/" + s.getId() + ")/ReferencePropertyDefinitionReference");
 
         var targetTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eReferenceType, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));

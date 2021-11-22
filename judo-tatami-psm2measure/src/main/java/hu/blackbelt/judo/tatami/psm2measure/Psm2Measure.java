@@ -10,6 +10,8 @@ import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureUtils;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
@@ -33,37 +35,50 @@ public class Psm2Measure {
 
     public static final String SCRIPT_ROOT_TATAMI_PSM_2_MEASURE = "tatami/psm2measure/transformations/measure/";
 
-    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel) throws Exception {
-        return executePsm2MeasureTransformation(psmModel, measureModel, new Slf4jLog(log), calculatePsm2MeasureTransformationScriptURI(), true);
+    @Builder(builderMethodName = "psm2MeasureParameter")
+    public static final class Psm2MeasureParameter {
+
+        @NonNull
+        PsmModel psmModel;
+
+        @NonNull
+        MeasureModel measureModel;
+
+        @Builder.Default
+        java.net.URI scriptUri = calculatePsm2MeasureTransformationScriptURI();
+
+        @Builder.Default
+        Log log = new Slf4jLog(Psm2Measure.log);
+
+        @Builder.Default
+        Boolean createTrace = false;
+
+        @Builder.Default
+        Boolean parallel = true;
     }
 
-    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel, boolean createTrace) throws Exception {
-        return executePsm2MeasureTransformation(psmModel, measureModel, new Slf4jLog(log), calculatePsm2MeasureTransformationScriptURI(), createTrace);
+    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(Psm2MeasureParameter.Psm2MeasureParameterBuilder builder) throws Exception {
+        return executePsm2MeasureTransformation(builder.build());
     }
 
-    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel, Log log, boolean createTrace) throws Exception {
-        return executePsm2MeasureTransformation(psmModel, measureModel, log, calculatePsm2MeasureTransformationScriptURI(), createTrace);
-    }
-
-    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(PsmModel psmModel, MeasureModel measureModel, Log log,
-                                                                                  URI scriptUri, boolean createTrace) throws Exception {
+    public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(Psm2MeasureParameter parameter) throws Exception {
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
-                .resourceSet(measureModel.getResourceSet())
+                .log(parameter.log)
+                .resourceSet(parameter.measureModel.getResourceSet())
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("JUDOPSM")
-                                .resource(psmModel.getResource())
+                                .resource(parameter.psmModel.getResource())
                                 .build(),
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("MEASURES")
-                                .resource(measureModel.getResource())
+                                .resource(parameter.measureModel.getResource())
                                 .build()))
                 .injectContexts(ImmutableMap.of("psmUtils", new PsmUtils(),
-                                                "measureUtils", new MeasureUtils(measureModel.getResourceSet())))
+                                                "measureUtils", new MeasureUtils(parameter.measureModel.getResourceSet())))
                 .build();
 
         // run the model / metadata loading
@@ -71,7 +86,8 @@ public class Psm2Measure {
 
         EtlExecutionContext etlExecutionContext =
                 etlExecutionContextBuilder()
-                        .source(UriUtil.resolve("psmToMeasure.etl", scriptUri))
+                        .source(UriUtil.resolve("psmToMeasure.etl", parameter.scriptUri))
+                        .parallel(parameter.parallel)
                         .build();
 
         // Transformation script
@@ -81,14 +97,14 @@ public class Psm2Measure {
         executionContext.close();
 
         Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-        if (createTrace) {
+        if (parameter.createTrace) {
             List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(PSM_2_MEASURE_URI_POSTFIX, etlExecutionContext);
-            traceMap = resolvePsm2MeasureTrace(traceModel, psmModel, measureModel);
+            traceMap = resolvePsm2MeasureTrace(traceModel, parameter.psmModel, parameter.measureModel);
         }
 
         return Psm2MeasureTransformationTrace.psm2MeasureTransformationTraceBuilder()
-                .measureModel(measureModel)
-                .psmModel(psmModel)
+                .measureModel(parameter.measureModel)
+                .psmModel(parameter.psmModel)
                 .trace(traceMap).build();
     }
 

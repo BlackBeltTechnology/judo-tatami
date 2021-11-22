@@ -253,7 +253,29 @@ rule CreateTransferObjectAttributeBindingAnnotation
         
         s.equivalent("CreateTransferObjectAttribute").eAnnotations.add(t); 
     }
-    
+
+rule CreateTransferAttributeParameterizedAnnotation
+	transform s : JUDOPSM!TransferAttribute
+	to t : ASM!EAnnotation {
+		guard: s.binding.isDefined() and s.binding.isKindOf(JUDOPSM!PrimitiveAccessor) and s.binding.getterExpression.parameterType.isDefined()
+		t.setId("(psm/" + s.getId() + ")/TransferAttributeParameterizedAnnotation");
+		t.source = asmUtils.getAnnotationUri("parameterized");
+
+		var parameterized = new ASM!EStringToStringMapEntry;
+        parameterized.setId(t.getId() + "/parameterized");
+        parameterized.key = "value";
+        parameterized.value = "true";
+        t.details.add(parameterized);
+
+        var parameterizedType = new ASM!EStringToStringMapEntry;
+        parameterizedType.setId(t.getId() + "/parameterizedType");
+        parameterizedType.key = "type";
+        parameterizedType.value = asmUtils.getClassifierFQName(s.binding.getterExpression.parameterType.asmEquivalent());
+        t.details.add(parameterizedType);
+
+        s.equivalent("CreateTransferObjectAttribute").eAnnotations.add(t);
+    }
+
 rule AddDefaultAnnotationToTransferAttribute
     transform s : JUDOPSM!TransferAttribute
     to t : ASM!EAnnotation {
@@ -294,12 +316,34 @@ rule CreateTransferObjectRelationBindingAnnotation
 		t.source = asmUtils.getAnnotationUri("binding");
 		
 		var binding = new ASM!EStringToStringMapEntry;
-        binding.setId(t.getId() + "/Binding");
+        binding.setId(t.getId() + "/binding");
         binding.key = "value";
         binding.value = s.binding.name;
         t.details.add(binding);
         
         s.equivalent("CreateTransferObjectRelation").eAnnotations.add(t); 
+    }
+
+rule CreateTransferObjectRelationParameterizedAnnotation
+	transform s : JUDOPSM!TransferObjectRelation
+	to t : ASM!EAnnotation {
+		guard: s.binding.isDefined() and s.binding.isKindOf(JUDOPSM!ReferenceAccessor) and s.binding.getterExpression.parameterType.isDefined()
+		t.setId("(psm/" + s.getId() + ")/TransferObjectRelationParameterizedAnnotation");
+		t.source = asmUtils.getAnnotationUri("parameterized");
+
+		var parameterized = new ASM!EStringToStringMapEntry;
+        parameterized.setId(t.getId() + "/parameterized");
+        parameterized.key = "value";
+        parameterized.value = "true";
+        t.details.add(parameterized);
+
+        var parameterizedType = new ASM!EStringToStringMapEntry;
+        parameterizedType.setId(t.getId() + "/parameterizedType");
+        parameterizedType.key = "type";
+        parameterizedType.value = asmUtils.getClassifierFQName(s.binding.getterExpression.parameterType.asmEquivalent());
+        t.details.add(parameterizedType);
+
+        s.equivalent("CreateTransferObjectRelation").eAnnotations.add(t);
     }
 
 rule CreateTransferObjectRelationRangeAnnotation
@@ -342,7 +386,7 @@ rule CreateTransferObjectRelationAccessAnnotation
 		t.source = asmUtils.getAnnotationUri("access");
 		
 		var binding = new ASM!EStringToStringMapEntry;
-        binding.setId(t.getId() + "/Binding");
+        binding.setId(t.getId() + "/access");
         binding.key = "value";
         binding.value = "true";
         t.details.add(binding);

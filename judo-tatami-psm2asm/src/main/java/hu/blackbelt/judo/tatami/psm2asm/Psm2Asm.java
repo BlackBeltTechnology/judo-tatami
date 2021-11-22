@@ -11,11 +11,15 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.core.TransformationTraceUtil;
+import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.epsilon.common.util.UriUtil;
 
+import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -35,71 +39,51 @@ public class Psm2Asm {
     public static final String HTTP_BLACKBELT_HU_JUDO_META_EXTENDED_METADATA = "http://blackbelt.hu/judo/meta/ExtendedMetadata";
     public static final String SCRIPT_ROOT_TATAMI_PSM_2_ASM = "tatami/psm2asm/transformations/asm/";
 
-    /**
-     * Execute PSM to ASM model transformation,
-     * @param psmModel The PSM model definition and loaded resources
-     * @param asmModel The asm model definition (target)
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel) throws Exception {
-        return executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), true);
+
+    @Builder(builderMethodName = "psm2AsmParameter")
+    public static final class Psm2AsmParameter {
+
+        @NonNull
+        PsmModel psmModel;
+
+        @NonNull
+        AsmModel asmModel;
+
+        @Builder.Default
+        java.net.URI scriptUri = calculatePsm2AsmTransformationScriptURI();
+
+        @Builder.Default
+        Log log = new Slf4jLog(Psm2Asm.log);
+
+        @Builder.Default
+        Boolean createTrace = false;
+
+        @Builder.Default
+        Boolean parallel = true;
     }
 
-    /**
-     * Execute PSM to ASM model transformation,
-     * @param psmModel The PSM model definition and loaded resources
-     * @param asmModel The asm model definition (target)
-     * @param createTrace Create trace or return empty one
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel, boolean createTrace) throws Exception {
-        return executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), createTrace);
+    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(Psm2AsmParameter.Psm2AsmParameterBuilder builder) throws Exception {
+        return executePsm2AsmTransformation(builder.build());
     }
 
-    /**
-     * Execute PSM to ASM model transformation,
-     * @param psmModel The PSM model definition and loaded resources
-     * @param asmModel The asm model definition (target)
-     * @param log The log instance used in scripts
-     * @param createTrace Create trace or return empty one
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel, Log log, boolean createTrace) throws Exception {
-        return executePsm2AsmTransformation(psmModel, asmModel, log, calculatePsm2AsmTransformationScriptURI(), createTrace);
-    }
-
-    /**
-     * Execute PSM to ASM model transformation,
-     * @param psmModel The PSM model definition and loaded resources
-     * @param asmModel The asm model definition (target)
-     * @param log The log instance used in scripts
-     * @param scriptUri The URI base where the script root is
-     * @param createTrace Create trace or return empty one
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(PsmModel psmModel, AsmModel asmModel, Log log,
-                                                                          URI scriptUri, boolean createTrace) throws Exception {
+    public static Psm2AsmTransformationTrace executePsm2AsmTransformation(Psm2AsmParameter parameter) throws Exception {
 
         // Executrion context
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
+                .log(parameter.log)
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("JUDOPSM")
-                                .resource(psmModel.getResource())
+                                .resource(parameter.psmModel.getResource())
                                 .build(),
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("ASM")
-                                .resource(asmModel.getResource())
+                                .resource(parameter.asmModel.getResource())
                                 .build()))
                 .injectContexts(ImmutableMap.of(
-                        "asmUtils", new AsmUtils(asmModel.getResourceSet()),
+                        "asmUtils", new AsmUtils(parameter.asmModel.getResourceSet()),
                         "psmUtils", new PsmUtils()
                 )).build();
 
@@ -107,13 +91,14 @@ public class Psm2Asm {
         executionContext.load();
 
         EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
-                .source(UriUtil.resolve("psmToAsm.etl", scriptUri))
+                .source(UriUtil.resolve("psmToAsm.etl", parameter.scriptUri))
                 .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelName").value(psmModel.getName()).build(),
-                        programParameterBuilder().name("nsURI").value("http://blackbelt.hu/judo/" + psmModel.getName()).build(),
-                        programParameterBuilder().name("nsPrefix").value("runtime" + psmModel.getName()).build(),
+                        programParameterBuilder().name("modelName").value(parameter.psmModel.getName()).build(),
+                        programParameterBuilder().name("nsURI").value("http://blackbelt.hu/judo/" + parameter.psmModel.getName()).build(),
+                        programParameterBuilder().name("nsPrefix").value("runtime" + parameter.psmModel.getName()).build(),
                         programParameterBuilder().name("extendedMetadataURI").value(HTTP_BLACKBELT_HU_JUDO_META_EXTENDED_METADATA).build()
                 ))
+                .parallel(parameter.parallel)
                 .build();
 
         // Transformation script
@@ -122,14 +107,14 @@ public class Psm2Asm {
         executionContext.close();
 
         Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-        if (createTrace) {
+        if (parameter.createTrace) {
             List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(
                     Psm2AsmTransformationTrace.PSM_2_ASM_URI_POSTFIX, etlExecutionContext);
-            traceMap = resolvePsm2AsmTrace(traceModel, psmModel, asmModel);
+            traceMap = resolvePsm2AsmTrace(traceModel, parameter.psmModel, parameter.asmModel);
         }
         return Psm2AsmTransformationTrace.psm2AsmTransformationTraceBuilder()
-                .asmModel(asmModel)
-                .psmModel(psmModel)
+                .asmModel(parameter.asmModel)
+                .psmModel(parameter.psmModel)
                 .trace(traceMap).build();
     }
 

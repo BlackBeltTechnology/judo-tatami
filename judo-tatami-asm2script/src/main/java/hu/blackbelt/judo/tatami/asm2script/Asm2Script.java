@@ -6,19 +6,38 @@ import hu.blackbelt.judo.meta.measure.support.MeasureModelResourceSupport;
 import hu.blackbelt.judo.meta.script.builder.jcl.JclExtractor;
 import hu.blackbelt.judo.meta.script.builder.jcl.asm.AsmJclExtractor;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
+import lombok.Builder;
+import lombok.NonNull;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
 public class Asm2Script {
 
-    public static void executeAsm2Script(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
+    @Builder(builderMethodName = "asm2ScriptParameter")
+    public static final class Asm2ScriptParameter {
+        @NonNull
+        AsmModel asmModel;
+
+        MeasureModel measureModel;
+
+        @NonNull
+        ScriptModel scriptModel;
+    }
+
+    public static void executeAsm2Script(Asm2ScriptParameter.Asm2ScriptParameterBuilder builder) {
+        executeAsm2Script(builder.build());
+    }
+
+    public static void executeAsm2Script(Asm2ScriptParameter parameter) {
         ResourceSet measureResourceSet;
-        if (measureModel == null) {
+        if (parameter.measureModel == null) {
             measureResourceSet = MeasureModelResourceSupport.createMeasureResourceSet();
         } else  {
-            measureResourceSet = measureModel.getResourceSet();
+            measureResourceSet = parameter.measureModel.getResourceSet();
         }
 
-        JclExtractor jclExtractor = new AsmJclExtractor(asmModel.getResourceSet(), measureResourceSet, scriptModel.getResourceSet());
+        JclExtractor jclExtractor = new AsmJclExtractor(parameter.asmModel.getResourceSet(),
+                measureResourceSet,
+                parameter.scriptModel.getResourceSet());
         jclExtractor.extractScripts();
     }
 

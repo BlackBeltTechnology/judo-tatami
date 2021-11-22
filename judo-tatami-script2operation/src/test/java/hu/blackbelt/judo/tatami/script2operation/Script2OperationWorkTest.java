@@ -14,10 +14,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.Asm2ScriptParameter.asm2ScriptParameter;
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -50,9 +53,18 @@ public class Script2OperationWorkTest {
                 .name(NORTHWIND)
                 .build();
         
-        executePsm2AsmTransformation(psmModel, asmModel);
-        executePsm2MeasureTransformation(psmModel, measureModel);
-        executeAsm2Script(asmModel, measureModel, scriptModel);
+        executePsm2AsmTransformation(psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel));
+
+        executePsm2MeasureTransformation(psm2MeasureParameter()
+				.psmModel(psmModel)
+				.measureModel(measureModel));
+
+        executeAsm2Script(asm2ScriptParameter()
+				.asmModel(asmModel)
+				.measureModel(measureModel)
+				.scriptModel(scriptModel));
         
 		transformationContext = new TransformationContext(NORTHWIND);
 		transformationContext.put(scriptModel);

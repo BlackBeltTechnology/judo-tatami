@@ -27,6 +27,16 @@ rule CreatePasswordType
 	  log.debug("Created PasswordType: " + t.name);
 }
 
+rule CreateBinaryType
+	transform s: ESM!BinaryType
+	to t: JUDOPSM!BinaryType
+	extends CreateNamespaceElement {
+      t.setId("(esm/" + s.getId() + ")/BinaryType");
+      t.maxFileSize = s.maxFileSize;
+      t.mimeTypes = s.mimeTypes.collect(m | m.type + "/" + m.subType);
+	  log.debug("Created BinaryType: " + t.name);
+}
+
 rule CreateStringType
 	transform s: ESM!StringType
 	to t: JUDOPSM!StringType

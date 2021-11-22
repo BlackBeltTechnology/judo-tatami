@@ -40,6 +40,7 @@ import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidat
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
+import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -106,8 +107,11 @@ public class QueryCustomizerTest {
         validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
 
         // Make transformation which returns the trace with the serialized URI's
-        esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel, psmModel, new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI(), false);
+        esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(psmModel)
+                .log(new Slf4jLog(log))
+                .scriptUri(calculateEsm2PsmTransformationScriptURI()));
 
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());

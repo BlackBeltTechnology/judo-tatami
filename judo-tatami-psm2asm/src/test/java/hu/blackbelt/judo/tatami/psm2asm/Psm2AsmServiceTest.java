@@ -37,6 +37,7 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newNumer
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.calculatePsm2AsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -46,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.util.Optional;
 
+import hu.blackbelt.judo.tatami.esm2psm.Esm2Psm;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
@@ -104,6 +106,7 @@ public class Psm2AsmServiceTest {
 	public static final String CONSTRAINTS_SOURCE = AsmUtils.getAnnotationUri("constraints");
 	public static final String BINDING_SOURCE = AsmUtils.getAnnotationUri("binding");
 	public static final String EMBEDDED_SOURCE = AsmUtils.getAnnotationUri("embedded");
+	public static final String PERMISSIONS_SOURCE = AsmUtils.getAnnotationUri("permissions");
 	public static final String SCRIPT_SOURCE = AsmUtils.getAnnotationUri("script");
 	public static final String OUTPUTPARAMETERNAME_SOURCE = AsmUtils.getAnnotationUri("outputParameterName");
 	public static final String STATEFUL_SOURCE = AsmUtils.getAnnotationUri("stateful");
@@ -141,7 +144,11 @@ public class Psm2AsmServiceTest {
 		assertTrue(psmModel.isValid());
 		validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
 
-		executePsm2AsmTransformation(psmModel, asmModel, new Slf4jLog(log), calculatePsm2AsmTransformationScriptURI(), false);
+		executePsm2AsmTransformation(psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel)
+				.log(new Slf4jLog(log))
+				.scriptUri(calculatePsm2AsmTransformationScriptURI()));
 
 		assertTrue(asmModel.isValid());
 		asmModel.saveAsmModel(asmSaveArgumentsBuilder()
@@ -569,10 +576,14 @@ public class Psm2AsmServiceTest {
 				.withBehaviour(newTransferOperationBehaviourBuilder()
 						.withBehaviourType(TransferOperationBehaviourType.CREATE_INSTANCE).withOwner(ownerRel).build())
 				.withOutput(newParameterBuilder().withName("output").withType(type)
-						.withCardinality(newCardinalityBuilder().withLower(1).withUpper(1).build()).build())
+						.withCardinality(newCardinalityBuilder().withLower(1).withUpper(1).build())
+						.build())
 				.withInput(newParameterBuilder().withName("input").withType(type)
 						.withCardinality(newCardinalityBuilder().withLower(1).withUpper(1).build()).build())
-				.withBinding(boundOp1).build();
+				.withBinding(boundOp1)
+				.withUpdateOnResult(true)
+				.withDeleteOnResult(true)
+				.build();
 
 		UnboundOperation unbound1 = newUnboundOperationBuilder().withName("list")
 				.withBehaviour(newTransferOperationBehaviourBuilder()
@@ -701,6 +712,13 @@ public class Psm2AsmServiceTest {
 		assertTrue(asmBoundTr1Annotation4.getDetails().containsKey("owner"));
 		assertTrue(asmBoundTr1Annotation4.getDetails().get("owner").equals(asmUtils.getReferenceFQName(asmTR1)));
 
+		final EAnnotation asmBoundTr1Annotation6 = asmBoundTr1.get().getEAnnotation(PERMISSIONS_SOURCE);
+		assertThat(asmBoundTr1Annotation6, IsNull.notNullValue());
+		assertTrue(asmBoundTr1Annotation6.getDetails().containsKey("update"));
+		assertTrue(asmBoundTr1Annotation6.getDetails().containsKey("delete"));
+		assertTrue(asmBoundTr1Annotation6.getDetails().get("update").equals(String.valueOf(boundTransferOp1.isUpdateOnResult())));
+		assertTrue(asmBoundTr1Annotation6.getDetails().get("delete").equals(String.valueOf(boundTransferOp1.isDeleteOnResult())));
+
 		final Optional<EOperation> asmUnboundInit = asmUtils.all(EOperation.class)
 				.filter(c -> c.getName().equals(unbound2Init.getName())).findAny();
 		assertTrue(asmUnboundInit.isPresent());
@@ -751,12 +769,11 @@ public class Psm2AsmServiceTest {
         assertTrue(esmModel.isValid());
     	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
     
-        executeEsm2PsmTransformation(
-                esmModel,
-                psmModel,
-                new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI(),
-				true);
+        executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
+				.esmModel(esmModel)
+				.psmModel(psmModel)
+				.log(new Slf4jLog(log))
+				.scriptUri(calculateEsm2PsmTransformationScriptURI()));
         
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());

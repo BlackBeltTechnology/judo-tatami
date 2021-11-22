@@ -11,8 +11,6 @@ import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 
 import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.buildExpressionModel;
 
-import java.io.File;
-
 @Slf4j
 public class Asm2ExpressionWork extends AbstractTransformationWork {
 
@@ -33,8 +31,13 @@ public class Asm2ExpressionWork extends AbstractTransformationWork {
 				.orElseGet(() -> buildExpressionModel().name(asmModel.get().getName()).build());
 		getTransformationContext().put(expressionModel);
 
-		Asm2ExpressionConfiguration config = getTransformationContext().getByClass(Asm2ExpressionConfiguration.class).orElse(new Asm2ExpressionConfiguration());
+		Asm2ExpressionConfiguration config = getTransformationContext().getByClass(Asm2ExpressionConfiguration.class)
+				.orElse(new Asm2ExpressionConfiguration());
 
-		Asm2Expression.executeAsm2Expression(asmModel.get(), measureModel.orElse(null), expressionModel, config);
+		Asm2Expression.executeAsm2Expression(Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter()
+				.asmModel(asmModel.get())
+				.measureModel(measureModel.orElse(null))
+				.expressionModel(expressionModel)
+				.config(config));
 	}
 }

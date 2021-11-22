@@ -215,6 +215,7 @@
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-meta-asm</feature>
         <feature dependency="true">tinybundles</feature>
+        <feature dependency="true">gson</feature>
         <bundle dependency="true">mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
         <bundle dependency="true">mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
         <bundle dependency="true">mvn:hu.blackbelt.judo/judo-sdk-common/${judo-sdk-common-version}</bundle>
@@ -356,6 +357,11 @@
 
     <feature name="judo-tatami-example-northwind-esm" version="${project.version}" description="JUDO Tatami, Northwind ESM based example Model" install="false">
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-northwind-esm/${project.version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-example-northwind-esm-sdk" version="${project.version}" description="JUDO Tatami, Northwind ESM SDK example" install="false">
+        <feature dependency="true">judo-tatami-asm2sdk</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-northwind-esm/${project.version}/jar/sdk</bundle>
     </feature>
 
 </features>

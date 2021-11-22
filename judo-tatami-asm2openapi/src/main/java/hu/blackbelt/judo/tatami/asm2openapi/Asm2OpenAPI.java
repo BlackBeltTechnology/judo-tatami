@@ -10,6 +10,8 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiUtils;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
@@ -34,50 +36,64 @@ public class Asm2OpenAPI {
 
     public static final String SCRIPT_ROOT_TATAMI_ASM_2_OPENAPI = "tatami/asm2openapi/transformations/openapi/";
 
-    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel) throws Exception {
-        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, new Slf4jLog(log), calculateAsm2OpenapiTransformationScriptURI(), false);
+    @Builder(builderMethodName = "asm2OpenAPIParameter")
+    public static final class Asm2OpenAPIParameter {
+
+        @NonNull
+        AsmModel asmModel;
+
+        @NonNull
+        OpenapiModel openAPIModel;
+
+        @Builder.Default
+        Log log = new Slf4jLog(Asm2OpenAPI.log);
+
+        @Builder.Default
+        java.net.URI scriptUri = calculateAsm2OpenapiTransformationScriptURI();
+
+        @Builder.Default
+        Boolean createTrace = false;
+
+        @Builder.Default
+        Boolean parallel = true;
     }
 
-    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel, boolean createTrace) throws Exception {
-        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, new Slf4jLog(log), calculateAsm2OpenapiTransformationScriptURI(), createTrace);
+    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(Asm2OpenAPIParameter.Asm2OpenAPIParameterBuilder builder) throws Exception {
+        return executeAsm2OpenAPITransformation(builder.build());
     }
 
-    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel, Log log, boolean createTrace) throws Exception {
-        return executeAsm2OpenAPITransformation(asmModel, openAPIModel, log, calculateAsm2OpenapiTransformationScriptURI(), createTrace);
-    }
-
-    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(AsmModel asmModel, OpenapiModel openAPIModel, Log log,
-                                                                                  URI scriptDir, boolean createTrace) throws Exception {
+    public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(Asm2OpenAPIParameter parameter) throws Exception {
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
+                .log(parameter.log)
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("ASM")
-                                .resource(asmModel.getResource())
+                                .resource(parameter.asmModel.getResource())
                                 .build(),
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("OPENAPI")
-                                .resource(openAPIModel.getResource())
+                                .resource(parameter.openAPIModel.getResource())
                                 .build()
                         )
                 )
-                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils(asmModel.getResourceSet()),
-                                                "openapiUtils", new OpenapiUtils(openAPIModel.getResourceSet())))
+                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils(parameter.asmModel.getResourceSet()),
+                                                "openapiUtils", new OpenapiUtils(parameter.openAPIModel.getResourceSet())))
                 .build();
 
         // run the model / metadata loading
         executionContext.load();
 
         EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
-                .source(UriUtil.resolve("asmToOpenAPI.etl", scriptDir))
+                .source(UriUtil.resolve("asmToOpenAPI.etl", parameter.scriptUri))
                 .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelVersion").value(asmModel.getVersion()).build(),
+                        programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
                         programParameterBuilder().name("extendedMetadataURI")
                                 .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
                 ))
+                .parallel(parameter.parallel)
                 .build();
 
         // Transformation script
@@ -88,14 +104,14 @@ public class Asm2OpenAPI {
 
         Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
 
-        if (createTrace) {
+        if (parameter.createTrace) {
             List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
-            traceMap = resolveAsm2OpenAPITrace(traceModel, asmModel, openAPIModel);
+            traceMap = resolveAsm2OpenAPITrace(traceModel, parameter.asmModel, parameter.openAPIModel);
         }
 
         return Asm2OpenAPITransformationTrace.asm2OpenAPITransformationTraceBuilder()
-                .asmModel(asmModel)
-                .openAPIModel(openAPIModel)
+                .asmModel(parameter.asmModel)
+                .openAPIModel(parameter.openAPIModel)
                 .trace(traceMap).build();
     }
 

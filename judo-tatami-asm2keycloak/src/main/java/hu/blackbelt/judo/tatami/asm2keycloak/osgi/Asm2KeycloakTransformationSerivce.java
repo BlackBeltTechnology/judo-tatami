@@ -6,6 +6,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
+import hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak;
 import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace;
 import hu.blackbelt.judo.tatami.core.TransformationTrace;
 import lombok.extern.slf4j.Slf4j;
@@ -51,12 +52,11 @@ public class Asm2KeycloakTransformationSerivce {
                             .toURI()
                             .resolve(".");
 
-            Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(
-                    asmModel,
-                    keycloakModel,
-                    logger,
-                    scriptUri,
-                    true);
+            Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter()
+                            .asmModel(asmModel)
+                            .keycloakModel(keycloakModel)
+                            .log(logger)
+                            .scriptUri(scriptUri));
 
             asm2keycloakTransformationTraceRegistration.put(asmModel,
                     bundleContext.registerService(TransformationTrace.class, asm2KeycloakTransformationTrace, new Hashtable<>()));

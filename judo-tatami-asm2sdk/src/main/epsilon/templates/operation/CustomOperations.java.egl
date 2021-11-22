@@ -41,10 +41,12 @@ public interface [%= dto.getClassName() %] {
      */
     [% } %]
     @FunctionalInterface
-    interface [%= asmUtils.safeName(op.name.firstToUpperCase()) %] extends [%= map.get("extendedInterface") %] {
+    interface [%= asmUtils.safeName(op.name.firstToUpperCase()) %] {
 
-        @Override
-        [%= map.get("extendedMethod") %];
+        [%= map.get("extendedMethod") %][%
+        if (not op.eExceptions.isEmpty()) {
+        %] throws [%= op.eExceptions.collect(ex | ex.getBareTypeDefinition() + ".Exception").concat(",") %][%
+        } %];
     }
     [% } %] 
 

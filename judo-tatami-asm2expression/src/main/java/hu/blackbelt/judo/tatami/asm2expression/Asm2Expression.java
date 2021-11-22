@@ -7,23 +7,37 @@ import hu.blackbelt.judo.meta.expression.builder.jql.asm.AsmJqlExtractor;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.measure.support.MeasureModelResourceSupport;
+import lombok.Builder;
+import lombok.NonNull;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
 public class Asm2Expression {
 
-    public static void executeAsm2Expression(AsmModel asmModel, MeasureModel measureModel, ExpressionModel expressionModel) {
-        executeAsm2Expression(asmModel, measureModel, expressionModel, new Asm2ExpressionConfiguration());
+    @Builder(builderMethodName = "asm2ExpressionParameter")
+    public static class Asm2ExpressionParameter {
+        @NonNull
+        AsmModel asmModel;
+        MeasureModel measureModel;
+        @NonNull
+        ExpressionModel expressionModel;
+        @Builder.Default
+        Asm2ExpressionConfiguration config = new Asm2ExpressionConfiguration();
     }
 
-    public static void executeAsm2Expression(AsmModel asmModel, MeasureModel measureModel, ExpressionModel expressionModel, Asm2ExpressionConfiguration config) {
+    public static void executeAsm2Expression(Asm2ExpressionParameter.Asm2ExpressionParameterBuilder builder) {
+        executeAsm2Expression(builder.build());
+    }
+
+    public static void executeAsm2Expression(Asm2ExpressionParameter parameter) {
         ResourceSet measureResourceSet;
-        if (measureModel == null) {
+        if (parameter.measureModel == null) {
             measureResourceSet = MeasureModelResourceSupport.createMeasureResourceSet();
         } else  {
-            measureResourceSet = measureModel.getResourceSet();
+            measureResourceSet = parameter.measureModel.getResourceSet();
         }
 
-        JqlExtractor jqlExtractor = new AsmJqlExtractor(asmModel.getResourceSet(), measureResourceSet, expressionModel.getResourceSet(), createExpressionBuilderConfig(config));
+        JqlExtractor jqlExtractor = new AsmJqlExtractor(parameter.asmModel.getResourceSet(), measureResourceSet,
+                parameter.expressionModel.getResourceSet(), createExpressionBuilderConfig(parameter.config));
         jqlExtractor.extractExpressions();
     }
 

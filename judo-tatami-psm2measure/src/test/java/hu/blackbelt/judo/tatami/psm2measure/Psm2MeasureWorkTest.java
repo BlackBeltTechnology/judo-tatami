@@ -36,13 +36,12 @@ public class Psm2MeasureWorkTest {
 	TransformationContext transformationContext;
 
 	@BeforeEach
-	void setUp() throws IOException, PsmValidationException, URISyntaxException {
+	void setUp() {
 		PsmModel psmModel = new Demo().fullDemo();
 		transformationContext = new TransformationContext(NORTHWIND);
 		transformationContext.put(psmModel);
 
-		psm2measureWork = new Psm2MeasureWork(transformationContext,
-				calculatePsm2MeasureTransformationScriptURI());
+		psm2measureWork = new Psm2MeasureWork(transformationContext, calculatePsm2MeasureTransformationScriptURI());
 	}
 
 	@Test

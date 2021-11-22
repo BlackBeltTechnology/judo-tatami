@@ -4,7 +4,6 @@ import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import lombok.extern.slf4j.Slf4j;
 import java.net.URI;
-import java.util.Collection;
 import java.util.Optional;
 
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -20,8 +19,8 @@ import java.io.InputStream;
 @Slf4j
 public class Asm2SDKWork extends AbstractTransformationWork {
 
-	public static final String SDK_OUTPUT = "asm2SDK:output";
-	public static final String SDK_OUTPUT_INTERNAL = "asm2SDK:output-internal";
+	private static final String SDK_OUTPUT = "asm2SDK:output";
+	private static final String SDK_OUTPUT_INTERNAL = "asm2SDK:output-internal";
 
 	final URI transformationScriptRoot;
 
@@ -32,6 +31,30 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 
 	public Asm2SDKWork(TransformationContext transformationContext) {
 		this(transformationContext, Asm2SDK.calculateAsm2SDKTemplateScriptURI());
+	}
+
+	public static void putSdkStream(TransformationContext transformationContext, InputStream stream) {
+		transformationContext.put(SDK_OUTPUT, stream);
+	}
+
+	public static Optional<InputStream> getSdkStream(TransformationContext transformationContext) {
+		return transformationContext.get(InputStream.class, SDK_OUTPUT);
+	}
+
+	public static Boolean verifySdkStream(TransformationContext transformationContext) {
+		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT);
+	}
+
+	public static void putSdkInternalStream(TransformationContext transformationContext, InputStream stream) {
+		transformationContext.put(SDK_OUTPUT_INTERNAL, stream);
+	}
+
+	public static Optional<InputStream> getSdkInternalStream(TransformationContext transformationContext) {
+		return transformationContext.get(InputStream.class, SDK_OUTPUT_INTERNAL);
+	}
+
+	public static Boolean verifySdkInternalStream(TransformationContext transformationContext) {
+		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_INTERNAL);
 	}
 
 	@Override
@@ -47,14 +70,15 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 		temporaryDirectory.deleteOnExit();
 		temporaryDirectory.mkdir();
 
-		Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(asmModel.get(),
-				getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot,
-				temporaryDirectory,
-				metricsCollector);
+		Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(Asm2SDK.Asm2SDKParameter.asm2SDKParameter()
+						.asmModel(asmModel.get())
+						.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
+						.scriptUri(transformationScriptRoot)
+						.sourceCodeOutputDir(temporaryDirectory)
+						.metricsCollector(metricsCollector));
 
 		checkState(bundleStreams != null, "No InputStream created");
-		getTransformationContext().put(SDK_OUTPUT, bundleStreams.getSdkBundleStream());
-		getTransformationContext().put(SDK_OUTPUT_INTERNAL, bundleStreams.getInternalBundleStream());
+		putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
+		putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
 	}
 }

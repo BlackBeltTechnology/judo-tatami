@@ -11,6 +11,8 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsUtils;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
@@ -39,62 +41,84 @@ public class Asm2Rdbms {
 
     public static final String ASM_2_RDBMS_URI_POSTFIX = "asm2rdbms";
 
+    @Builder(builderMethodName = "asm2RdbmsParameter")
+    public static final class Asm2RdbmsParameter {
+
+        @NonNull
+        AsmModel asmModel;
+
+        @NonNull
+        RdbmsModel rdbmsModel;
+
+        @NonNull
+        String dialect;
+
+        @Builder.Default
+        Log log = new Slf4jLog(Asm2Rdbms.log);
+
+        @Builder.Default
+        java.net.URI scriptUri = calculateAsm2RdbmsTransformationScriptURI();
+
+        @Builder.Default
+        java.net.URI excelModelUri = calculateAsm2RdbmsModelURI();
+
+        @Builder.Default
+        Boolean createTrace = false;
+
+        @Builder.Default
+        Boolean parallel = true;
+
+        @Builder.Default
+        String modelVersion = "1.0.0";
+
+    }
+
     private static MD5Utils MD5_UTILS = new MD5Utils();
 
-
-    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, String dialect) throws Exception {
-        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, new Slf4jLog(log), calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect, true);
+    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(Asm2Rdbms.Asm2RdbmsParameter.Asm2RdbmsParameterBuilder builder) throws Exception {
+        return executeAsm2RdbmsTransformation(builder.build());
     }
 
-    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, String dialect, boolean createTrace) throws Exception {
-        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, new Slf4jLog(log), calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect, createTrace);
-    }
-
-    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, Log log,  String dialect, boolean createTrace) throws Exception {
-        return executeAsm2RdbmsTransformation(asmModel, rdbmsModel, log, calculateAsm2RdbmsTransformationScriptURI(), calculateAsm2RdbmsModelURI(), dialect, createTrace);
-    }
-
-    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(AsmModel asmModel, RdbmsModel rdbmsModel, Log log,
-                                                                              java.net.URI scriptUri, java.net.URI excelModelUri, String dialect, boolean createTrace) throws Exception {
+    public static Asm2RdbmsTransformationTrace executeAsm2RdbmsTransformation(Asm2Rdbms.Asm2RdbmsParameter parameter) throws Exception {
 
         RdbmsModel mappingModel = RdbmsModel.loadRdbmsModel(
                 rdbmsLoadArgumentsBuilder()
                         .validateModel(false)
-                        .name("mapping-" + dialect)
-                        .uri(org.eclipse.emf.common.util.URI.createURI("mem:mapping-" + dialect + "-rdbms"))
-                        .inputStream(UriUtil.resolve("mapping-" + dialect + "-rdbms.model", excelModelUri)
+                        .name("mapping-" + parameter.dialect)
+                        .uri(org.eclipse.emf.common.util.URI.createURI("mem:mapping-" + parameter.dialect + "-rdbms"))
+                        .inputStream(UriUtil.resolve("mapping-" + parameter.dialect + "-rdbms.model", parameter.excelModelUri)
                                 .toURL()
                                 .openStream()));
-        rdbmsModel.getResource().getContents().addAll(mappingModel.getResource().getContents());
+        parameter.rdbmsModel.getResource().getContents().addAll(mappingModel.getResource().getContents());
 
         int shortNameSize = 16;
         int nameSize = 60;
 
-        if (dialect.equals("oracle")) {
+        if (parameter.dialect.equals("oracle")) {
             shortNameSize = 6;
             nameSize = 28;
         }
 
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
+                .log(parameter.log)
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("ASM")
-                                .resource(asmModel.getResource())
+                                .resource(parameter.asmModel.getResource())
                                 .build(),
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("RDBMS")
-                                .resource(rdbmsModel.getResource())
+                                .resource(parameter.rdbmsModel.getResource())
                                 .build()))
                 .injectContexts(
                         new ImmutableMap.Builder<String, Object>()
                                 .put("AbbreviateUtils", new AbbreviateUtils())
                                 .put("MD5Utils", MD5_UTILS)
-                                .put("asmUtils", new AsmUtils(asmModel.getResourceSet()))
-                                .put("rdbmsUtils", new RdbmsUtils(rdbmsModel.getResourceSet()))
+                                .put("asmUtils", new AsmUtils(parameter.asmModel.getResourceSet()))
+                                .put("rdbmsUtils", new RdbmsUtils(parameter.rdbmsModel.getResourceSet()))
                                 .put("shortNameSize", shortNameSize)
                                 .put("nameSize", nameSize)
                                 .build())
@@ -104,13 +128,14 @@ public class Asm2Rdbms {
         executionContext.load();
 
         EtlExecutionContext asm2rdbmsExecutionContext = etlExecutionContextBuilder()
-                .source(UriUtil.resolve("asmToRdbms.etl", scriptUri))
+                .source(UriUtil.resolve("asmToRdbms.etl", parameter.scriptUri))
                 .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelVersion").value(asmModel.getVersion()).build(),
-                        programParameterBuilder().name("dialect").value(dialect).build(),
+                        programParameterBuilder().name("modelVersion").value(parameter.modelVersion).build(),
+                        programParameterBuilder().name("dialect").value(parameter.dialect).build(),
                         programParameterBuilder().name("extendedMetadataURI")
                                 .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
                 ))
+                .parallel(parameter.parallel)
                 .build();
 
         // Transformation script
@@ -120,14 +145,14 @@ public class Asm2Rdbms {
         executionContext.close();
 
         Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-        if (createTrace) {
+        if (parameter.createTrace) {
             List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_RDBMS_URI_POSTFIX, asm2rdbmsExecutionContext);
-            traceMap = resolveAsm2RdbmsTrace(traceModel, asmModel, rdbmsModel);
+            traceMap = resolveAsm2RdbmsTrace(traceModel, parameter.asmModel, parameter.rdbmsModel);
         }
 
         return Asm2RdbmsTransformationTrace.asm2RdbmsTransformationTraceBuilder()
-                .asmModel(asmModel)
-                .rdbmsModel(rdbmsModel)
+                .asmModel(parameter.asmModel)
+                .rdbmsModel(parameter.rdbmsModel)
                 .trace(traceMap).build();
     }
 

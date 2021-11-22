@@ -50,6 +50,7 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
+import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.junit.jupiter.api.Assertions.*;
@@ -111,9 +112,10 @@ public class EsmOperation2PsmOperationTest {
     	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
     	
         // Make transformation which returns the trace with the serialized URI's
-        esm2PsmTransformationTrace = executeEsm2PsmTransformation(esmModel, psmModel, new Slf4jLog(log),
-                calculateEsm2PsmTransformationScriptURI(),
-                false);
+        esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(psmModel)
+                .createTrace(true));
 
         assertTrue(psmModel.isValid());
         validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
@@ -302,6 +304,142 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(detaultE.isPresent());
         assertTrue(detaultE.get().getOperations().stream().anyMatch(o -> BOUND_OPERATION_NAME.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
         assertTrue(detaultE.get().getOperations().stream().anyMatch(o -> STATIC_OPERATION_NAME.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
+    }
+
+    @Test
+    void testUpdateDeleteFlagsOfOperations() throws Exception {
+        testName = "UpdateDeleteFlagsOfOperations";
+
+        final String body = "return;";
+
+        final TransferObjectType outputParameterTypeU = newTransferObjectTypeBuilder()
+                .withName("OutputType_U")
+                .withDeleteable(true)
+                .withUpdateable(false)
+                .build();
+        final TransferObjectType outputParameterTypeD = newTransferObjectTypeBuilder()
+                .withName("OutputType_D")
+                .withDeleteable(true)
+                .withUpdateable(false)
+                .build();
+
+        final EntityType entityType = newEntityTypeBuilder().withName(ENTITY_TYPE_NAME).withAbstract_(false)
+                .withOperations(newOperationBuilder()
+                        .withName("BoundOperation1")
+                        .withBinding("")
+                        .withBody(body)
+                        .withOutput(newParameterBuilder()
+                                .withName(OUTPUT_PARAMETER_NAME)
+                                .withTarget(outputParameterTypeU)
+                                .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
+                                .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
+                                .withTargetDefinedCRUD(false)
+                                .withDeleteable(true)
+                                .withUpdateable(true)
+                                .build()).build())
+                .withOperations(newOperationBuilder()
+                        .withName("BoundOperation2")
+                        .withBinding("")
+                        .withBody(body)
+                        .withOutput(newParameterBuilder()
+                                .withName(OUTPUT_PARAMETER_NAME)
+                                .withTarget(outputParameterTypeD)
+                                .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
+                                .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
+                                .withTargetDefinedCRUD(false)
+                                .withDeleteable(false)
+                                .withUpdateable(false)
+                                .build()).build())
+                .build();
+        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
+
+        final TransferObjectType mappedTransferObjectType = newTransferObjectTypeBuilder().withName(MAPPED_TRANSFER_OBJECT_TYPE_NAME)
+                .withMapping(newMappingBuilder().withTarget(entityType).build())
+                .withOperations(newOperationBuilder()
+                                .withName("BoundOperation1")
+                                .withOperationType(OperationType.MAPPED)
+                                .withBinding("BoundOperation1")
+                                .withBody("")
+                                .withOutput(newParameterBuilder()
+                                        .withName(OUTPUT_PARAMETER_NAME)
+                                        .withTarget(outputParameterTypeU)
+                                        .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
+                                        .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
+                                        .withTargetDefinedCRUD(false)
+                                        .withDeleteable(true)
+                                        .withUpdateable(false)
+                                        .build()).build())
+                .withOperations(newOperationBuilder()
+                        .withName("BoundOperation2")
+                        .withOperationType(OperationType.MAPPED)
+                        .withBinding("BoundOperation2")
+                        .withBody("")
+                        .withOutput(newParameterBuilder()
+                                .withName(OUTPUT_PARAMETER_NAME)
+                                .withTarget(outputParameterTypeD)
+                                .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
+                                .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
+                                .withTargetDefinedCRUD(true)
+                                .withDeleteable(true)
+                                .withUpdateable(true)
+                                .build()).build())
+                .build();
+
+        final TransferObjectType unmappedTransferObjectType = newTransferObjectTypeBuilder().withName(UNMAPPED_TRANSFER_OBJECT_TYPE_NAME)
+                .withOperations(newOperationBuilder()
+                                .withName(STATIC_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE)
+                                .withOperationType(OperationType.STATIC)
+                                .withBinding("")
+                                .withBody(body)
+                                .withOutput(newParameterBuilder()
+                                        .withName(OUTPUT_PARAMETER_NAME)
+                                        .withTarget(outputParameterTypeD)
+                                        .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
+                                        .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
+                                        .withTargetDefinedCRUD(false)
+                                        .withDeleteable(true)
+                                        .withUpdateable(true)
+                                        .build())
+                        .build())
+                .build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME).build();
+
+        model.getElements().addAll(Arrays.asList(entityType, mappedTransferObjectType, unmappedTransferObjectType, outputParameterTypeD, outputParameterTypeU));
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<hu.blackbelt.judo.meta.psm.namespace.Model> psmModel = allPsm(hu.blackbelt.judo.meta.psm.namespace.Model.class)
+                .filter(m -> MODEL_NAME.equals(m.getName())).findAny();
+        assertTrue(psmModel.isPresent());
+
+        final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> m = allPsm(hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType.class)
+                .filter(t -> MAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
+                .findAny();
+        assertTrue(m.isPresent());
+        
+        final Optional<TransferOperation> psmBoundOperation1 = m.get().getOperations().stream().filter(o -> o.getName().equals("BoundOperation1")).findAny();
+        assertTrue(psmBoundOperation1.isPresent());
+        assertTrue(psmBoundOperation1.get().isDeleteOnResult());
+        assertFalse(psmBoundOperation1.get().isUpdateOnResult());
+        
+        final Optional<TransferOperation> psmBoundOperation2 = m.get().getOperations().stream().filter(o -> o.getName().equals("BoundOperation2")).findAny();
+        assertTrue(psmBoundOperation2.isPresent());
+        assertTrue(psmBoundOperation2.get().isDeleteOnResult());
+        assertFalse(psmBoundOperation2.get().isUpdateOnResult());
+        
+        final Optional<hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> u = allPsm(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class)
+                .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
+                .findAny();
+        assertTrue(u.isPresent());
+        
+        final Optional<TransferOperation> psmUnboundOperation = u.get().getOperations().stream().filter(o -> o.getName().equals(STATIC_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE)).findAny();
+        assertTrue(psmUnboundOperation.isPresent());
+        assertTrue(psmUnboundOperation.get().isDeleteOnResult());
+        assertTrue(psmUnboundOperation.get().isUpdateOnResult());
+       
     }
 
     @Test

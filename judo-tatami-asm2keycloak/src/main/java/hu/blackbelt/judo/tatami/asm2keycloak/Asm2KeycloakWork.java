@@ -12,14 +12,19 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class Asm2KeycloakWork extends AbstractTransformationWork {
 
-	public static final String ASM_VALIDATION_SCRIPT_URI = "asmValidationScriptUri";
-	public static final String ASM_2_KEYCLOAK_CREATE_TRACE = "Asm2KeycloakCreateTrace";
-
+	@Builder(builderMethodName = "asm2KeycloakWorkParameter")
+	public static final class Asm2KeycloakWorkParameter {
+		@Builder.Default
+		Boolean createTrace = true;
+		@Builder.Default
+		Boolean parallel = true;
+	}
 
 	final URI transformationScriptRoot;
 
@@ -42,11 +47,17 @@ public class Asm2KeycloakWork extends AbstractTransformationWork {
 
 		getTransformationContext().put(keycloakModel);
 
-		Boolean createTrace = getTransformationContext().get(Boolean.class, ASM_2_KEYCLOAK_CREATE_TRACE).orElse(true);
+		Asm2KeycloakWorkParameter workParam = getTransformationContext().getByClass(Asm2KeycloakWorkParameter.class)
+				.orElseGet(() -> Asm2KeycloakWork.Asm2KeycloakWorkParameter.asm2KeycloakWorkParameter().build());
 
-		Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(asmModel.get(),
-				keycloakModel, getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-				transformationScriptRoot, createTrace);
+		Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(
+				Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter()
+				.asmModel(asmModel.get())
+				.keycloakModel(keycloakModel)
+				.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
+				.scriptUri(transformationScriptRoot)
+				.createTrace(workParam.createTrace)
+				.parallel(workParam.parallel));
 
 		getTransformationContext().put(asm2KeycloakTransformationTrace);
 	}
