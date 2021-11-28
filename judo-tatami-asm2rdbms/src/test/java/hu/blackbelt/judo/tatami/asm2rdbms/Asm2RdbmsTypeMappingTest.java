@@ -28,6 +28,7 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
     private static final String DATE = "DATE";
     private static final String TIMESTAMP = "TIMESTAMP";
     private static final String TIME = "TIME";
+    private static final String TIME_WITH_TIMEZONE = "TIME WITH TIME ZONE";
     private static final String TIMESTAMP_WITH_TIMEZONE = "TIMESTAMP WITH TIME ZONE";
 
     /**
@@ -576,7 +577,7 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1,
                 -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#javasqlTimeAttr").get(),
-                TIME,
+                TIME_WITH_TIMEZONE  ,
                 -1,
                 -1,
                 -1);
