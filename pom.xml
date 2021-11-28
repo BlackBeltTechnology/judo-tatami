@@ -62,7 +62,7 @@
         <judo-tatami-core-version>1.1.0.20211026_000615_8d028159_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-meta-rdbms-version>1.0.0.20211026_001015_dc0b88dc_develop</judo-meta-rdbms-version>
+        <judo-meta-rdbms-version>1.0.0.20211026_224345_db707b30_develop</judo-meta-rdbms-version>
         <judo-meta-esm-version>1.1.0.20211117_100310_45655ee8_feature_JNG_1374_AddTimeDatatype</judo-meta-esm-version>
         <judo-meta-psm-version>1.1.0.20211117_095903_de8ed915_feature_JNG_1374_AddTimeDataType</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1.20211117_144424_db5fbc3a_feature_JNG_1374_AddTimeType</judo-meta-jql-version>
@@ -70,14 +70,14 @@
         <judo-meta-script-version>1.0.1.20211119_103103_1ab1f03b_feature_JNG_1374_AddTimeType</judo-meta-script-version>
         <judo-meta-asm-version>1.1.0.20211117_100507_15fdc961_feature_JNG_1374_AddTimeDataType</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.1.20211117_164801_a4d64003_feature_JNG_1374_AddTimeType</judo-meta-expression-version>
-        <judo-meta-measure-version>1.0.0.20211026_000729_5c8e5103_develop</judo-meta-measure-version>
-        <judo-meta-liquibase-version>1.0.0.20211026_000722_02382feb_develop</judo-meta-liquibase-version>
-        <judo-meta-openapi-version>1.0.0.20211026_001134_8852467e_develop</judo-meta-openapi-version>
-        <judo-meta-keycloak-version>1.0.0.20211026_001031_5abc3c3c_develop</judo-meta-keycloak-version>
+        <judo-meta-measure-version>1.0.0.20211026_224159_45ec6190_develop</judo-meta-measure-version>
+        <judo-meta-liquibase-version>1.0.0.20211026_224150_de4b08b3_develop</judo-meta-liquibase-version>
+        <judo-meta-openapi-version>1.0.0.20211026_230415_dee08cce_develop</judo-meta-openapi-version>
+        <judo-meta-keycloak-version>1.0.0.20211026_224402_f5d913aa_develop</judo-meta-keycloak-version>
         <judo-dao-api-version>1.0.2.20211104_152509_0c96c4e3_develop</judo-dao-api-version>
         <judo-sdk-common-version>1.0.0.20211119_111350_2efaf4d0_feature_JNG_1374_AddTimeType</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2.20211021_104251_84f05cf1_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20211119_110902_cbc69f3e_feature_JNG_1374_AddTimeType</judo-script-codegen-version>
+        <judo-script-codegen-version>1.1.0.20211128_174932_7b70b920_feature_JNG_1374_AddTimeType</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.0.20211119_110932_e709be3c_feature_JNG_1374_AddTimeType</judo-operation-utils-version>
 
         <structured-map-proxy-version>1.0.6.20211122_090001_521041ec_develop</structured-map-proxy-version>
