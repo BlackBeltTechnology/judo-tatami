@@ -598,6 +598,8 @@ operation ASM!EAttribute getFilterType() : String {
         return "hu.blackbelt.judo.sdk.query.DateFilter";
     } else if (asmUtils.isTimestamp(self.eAttributeType)) {
         return "hu.blackbelt.judo.sdk.query.TimestampFilter";
+    } else if (asmUtils.isTime(self.eAttributeType)) {
+        return "hu.blackbelt.judo.sdk.query.TimeFilter";
     } else if (asmUtils.isEnumeration(self.eAttributeType)) {
         return "hu.blackbelt.judo.sdk.query.EnumerationFilter";
     } else {

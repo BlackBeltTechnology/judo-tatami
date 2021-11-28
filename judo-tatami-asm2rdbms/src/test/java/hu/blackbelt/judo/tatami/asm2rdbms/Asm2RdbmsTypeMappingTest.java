@@ -27,6 +27,8 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
     private static final String BOOLEAN = "BOOLEAN";
     private static final String DATE = "DATE";
     private static final String TIMESTAMP = "TIMESTAMP";
+    private static final String TIME = "TIME";
+    private static final String TIME_WITH_TIMEZONE = "TIME WITH TIME ZONE";
     private static final String TIMESTAMP_WITH_TIMEZONE = "TIMESTAMP WITH TIME ZONE";
 
     /**
@@ -417,17 +419,20 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
         final EDataType javatimeLocalDate = customEDataTypeBuilder("java.time.LocalDate");
         final EDataType orgjodatimeLocalDate = customEDataTypeBuilder("org.joda.time.LocalDate");
         final EDataType javasqlTimestamp = customEDataTypeBuilder("java.sql.Timestamp");
+        final EDataType javasqlTime = customEDataTypeBuilder("java.sql.Time");
         final EDataType javatimeLocalDateTime = customEDataTypeBuilder("java.time.LocalDateTime");
         final EDataType javatimeOffsetDateTime = customEDataTypeBuilder("java.time.OffsetDateTime");
         final EDataType javatimeZonedDateTime = customEDataTypeBuilder("java.time.ZonedDateTime");
+        final EDataType javatimeLocalTime = customEDataTypeBuilder("java.time.LocalTime");
         final EDataType orgjodatimeDateTime = customEDataTypeBuilder("org.joda.time.DateTime");
         final EDataType orgjodatimeLocalDateTime = customEDataTypeBuilder("org.joda.time.LocalDateTime");
         final EDataType orgjodatimeMutableDateTime = customEDataTypeBuilder("org.joda.time.MutableDateTime");
+        final EDataType orgjodatimeLocalTime = customEDataTypeBuilder("org.joda.time.LocalTime");
 
         ePackage.getEClassifiers().addAll(
-                ImmutableList.of(javautilDate, javasqlDate, javatimeLocalDate, orgjodatimeLocalDate, javasqlTimestamp,
-                                 javatimeLocalDateTime, javatimeOffsetDateTime, javatimeZonedDateTime, orgjodatimeDateTime,
-                                 orgjodatimeLocalDateTime, orgjodatimeMutableDateTime));
+                ImmutableList.of(javautilDate, javasqlDate, javatimeLocalDate, orgjodatimeLocalDate, javasqlTimestamp, javasqlTime,
+                                 javatimeLocalDateTime, javatimeOffsetDateTime, javatimeZonedDateTime, javatimeLocalTime, orgjodatimeDateTime,
+                                 orgjodatimeLocalDateTime, orgjodatimeMutableDateTime, orgjodatimeLocalTime));
 
         // create class with date type attributes
         final EClass eClass = newEClassBuilder()
@@ -459,6 +464,10 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                                         .withEType(javasqlTimestamp)
                                         .build(),
                                 newEAttributeBuilder()
+                                        .withName("javasqlTimeAttr")
+                                        .withEType(javasqlTime)
+                                        .build(),
+                                newEAttributeBuilder()
                                         .withName("javatimeLocalDateTimeAttr")
                                         .withEType(javatimeLocalDateTime)
                                         .build(),
@@ -471,6 +480,10 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                                         .withEType(javatimeZonedDateTime)
                                         .build(),
                                 newEAttributeBuilder()
+                                        .withName("javatimeLocalTimeAttr")
+                                        .withEType(javatimeLocalTime)
+                                        .build(),
+                                newEAttributeBuilder()
                                         .withName("orgjodatimeDateTimeAttr")
                                         .withEType(orgjodatimeDateTime)
                                         .build(),
@@ -481,6 +494,10 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                                 newEAttributeBuilder()
                                         .withName("orgjodatimeMutableDateTimeAttr")
                                         .withEType(orgjodatimeMutableDateTime)
+                                        .build(),
+                                newEAttributeBuilder()
+                                        .withName("orgjodatimeLocalTimeAttr")
+                                        .withEType(orgjodatimeLocalTime)
                                         .build()
                         )
                 )
@@ -514,12 +531,15 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
         fields.add(RDBMS_TABLE_NAME + "#javatimeLocalDateAttr");
         fields.add(RDBMS_TABLE_NAME + "#orgjodatimeLocalDateAttr");
         fields.add(RDBMS_TABLE_NAME + "#javasqlTimestampAttr");
+        fields.add(RDBMS_TABLE_NAME + "#javasqlTimeAttr");
         fields.add(RDBMS_TABLE_NAME + "#javatimeLocalDateTimeAttr");
         fields.add(RDBMS_TABLE_NAME + "#javatimeOffsetDateTimeAttr");
         fields.add(RDBMS_TABLE_NAME + "#javatimeZonedDateTimeAttr");
+        fields.add(RDBMS_TABLE_NAME + "#javatimeLocalTimeAttr");
         fields.add(RDBMS_TABLE_NAME + "#orgjodatimeDateTimeAttr");
         fields.add(RDBMS_TABLE_NAME + "#orgjodatimeLocalDateTimeAttr");
         fields.add(RDBMS_TABLE_NAME + "#orgjodatimeMutableDateTimeAttr");
+        fields.add(RDBMS_TABLE_NAME + "#orgjodatimeLocalTimeAttr");
 
         // compare actual end expected fields
         assertTables(table);
@@ -556,6 +576,11 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1,
                 -1,
                 -1);
+        typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#javasqlTimeAttr").get(),
+                TIME_WITH_TIMEZONE  ,
+                -1,
+                -1,
+                -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#javatimeLocalDateTimeAttr").get(),
                 TIMESTAMP,
                 -1,
@@ -571,6 +596,11 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1,
                 -1,
                 -1);
+        typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#javatimeLocalTimeAttr").get(),
+                TIME,
+                -1,
+                -1,
+                -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#orgjodatimeDateTimeAttr").get(),
                 TIMESTAMP_WITH_TIMEZONE,
                 -1,
@@ -583,6 +613,11 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#orgjodatimeMutableDateTimeAttr").get(),
                 TIMESTAMP_WITH_TIMEZONE,
+                -1,
+                -1,
+                -1);
+        typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#orgjodatimeLocalTimeAttr").get(),
+                TIME,
                 -1,
                 -1,
                 -1);
