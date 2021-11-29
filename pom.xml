@@ -63,7 +63,7 @@
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0.20211026_224345_db707b30_develop</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.1.0.20211117_100310_45655ee8_feature_JNG_1374_AddTimeDatatype</judo-meta-esm-version>
+        <judo-meta-esm-version>1.1.0.20211129_163302_9b1b5716_feature_JNG_1374_AddTimeDatatype</judo-meta-esm-version>
         <judo-meta-psm-version>1.1.0.20211117_095903_de8ed915_feature_JNG_1374_AddTimeDataType</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1.20211117_144424_db5fbc3a_feature_JNG_1374_AddTimeType</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.1.20211117_145747_f1810a6f_feature_JNG_1374_AddTimeType</judo-meta-jcl-version>
