@@ -21,8 +21,7 @@ rule CreateTransferAttributeFromAttribute
 rule CreateTransferAttributeForDefaultValue
     transform s: ESM!DataMember
     to t: JUDOPSM!TransferAttribute {
-      guard: s.isDefaultExpressionSupported() and
-               s.eContainer.isMapped()
+      guard: s.isDefaultExpressionSupported()
 
       t.setId("(esm/" + s.getId() + ")/TransferAttributeForDefaultValue");
 
