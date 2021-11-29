@@ -91,6 +91,22 @@ rule CreateTimestampType
 	 log.debug("Created TimestampType: " + t.name);
 }
 
+rule CreateTimeType
+	transform s: ESM!TimeType
+	to t: JUDOPSM!TimeType
+	extends CreateNamespaceElement {
+      t.setId("(esm/" + s.getId() + ")/TimeType");
+      switch (s.baseUnit) {
+            case ESM!DurationType#millisecond: t.baseUnit = JUDOPSM!DurationType#millisecond;
+            case ESM!DurationType#second: t.baseUnit = JUDOPSM!DurationType#second;
+            case ESM!DurationType#minute: t.baseUnit = JUDOPSM!DurationType#minute;
+            case ESM!DurationType#hour: t.baseUnit = JUDOPSM!DurationType#hour;
+            case ESM!DurationType#microsecond: t.baseUnit = JUDOPSM!DurationType#microsecond;
+            case ESM!DurationType#nanosecond: t.baseUnit = JUDOPSM!DurationType#nanosecond;
+     }
+	 log.debug("Created TimeType: " + t.name);
+}
+
 rule CreateEnumerationType
 	transform s: ESM!EnumerationType
 	to t: JUDOPSM!EnumerationType
