@@ -132,7 +132,8 @@ rule CreateQueryOrderingEnumeration
 	    s.getAllAttributes().exists(a | a.memberType <> ESM!MemberType#TRANSIENT and
 	                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
 	                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
-	                    (a.dataType.isKindOf(ESM!StringType) or a.dataType.isKindOf(ESM!NumericType) or a.dataType.isKindOf(ESM!DateType) or a.dataType.isKindOf(ESM!TimestampType)))
+	                    (a.dataType.isKindOf(ESM!StringType) or a.dataType.isKindOf(ESM!NumericType) or a.dataType.isKindOf(ESM!DateType) or
+	                    a.dataType.isKindOf(ESM!TimestampType) or a.dataType.isKindOf(ESM!TimeType)))
 
       t.setId("(esm/" + s.getId() + ")/QueryOrderingEnumeration");
 
@@ -148,7 +149,8 @@ rule CreateQueryOrderingEnumerationMember
     to t : JUDOPSM!EnumerationMember {
       guard: s.eContainer.isKindOf(ESM!TransferObjectType) and s.eContainer.mapping.isDefined() and
         s.memberType <> ESM!MemberType#TRANSIENT and (s.memberType == ESM!MemberType#MAPPED implies (s.binding.isDefined() and s.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-        (s.dataType.isKindOf(ESM!StringType) or s.dataType.isKindOf(ESM!NumericType) or s.dataType.isKindOf(ESM!DateType) or s.dataType.isKindOf(ESM!TimestampType))
+        (s.dataType.isKindOf(ESM!StringType) or s.dataType.isKindOf(ESM!NumericType) or s.dataType.isKindOf(ESM!DateType) or s.dataType.isKindOf(ESM!TimestampType) or
+        s.dataType.isKindOf(ESM!TimeType))
 
       t.setId("(esm/" + s.getId() + ")/QueryOrderingEnumerationMember");
 
@@ -200,7 +202,8 @@ rule CreateQueryCustomizerAttribute
     to t : JUDOPSM!TransferObjectRelation {
       guard: s.eContainer.isKindOf(ESM!TransferObjectType) and s.eContainer.mapping.isDefined() and
         s.memberType <> ESM!MemberType#TRANSIENT and (s.memberType == ESM!MemberType#MAPPED implies (s.binding.isDefined() and s.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-        (s.dataType.isKindOf(ESM!StringType) or s.dataType.isKindOf(ESM!NumericType) or s.dataType.isKindOf(ESM!BooleanType) or s.dataType.isKindOf(ESM!DateType) or s.dataType.isKindOf(ESM!TimestampType) or s.dataType.isKindOf(ESM!EnumerationType))
+        (s.dataType.isKindOf(ESM!StringType) or s.dataType.isKindOf(ESM!NumericType) or s.dataType.isKindOf(ESM!BooleanType) or s.dataType.isKindOf(ESM!DateType) or
+        s.dataType.isKindOf(ESM!TimestampType) or s.dataType.isKindOf(ESM!TimeType) or s.dataType.isKindOf(ESM!EnumerationType))
 
       t.setId("(esm/" + s.getId() + ")/QueryCustomizerAttribute");
 
@@ -399,6 +402,10 @@ rule CreateQueryFilterType
         operator.dataType = m.equivalent("CreateNumericOperationEnumeration");
         t.attributes.add(operator);
     } else if (s.isKindOf(ESM!TimestampType)) {
+        operator.required = true;
+        operator.dataType = m.equivalent("CreateNumericOperationEnumeration");
+        t.attributes.add(operator);
+    } else if (s.isKindOf(ESM!TimeType)) {
         operator.required = true;
         operator.dataType = m.equivalent("CreateNumericOperationEnumeration");
         t.attributes.add(operator);
