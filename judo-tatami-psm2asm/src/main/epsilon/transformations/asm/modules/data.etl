@@ -82,6 +82,14 @@ rule AddStringAttributeConstraints
         maxLength.key = "maxLength";
         maxLength.value = s.dataType.maxLength.asString();
         t.details.add(maxLength);
+
+        if (s.dataType.regExp.isDefined() and s.dataType.regExp.trim().length() > 0) {
+            var pattern = new ASM!EStringToStringMapEntry;
+            pattern.setId(t.getId() + "/Pattern");
+            pattern.key = "pattern";
+            pattern.value = s.dataType.regExp;
+            t.details.add(pattern);
+        }
     }
 
 rule AddCustomAttributeConstraints
