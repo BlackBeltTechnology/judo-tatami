@@ -9,16 +9,7 @@ import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.ne
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newUnitBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCustomTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newDateTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newEnumerationMemberBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newEnumerationTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newPasswordTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStringTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newTimestampTypeBuilder;
-import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newXMLTypeBuilder;
+import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.*;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.calculatePsm2AsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
@@ -29,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.util.Optional;
 
+import hu.blackbelt.judo.meta.psm.type.*;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
@@ -48,16 +40,6 @@ import hu.blackbelt.judo.meta.psm.measure.MeasuredType;
 import hu.blackbelt.judo.meta.psm.measure.Unit;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.psm.type.BooleanType;
-import hu.blackbelt.judo.meta.psm.type.CustomType;
-import hu.blackbelt.judo.meta.psm.type.DateType;
-import hu.blackbelt.judo.meta.psm.type.EnumerationMember;
-import hu.blackbelt.judo.meta.psm.type.EnumerationType;
-import hu.blackbelt.judo.meta.psm.type.NumericType;
-import hu.blackbelt.judo.meta.psm.type.PasswordType;
-import hu.blackbelt.judo.meta.psm.type.StringType;
-import hu.blackbelt.judo.meta.psm.type.TimestampType;
-import hu.blackbelt.judo.meta.psm.type.XMLType;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -77,6 +59,7 @@ public class Psm2AsmTypeTest {
     public static final String BOOLEAN = "java.lang.Boolean";
     public static final String LOCALE_DATE = "java.time.LocalDate";
     public static final String DATE_TIME = "java.time.OffsetDateTime";
+    public static final String TIME = "java.time.LocalTime";
     public static final String OBJECT = "java.lang.Object";
     
     Log slf4jlog;
@@ -146,7 +129,8 @@ public class Psm2AsmTypeTest {
 
     	DateType dateType = newDateTypeBuilder().withName("date").build();
     	TimestampType timeStampType = newTimestampTypeBuilder().withName("timestamp").build();
-    	
+        TimeType timeType = newTimeTypeBuilder().withName("time").build();
+
     	CustomType custom = newCustomTypeBuilder().withName("object").build();
     	
 		Unit unit = newUnitBuilder().withName("u").build();
@@ -157,7 +141,7 @@ public class Psm2AsmTypeTest {
 		Model model = newModelBuilder().withName(TEST_MODEL_NAME)
 				.withElements(ImmutableList.of(
 						enumType,strType,intType,longType,bigDecimalIntType,
-						floatType,doubleType,bigDecimalType,boolType,dateType,timeStampType,custom,
+						floatType,doubleType,bigDecimalType,boolType,dateType,timeStampType,timeType,custom,
 						m,measuredType)).build();
 
         psmModel.addContent(model);
@@ -228,7 +212,12 @@ public class Psm2AsmTypeTest {
         assertTrue(asmTimeStampType.isPresent());
         assertTrue(asmTimeStampType.get().getEPackage().equals(asmTestModel));
         assertTrue(asmTimeStampType.get().getInstanceClassName().equals(DATE_TIME));
-        
+
+        final Optional<EDataType> asmTimeType = asmUtils.all(EDataType.class).filter(e -> e.getName().equals(timeType.getName())).findAny();
+        assertTrue(asmTimeType.isPresent());
+        assertTrue(asmTimeType.get().getEPackage().equals(asmTestModel));
+        assertTrue(asmTimeType.get().getInstanceClassName().equals(TIME));
+
         final Optional<EDataType> asmCustom = asmUtils.all(EDataType.class).filter(e -> e.getName().equals(custom.getName())).findAny();
         assertTrue(asmCustom.isPresent());
         assertTrue(asmCustom.get().getEPackage().equals(asmTestModel));

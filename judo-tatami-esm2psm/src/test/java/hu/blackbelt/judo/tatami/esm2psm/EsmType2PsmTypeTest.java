@@ -4,16 +4,7 @@ import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilder
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newCustomTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newDateTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newEnumerationMemberBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newEnumerationTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newPasswordTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newTimestampTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newXMLTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
@@ -32,6 +23,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import hu.blackbelt.judo.meta.esm.type.*;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
@@ -46,15 +38,6 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.esm.type.BooleanType;
-import hu.blackbelt.judo.meta.esm.type.CustomType;
-import hu.blackbelt.judo.meta.esm.type.DateType;
-import hu.blackbelt.judo.meta.esm.type.EnumerationType;
-import hu.blackbelt.judo.meta.esm.type.NumericType;
-import hu.blackbelt.judo.meta.esm.type.PasswordType;
-import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.esm.type.TimestampType;
-import hu.blackbelt.judo.meta.esm.type.XMLType;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import lombok.extern.slf4j.Slf4j;
 
@@ -333,7 +316,32 @@ public class EsmType2PsmTypeTest {
         assertThat(psmTimestampType.get().getName(), IsEqual.equalTo(timestamp.getName()));
         assertThat(psmTimestampType.get().getBaseUnit(), IsEqual.equalTo(hu.blackbelt.judo.meta.psm.measure.DurationType.HOUR));
     }
-    
+
+    @Test
+    void testCreateTimeType() throws Exception {
+        testName = "CreateTimeType";
+
+        TimeType time = newTimeTypeBuilder().withName("time").withBaseUnit(DurationType.SECOND)
+                .build();
+
+        final Model model = newModelBuilder()
+                .withName("TestModel")
+                .withElements(time)
+                .build();
+
+        esmModel.addContent(model);
+        transform();
+
+        final Optional<hu.blackbelt.judo.meta.psm.type.TimeType> psmTimeType = allPsm(hu.blackbelt.judo.meta.psm.type.TimeType.class)
+                .findAny();
+        final Optional<hu.blackbelt.judo.meta.psm.namespace.Model> psmModel = allPsm(hu.blackbelt.judo.meta.psm.namespace.Model.class)
+                .findAny();
+
+        assertTrue(psmTimeType.isPresent());
+        assertThat(psmModel.get().getName(), IsEqual.equalTo(psmTimeType.get().getNamespace().getName()));
+        assertThat(psmTimeType.get().getName(), IsEqual.equalTo(time.getName()));
+        assertThat(psmTimeType.get().getBaseUnit(), IsEqual.equalTo(hu.blackbelt.judo.meta.psm.measure.DurationType.SECOND));
+    }
     @Test
     void testCreateEnumerationType() throws Exception {
         testName = "CreateEnumerationType";
