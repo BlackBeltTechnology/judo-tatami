@@ -59,7 +59,7 @@ rule CreateRangeTransferObjectRelation
 rule CreateDefaultTransferObjectRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!TransferObjectRelation {
-        guard: s.isDefaultExpressionSupported() and s.eContainer.isMapped()
+        guard: s.isDefaultExpressionSupported()
 
         t.setId("(esm/" + s.getId() + ")/DefaultTransferObjectRelation");
 
