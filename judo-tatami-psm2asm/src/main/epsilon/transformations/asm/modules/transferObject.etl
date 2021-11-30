@@ -287,7 +287,7 @@ rule CreateTransferAttributeParameterizedAnnotation
 rule AddDefaultAnnotationToTransferAttribute
     transform s : JUDOPSM!TransferAttribute
     to t : ASM!EAnnotation {
-        guard: s.defaultValue.isDefined() and s.eContainer().isKindOf(JUDOPSM!MappedTransferObjectType)
+        guard: s.defaultValue.isDefined()
         t.setId("(psm/" + s.getId() + ")/DefaultAnnotationToTransferAttribute");
         t.source = asmUtils.getAnnotationUri("default");
 
@@ -506,7 +506,7 @@ rule CreateTransferObjectRelationPermissions
 rule AddDefaultAnnotationToTransferObjectRelation
     transform s : JUDOPSM!TransferObjectRelation
     to t : ASM!EAnnotation {
-        guard: s.defaultValue.isDefined() and s.eContainer().isKindOf(JUDOPSM!MappedTransferObjectType)
+        guard: s.defaultValue.isDefined()
         t.setId("(psm/" + s.getId() + ")/DefaultAnnotationToTransferObjectRelation");
         t.source = asmUtils.getAnnotationUri("default");
 
