@@ -133,6 +133,16 @@ jobs:
           -Psign-artifacts,release-judong \
           deploy
 
+      - name: Sonar Metrics
+        if: steps.context.outputs.branch == 'feature/JNG-3307-sonar-metrics'
+        continue-on-error: true
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Dsonar.projectKey=judo-tatami \
+          -Dsonar.host.url=https://sonar.judo.technology \
+          -Dsonar.login=${{ secrets.SONAR_JUDO_TATAMI_LOGIN }} \
+          sonar:sonar
+
 #      - name: Release P2
 #        run: |-
 #          ./mvnw -B -Dstyle.color=always \

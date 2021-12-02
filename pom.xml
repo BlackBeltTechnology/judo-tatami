@@ -99,6 +99,12 @@
         <cxf-jaxrs-application-manager-version>0.7.1.20211021_104155_b3dd059d_develop</cxf-jaxrs-application-manager-version>
         <openapi-generator-karaf-features-version>1.0.1</openapi-generator-karaf-features-version>
         <log4j.configuration>log4j.properties</log4j.configuration>
+        <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
+
+        <!-- Code Quality-->
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <sonar.language>java</sonar.language>
+        <sonar.java.source>${maven.compiler.source}</sonar.java.source>
     </properties>
 
     <url>http://github.com/${project-repositoryId}</url>
@@ -785,6 +791,12 @@
                             </pluginExecutions>
                         </lifecycleMappingMetadata>
                     </configuration>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin-version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>
