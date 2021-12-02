@@ -577,7 +577,7 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1,
                 -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#javasqlTimeAttr").get(),
-                TIME_WITH_TIMEZONE  ,
+                TIMESTAMP_WITH_TIMEZONE  ,
                 -1,
                 -1,
                 -1);
@@ -597,7 +597,7 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1,
                 -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#javatimeLocalTimeAttr").get(),
-                TIME,
+                TIMESTAMP,
                 -1,
                 -1,
                 -1);
@@ -617,7 +617,7 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1,
                 -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#orgjodatimeLocalTimeAttr").get(),
-                TIME,
+                TIMESTAMP,
                 -1,
                 -1,
                 -1);
