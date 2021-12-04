@@ -577,7 +577,7 @@ public class Asm2RdbmsTypeMappingTest extends Asm2RdbmsMappingTestBase {
                 -1,
                 -1);
         typeAsserter(rdbmsUtils.getRdbmsField(RDBMS_TABLE_NAME, RDBMS_TABLE_NAME + "#javasqlTimeAttr").get(),
-                TIMESTAMP_WITH_TIMEZONE  ,
+                TIMESTAMP  ,
                 -1,
                 -1,
                 -1);
