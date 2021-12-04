@@ -69,6 +69,9 @@ rule CreateDataPropertyDefinition
                 case 'org.joda.time.MutableDateTime':
                     t.type = OPENAPI!JSONDataType#string;
                     t.format = "date-time";
+                case 'java.time.LocalTime': continue;
+                case 'org.joda.time.LocalTime':
+                    t.type = OPENAPI!JSONDataType#string;
                 default:
                     log.info("Unknown attribute type: " + s.eContainer.eAttributeType.instanceClassName);
                     t.type = OPENAPI!JSONDataType#string;
