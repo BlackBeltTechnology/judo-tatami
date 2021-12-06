@@ -106,7 +106,7 @@ public class Psm2AsmDataTest {
 	@Test
 	void testData() throws Exception {
 
-		StringType strType = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+		StringType strType = newStringTypeBuilder().withName("string").withMaxLength(256).withRegExp("^[a-zA-Z\\s]*$").build();
 		NumericType intType = newNumericTypeBuilder().withName("int").withPrecision(6).withScale(0).build();
 		BooleanType boolType = newBooleanTypeBuilder().withName("bool").build();
 		CustomType custom = newCustomTypeBuilder().withName("object").build();
@@ -260,9 +260,11 @@ public class Psm2AsmDataTest {
 
 		final EAnnotation asmStrAnnotation = asmStrAttr.get().getEAnnotation(CONSTRAINTS_SOURCE);
 		assertThat(asmStrAnnotation, IsNull.notNullValue());
-		assertThat(asmStrAnnotation.getDetails().size(), equalTo(1));
+		assertThat(asmStrAnnotation.getDetails().size(), equalTo(2));
 		assertTrue(asmStrAnnotation.getDetails().containsKey("maxLength"));
 		assertTrue(asmStrAnnotation.getDetails().get("maxLength").equals(String.valueOf(strType.getMaxLength())));
+		assertTrue(asmStrAnnotation.getDetails().containsKey("pattern"));
+		assertTrue(asmStrAnnotation.getDetails().get("pattern").equals(String.valueOf(strType.getRegExp())));
 
 		final EAnnotation asmCustomAnnotation = asmCustomAttr.get().getEAnnotation(CONSTRAINTS_SOURCE);
 		assertThat(asmCustomAnnotation, IsNull.notNullValue());

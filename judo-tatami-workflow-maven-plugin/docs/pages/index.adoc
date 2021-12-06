@@ -31,7 +31,7 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
 
 ## Usage
 
-```
+```xml
 <execution>
     <id>execute-esm-model-from-artifact</id>
     <phase>compile</phase>
@@ -39,53 +39,53 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <goal>default-workflow</goal>
     </goals>
     <configuration>
-        <esm>${basedir}/target/classes/esm/model-esm.model</esm> <!-- 1 -->
-        <modelName>test</modelName> <!-- 2 -->
-        <destination>${basedir}/target/classes/esm/artifact</destination> <!-- 3 -->
-        <psm>${basedir}/target/classes/esm/model-psm.model</psm> <!-- 4 -->
-        <asm>${basedir}/target/classes/esm/model-asm.model</asm> <!-- 5 -->
-        <psm2AsmTrace>${basedir}/target/classes/esm/model-psm2asm.model</psm2AsmTrace> <!-- 6 -->
-        <measure>${basedir}/target/classes/esm/model-measure.model</measure> <!-- 7 -->
-        <psm2MeasureTrace>${basedir}/target/classes/esm/model-psm2measure.model</psm2MeasureTrace> <!-- 8 -->
-        <expression>${basedir}/target/classes/esm/model-expression.model</expression> <!-- 9 -->
-        <script>${basedir}/target/classes/esm/model-script.model</script> <!-- 10 -->
-        <keycloak>${basedir}/target/classes/esm/model-keycloak.model</keycloak> <!-- 11 -->
-        <asm2KeycloakTrace>${basedir}/target/classes/esm/model-asm2Keycloak.model</asm2KeycloakTrace> <!-- 12 -->
-        <openapi>${basedir}/target/classes/esm/model-openapi.model</openapi> <!-- 13 -->
-        <jaxrsapi>${basedir}/target/classes/esm/model-jaxrsapi.jar</jaxrsapi> <!-- 14 -->
-        <sdk>${basedir}/target/classes/esm/model-sdk.jar</sdk> <!-- 15 -->
-        <sdk-internal>${basedir}/target/classes/esm/model-sdk-internal.jar</sdk-internal> <!-- 16 -->
-        <operation>${basedir}/target/classes/esm/model-operation.jar</sdkoperation> <!-- 17 -->
-        <dialectList>hsqldb,postgresql,oracle</dialectList> <!-- 18 -->
-        <dialects> <!-- 19 -->
+        <esm>${basedir}/target/classes/esm/model-esm.model</esm> <1>
+        <modelName>test</modelName> <2>
+        <destination>${basedir}/target/classes/esm/artifact</destination> <3>
+        <psm>${basedir}/target/classes/esm/model-psm.model</psm> <4>
+        <asm>${basedir}/target/classes/esm/model-asm.model</asm> <5>
+        <psm2AsmTrace>${basedir}/target/classes/esm/model-psm2asm.model</psm2AsmTrace> <6>
+        <measure>${basedir}/target/classes/esm/model-measure.model</measure> <7>
+        <psm2MeasureTrace>${basedir}/target/classes/esm/model-psm2measure.model</psm2MeasureTrace> <8>
+        <expression>${basedir}/target/classes/esm/model-expression.model</expression> <9>
+        <script>${basedir}/target/classes/esm/model-script.model</script> <10>
+        <keycloak>${basedir}/target/classes/esm/model-keycloak.model</keycloak> <11>
+        <asm2KeycloakTrace>${basedir}/target/classes/esm/model-asm2Keycloak.model</asm2KeycloakTrace> <12>
+        <openapi>${basedir}/target/classes/esm/model-openapi.model</openapi> <13>
+        <jaxrsapi>${basedir}/target/classes/esm/model-jaxrsapi.jar</jaxrsapi> <14>
+        <sdk>${basedir}/target/classes/esm/model-sdk.jar</sdk> <15>
+        <sdk-internal>${basedir}/target/classes/esm/model-sdk-internal.jar</sdk-internal> <16>
+        <operation>${basedir}/target/classes/esm/model-operation.jar</sdkoperation> <17>
+        <dialectList>hsqldb,postgresql,oracle</dialectList> <18>
+        <dialects> <19>
             <hsqldb>
-                <rdbms>${basedir}/target/classes/esm/model-rdbms_hsqldb.model</rdbms> <!-- 20 -->
-                <liquibase>${basedir}/target/classes/esm/model-rdbms_hsqldb.changelog.xml</liquibase> <!-- 21 -->
-                <asm2rdbmsTrace>${basedir}/target/classes/esm/model-asm2rdbms_hsqldb.model</asm2RdbmsTrace> <!-- 22 -->
+                <rdbms>${basedir}/target/classes/esm/model-rdbms_hsqldb.model</rdbms> <20>
+                <liquibase>${basedir}/target/classes/esm/model-rdbms_hsqldb.changelog.xml</liquibase> <21>
+                <asm2rdbmsTrace>${basedir}/target/classes/esm/model-asm2rdbms_hsqldb.model</asm2RdbmsTrace> <22>
             </hsqldb>
         </dialects>
-        <ignoreEsm2Psm>false</ignoreEsm2Psm> <!-- 23 -->
-        <ignoreEsm2PsmTrace>false</ignoreEsm2PsmTrace> <!-- 24 -->
-        <ignorePsm2Asm>false</ignorePsm2Asm> <!-- 25 -->
-        <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <!-- 26 -->
-        <ignorePsm2Measure>false</ignorePsm2Measure> <!-- 27 -->
-        <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <!-- 28 -->
-        <ignoreAsm2Openapi>false</ignoreAsm2Openapi> <!-- 29 -->
-        <ignoreAsm2OpenapiTrace>false</ignoreAsm2OpenapiTrace> <!-- 30 -->
-        <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <!-- 31 -->
-        <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <!-- 32 -->
-        <ignoreAsm2Keycloak>false</ignoreAsm2Keycloak> <!-- 33 -->
-        <ignoreAsm2KeycloakTrace>false</ignoreAsm2KeycloakTrace> <!-- 34 -->
-        <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <!-- 35 -->
-        <ignoreAsm2sdk>false</ignoreAsm2sdk> <!-- 36 -->
-        <ignoreAsm2jaxrsapi>false</ignoreAsm2jaxrsapi> <!-- 37 -->
-        <ignoreAsm2Expression>false</ignoreAsm2Expression> <!-- 38 -->
-        <ignoreAsm2Script>false</ignoreAsm2Script> <!-- 39 -->
-        <ignoreScript2Operation>false</ignoreScript2Operation> <!-- 40 -->
-        <runInParallel>true</runInParallel> <!-- 41 -->
-        <saveModels>true</saveModels> <!-- 42 -->
-        <enableMetrics>true<enableMetrics> <!-- 43 -->
-        <validateModels>false</validateModels> <!-- 44 -->
+        <ignoreEsm2Psm>false</ignoreEsm2Psm> <23>
+        <ignoreEsm2PsmTrace>false</ignoreEsm2PsmTrace> <24>
+        <ignorePsm2Asm>false</ignorePsm2Asm> <25>
+        <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <26>
+        <ignorePsm2Measure>false</ignorePsm2Measure> <27>
+        <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <28>
+        <ignoreAsm2Openapi>false</ignoreAsm2Openapi> <29>
+        <ignoreAsm2OpenapiTrace>false</ignoreAsm2OpenapiTrace> <30>
+        <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <31>
+        <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <32>
+        <ignoreAsm2Keycloak>false</ignoreAsm2Keycloak> <33>
+        <ignoreAsm2KeycloakTrace>false</ignoreAsm2KeycloakTrace> <34>
+        <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <35>
+        <ignoreAsm2sdk>false</ignoreAsm2sdk> <36>
+        <ignoreAsm2jaxrsapi>false</ignoreAsm2jaxrsapi> <37>
+        <ignoreAsm2Expression>false</ignoreAsm2Expression> <38>
+        <ignoreAsm2Script>false</ignoreAsm2Script> <39>
+        <ignoreScript2Operation>false</ignoreScript2Operation> <40>
+        <runInParallel>true</runInParallel> <41>
+        <saveModels>true</saveModels> <42>
+        <enableMetrics>true<enableMetrics> <43>
+        <validateModels>false</validateModels> <44>
     </configuration>
 </execution>
 

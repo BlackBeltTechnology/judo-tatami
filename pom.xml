@@ -50,7 +50,7 @@
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
 
-        <karaf-version>4.2.11</karaf-version>
+        <karaf-version>4.3.3</karaf-version>
         <pax-exam-version>4.13.4</pax-exam-version>
         <slf4j-version>1.6.6</slf4j-version>
 
@@ -63,13 +63,13 @@
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0.20211026_224345_db707b30_develop</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.1.0.20211129_222237_09f1c615_feature_JNG_1374_AddTimeDatatype</judo-meta-esm-version>
-        <judo-meta-psm-version>1.1.0.20211117_095903_de8ed915_feature_JNG_1374_AddTimeDataType</judo-meta-psm-version>
-        <judo-meta-jql-version>1.0.1.20211117_144424_db5fbc3a_feature_JNG_1374_AddTimeType</judo-meta-jql-version>
-        <judo-meta-jcl-version>1.0.1.20211117_145747_f1810a6f_feature_JNG_1374_AddTimeType</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.1.20211119_103103_1ab1f03b_feature_JNG_1374_AddTimeType</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.0.20211117_100507_15fdc961_feature_JNG_1374_AddTimeDataType</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.1.20211117_164801_a4d64003_feature_JNG_1374_AddTimeType</judo-meta-expression-version>
+        <judo-meta-esm-version>1.1.0.20211206_144326_da0dde25_develop</judo-meta-esm-version>
+        <judo-meta-psm-version>1.1.0.20211026_224638_3ae34f74_develop</judo-meta-psm-version>
+        <judo-meta-jql-version>1.0.1.20211026_224026_a68b257b_develop</judo-meta-jql-version>
+        <judo-meta-jcl-version>1.0.1.20211122_214232_34f6b596_develop</judo-meta-jcl-version>
+        <judo-meta-script-version>1.0.1.20211122_215056_63f9adb7_develop</judo-meta-script-version>
+        <judo-meta-asm-version>1.1.0.20211026_223733_0f1423f5_develop</judo-meta-asm-version>
+        <judo-meta-expression-version>1.0.1.20211122_214546_b96e8eb2_develop</judo-meta-expression-version>
         <judo-meta-measure-version>1.0.0.20211026_224159_45ec6190_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.0.20211026_224150_de4b08b3_develop</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.0.20211026_230415_dee08cce_develop</judo-meta-openapi-version>
@@ -84,7 +84,7 @@
 
         <xtext-version>2.22.0</xtext-version>
 
-        <cxf-version>3.4.4</cxf-version>
+        <cxf-version>3.4.5</cxf-version>
         <osgi-utils-version>1.0.11</osgi-utils-version>
         <bouncycastle-karaf-features-version>1.61.2</bouncycastle-karaf-features-version>
         <tinybundles-karaf-features-version>1.0.0</tinybundles-karaf-features-version>
@@ -99,6 +99,12 @@
         <cxf-jaxrs-application-manager-version>0.7.1.20211021_104155_b3dd059d_develop</cxf-jaxrs-application-manager-version>
         <openapi-generator-karaf-features-version>1.0.1</openapi-generator-karaf-features-version>
         <log4j.configuration>log4j.properties</log4j.configuration>
+        <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
+
+        <!-- Code Quality-->
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <sonar.language>java</sonar.language>
+        <sonar.java.source>${maven.compiler.source}</sonar.java.source>
     </properties>
 
     <url>http://github.com/${project-repositoryId}</url>
@@ -613,13 +619,6 @@
             </dependency>
 
             <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-openapi2restclient</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-
-
-            <dependency>
                 <groupId>org.hamcrest</groupId>
                 <artifactId>hamcrest-library</artifactId>
                 <version>1.3</version>
@@ -786,6 +785,12 @@
                         </lifecycleMappingMetadata>
                     </configuration>
                 </plugin>
+
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin-version}</version>
+                </plugin>
             </plugins>
         </pluginManagement>
         <plugins>
@@ -900,7 +905,6 @@
                 <module>judo-tatami-asm2script</module>
                 <module>judo-tatami-asm2sdk</module>
                 <module>judo-tatami-script2operation</module>
-                <module>judo-tatami-openapi2restclient</module>
                 <module>judo-tatami-esm-validation</module>
                 <module>judo-tatami-psm-validation</module>
                 <module>judo-tatami-asm-validation</module>
@@ -915,7 +919,7 @@
                 <module>judo-tatami-northwind-esm</module>
                 <!-- <module>judo-tatami-itest</module> -->
                 <module>judo-tatami-karaf-features</module>
-                <module>judo-tatami-karaf-kar</module>
+                <!-- <module>judo-tatami-karaf-kar</module> -->
             </modules>
         </profile>
 
