@@ -5,39 +5,39 @@
     xsi:schemaLocation="http://karaf.apache.org/xmlns/features/v1.5.0 http://karaf.apache.org/xmlns/features/v1.5.0">
 
     <feature name="judo-tatami-meta-asm" version="${project.version}" description="JUDO Tatami, Architecture Specific Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.asm.osgi/${judo-meta-asm-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-esm" version="${project.version}" description="JUDO Tatami, Editor Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.esm.osgi/${judo-meta-esm-version}</bundle>
     </feature>
 
    <feature name="judo-tatami-meta-psm" version="${project.version}" description="JUDO Tatami, Platform Specific Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.psm.osgi/${judo-meta-psm-version}</bundle>
    </feature>
 
     <feature name="judo-tatami-meta-jql" version="${project.version}" description="JUDO Tatami, JUDO Query Language Model" install="false">
-        <feature dependency="true">guice</feature>
-        <feature dependency="true">eclipse-xtext</feature>
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>guice</feature>
+        <feature>eclipse-xtext</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.jql.osgi/${judo-meta-jql-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-expression" version="${project.version}" description="JUDO Tatami, Expression Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.osgi/${judo-meta-expression-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.measure/${judo-meta-expression-version}</bundle>
     </feature>
@@ -46,7 +46,7 @@
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-meta-expression</feature>
         <feature>judo-tatami-meta-measure</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.asm/${judo-meta-expression-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.builder.jql/${judo-meta-expression-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.builder.jql.asm/${judo-meta-expression-version}</bundle>
@@ -55,61 +55,61 @@
     <feature name="judo-tatami-meta-expression-psm" version="${project.version}" description="JUDO Tatami, Expression Model for PSM" install="false">
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-meta-expression</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.psm/${judo-meta-expression-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-measure" version="${project.version}" description="JUDO Tatami, Measure Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.measure.osgi/${judo-meta-measure-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-openapi" version="${project.version}" description="JUDO Tatami, OpenAPI Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
-        <feature dependency="true">cxf-rs-description-swagger2</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
+        <feature>cxf-rs-description-swagger2</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.openapi.osgi/${judo-meta-openapi-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-rdbms" version="${project.version}" description="JUDO Tatami, RDBMS Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.rdbms.osgi/${judo-meta-rdbms-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-keycloak" version="${project.version}" description="JUDO Tatami, Keycloak Model " install="false">
-        <feature dependency="true">cxf-jackson</feature>
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>cxf-jackson</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.keycloak.osgi/${judo-meta-keycloak-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-liquibase" version="${project.version}" description="JUDO Tatami, Liquibase Model " install="false">
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.liquibase.osgi/${judo-meta-liquibase-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-jcl" version="${project.version}" description="JUDO Tatami, JCL Model " install="false">
         <feature>judo-tatami-meta-jql</feature>
-        <feature dependency="true">guava</feature>
-        <feature dependency="true">guice</feature>
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
+        <feature>guava</feature>
+        <feature>guice</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.jcl.osgi/${judo-meta-jcl-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-script" version="${project.version}" description="JUDO Tatami, Script Model " install="false">
         <feature>judo-tatami-meta-expression</feature>
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">osgi-utils</feature>
-        <feature dependency="true">guava-27</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-27</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.script.osgi/${judo-meta-script-version}</bundle>
     </feature>
 
@@ -138,11 +138,11 @@
 
 
     <feature name="judo-tatami-core" version="${project.version}" description="JUDO Tatami, Core" install="false">
-        <feature dependency="true">guava</feature>
-        <feature dependency="true">guava-27</feature>
-        <feature dependency="true" version="2.12.0">eclipse-emf</feature>
-        <feature dependency="true">epsilon-runtime</feature>
-        <feature dependency="true">gson</feature>
+        <feature>guava</feature>
+        <feature>guava-27</feature>
+        <feature>eclipse-emf</feature>
+        <feature>epsilon-runtime</feature>
+        <feature>gson</feature>
         <feature>judo-tatami-meta-asm</feature>
         <bundle>mvn:hu.blackbelt.judo/judo-dao-api/${judo-dao-api-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo/judo-dispatcher-api/${judo-dispatcher-api-version}</bundle>
@@ -178,10 +178,10 @@
     <feature name="judo-tatami-asm2jaxrsapi" version="${project.version}" description="JUDO Tatami, ASM to JAXRS API" install="false">
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-core</feature>
-        <feature dependency="true">tinybundles</feature>
-        <feature dependency="true">cxf-jackson</feature>
-        <bundle dependency="true">mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
-        <bundle dependency="true">mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
+        <feature>tinybundles</feature>
+        <feature>cxf-jackson</feature>
+        <bundle>mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
+        <bundle>mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2jaxrsapi/${project.version}</bundle>
     </feature>
 
@@ -214,11 +214,11 @@
     <feature name="judo-tatami-asm2sdk" version="${project.version}" description="JUDO Tatami, ASM to SDK" install="false">
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-meta-asm</feature>
-        <feature dependency="true">tinybundles</feature>
-        <feature dependency="true">gson</feature>
-        <bundle dependency="true">mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
-        <bundle dependency="true">mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
-        <bundle dependency="true">mvn:hu.blackbelt.judo/judo-sdk-common/${judo-sdk-common-version}</bundle>
+        <feature>tinybundles</feature>
+        <feature>gson</feature>
+        <bundle>mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
+        <bundle>mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo/judo-sdk-common/${judo-sdk-common-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2sdk/${project.version}</bundle>
     </feature>
 
@@ -260,19 +260,12 @@
         <feature>judo-tatami-meta-measure</feature>
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-core</feature>
-        <feature dependency="true">tinybundles</feature>
-        <feature dependency="true">eclipse-xtext</feature>
-        <bundle dependency="true">mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
-        <bundle dependency="true">mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
+        <feature>tinybundles</feature>
+        <feature>eclipse-xtext</feature>
+        <bundle>mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
+        <bundle>mvn:hu.blackbelt.judo.framework/compiler-api/${judo-framework-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.script/hu.blackbelt.judo.script.codegen.generator/${judo-script-codegen-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-script2operation/${project.version}</bundle>
-    </feature>
-
-    <feature name="judo-tatami-openapi2restclient" version="${project.version}" description="JUDO Tatami, OpenAPI to Rest client stubs" install="false">
-        <feature>openapi-generator</feature>
-        <feature>judo-tatami-meta-openapi</feature>
-        <feature>judo-tatami-core</feature>
-        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-openapi2restclient/${project.version}</bundle>
     </feature>
 
     <feature name="judo-tatami-validation-psm" version="${project.version}" description="JUDO Tatami, PSM Validation API" install="false">
@@ -360,7 +353,7 @@
     </feature>
 
     <feature name="judo-tatami-example-northwind-esm-sdk" version="${project.version}" description="JUDO Tatami, Northwind ESM SDK example" install="false">
-        <feature dependency="true">judo-tatami-asm2sdk</feature>
+        <feature>judo-tatami-asm2sdk</feature>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-northwind-esm/${project.version}/jar/sdk</bundle>
     </feature>
 

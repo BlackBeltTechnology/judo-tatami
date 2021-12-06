@@ -50,7 +50,7 @@
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
 
-        <karaf-version>4.2.11</karaf-version>
+        <karaf-version>4.3.3</karaf-version>
         <pax-exam-version>4.13.4</pax-exam-version>
         <slf4j-version>1.6.6</slf4j-version>
 
@@ -84,7 +84,7 @@
 
         <xtext-version>2.22.0</xtext-version>
 
-        <cxf-version>3.4.4</cxf-version>
+        <cxf-version>3.4.5</cxf-version>
         <osgi-utils-version>1.0.11</osgi-utils-version>
         <bouncycastle-karaf-features-version>1.61.2</bouncycastle-karaf-features-version>
         <tinybundles-karaf-features-version>1.0.0</tinybundles-karaf-features-version>
@@ -619,13 +619,6 @@
             </dependency>
 
             <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-openapi2restclient</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-
-
-            <dependency>
                 <groupId>org.hamcrest</groupId>
                 <artifactId>hamcrest-library</artifactId>
                 <version>1.3</version>
@@ -912,7 +905,6 @@
                 <module>judo-tatami-asm2script</module>
                 <module>judo-tatami-asm2sdk</module>
                 <module>judo-tatami-script2operation</module>
-                <module>judo-tatami-openapi2restclient</module>
                 <module>judo-tatami-esm-validation</module>
                 <module>judo-tatami-psm-validation</module>
                 <module>judo-tatami-asm-validation</module>
@@ -927,7 +919,7 @@
                 <module>judo-tatami-northwind-esm</module>
                 <!-- <module>judo-tatami-itest</module> -->
                 <module>judo-tatami-karaf-features</module>
-                <module>judo-tatami-karaf-kar</module>
+                <!-- <module>judo-tatami-karaf-kar</module> -->
             </modules>
         </profile>
 
