@@ -172,10 +172,21 @@ rule CreateTimestampType
     }
 
 @greedy
+rule CreateTimeType
+    transform s : JUDOPSM!TimeType
+    to t : ASM!EDataType {
+        t.setId("(psm/" + s.getId() + ")/TimeType");
+        t.name = s.name;
+        t.instanceClassName = "java.time.LocalTime";
+
+        s.eContainer.asmEquivalent().eClassifiers.add(t);
+    }
+
+@greedy
 rule CreateCustomType
     transform s : JUDOPSM!CustomType
     to t : ASM!EDataType {
-        guard: not s.isNumeric() and not s.isBoolean() and not s.isEnumeration() and not s.isString() and not s.isDate() and not s.isTimestamp() and not s.isKindOf(JUDOPSM!PasswordType) and not s.isKindOf(JUDOPSM!XMLType)
+        guard: not s.isNumeric() and not s.isBoolean() and not s.isEnumeration() and not s.isString() and not s.isDate() and not s.isTimestamp() and not s.isTime() and not s.isKindOf(JUDOPSM!PasswordType) and not s.isKindOf(JUDOPSM!XMLType)
         t.setId("(psm/" + s.getId() + ")/CustomType");
         t.name = s.name;
         t.instanceClassName = "java.lang.Object";
