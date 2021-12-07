@@ -30,6 +30,10 @@ operation ESM!TimestampType getPSMEquivalent(): JUDOPSM!TimestampType {
 	return self.equivalent("CreateTimestampType");
 }
 
+operation ESM!TimeType getPSMEquivalent(): JUDOPSM!TimeType {
+	return self.equivalent("CreateTimeType");
+}
+
 operation ESM!EnumerationType getPSMEquivalent(): JUDOPSM!EnumerationType {
 	return self.equivalent("CreateEnumerationType");
 }
