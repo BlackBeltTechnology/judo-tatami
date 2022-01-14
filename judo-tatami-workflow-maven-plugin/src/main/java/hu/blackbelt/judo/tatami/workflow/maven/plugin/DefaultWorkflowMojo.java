@@ -62,7 +62,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(defaultValue = "${project.remoteProjectRepositories}", readonly = true, required = true)
 	public List<RemoteRepository> repositories;
 
-	@Parameter( defaultValue = "${plugin}", readonly = true )
+	@Parameter(defaultValue = "${plugin}", readonly = true)
 	private PluginDescriptor pluginDescriptor;
 
 	@Parameter(property = "esm")
@@ -207,7 +207,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		// Plugin dependencies
 		final ClassRealm classRealm = pluginDescriptor.getClassRealm();
-		for (URL url: classRealm.getURLs()) {
+		for (URL url : classRealm.getURLs()) {
 			classPathUrls.add(url);
 		}
 
@@ -293,7 +293,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				while ((entry = archiveInputStream.getNextEntry()) != null) {
 					if (!entry.isDirectory() && entry.getName().equals(path)) {
 						FileNameUtils.getExtension(path);
-						outFile = File.createTempFile("artifacthandler", entry.getName().replaceAll("/","_"));
+						outFile = File.createTempFile("artifacthandler", entry.getName().replaceAll("/", "_"));
 						int count;
 						byte data[] = new byte[BUFFER_SIZE];
 						FileOutputStream fos = new FileOutputStream(outFile, false);
@@ -323,6 +323,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		}
 		return null;
 	}
+
 	/**
 	 * Get the artifact result from the given url.
 	 * @param url
@@ -371,7 +372,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 					modelName = getStreamOf(esmModelForName.getResourceSet(), Model.class)
 							.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find Model element")).getName();
-				} catch (IOException | EsmModel.EsmValidationException  e) {
+				} catch (IOException | EsmModel.EsmValidationException e) {
 					throw new MojoExecutionException("Could not load model: ", e);
 				}
 			}
@@ -382,31 +383,31 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
 				DefaultWorkflowSetupParameters
-				.defaultWorkflowSetupParameters()
-				.modelVersion(modelVersion)
-				.runInParallel(runInParallel)
-				.enableMetrics(enableMetrics)
-				.ignoreEsm2Psm(ignoreEsm2Psm)
-				.ignorePsm2Asm(ignorePsm2Asm)
-				.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
-				.ignoreAsm2Openapi(ignoreAsm2Openapi)
-				.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
-				.ignoreAsm2Keycloak(ignoreAsm2Keycloak)
-				.ignoreAsm2sdk(ignoreAsm2sdk)
-				.ignoreAsm2Expression(ignoreAsm2Expression)
-				.ignoreAsm2Script(ignoreAsm2Script)
-				.ignorePsm2Measure(ignorePsm2Measure)
-				.ignoreScript2Operation(ignoreScript2Operation)
-				.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
-				.ignoreEsm2PsmTrace(ignoreEsm2PsmTrace)
-				.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
-				.ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
-				.ignoreAsm2OpenapiTrace(ignoreAsm2OpenapiTrace)
-				.ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
-				.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
-				.validateModels(validateModels)
-				.modelName(modelName)
-				.dialectList(dialectList);
+						.defaultWorkflowSetupParameters()
+						.modelVersion(modelVersion)
+						.runInParallel(runInParallel)
+						.enableMetrics(enableMetrics)
+						.ignoreEsm2Psm(ignoreEsm2Psm)
+						.ignorePsm2Asm(ignorePsm2Asm)
+						.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
+						.ignoreAsm2Openapi(ignoreAsm2Openapi)
+						.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
+						.ignoreAsm2Keycloak(ignoreAsm2Keycloak)
+						.ignoreAsm2sdk(ignoreAsm2sdk)
+						.ignoreAsm2Expression(ignoreAsm2Expression)
+						.ignoreAsm2Script(ignoreAsm2Script)
+						.ignorePsm2Measure(ignorePsm2Measure)
+						.ignoreScript2Operation(ignoreScript2Operation)
+						.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+						.ignoreEsm2PsmTrace(ignoreEsm2PsmTrace)
+						.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
+						.ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
+						.ignoreAsm2OpenapiTrace(ignoreAsm2OpenapiTrace)
+						.ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
+						.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
+						.validateModels(validateModels)
+						.modelName(modelName)
+						.dialectList(dialectList);
 
 		defaultWorkflow = new DefaultWorkflow(parameters);
 
@@ -472,23 +473,26 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			}
 		}
 
-		boolean error = false;
+		Exception error = null;
 		try {
 			defaultWorkflow.startDefaultWorkflow();
 		} catch (IllegalStateException e) {
-			error = true;
+			error = e;
 		}
 
-		if (error || saveModels) {
+		if (error != null || saveModels) {
 			destination.mkdirs();
 			try {
 				DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
 			} catch (Exception e) {
-				if (error) {
-					throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
+				if (error != null) {
+					throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
 				}
 				throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
 			}
+		}
+		if (error != null) {
+			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
 		}
 	}
 
