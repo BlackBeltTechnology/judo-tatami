@@ -2,3 +2,4 @@ import "operation.eol";
 import "transferAttribute.eol";
 import "transferObjectRelation.eol";
 import "transferObjectType.eol";
+import "parameter.eol";
