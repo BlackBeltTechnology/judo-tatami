@@ -63,12 +63,12 @@
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0.20220206_232648_a481becb_feature_JNG_3516_UpdateEclipse</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.1.0.20220206_213617_a9cab066_feature_JNG_3516_UpdateEclipse</judo-meta-esm-version>
-        <judo-meta-psm-version>1.1.0.20220206_223623_fdb50cba_feature_JNG_3516_UpdateEclipse</judo-meta-psm-version>
+        <judo-meta-esm-version>1.1.0.20220208_114903_4b3be2a1_feature_JNG_3474_implement_get_range_on_inputs</judo-meta-esm-version>
+        <judo-meta-psm-version>1.1.0.20220208_114925_2b74bb58_feature_JNG_3474_implement_get_range_on_inputs</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1.20220206_214900_787b2fdb_feature_JNG_3516_UpdateEclipse</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.1.20220206_215148_4b145487_feature_JNG_3516_UpdateEclipse</judo-meta-jcl-version>
         <judo-meta-script-version>1.0.1.20220207_000550_d693ee17_feature_JNG_3516_UpdateEclipse</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.0.20220206_225221_ce6e9ce9_feature_JNG_3516_UpdateEclipse</judo-meta-asm-version>
+        <judo-meta-asm-version>1.1.0.20220208_114900_ac2e3986_feature_JNG_3474_implement_get_range_on_inputs</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.1.20220206_235914_802d05bd_feature_JNG_3516_UpdateEclipse</judo-meta-expression-version>
         <judo-meta-measure-version>1.0.0.20220206_224524_91085024_feature_JNG_3516_UpdateEclipse</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.0.20220206_224338_3b8ae4d9_feature_JNG_3516_UpdateEclipse</judo-meta-liquibase-version>
@@ -442,7 +442,7 @@
                 <version>${judo-meta-liquibase-version}</version>
             </dependency>
 
-            
+
             <dependency>
                 <groupId>hu.blackbelt.judo.meta</groupId>
                 <artifactId>hu.blackbelt.judo.meta.liquibase.osgi</artifactId>
@@ -794,7 +794,7 @@
             </plugins>
         </pluginManagement>
         <plugins>
-			<plugin>
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
                 <version>1.1.0</version>
@@ -833,55 +833,55 @@
             </activation>
 
             <build>
-              <plugins>
-                <plugin>
-                  <groupId>net.nicoulaj.maven.plugins</groupId>
-                  <artifactId>checksum-maven-plugin</artifactId>
-                  <version>1.10</version>
-                  <executions>
-                    <execution>
-                      <goals>
-                        <goal>artifacts</goal>
-                      </goals>
-                    </execution>
-                  </executions>
-                  <configuration>
-                    <csvSummary>true</csvSummary>
-                    <csvSummaryFile>artifacts-checksums.csv</csvSummaryFile>
-                    <xmlSummary>true</xmlSummary>
-                    <xmlSummaryFile>artifacts-checksums.xml</xmlSummaryFile>
-                  </configuration>
-                </plugin>
-        
-                <plugin>
-                    <groupId>org.codehaus.mojo</groupId>
-                    <artifactId>build-helper-maven-plugin</artifactId>
-                    <version>3.2.0</version>
-                    <executions>
-                        <execution>
-                            <id>attach-checksum-artifacts</id>
-                            <phase>package</phase>
-                            <goals>
-                                <goal>attach-artifact</goal>
-                            </goals>
-                            <configuration>
-                                <artifacts>
-                                    <artifact>
-                                        <file>${basedir}/target/artifacts-checksums.csv</file>
-                                        <type>csv</type>
-                                        <classifier>checksum</classifier>
-                                    </artifact>
-                                    <artifact>
-                                        <file>${basedir}/target/artifacts-checksums.xml</file>
-                                        <type>xml</type>
-                                        <classifier>checksum</classifier>
-                                    </artifact>
-                                </artifacts>
-                            </configuration>
-                        </execution>
-                    </executions>
-                </plugin>
-              </plugins>
+                <plugins>
+                    <plugin>
+                        <groupId>net.nicoulaj.maven.plugins</groupId>
+                        <artifactId>checksum-maven-plugin</artifactId>
+                        <version>1.10</version>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>artifacts</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <csvSummary>true</csvSummary>
+                            <csvSummaryFile>artifacts-checksums.csv</csvSummaryFile>
+                            <xmlSummary>true</xmlSummary>
+                            <xmlSummaryFile>artifacts-checksums.xml</xmlSummaryFile>
+                        </configuration>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-checksum-artifacts</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>attach-artifact</goal>
+                                </goals>
+                                <configuration>
+                                    <artifacts>
+                                        <artifact>
+                                            <file>${basedir}/target/artifacts-checksums.csv</file>
+                                            <type>csv</type>
+                                            <classifier>checksum</classifier>
+                                        </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/artifacts-checksums.xml</file>
+                                            <type>xml</type>
+                                            <classifier>checksum</classifier>
+                                        </artifact>
+                                    </artifacts>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
             </build>
         </profile>
         <profile>
@@ -913,8 +913,8 @@
                 <module>judo-tatami-expression-esm-validation</module>
                 <module>judo-tatami-workflow</module>
                 <module>judo-tatami-workflow-osgi</module>
-		        <module>judo-tatami-workflow-maven-plugin</module>
-		        <!-- <module>judo-tatami-workflow-maven-plugin-test</module> -->
+                <module>judo-tatami-workflow-maven-plugin</module>
+                <!-- <module>judo-tatami-workflow-maven-plugin-test</module> -->
                 <module>judo-tatami-northwind-psm</module>
                 <module>judo-tatami-northwind-esm</module>
                 <!-- <module>judo-tatami-itest</module> -->
@@ -955,18 +955,18 @@
         </profile>
 
         <profile>
-			<id>release-dummy</id>
-			<distributionManagement>
-				<snapshotRepository>
-					<id>dummy-distribution</id>
-					<url>file:///tmp/${project.groupId}-${project.artifactId}-${project.version}/maven-snapshot/</url>
-				</snapshotRepository>
-				<repository>
-					<id>dummy-distribution</id>
-					<url>file:///tmp/${project.groupId}-${project.artifactId}-${project.version}/maven-release/</url>
-				</repository>
-			</distributionManagement>
-		</profile>
+            <id>release-dummy</id>
+            <distributionManagement>
+                <snapshotRepository>
+                    <id>dummy-distribution</id>
+                    <url>file:///tmp/${project.groupId}-${project.artifactId}-${project.version}/maven-snapshot/</url>
+                </snapshotRepository>
+                <repository>
+                    <id>dummy-distribution</id>
+                    <url>file:///tmp/${project.groupId}-${project.artifactId}-${project.version}/maven-release/</url>
+                </repository>
+            </distributionManagement>
+        </profile>
 
         <profile>
             <id>release-judong</id>
