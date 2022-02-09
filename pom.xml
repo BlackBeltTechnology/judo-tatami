@@ -77,7 +77,7 @@
         <judo-dao-api-version>1.0.2.20211104_152509_0c96c4e3_develop</judo-dao-api-version>
         <judo-sdk-common-version>1.0.0.20220208_211010_e027da90_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2.20211021_104251_84f05cf1_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20220208_211831_7bb29138_develop</judo-script-codegen-version>
+        <judo-script-codegen-version>1.1.0.20220209_102507_32d44d6b_feature_JNG_3301_Undefined_measure_attribute</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.0.20220208_211015_1b2c270a_develop</judo-operation-utils-version>
 
         <structured-map-proxy-version>1.0.6.20211214_193249_67313498_develop</structured-map-proxy-version>
