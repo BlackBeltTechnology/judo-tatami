@@ -365,7 +365,14 @@ rule AddBehaviourAnnotation
             case JUDOPSM!TransferOperationBehaviourType#UNSET_REFERENCE: typeEntry.value = "unsetReference";
             case JUDOPSM!TransferOperationBehaviourType#ADD_REFERENCE: typeEntry.value = "addReference";
             case JUDOPSM!TransferOperationBehaviourType#REMOVE_REFERENCE: typeEntry.value = "removeReference";
-            case JUDOPSM!TransferOperationBehaviourType#GET_RANGE: typeEntry.value = "getReferenceRange";
+            case JUDOPSM!TransferOperationBehaviourType#GET_RANGE: {
+            		if (s.behaviour.owner.isKindOf(JUDOPSM!TransferObjectRelation)) {
+            			typeEntry.value = "getReferenceRange";
+            		}
+            		if ((s.behaviour.owner.isKindOf(JUDOPSM!TransferOperation))) {
+            			typeEntry.value = "getInputRange";
+            		}
+            	}
             case JUDOPSM!TransferOperationBehaviourType#GET_TEMPLATE: typeEntry.value = "getTemplate";
             case JUDOPSM!TransferOperationBehaviourType#GET_PRINCIPAL: typeEntry.value = "getPrincipal";
             case JUDOPSM!TransferOperationBehaviourType#GET_METADATA: typeEntry.value = "getMetadata";
@@ -393,6 +400,14 @@ rule AddBehaviourAnnotation
                 ownerEntry.value = asmUtils.getClassifierFQName(s.behaviour.owner.asmEquivalent());
             case JUDOPSM!TransferOperationBehaviourType#GET_UPLOAD_TOKEN:
                 ownerEntry.value = asmUtils.getAttributeFQName(s.behaviour.owner.asmEquivalent());
+            case JUDOPSM!TransferOperationBehaviourType#GET_RANGE: {
+            		if (s.behaviour.owner.isKindOf(JUDOPSM!TransferObjectRelation)) {
+            			ownerEntry.value = asmUtils.getReferenceFQName(s.behaviour.owner.asmEquivalent());
+            		}
+            		if ((s.behaviour.owner.isKindOf(JUDOPSM!TransferOperation))) {
+            			ownerEntry.value = asmUtils.getOperationFQName(s.behaviour.owner.asmEquivalent());
+            		}
+            	}
             default:
                 ownerEntry.value = asmUtils.getReferenceFQName(s.behaviour.owner.asmEquivalent());
         }
@@ -464,6 +479,23 @@ rule CreateImmutableFlagForTransferOperation
         immutable.key = "value";
         immutable.value = s.immutable.asString();
         t.details.add(immutable);
+
+        s.asmEquivalent().eAnnotations.add(t);
+    }
+
+@greedy
+rule CreateTransferOperationInputRangeAnnotation
+	transform s : JUDOPSM!TransferOperation
+	to t : ASM!EAnnotation {
+		guard: s.inputRange.isDefined()
+        t.setId("(psm/" + s.getId() + ")/TransferOperationRangeAnnotation");
+		t.source = asmUtils.getAnnotationUri("inputRange");
+
+		var range = new ASM!EStringToStringMapEntry;
+        range.setId(t.getId() + "/InputRange");
+        range.key = "value";
+        range.value = asmUtils.getReferenceFQName(s.inputRange.asmEquivalent());
+        t.details.add(range);
 
         s.asmEquivalent().eAnnotations.add(t);
     }
