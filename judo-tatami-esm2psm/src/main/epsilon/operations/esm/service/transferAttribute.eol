@@ -1,5 +1,4 @@
 operation ESM!DataMember getPSMTransferAttributeEquivalent() : JUDOPSM!TransferAttribute {
-
     if (self.eContainer.isKindOf(ESM!EntityType)) {
         if (self.memberType == ESM!MemberType#STORED) {
             return self.equivalent("CreateTransferAttributeFromAttributeForDefaultTransferObjectType");
@@ -17,4 +16,18 @@ operation ESM!DataMember getPSMTransferAttributeEquivalent() : JUDOPSM!TransferA
             return self.equivalent("CreateTransferAttributeFromAttribute");
         }
     }
+}
+
+operation ESM!DataMember isSortable() : Boolean {
+    return (self.memberType <> ESM!MemberType#TRANSIENT) and
+           (self.memberType == ESM!MemberType#MAPPED implies (self.binding.isDefined() and self.binding.memberType <> ESM!MemberType#TRANSIENT)) and
+           (self.memberType == ESM!MemberType#DERIVED implies self.eContainer.mapping.isDefined()) and
+           (
+               self.dataType.isKindOf(ESM!StringType) or
+               self.dataType.isKindOf(ESM!NumericType) or
+               self.dataType.isKindOf(ESM!DateType) or
+               self.dataType.isKindOf(ESM!TimestampType) or
+               self.dataType.isKindOf(ESM!TimeType) or
+               self.dataType.isKindOf(ESM!BooleanType)
+           );
 }
