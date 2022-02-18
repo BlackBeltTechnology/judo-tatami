@@ -67,9 +67,9 @@
         <judo-meta-psm-version>1.1.0.20220208_205705_ff163ca5_develop</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1.20220208_205036_f329fbd1_develop</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.1.20220208_205340_18e14dd1_develop</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.1.20220211_162049_81d637fa_develop</judo-meta-script-version>
+        <judo-meta-script-version>1.0.1.20220217_135713_6af5a30f_feature_JNG_1822_FQ_should_not_be_mandatory_in_the_same_package</judo-meta-script-version>
         <judo-meta-asm-version>1.1.0.20220208_205620_7d1d86c0_develop</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.1.20220211_160751_b0a2ff43_develop</judo-meta-expression-version>
+        <judo-meta-expression-version>1.0.1.20220217_110126_94b93b19_feature_JNG_1822_FQ_should_not_be_mandatory_in_the_same_package</judo-meta-expression-version>
         <judo-meta-measure-version>1.0.0.20220208_205636_94f73b06_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.0.20220208_205631_0933ac8e_develop</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.0.20220208_205700_710bd144_develop</judo-meta-openapi-version>
@@ -77,8 +77,8 @@
         <judo-dao-api-version>1.0.2.20211104_152509_0c96c4e3_develop</judo-dao-api-version>
         <judo-sdk-common-version>1.0.0.20220208_211010_e027da90_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2.20211021_104251_84f05cf1_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20220211_163453_50de6b82_develop</judo-script-codegen-version>
-        <judo-operation-utils-version>1.1.0.20220208_211015_1b2c270a_develop</judo-operation-utils-version>
+        <judo-script-codegen-version>1.1.0.20220217_141226_df3c1644_feature_JNG_1822_FQ_should_not_be_mandatory_in_the_same_package</judo-script-codegen-version>
+        <judo-operation-utils-version>1.1.0.20220218_152755_c1dfc413_feature_JNG_3536_Script_throws_NPE_if_undefined_expression_is_used_in_filter_function</judo-operation-utils-version>
 
         <structured-map-proxy-version>1.0.6.20211214_193249_67313498_develop</structured-map-proxy-version>
 
