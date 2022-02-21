@@ -56,6 +56,26 @@ rule CreateRangeTransferObjectRelation
 }
 
 @greedy
+rule CreateRangeTransferObjectRelationForInputParameter
+    transform s : ESM!Parameter
+    to t : JUDOPSM!TransferObjectRelation {
+        guard: s.eContainer.isKindOf(ESM!Operation) and s.eContainer.eContainer.isKindOf(ESM!TransferObjectType) and esmUtils.isGetRangeSupported(s)
+
+        t.setId("(esm/" + s.getId() + ")/RangeTransferObjectRelationForInput");
+
+        t.name = s.getPSMRangeEquivalent().name;
+        t.cardinality = new JUDOPSM!Cardinality;
+        t.cardinality.setId("(esm/" + s.getId() + ")/RangeTransferObjectRelationForInput/Cardinality");
+        t.cardinality.lower = 0;
+        t.cardinality.upper = -1;
+        t.target = s.target.getPSMTransferObjectTypeEquivalent();
+        t.binding = s.getPSMRangeEquivalent();
+        t.range = s.getPSMRangeEquivalent();
+
+        s.eContainer.eContainer.getPSMTransferObjectTypeEquivalent().relations.add(t);
+}
+
+@greedy
 rule CreateDefaultTransferObjectRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!TransferObjectRelation {
