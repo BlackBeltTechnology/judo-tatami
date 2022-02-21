@@ -4,6 +4,7 @@ import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -11,6 +12,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.DataMember;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.RangeType;
 import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
@@ -136,6 +138,7 @@ public class EsmOperation2PsmOperationTest {
     private static final String STATIC_REFERENCING_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE = "staticOperation3";
     private static final String STATIC_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE = "staticOperation4";
 
+    private static final String INPUT_PARAMETER_ENTITY_TYPE_NAME = "InputEntityType";
     private static final String INPUT_PARAMETER_TYPE_NAME = "InputType";
     private static final String INPUT_PARAMETER_NAME = "input";
 
@@ -148,11 +151,11 @@ public class EsmOperation2PsmOperationTest {
     private static final String FAULT2_TYPE_NAME = "Fault2Type";
     private static final String FAULT2_NAME = "fault2";
 
-    private static final int INPUT_PARAMETER_CARDINALITY_LOWER = 2;
-    private static final int INPUT_PARAMETER_CARDINALITY_UPPER = 5;
+    private static final int INPUT_PARAMETER_CARDINALITY_LOWER = 0;
+    private static final int INPUT_PARAMETER_CARDINALITY_UPPER = 1;
 
-    private static final int OUTPUT_PARAMETER_CARDINALITY_LOWER = 10;
-    private static final int OUTPUT_PARAMETER_CARDINALITY_UPPER = 15;
+    private static final int OUTPUT_PARAMETER_CARDINALITY_LOWER = 0;
+    private static final int OUTPUT_PARAMETER_CARDINALITY_UPPER = 1;
 
     private static final Predicate<OperationDeclaration> EXPECTED_INPUT_AND_OUTPUT_PARAMETERS = o -> o.getInput() != null && o.getOutput() != null &&
             INPUT_PARAMETER_NAME.equals(o.getInput().getName()) &&
@@ -169,6 +172,8 @@ public class EsmOperation2PsmOperationTest {
                         .withTarget(inputParameterType)
                         .withLower(INPUT_PARAMETER_CARDINALITY_LOWER)
                         .withUpper(INPUT_PARAMETER_CARDINALITY_UPPER)
+                        .withRangeType(RangeType.DERIVED)
+                        .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + inputParameterType.getName())
                         .build())
                 .withOutput(newParameterBuilder()
                         .withName(OUTPUT_PARAMETER_NAME)
@@ -195,9 +200,16 @@ public class EsmOperation2PsmOperationTest {
 
         final String body = "return;";
 
+        final EntityType inputMapping = newEntityTypeBuilder()
+        		.withName(INPUT_PARAMETER_ENTITY_TYPE_NAME)
+        		.build();
+        inputMapping.setMappedEntity(inputMapping);
+        
         final TransferObjectType inputParameterType = newTransferObjectTypeBuilder()
                 .withName(INPUT_PARAMETER_TYPE_NAME)
                 .build();
+        
+        inputParameterType.setMappedEntity(inputMapping);
 
         final TransferObjectType outputParameterType = newTransferObjectTypeBuilder()
                 .withName(OUTPUT_PARAMETER_TYPE_NAME)
@@ -261,9 +273,18 @@ public class EsmOperation2PsmOperationTest {
                         inputParameterType, outputParameterType, fault1Type, fault2Type).build())
                 .build();
 
-        final Model model = newModelBuilder().withName(MODEL_NAME).build();
-        
-        model.getElements().addAll(Arrays.asList(entityType, abstractEntityType, mappedTransferObjectType, unmappedTransferObjectType, inputParameterType, outputParameterType, fault1Type, fault2Type));
+        final Model model = newModelBuilder()
+        		.withName(MODEL_NAME)
+        		.withElements(entityType,
+        				abstractEntityType,
+        				mappedTransferObjectType,
+        				unmappedTransferObjectType,
+        				inputMapping,
+        				inputParameterType,
+        				outputParameterType,
+        				fault1Type,
+        				fault2Type)
+        		.build();
 
         esmModel.addContent(model);
 
@@ -291,7 +312,12 @@ public class EsmOperation2PsmOperationTest {
                 .findAny();
         assertTrue(m.isPresent());
         assertTrue(m.get().getOperations().stream().anyMatch(o -> BOUND_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
-
+        Optional<TransferOperation> getInputRangeOperation = m.get().getOperations().stream().filter(o -> o.getBehaviour() != null && TransferOperationBehaviourType.GET_RANGE.equals(o.getBehaviour().getBehaviourType())).findAny();
+        
+        assertTrue(getInputRangeOperation.isPresent());
+        assertTrue(getInputRangeOperation.get().getBehaviour().getOwner() instanceof BoundTransferOperation);
+        assertEquals(getInputRangeOperation.get().eContainer(), getInputRangeOperation.get().getBehaviour().getOwner().eContainer());
+        
         final Optional<hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> u = allPsm(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class)
                 .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
                 .findAny();
