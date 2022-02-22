@@ -128,12 +128,7 @@ rule CreateQueryCustomizerType
 rule CreateQueryOrderingEnumeration
 	transform s: ESM!TransferObjectType
 	to t: JUDOPSM!EnumerationType {
-	  guard: s.mapping.isDefined() and
-	    s.getAllAttributes().exists(a | a.memberType <> ESM!MemberType#TRANSIENT and
-	                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-	                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
-	                    (a.dataType.isKindOf(ESM!StringType) or a.dataType.isKindOf(ESM!NumericType) or a.dataType.isKindOf(ESM!DateType) or
-	                    a.dataType.isKindOf(ESM!TimestampType) or a.dataType.isKindOf(ESM!TimeType)))
+	guard: s.mapping.isDefined() and s.getAllAttributes().exists(a | a.isSortable())
 
       t.setId("(esm/" + s.getId() + ")/QueryOrderingEnumeration");
 
@@ -147,10 +142,7 @@ rule CreateQueryOrderingEnumeration
 rule CreateQueryOrderingEnumerationMember
     transform s : ESM!DataMember
     to t : JUDOPSM!EnumerationMember {
-      guard: s.eContainer.isKindOf(ESM!TransferObjectType) and s.eContainer.mapping.isDefined() and
-        s.memberType <> ESM!MemberType#TRANSIENT and (s.memberType == ESM!MemberType#MAPPED implies (s.binding.isDefined() and s.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-        (s.dataType.isKindOf(ESM!StringType) or s.dataType.isKindOf(ESM!NumericType) or s.dataType.isKindOf(ESM!DateType) or s.dataType.isKindOf(ESM!TimestampType) or
-        s.dataType.isKindOf(ESM!TimeType))
+    guard: s.eContainer.isKindOf(ESM!TransferObjectType) and s.eContainer.mapping.isDefined() and s.isSortable()
 
       t.setId("(esm/" + s.getId() + ")/QueryOrderingEnumerationMember");
 
@@ -164,13 +156,9 @@ rule CreateQueryOrderingEnumerationMember
 @greedy
 @lazy
 rule CreateQueryOrderingType
-	transform s: ESM!TransferObjectType
+    transform s: ESM!TransferObjectType
 	to t: JUDOPSM!UnmappedTransferObjectType {
-	  guard: s.mapping.isDefined() and
-	  s.getAllAttributes().exists(a | a.memberType <> ESM!MemberType#TRANSIENT and
-	                        (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-	                        (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
-	                        (a.dataType.isKindOf(ESM!StringType) or a.dataType.isKindOf(ESM!NumericType) or a.dataType.isKindOf(ESM!DateType) or a.dataType.isKindOf(ESM!TimestampType)))
+	guard: s.mapping.isDefined() and s.getAllAttributes().exists(a | a.isSortable())
 
       t.setId("(esm/" + s.getId() + ")/QueryOrderingType");
 
@@ -539,6 +527,45 @@ rule CreateGetRangeInputType
       }
       
       s.eContainer.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
+      log.debug("Get range input type created: " + t.name);
+}
+
+@lazy
+@greedy
+rule CreateGetRangeInputTypeForInputParameter
+    transform s: ESM!Parameter
+    to t: JUDOPSM!UnmappedTransferObjectType { 
+
+      t.setId("(esm/" + s.getId() + ")/GetRangeInputTypeForInputParameter");
+
+      t.name = "_GetRangeInput" + s.eContainer.eContainer.name.firstToUpperCase() + s.eContainer.name.firstToUpperCase();
+
+      var owner = new JUDOPSM!TransferObjectRelation;
+      owner.setId("(esm/" + s.getId() + ")/GetRangeInputTypeForInputParameter/Owner");
+      owner.name = "owner";
+      owner.target = s.eContainer.eContainer.getPSMOptionalEquivalent();
+      owner.embedded = true;
+      owner.cardinality = new JUDOPSM!Cardinality;
+      owner.cardinality.setId("(esm/" + s.getId() + ")/GetRangeInputTypeForInputParameter/Owner/Cardinality");
+      owner.cardinality.lower = 0;
+      owner.cardinality.upper = 1;
+
+      t.relations.add(owner);
+
+      if (s.target.mapping.isDefined()) {
+          var queryCustomizer = new JUDOPSM!TransferObjectRelation;
+          queryCustomizer.setId("(esm/" + s.getId() + ")/GetRangeInputTypeForInputParameter/QueryCustomizer");
+          queryCustomizer.name = "queryCustomizer";
+          queryCustomizer.target = s.target.equivalent("CreateQueryCustomizerType");
+          queryCustomizer.embedded = true;
+          queryCustomizer.cardinality = new JUDOPSM!Cardinality;
+          queryCustomizer.cardinality.setId("(esm/" + s.getId() + ")/GetRangeInputTypeForInputParameter/QueryCustomizer/Cardinality");
+          queryCustomizer.cardinality.lower = 0;
+          queryCustomizer.cardinality.upper = 1;
+          t.relations.add(queryCustomizer);
+      }
+      
+      s.eContainer.eContainer.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
       log.debug("Get range input type created: " + t.name);
 }
 
