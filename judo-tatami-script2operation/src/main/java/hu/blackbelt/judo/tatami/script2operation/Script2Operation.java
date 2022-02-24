@@ -12,6 +12,7 @@ import hu.blackbelt.judo.tatami.core.CachingInputStream;
 import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
 import lombok.Builder;
 import lombok.NonNull;
+import org.apache.commons.io.IOUtils;
 import org.ops4j.pax.tinybundles.core.TinyBundle;
 import org.osgi.framework.Constants;
 import org.slf4j.Logger;
@@ -20,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import javax.tools.JavaFileObject;
 import java.io.*;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
@@ -182,6 +184,7 @@ public class Script2Operation {
                 throw new RuntimeException("File not found: "+ javaFileObject.getName(), e);
             }
         });
+
         sourceCodeByFqName.entrySet().forEach(s -> {
             bundle.add(s.getKey().replace(".", "/") + ".java",
                     new ByteArrayInputStream(s.getValue().getBytes(Charset.forName("UTF-8"))));
@@ -191,6 +194,8 @@ public class Script2Operation {
             bundle.add("OSGI-INF/" + s.getKey() + ".xml",
                     new ByteArrayInputStream(s.getValue().getBytes(Charset.forName("UTF-8"))));
         });
+
+        bundle.add("pom.xml", generatePomXml(modelName, version));
 
         bundle.set( Constants.BUNDLE_MANIFESTVERSION, "2")
                 .set( Constants.BUNDLE_SYMBOLICNAME, modelName + "-script2operation" )
@@ -213,7 +218,6 @@ public class Script2Operation {
 
         if (exportedPackages.size() > 0) {
                 bundle.set( Constants.EXPORT_PACKAGE, exportedPackages.stream().collect(Collectors.joining(",")));
-
         }
 
         if (scrXmlFilesByFqName.size() > 0) {
@@ -223,6 +227,19 @@ public class Script2Operation {
                             .collect(Collectors.joining(",")));
         }
         return new CachingInputStream(bundle.build());
+    }
+
+    private static InputStream generatePomXml(String modelName, String version) {
+        String templateFileName = "pom.xml.template";
+        InputStream is = Script2Operation.class.getResourceAsStream(templateFileName);
+        try { 
+            String pomContent = IOUtils.toString(is, "UTF-8")
+                .replace("ARTIFACT_ID", modelName)
+                .replace("VERSION", version + "-SNAPSHOT");
+            return new ByteArrayInputStream(pomContent.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new RuntimeException("Cannot read file from: " + templateFileName, e);
+        }
     }
 
     private static InputStream getClassByteCode(Class clazz) {
