@@ -1,4 +1,4 @@
-package org.judo.tatami.workflow;
+package hu.blackbelt.judo.tatami.workflow;
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccessBuilder;

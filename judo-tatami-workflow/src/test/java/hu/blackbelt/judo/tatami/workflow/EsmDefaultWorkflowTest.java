@@ -1,8 +1,7 @@
-package org.judo.tatami.workflow;
+package hu.blackbelt.judo.tatami.workflow;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
-import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
@@ -20,7 +19,7 @@ import java.util.List;
 import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave.saveModels;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.judo.tatami.workflow.EsmTestModel.*;
+import static hu.blackbelt.judo.tatami.workflow.EsmTestModel.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
