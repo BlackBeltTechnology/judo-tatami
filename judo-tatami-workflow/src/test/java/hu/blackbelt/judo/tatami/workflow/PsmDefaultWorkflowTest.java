@@ -1,9 +1,9 @@
-package org.judo.tatami.workflow;
+package hu.blackbelt.judo.tatami.workflow;
 
 import static hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave.saveModels;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.judo.tatami.workflow.PsmTestModel.*;
+import static hu.blackbelt.judo.tatami.workflow.PsmTestModel.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
