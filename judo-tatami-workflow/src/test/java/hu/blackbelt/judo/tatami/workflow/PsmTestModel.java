@@ -1,4 +1,4 @@
-package org.judo.tatami.workflow;
+package hu.blackbelt.judo.tatami.workflow;
 
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.judo.meta.psm.data.AssociationEnd;
