@@ -18,6 +18,7 @@ import lombok.Builder;
 import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
 import org.eclipse.epsilon.common.util.UriUtil;
 import org.ops4j.pax.tinybundles.core.TinyBundle;
 import org.osgi.framework.Constants;
@@ -25,6 +26,7 @@ import javax.tools.JavaFileObject;
 import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -233,6 +235,8 @@ public class Asm2SDK {
 
         addXmlDesciptors(internalBundle, sourceCodeOutputDir, internalXmlFileNames);
         addProvidedCapabilities(internalBundle, providedSdkInterfaces);
+
+        sdkBundle.add("pom.xml", generatePomXml(name, version));
         
         return new Asm2SDKBundleStreams(new CachingInputStream(sdkBundle.build()), new CachingInputStream(internalBundle.build()));
 	}
@@ -309,6 +313,18 @@ public class Asm2SDK {
         return clazz.getName().replace(".", "/") + ".class";
     }
 
+    private static InputStream generatePomXml(String modelName, String version) {
+        String templateFileName = "pom.xml.template";
+        InputStream resourceAsStream = Asm2SDK.class.getResourceAsStream(templateFileName);
+        try {
+            String pomContent = IOUtils.toString(resourceAsStream, "UTF-8")
+                    .replace("ARTIFACT_ID", modelName)
+                    .replace("VERSION", version + "-SNAPSHOT");
+            return new ByteArrayInputStream(pomContent.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new RuntimeException("Cannot read file from: " + templateFileName, e);
+        }
+    }
 }
 
 

@@ -25,6 +25,7 @@ import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2PsmWork.Esm2PsmWorkParameter.esm2PsmWorkParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2AsmWork.Psm2AsmWorkParameter.psm2AsmWorkParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork.Psm2MeasureWorkParameter.psm2MeasureWorkParameter;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPIWork.Asm2OpenAPIWorkParameter.asm2OpenAPIWork;
 
 @Slf4j
 public abstract class AbstractTatamiPipelineWorkflow {
@@ -65,8 +66,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
 		transformationContext.put(esm2PsmWorkParameter().createTrace(!parameters.getIgnoreEsm2PsmTrace()).build());
 		transformationContext.put(psm2AsmWorkParameter().createTrace(!parameters.getIgnorePsm2AsmTrace()).build());
 		transformationContext.put(psm2MeasureWorkParameter().createTrace(!parameters.getIgnorePsm2MeasureTrace()).build());
-		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2OpenapiTrace())
-				.modelVersion(modelVersion).build());
+		transformationContext.put(asm2OpenAPIWork().createTrace(!parameters.getIgnoreAsm2OpenapiTrace()).build());
 		transformationContext.put(asm2KeycloakWorkParameter().createTrace(!parameters.getIgnoreAsm2KeycloakTrace()).build());
 		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2RdbmsTrace()).build());
 
