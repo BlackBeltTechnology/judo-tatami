@@ -6,11 +6,8 @@ import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformat
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.Collection;
 
-import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +34,7 @@ public class Asm2SDKTest {
 	@BeforeEach
 	public void setUp() throws Exception {
 		// Default logger
+		@SuppressWarnings("unused")
 		final Log slf4jlog = new Slf4jLog(log);
 
 		final PsmModel psmModel = new Demo().fullDemo();

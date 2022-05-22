@@ -1,6 +1,9 @@
 package hu.blackbelt.judo.tatami.asm.validation;
 
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmEpsilonValidator;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -20,7 +23,8 @@ public class AsmValidationWork extends AbstractTransformationWork {
     public void execute() throws Exception {
         Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
         asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
-
-        AsmEpsilonValidator.validateAsm(new Slf4jLog(log), asmModel.get(), AsmEpsilonValidator.calculateAsmValidationScriptURI());
+        try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
+            AsmEpsilonValidator.validateAsm(logger, asmModel.get(), AsmEpsilonValidator.calculateAsmValidationScriptURI());
+        }
     }
 }

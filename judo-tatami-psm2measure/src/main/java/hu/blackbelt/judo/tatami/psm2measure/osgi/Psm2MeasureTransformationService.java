@@ -45,7 +45,7 @@ public class Psm2MeasureTransformationService {
                 .tags(psmModel.getTags())
                 .build();
 
-        Log logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
         try {
             java.net.URI scriptUri =
                     bundleContext.getBundle()

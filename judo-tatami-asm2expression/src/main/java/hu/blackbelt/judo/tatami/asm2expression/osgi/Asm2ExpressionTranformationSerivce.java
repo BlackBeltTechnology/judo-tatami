@@ -25,7 +25,7 @@ public class Asm2ExpressionTranformationSerivce {
                 .tags(asmModel.getTags())
                 .build();
 
-        Log logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
 
         try {
             Asm2Expression.executeAsm2Expression(Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter()

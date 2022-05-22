@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureUtils;
@@ -48,7 +49,7 @@ public class Psm2Measure {
         java.net.URI scriptUri = calculatePsm2MeasureTransformationScriptURI();
 
         @Builder.Default
-        Log log = new Slf4jLog(Psm2Measure.log);
+        Log log = new BufferedSlf4jLogger(Psm2Measure.log);
 
         @Builder.Default
         Boolean createTrace = false;
@@ -62,50 +63,52 @@ public class Psm2Measure {
     }
 
     public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(Psm2MeasureParameter parameter) throws Exception {
-        // Execution context
-        ExecutionContext executionContext = executionContextBuilder()
-                .log(parameter.log)
-                .resourceSet(parameter.measureModel.getResourceSet())
-                .modelContexts(ImmutableList.of(
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("JUDOPSM")
-                                .resource(parameter.psmModel.getResource())
-                                .build(),
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("MEASURES")
-                                .resource(parameter.measureModel.getResource())
-                                .build()))
-                .injectContexts(ImmutableMap.of("psmUtils", new PsmUtils(),
-                                                "measureUtils", new MeasureUtils(parameter.measureModel.getResourceSet())))
-                .build();
+        try (final Log logger = parameter.log) {
+            // Execution context
+            ExecutionContext executionContext = executionContextBuilder()
+                    .log(logger)
+                    .resourceSet(parameter.measureModel.getResourceSet())
+                    .modelContexts(ImmutableList.of(
+                            wrappedEmfModelContextBuilder()
+                                    .log(logger)
+                                    .name("JUDOPSM")
+                                    .resource(parameter.psmModel.getResource())
+                                    .build(),
+                            wrappedEmfModelContextBuilder()
+                                    .log(logger)
+                                    .name("MEASURES")
+                                    .resource(parameter.measureModel.getResource())
+                                    .build()))
+                    .injectContexts(ImmutableMap.of("psmUtils", new PsmUtils(),
+                            "measureUtils", new MeasureUtils(parameter.measureModel.getResourceSet())))
+                    .build();
 
-        // run the model / metadata loading
-        executionContext.load();
+            // run the model / metadata loading
+            executionContext.load();
 
-        EtlExecutionContext etlExecutionContext =
-                etlExecutionContextBuilder()
-                        .source(UriUtil.resolve("psmToMeasure.etl", parameter.scriptUri))
-                        .parallel(parameter.parallel)
-                        .build();
+            EtlExecutionContext etlExecutionContext =
+                    etlExecutionContextBuilder()
+                            .source(UriUtil.resolve("psmToMeasure.etl", parameter.scriptUri))
+                            .parallel(parameter.parallel)
+                            .build();
 
-        // Transformation script
-        executionContext.executeProgram(etlExecutionContext);
+            // Transformation script
+            executionContext.executeProgram(etlExecutionContext);
 
-        executionContext.commit();
-        executionContext.close();
+            executionContext.commit();
+            executionContext.close();
 
-        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-        if (parameter.createTrace) {
-            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(PSM_2_MEASURE_URI_POSTFIX, etlExecutionContext);
-            traceMap = resolvePsm2MeasureTrace(traceModel, parameter.psmModel, parameter.measureModel);
+            Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+            if (parameter.createTrace) {
+                List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(PSM_2_MEASURE_URI_POSTFIX, etlExecutionContext);
+                traceMap = resolvePsm2MeasureTrace(traceModel, parameter.psmModel, parameter.measureModel);
+            }
+
+            return Psm2MeasureTransformationTrace.psm2MeasureTransformationTraceBuilder()
+                    .measureModel(parameter.measureModel)
+                    .psmModel(parameter.psmModel)
+                    .trace(traceMap).build();
         }
-
-        return Psm2MeasureTransformationTrace.psm2MeasureTransformationTraceBuilder()
-                .measureModel(parameter.measureModel)
-                .psmModel(parameter.psmModel)
-                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)

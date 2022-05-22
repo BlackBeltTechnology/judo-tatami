@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
@@ -39,7 +40,7 @@ public class Rdbms2Liquibase {
         String dialect;
 
         @Builder.Default
-        Log log = new Slf4jLog(Rdbms2Liquibase.log);
+        Log log = new BufferedSlf4jLogger(Rdbms2Liquibase.log);
 
         @Builder.Default
         java.net.URI scriptUri = calculateRdbms2LiquibaseTransformationScriptURI();
@@ -56,38 +57,40 @@ public class Rdbms2Liquibase {
     }
 
     public static void executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter parameter) throws Exception {
-        // Execution context
-        ExecutionContext executionContext = executionContextBuilder()
-                .log(parameter.log)
-                .resourceSet(parameter.liquibaseModel.getResourceSet())
-                .modelContexts(ImmutableList.of(
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("RDBMS")
-                                .resource(parameter.rdbmsModel.getResourceSet().getResource(parameter.rdbmsModel.getUri(), false))
-                                .build(),
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("LIQUIBASE")
-                                .resource(parameter.liquibaseModel.getResource())
-                                .build()))
-                .build();
+        try (final Log logger = parameter.log) {
+            // Execution context
+            ExecutionContext executionContext = executionContextBuilder()
+                    .log(parameter.log)
+                    .resourceSet(parameter.liquibaseModel.getResourceSet())
+                    .modelContexts(ImmutableList.of(
+                            wrappedEmfModelContextBuilder()
+                                    .log(parameter.log)
+                                    .name("RDBMS")
+                                    .resource(parameter.rdbmsModel.getResourceSet().getResource(parameter.rdbmsModel.getUri(), false))
+                                    .build(),
+                            wrappedEmfModelContextBuilder()
+                                    .log(parameter.log)
+                                    .name("LIQUIBASE")
+                                    .resource(parameter.liquibaseModel.getResource())
+                                    .build()))
+                    .build();
 
-        // run the model / metadata loading
-        executionContext.load();
+            // run the model / metadata loading
+            executionContext.load();
 
-        // Transformation script
-        executionContext.executeProgram(
-                etlExecutionContextBuilder()
-                        .source(UriUtil.resolve("rdbmsToLiquibase.etl", parameter.scriptUri))
-                        .parameters(ImmutableList.of(
-                                ProgramParameter.programParameterBuilder().name("dialect").value(parameter.dialect).build()
-                        ))
-                        .parallel(parameter.parallel)
-                        .build());
+            // Transformation script
+            executionContext.executeProgram(
+                    etlExecutionContextBuilder()
+                            .source(UriUtil.resolve("rdbmsToLiquibase.etl", parameter.scriptUri))
+                            .parameters(ImmutableList.of(
+                                    ProgramParameter.programParameterBuilder().name("dialect").value(parameter.dialect).build()
+                            ))
+                            .parallel(parameter.parallel)
+                            .build());
 
-        executionContext.commit();
-        executionContext.close();
+            executionContext.commit();
+            executionContext.close();
+        }
     }
 
     @SneakyThrows(URISyntaxException.class)

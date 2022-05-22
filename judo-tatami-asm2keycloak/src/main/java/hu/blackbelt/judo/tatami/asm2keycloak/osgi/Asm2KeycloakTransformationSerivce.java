@@ -44,7 +44,7 @@ public class Asm2KeycloakTransformationSerivce {
                 .tags(asmModel.getTags())
                 .build();
 
-        Log logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
         try {
             java.net.URI scriptUri =
                     bundleContext.getBundle()

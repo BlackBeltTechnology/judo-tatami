@@ -1,6 +1,8 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
 import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionException;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
@@ -62,15 +64,17 @@ public class Esm2PsmWork extends AbstractTransformationWork {
 		Esm2PsmWorkParameter workParam = getTransformationContext().getByClass(Esm2PsmWorkParameter.class)
 				.orElseGet(() -> Esm2PsmWorkParameter.esm2PsmWorkParameter().build());
 
-		Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
-				.esmModel(esmModel.get())
-				.psmModel(psmModel)
-				.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
-				.scriptUri(transformationScriptRoot)
-				.createTrace(workParam.createTrace)
-				.parallel(workParam.parallel));
+		try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
+			Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
+					.esmModel(esmModel.get())
+					.psmModel(psmModel)
+					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
+					.scriptUri(transformationScriptRoot)
+					.createTrace(workParam.createTrace)
+					.parallel(workParam.parallel));
 
-		getTransformationContext().put(esm2PsmTransformationTrace);
+			getTransformationContext().put(esm2PsmTransformationTrace);
+		}
 	}
 
 	public static void main(String[] args) throws IOException, EsmModel.EsmValidationException, URISyntaxException, PsmModel.PsmValidationException, ScriptExecutionException {

@@ -1,7 +1,10 @@
 package hu.blackbelt.judo.tatami.asm2sdk;
 
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 import java.net.URI;
 import java.util.Optional;
@@ -21,6 +24,9 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 
 	private static final String SDK_OUTPUT = "asm2SDK:output";
 	private static final String SDK_OUTPUT_INTERNAL = "asm2SDK:output-internal";
+	private static final String SDK_OUTPUT_DIRECTORY = "asm2SDK:output-directory";
+
+	private static final String SDK_COMPILE = "asm2SDK:compile";
 
 	final URI transformationScriptRoot;
 
@@ -57,28 +63,32 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_INTERNAL);
 	}
 
+
 	@Override
 	public void execute() throws Exception {
 
 		Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
 		asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
 
-		File temporaryDirectory = File.createTempFile(Asm2SDK.class.getName(), asmModel.get().getName());
-		if (temporaryDirectory.exists()) {
-			temporaryDirectory.delete();
+		File outputDirectory = File.createTempFile(Asm2SDK.class.getName(), asmModel.get().getName());
+		if (outputDirectory.exists()) {
+			outputDirectory.delete();
 		}
-		temporaryDirectory.deleteOnExit();
-		temporaryDirectory.mkdir();
+		outputDirectory.deleteOnExit();
+		outputDirectory.mkdir();
 
-		Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(Asm2SDK.Asm2SDKParameter.asm2SDKParameter()
-						.asmModel(asmModel.get())
-						.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
-						.scriptUri(transformationScriptRoot)
-						.sourceCodeOutputDir(temporaryDirectory)
-						.metricsCollector(metricsCollector));
+		try (final Log logger = new StringBuilderLogger(log)) {
 
-		checkState(bundleStreams != null, "No InputStream created");
-		putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
-		putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
+			Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(Asm2SDK.Asm2SDKParameter.asm2SDKParameter()
+					.asmModel(asmModel.get())
+					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
+					.scriptUri(transformationScriptRoot)
+					.sourceCodeOutputDir(outputDirectory)
+					.metricsCollector(metricsCollector));
+
+			checkState(bundleStreams != null, "No InputStream created");
+			putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
+			putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
+		}
 	}
 }
