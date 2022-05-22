@@ -27,7 +27,7 @@ public class Asm2ScriptTranformationSerivce {
                 .tags(asmModel.getTags())
                 .build();
 
-        Log logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
 
         try {
             executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()

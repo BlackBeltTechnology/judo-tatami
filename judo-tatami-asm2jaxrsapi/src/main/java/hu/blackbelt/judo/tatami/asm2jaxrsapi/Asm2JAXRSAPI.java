@@ -7,6 +7,7 @@ import com.google.common.collect.Sets;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.framework.compiler.api.FullyQualifiedName;
@@ -48,7 +49,7 @@ public class Asm2JAXRSAPI {
         AsmModel asmModel;
 
         @Builder.Default
-        Log log = new Slf4jLog(Asm2JAXRSAPI.log);
+        Log log = new BufferedSlf4jLogger(Asm2JAXRSAPI.log);
 
         @Builder.Default
         URI scriptDir = calculateAsm2JaxrsapiTemplateScriptURI();

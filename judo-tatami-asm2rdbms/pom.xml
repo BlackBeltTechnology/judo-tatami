@@ -75,6 +75,12 @@
 						</goals>
 						<configuration>
 							<mainClass>hu.blackbelt.judo.tatami.asm2rdbms.ExcelMappingModels2Rdbms</mainClass>
+							<systemProperties>
+								<property>
+									<key>logback.configurationFile</key>
+									<value>${basedir}/src/main/resources/logback.xml</value>
+								</property>
+							</systemProperties>
 							<arguments>
 								<argument>${basedir}/target/classes/tatami/asm2rdbms/model/mapping-hsqldb-rdbms.model</argument>
 								<argument>hsqldb</argument>
@@ -93,6 +99,12 @@
 						</goals>
 						<configuration>
 							<mainClass>hu.blackbelt.judo.tatami.asm2rdbms.ExcelMappingModels2Rdbms</mainClass>
+							<systemProperties>
+								<property>
+									<key>logback.configurationFile</key>
+									<value>${basedir}/src/main/resources/logback.xml</value>
+								</property>
+							</systemProperties>
 							<arguments>
 								<argument>${basedir}/target/classes/tatami/asm2rdbms/model/mapping-postgresql-rdbms.model</argument>
 								<argument>postgresql</argument>
@@ -122,13 +134,6 @@
 					</execution>
 
 				</executions>
-				<dependencies>
-					<dependency>
-						<groupId>org.slf4j</groupId>
-						<artifactId>slf4j-simple</artifactId>
-						<version>${slf4j-version}</version>
-					</dependency>
-				</dependencies>
 			</plugin>
 
 
