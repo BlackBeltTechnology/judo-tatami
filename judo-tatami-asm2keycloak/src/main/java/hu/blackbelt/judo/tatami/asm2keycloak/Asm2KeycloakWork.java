@@ -7,7 +7,9 @@ import java.net.URI;
 import java.util.Optional;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -50,15 +52,17 @@ public class Asm2KeycloakWork extends AbstractTransformationWork {
 		Asm2KeycloakWorkParameter workParam = getTransformationContext().getByClass(Asm2KeycloakWorkParameter.class)
 				.orElseGet(() -> Asm2KeycloakWork.Asm2KeycloakWorkParameter.asm2KeycloakWorkParameter().build());
 
-		Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(
-				Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter()
-				.asmModel(asmModel.get())
-				.keycloakModel(keycloakModel)
-				.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
-				.scriptUri(transformationScriptRoot)
-				.createTrace(workParam.createTrace)
-				.parallel(workParam.parallel));
+		try (final Log logger = new StringBuilderLogger(log)) {
+			Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(
+					Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter()
+							.asmModel(asmModel.get())
+							.keycloakModel(keycloakModel)
+							.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
+							.scriptUri(transformationScriptRoot)
+							.createTrace(workParam.createTrace)
+							.parallel(workParam.parallel));
 
-		getTransformationContext().put(asm2KeycloakTransformationTrace);
+			getTransformationContext().put(asm2KeycloakTransformationTrace);
+		}
 	}
 }

@@ -1,7 +1,9 @@
 package hu.blackbelt.judo.tatami.asm2openapi;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -49,16 +51,19 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         Asm2OpenAPIWorkParameter workParameter = getTransformationContext().getByClass(Asm2OpenAPIWorkParameter.class)
                 .orElseGet(() -> Asm2OpenAPIWork.Asm2OpenAPIWorkParameter.asm2OpenAPIWork().build());
 
-        Asm2OpenAPITransformationTrace asm2OpenapiTransformationTrace = executeAsm2OpenAPITransformation(
-                Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
-                        .asmModel(asmModel.get())
-                        .openAPIModel(openapiModel)
-                        .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
-                .scriptUri(transformationScriptRoot)
-                .createTrace(workParameter.createTrace)
-                .parallel(workParameter.parallel));
+        try (final Log logger = new StringBuilderLogger(log)) {
 
-        getTransformationContext().put(asm2OpenapiTransformationTrace);
+            Asm2OpenAPITransformationTrace asm2OpenapiTransformationTrace = executeAsm2OpenAPITransformation(
+                    Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
+                            .asmModel(asmModel.get())
+                            .openAPIModel(openapiModel)
+                            .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
+                            .scriptUri(transformationScriptRoot)
+                            .createTrace(workParameter.createTrace)
+                            .parallel(workParameter.parallel));
+
+            getTransformationContext().put(asm2OpenapiTransformationTrace);
+        }
     }
 }
 

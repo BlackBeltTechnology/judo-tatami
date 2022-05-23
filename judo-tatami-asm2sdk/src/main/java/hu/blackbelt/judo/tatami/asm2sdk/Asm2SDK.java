@@ -7,6 +7,7 @@ import com.google.common.collect.Sets;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.framework.compiler.api.FullyQualifiedName;
@@ -57,9 +58,10 @@ public class Asm2SDK {
         java.net.URI scriptUri = calculateAsm2SDKTemplateScriptURI();
 
         @Builder.Default
-        Log log = new Slf4jLog(Asm2SDK.log);
+        Log log = new BufferedSlf4jLogger(Asm2SDK.log);
 
         MetricsCollector metricsCollector;
+        
     }
 
     public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter.Asm2SDKParameterBuilder builder) throws Exception {
@@ -68,94 +70,100 @@ public class Asm2SDK {
 
     public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter parameter) throws Exception {
 
-        ExecutionContext executionContext = executionContextBuilder()
-                .log(parameter.log)
-                .modelContexts(ImmutableList.of(
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("ASM")
-                                .resource(parameter.asmModel.getResourceSet().getResource(parameter.asmModel.getUri(), false))
-                                .build()
-                        )
-                )
-                .injectContexts(ImmutableMap.of(
-                        "asmUtils", new AsmUtils((parameter.asmModel.getResourceSet())),
-                        "transformationUtils", new TransformationUtils()
-                        ))
-                .build();
+        try (final Log logger = parameter.log) {
+            ExecutionContext executionContext = executionContextBuilder()
+                    .log(logger)
+                    .modelContexts(ImmutableList.of(
+                                    wrappedEmfModelContextBuilder()
+                                            .log(logger)
+                                            .name("ASM")
+                                            .resource(parameter.asmModel.getResourceSet().getResource(parameter.asmModel.getUri(), false))
+                                            .build()
+                            )
+                    )
+                    .injectContexts(ImmutableMap.of(
+                            "asmUtils", new AsmUtils((parameter.asmModel.getResourceSet())),
+                            "transformationUtils", new TransformationUtils()
+                    ))
+                    .build();
 
-        // run the model / metadata loading
-        executionContext.load();
+            // run the model / metadata loading
+            executionContext.load();
 
-        EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
-                .source(UriUtil.resolve("main.egl", parameter.scriptUri))
-                .outputRoot(parameter.sourceCodeOutputDir.getAbsolutePath())
-                .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
-                        programParameterBuilder().name("extendedMetadataURI")
-                                .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
-                ))
-                .build();
+            EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
+                    .source(UriUtil.resolve("main.egl", parameter.scriptUri))
+                    .outputRoot(parameter.sourceCodeOutputDir.getAbsolutePath())
+                    .parameters(ImmutableList.of(
+                            programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
+                            programParameterBuilder().name("extendedMetadataURI")
+                                    .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
+                    ))
+                    .build();
 
-        // Transformation script
-        executionContext.executeProgram(eglExecutionContext);
+            // Transformation script
+            executionContext.executeProgram(eglExecutionContext);
 
-        Set<String> sdkJavaFileNames = ((Set<String>) executionContext.getContext().get("sdkJavaClasses"))
-                .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
-        Set<String> internalJavaFileNames = ((Set<String>) executionContext.getContext().get("internalJavaClasses"))
-                .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
-        Set<String> internalXmlFileNames = (Set<String>)executionContext.getContext().get("internalScrXmls");
+            @SuppressWarnings("unchecked")
+            Set<String> sdkJavaFileNames = ((Set<String>) executionContext.getContext().get("sdkJavaClasses"))
+                    .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
+            @SuppressWarnings("unchecked")
+            Set<String> internalJavaFileNames = ((Set<String>) executionContext.getContext().get("internalJavaClasses"))
+                    .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
+            @SuppressWarnings("unchecked")
+            Set<String> internalXmlFileNames = (Set<String>)executionContext.getContext().get("internalScrXmls");
 
-        Set<String> providedSdkInterfaces = (Set<String>)executionContext.getContext().get("providedSdkInterfaces");
+            @SuppressWarnings("unchecked")
+            Set<String> providedSdkInterfaces = (Set<String>)executionContext.getContext().get("providedSdkInterfaces");
 
-        executionContext.commit();
-        executionContext.close();
+            executionContext.commit();
+            executionContext.close();
 
-        Set<String> allJavaFiles = new HashSet<>();
-        allJavaFiles.addAll(sdkJavaFileNames);
-        allJavaFiles.addAll(internalJavaFileNames);
+            Set<String> allJavaFiles = new HashSet<>();
+            allJavaFiles.addAll(sdkJavaFileNames);
+            allJavaFiles.addAll(internalJavaFileNames);
 
-        Iterable<JavaFileObject> compiled;
-        final Long compilerStartTs = System.nanoTime();
-        boolean compilerFailed = false;
-        try {
-            if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.invokedTransformation("SDK-compile");
+            Iterable<JavaFileObject> compiled;
+            final Long compilerStartTs = System.nanoTime();
+            boolean compilerFailed = false;
+            try {
+                if (parameter.metricsCollector != null) {
+                    parameter.metricsCollector.invokedTransformation("SDK-compile");
+                }
+
+                compiled = compile(parameter.sourceCodeOutputDir, allJavaFiles);
+            } catch (Exception ex) {
+                compilerFailed = true;
+                throw ex;
+            } finally {
+                if (parameter.metricsCollector != null) {
+                    parameter.metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+                }
             }
 
-            compiled = compile(parameter.sourceCodeOutputDir, allJavaFiles);
-        } catch (Exception ex) {
-            compilerFailed = true;
-            throw ex;
-        } finally {
-            if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
-            }
-        }
+            final Long packagingStartTs = System.nanoTime();
+            boolean packagingFailed = false;
+            try {
+                if (parameter.metricsCollector != null) {
+                    parameter.metricsCollector.invokedTransformation("SDK-package");
+                }
 
-        final Long packagingStartTs = System.nanoTime();
-        boolean packagingFailed = false;
-        try {
-            if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.invokedTransformation("SDK-package");
-            }
-
-            // Generating bundle
-            return generateBundlesAsStream(
-                    parameter.asmModel.getName(),
-                    parameter.asmModel.getVersion(),
-                    parameter.sourceCodeOutputDir,
-                    sdkJavaFileNames,
-                    internalJavaFileNames,
-                    internalXmlFileNames,
-                    providedSdkInterfaces,
-                    compiled);
-        } catch (Exception ex) {
-            packagingFailed = true;
-            throw ex;
-        } finally {
-            if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
+                // Generating bundle
+                return generateBundlesAsStream(
+                        parameter.asmModel.getName(),
+                        parameter.asmModel.getVersion(),
+                        parameter.sourceCodeOutputDir,
+                        sdkJavaFileNames,
+                        internalJavaFileNames,
+                        internalXmlFileNames,
+                        providedSdkInterfaces,
+                        compiled);
+            } catch (Exception ex) {
+                packagingFailed = true;
+                throw ex;
+            } finally {
+                if (parameter.metricsCollector != null) {
+                    parameter.metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
+                }
             }
         }
     }
@@ -305,11 +313,12 @@ public class Asm2SDK {
         return psmRoot;
     }
 
-    private static InputStream getClassByteCode(Class clazz) {
+    @SuppressWarnings("unused")
+	private static InputStream getClassByteCode(@SuppressWarnings("rawtypes") Class clazz) {
         return clazz.getClassLoader().getResourceAsStream(getClassFileName(clazz));
     }
 
-    private static String getClassFileName(Class clazz) {
+    private static String getClassFileName(@SuppressWarnings("rawtypes") Class clazz) {
         return clazz.getName().replace(".", "/") + ".class";
     }
 
