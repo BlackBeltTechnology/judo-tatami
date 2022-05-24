@@ -4,6 +4,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import java.net.URI;
 import java.util.Optional;
@@ -22,19 +23,23 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 
 	private static final String SDK_OUTPUT = "asm2SDK:output";
 	private static final String SDK_OUTPUT_INTERNAL = "asm2SDK:output-internal";
-	private static final String SDK_OUTPUT_DIRECTORY = "asm2SDK:output-directory";
-
-	private static final String SDK_COMPILE = "asm2SDK:compile";
 
 	final URI transformationScriptRoot;
 
 	@Builder(builderMethodName = "asm2SDKWorkParameter")
+	@Getter
 	public static final class Asm2SDKWorkParameter {
 		@Builder.Default
 		File outputDirectory = null;
 
 		@Builder.Default
 		Boolean compile = true;
+
+		@Builder.Default
+		Boolean compress = true;
+
+		@Builder.Default
+		String packagePrefix = "";
 
 	}
 
@@ -99,12 +104,16 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
 					.scriptUri(transformationScriptRoot)
 					.compile(workParameter.compile)
+					.compress(workParameter.compress)
 					.sourceCodeOutputDir(outputDirectory)
+					.packagePrefix(workParameter.packagePrefix)
 					.metricsCollector(metricsCollector));
 
-			checkState(bundleStreams != null, "No InputStream created");
-			putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
-			putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
+			if (workParameter.compress) {
+				checkState(bundleStreams != null, "No InputStream created");
+				putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
+				putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
+			}
 		}
 	}
 }

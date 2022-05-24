@@ -518,17 +518,17 @@ operation ASM!EClass idType() : String {
 
 @cached
 operation getSdkPrefix() : String {
-    return "sdk.";
+    return packagePrefix + "sdk.";
 }
 
 @cached
 operation getInternalPrefix() : String {
-    return "internal.";
+    return packagePrefix + "internal.";
 }
 
 @cached
 operation getCustomOperationsPrefix() : String {
-    return "operation.";
+    return packagePrefix + "operation.";
 }
 
 @cached
