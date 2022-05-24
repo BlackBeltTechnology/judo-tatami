@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.tatami.asm2sdk;
 
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
@@ -11,7 +10,6 @@ import java.util.Optional;
 
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 
 import static com.google.common.base.Preconditions.checkState;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
@@ -29,6 +27,16 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 	private static final String SDK_COMPILE = "asm2SDK:compile";
 
 	final URI transformationScriptRoot;
+
+	@Builder(builderMethodName = "asm2SDKWorkParameter")
+	public static final class Asm2SDKWorkParameter {
+		@Builder.Default
+		File outputDirectory = null;
+
+		@Builder.Default
+		Boolean compile = true;
+
+	}
 
 	public Asm2SDKWork(TransformationContext transformationContext, URI transformationScriptRoot) {
 		super(transformationContext);
@@ -70,12 +78,19 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 		Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
 		asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
 
-		File outputDirectory = File.createTempFile(Asm2SDK.class.getName(), asmModel.get().getName());
-		if (outputDirectory.exists()) {
-			outputDirectory.delete();
+		Asm2SDKWorkParameter workParameter = getTransformationContext().getByClass(Asm2SDKWorkParameter.class)
+				.orElseGet(() -> Asm2SDKWork.Asm2SDKWorkParameter.asm2SDKWorkParameter().build());
+
+		File outputDirectory = workParameter.outputDirectory;
+
+		if (outputDirectory == null) {
+			outputDirectory = File.createTempFile(Asm2SDK.class.getName(), asmModel.get().getName());
+			if (outputDirectory.exists()) {
+				outputDirectory.delete();
+			}
+			outputDirectory.deleteOnExit();
+			outputDirectory.mkdir();
 		}
-		outputDirectory.deleteOnExit();
-		outputDirectory.mkdir();
 
 		try (final Log logger = new StringBuilderLogger(log)) {
 
@@ -83,6 +98,7 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 					.asmModel(asmModel.get())
 					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
 					.scriptUri(transformationScriptRoot)
+					.compile(workParameter.compile)
 					.sourceCodeOutputDir(outputDirectory)
 					.metricsCollector(metricsCollector));
 

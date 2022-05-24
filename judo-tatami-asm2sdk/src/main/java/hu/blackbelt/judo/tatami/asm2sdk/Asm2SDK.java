@@ -62,6 +62,9 @@ public class Asm2SDK {
 
         MetricsCollector metricsCollector;
         
+        @Builder.Default
+        Boolean compile = true;
+
     }
 
     public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter.Asm2SDKParameterBuilder builder) throws Exception {
@@ -122,49 +125,52 @@ public class Asm2SDK {
             allJavaFiles.addAll(sdkJavaFileNames);
             allJavaFiles.addAll(internalJavaFileNames);
 
-            Iterable<JavaFileObject> compiled;
-            final Long compilerStartTs = System.nanoTime();
-            boolean compilerFailed = false;
-            try {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.invokedTransformation("SDK-compile");
+            if (parameter.compile) {
+                Iterable<JavaFileObject> compiled;
+                final Long compilerStartTs = System.nanoTime();
+                boolean compilerFailed = false;
+                try {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.invokedTransformation("SDK-compile");
+                    }
+
+                    compiled = compile(parameter.sourceCodeOutputDir, allJavaFiles);
+                } catch (Exception ex) {
+                    compilerFailed = true;
+                    throw ex;
+                } finally {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+                    }
                 }
 
-                compiled = compile(parameter.sourceCodeOutputDir, allJavaFiles);
-            } catch (Exception ex) {
-                compilerFailed = true;
-                throw ex;
-            } finally {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+                final Long packagingStartTs = System.nanoTime();
+                boolean packagingFailed = false;
+                try {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.invokedTransformation("SDK-package");
+                    }
+
+                    // Generating bundle
+                    return generateBundlesAsStream(
+                            parameter.asmModel.getName(),
+                            parameter.asmModel.getVersion(),
+                            parameter.sourceCodeOutputDir,
+                            sdkJavaFileNames,
+                            internalJavaFileNames,
+                            internalXmlFileNames,
+                            providedSdkInterfaces,
+                            compiled);
+                } catch (Exception ex) {
+                    packagingFailed = true;
+                    throw ex;
+                } finally {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
+                    }
                 }
             }
-
-            final Long packagingStartTs = System.nanoTime();
-            boolean packagingFailed = false;
-            try {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.invokedTransformation("SDK-package");
-                }
-
-                // Generating bundle
-                return generateBundlesAsStream(
-                        parameter.asmModel.getName(),
-                        parameter.asmModel.getVersion(),
-                        parameter.sourceCodeOutputDir,
-                        sdkJavaFileNames,
-                        internalJavaFileNames,
-                        internalXmlFileNames,
-                        providedSdkInterfaces,
-                        compiled);
-            } catch (Exception ex) {
-                packagingFailed = true;
-                throw ex;
-            } finally {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
-                }
-            }
+            return null;
         }
     }
 
