@@ -8,7 +8,6 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.framework.compiler.api.FullyQualifiedName;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
@@ -23,6 +22,7 @@ import org.apache.commons.io.IOUtils;
 import org.eclipse.epsilon.common.util.UriUtil;
 import org.ops4j.pax.tinybundles.core.TinyBundle;
 import org.osgi.framework.Constants;
+
 import javax.tools.JavaFileObject;
 import java.io.*;
 import java.net.URI;
@@ -61,7 +61,16 @@ public class Asm2SDK {
         Log log = new BufferedSlf4jLogger(Asm2SDK.log);
 
         MetricsCollector metricsCollector;
-        
+
+        @Builder.Default
+        Boolean compile = true;
+
+        @Builder.Default
+        Boolean compress = true;
+
+        @Builder.Default
+        String packagePrefix = null;
+
     }
 
     public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter.Asm2SDKParameterBuilder builder) throws Exception {
@@ -95,6 +104,8 @@ public class Asm2SDK {
                     .outputRoot(parameter.sourceCodeOutputDir.getAbsolutePath())
                     .parameters(ImmutableList.of(
                             programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
+                            programParameterBuilder().name("packagePrefix").value(
+                                    parameter.packagePrefix == null ? "" : parameter.packagePrefix).build(),
                             programParameterBuilder().name("extendedMetadataURI")
                                     .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
                     ))
@@ -110,10 +121,10 @@ public class Asm2SDK {
             Set<String> internalJavaFileNames = ((Set<String>) executionContext.getContext().get("internalJavaClasses"))
                     .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
             @SuppressWarnings("unchecked")
-            Set<String> internalXmlFileNames = (Set<String>)executionContext.getContext().get("internalScrXmls");
+            Set<String> internalXmlFileNames = (Set<String>) executionContext.getContext().get("internalScrXmls");
 
             @SuppressWarnings("unchecked")
-            Set<String> providedSdkInterfaces = (Set<String>)executionContext.getContext().get("providedSdkInterfaces");
+            Set<String> providedSdkInterfaces = (Set<String>) executionContext.getContext().get("providedSdkInterfaces");
 
             executionContext.commit();
             executionContext.close();
@@ -122,53 +133,59 @@ public class Asm2SDK {
             allJavaFiles.addAll(sdkJavaFileNames);
             allJavaFiles.addAll(internalJavaFileNames);
 
-            Iterable<JavaFileObject> compiled;
-            final Long compilerStartTs = System.nanoTime();
-            boolean compilerFailed = false;
-            try {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.invokedTransformation("SDK-compile");
-                }
+            Iterable<JavaFileObject> compiled = ImmutableList.of();
 
-                compiled = compile(parameter.sourceCodeOutputDir, allJavaFiles);
-            } catch (Exception ex) {
-                compilerFailed = true;
-                throw ex;
-            } finally {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+            if (parameter.compile) {
+                final Long compilerStartTs = System.nanoTime();
+                boolean compilerFailed = false;
+                try {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.invokedTransformation("SDK-compile");
+                    }
+
+                    compiled = compile(parameter.sourceCodeOutputDir, allJavaFiles);
+                } catch (Exception ex) {
+                    compilerFailed = true;
+                    throw ex;
+                } finally {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.stoppedTransformation("SDK-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+                    }
                 }
             }
 
-            final Long packagingStartTs = System.nanoTime();
-            boolean packagingFailed = false;
-            try {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.invokedTransformation("SDK-package");
-                }
+            if (parameter.compress) {
+                final Long packagingStartTs = System.nanoTime();
+                boolean packagingFailed = false;
+                try {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.invokedTransformation("SDK-package");
+                    }
 
-                // Generating bundle
-                return generateBundlesAsStream(
-                        parameter.asmModel.getName(),
-                        parameter.asmModel.getVersion(),
-                        parameter.sourceCodeOutputDir,
-                        sdkJavaFileNames,
-                        internalJavaFileNames,
-                        internalXmlFileNames,
-                        providedSdkInterfaces,
-                        compiled);
-            } catch (Exception ex) {
-                packagingFailed = true;
-                throw ex;
-            } finally {
-                if (parameter.metricsCollector != null) {
-                    parameter.metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
+                    // Generating bundle
+                    return generateBundlesAsStream(
+                            parameter.asmModel.getName(),
+                            parameter.asmModel.getVersion(),
+                            parameter.sourceCodeOutputDir,
+                            sdkJavaFileNames,
+                            internalJavaFileNames,
+                            internalXmlFileNames,
+                            providedSdkInterfaces,
+                            compiled);
+                } catch (Exception ex) {
+                    packagingFailed = true;
+                    throw ex;
+                } finally {
+                    if (parameter.metricsCollector != null) {
+                        parameter.metricsCollector.stoppedTransformation("SDK-package", System.nanoTime() - packagingStartTs, packagingFailed);
+                    }
                 }
             }
+            return null;
         }
     }
 
-	private static Iterable<JavaFileObject> compile(File sourceDir, Set<String> sourceCodeFiles) throws Exception {
+    private static Iterable<JavaFileObject> compile(File sourceDir, Set<String> sourceCodeFiles) throws Exception {
         if (sourceCodeFiles.isEmpty()) {
             return Collections.emptyList();
         }
@@ -181,62 +198,62 @@ public class Asm2SDK {
     }
 
     private static Iterable<File> fileNamesToFile(File sourceDir, Set<String> sourceCodeFiles) throws Exception {
-        return  sourceCodeFiles.stream().map(fn -> new File(sourceDir.getAbsolutePath(), fn)).collect(Collectors.toList());
+        return sourceCodeFiles.stream().map(fn -> new File(sourceDir.getAbsolutePath(), fn)).collect(Collectors.toList());
     }
 
     private static Asm2SDKBundleStreams generateBundlesAsStream(String name, String version, File sourceCodeOutputDir,
-			Set<String> sdkJavaFileNames, Set<String> internalJavaFileNames,
-            Set<String> internalXmlFileNames, Set<String> providedSdkInterfaces, Iterable<JavaFileObject> compiled) throws Exception {
+                                                                Set<String> sdkJavaFileNames, Set<String> internalJavaFileNames,
+                                                                Set<String> internalXmlFileNames, Set<String> providedSdkInterfaces, Iterable<JavaFileObject> compiled) throws Exception {
         TinyBundle sdkBundle = bundle();
         TinyBundle internalBundle = bundle();
-        
+
         Set<String> sdkExportedPackages = Sets.newHashSet();
         Set<String> internalExportedPackages = Sets.newHashSet();
-    	
+
         compiled.forEach(c -> {
             FullyQualifiedName fullyQualifiedName = (FullyQualifiedName) c;
             try {
-            	if (fullyQualifiedName.getFullyQualifiedName().startsWith("internal")) {
-            		internalBundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
-            		internalExportedPackages.add(getPackageName(fullyQualifiedName));
-            	} else {
-            		sdkBundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
-            		sdkExportedPackages.add(getPackageName(fullyQualifiedName));
-            	}
+                if (fullyQualifiedName.getFullyQualifiedName().startsWith("internal")) {
+                    internalBundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
+                    internalExportedPackages.add(getPackageName(fullyQualifiedName));
+                } else {
+                    sdkBundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
+                    sdkExportedPackages.add(getPackageName(fullyQualifiedName));
+                }
             } catch (IOException e) {
-                throw new RuntimeException("File not found: "+ c.getName(), e);
+                throw new RuntimeException("File not found: " + c.getName(), e);
             }
         });
-        
+
         addSourceFiles(sourceCodeOutputDir, sdkJavaFileNames, sdkBundle);
         addSourceFiles(sourceCodeOutputDir, internalJavaFileNames, internalBundle);
-        
+
         addCommonBundleHeaders(sdkBundle, version);
         addCommonBundleHeaders(internalBundle, version);
-        
-        sdkBundle.set( Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-sdk" )
-    	.set(Constants.IMPORT_PACKAGE,
-    			"org.osgi.framework;version=\"[1.8,2.0)\"," +
-    			"hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
-                "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
-                "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
-				"hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\""
-    			);
 
-    	internalBundle.set(Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-internal" )
-        .set(Constants.IMPORT_PACKAGE,
-              "org.osgi.framework;version=\"[1.8,2.0)\"," +
-              "hu.blackbelt.judo.dao.api;version=\"[1.0,2.0)\"," +
-              "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
-              "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
-              "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
-              "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
-              "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
-              "org.eclipse.emf.ecore," +
-              "org.eclipse.emf.common," +
-              "org.eclipse.emf.common.util," +
-              "org.slf4j;version=\"1.7.2\", " +
-              Joiner.on(",").join(sdkExportedPackages));
+        sdkBundle.set(Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-sdk")
+                .set(Constants.IMPORT_PACKAGE,
+                        "org.osgi.framework;version=\"[1.8,2.0)\"," +
+                                "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\""
+                );
+
+        internalBundle.set(Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-internal")
+                .set(Constants.IMPORT_PACKAGE,
+                        "org.osgi.framework;version=\"[1.8,2.0)\"," +
+                                "hu.blackbelt.judo.dao.api;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
+                                "org.eclipse.emf.ecore," +
+                                "org.eclipse.emf.common," +
+                                "org.eclipse.emf.common.util," +
+                                "org.slf4j;version=\"1.7.2\", " +
+                                Joiner.on(",").join(sdkExportedPackages));
 
         addExportedPackages(sdkBundle, sdkExportedPackages);
         addExportedPackages(internalBundle, internalExportedPackages);
@@ -245,60 +262,60 @@ public class Asm2SDK {
         addProvidedCapabilities(internalBundle, providedSdkInterfaces);
 
         sdkBundle.add("pom.xml", generatePomXml(name, version));
-        
-        return new Asm2SDKBundleStreams(new CachingInputStream(sdkBundle.build()), new CachingInputStream(internalBundle.build()));
-	}
 
-	private static void addXmlDesciptors(TinyBundle bundle, File sourceDir, Set<String> xmlFilenames) {
-		xmlFilenames.forEach(s -> {
+        return new Asm2SDKBundleStreams(new CachingInputStream(sdkBundle.build()), new CachingInputStream(internalBundle.build()));
+    }
+
+    private static void addXmlDesciptors(TinyBundle bundle, File sourceDir, Set<String> xmlFilenames) {
+        xmlFilenames.forEach(s -> {
             try {
                 bundle.add(s, new FileInputStream(new File(sourceDir.getAbsolutePath(), s)));
             } catch (FileNotFoundException e) {
                 throw new RuntimeException("File not found: " + s, e);
             }
         });
-    	
-        if (xmlFilenames.size() > 0) {
-        	bundle.set("Service-Component", Joiner.on(",").join(xmlFilenames));
-        }
-	}
 
-	private static void addProvidedCapabilities(TinyBundle bundle, Set<String> providedServices) {
-        bundle.set( Constants.PROVIDE_CAPABILITY,
+        if (xmlFilenames.size() > 0) {
+            bundle.set("Service-Component", Joiner.on(",").join(xmlFilenames));
+        }
+    }
+
+    private static void addProvidedCapabilities(TinyBundle bundle, Set<String> providedServices) {
+        bundle.set(Constants.PROVIDE_CAPABILITY,
                 providedServices.stream().map(s -> "osgi.service;objectClass:List<String>=\"" + s + "\"").collect(Collectors.joining(",")));
     }
 
-	private static void addCommonBundleHeaders(TinyBundle bundle, String version) {
-		bundle.set( Constants.BUNDLE_MANIFESTVERSION, "2")
-    	.set( Constants.BUNDLE_VERSION, version )
-    	.set( Constants.REQUIRE_CAPABILITY, "osgi.extender;filter:=\"(&(osgi.extender=osgi.component)(version>=1.3.0)(!(version>=2.0.0)))\"");
-	}
+    private static void addCommonBundleHeaders(TinyBundle bundle, String version) {
+        bundle.set(Constants.BUNDLE_MANIFESTVERSION, "2")
+                .set(Constants.BUNDLE_VERSION, version)
+                .set(Constants.REQUIRE_CAPABILITY, "osgi.extender;filter:=\"(&(osgi.extender=osgi.component)(version>=1.3.0)(!(version>=2.0.0)))\"");
+    }
 
-	private static void addExportedPackages(TinyBundle bundle, Set<String> packageNames) {
-		if (packageNames.size() > 0) {
+    private static void addExportedPackages(TinyBundle bundle, Set<String> packageNames) {
+        if (packageNames.size() > 0) {
             bundle.set(Constants.EXPORT_PACKAGE, packageNames.stream().collect(Collectors.joining(",")));
         }
-	}
+    }
 
-	private static String getPathInBundle(FullyQualifiedName fullyQualifiedName) {
-		return fullyQualifiedName.getFullyQualifiedName().replace('.', '/') + ".class";
-	}
+    private static String getPathInBundle(FullyQualifiedName fullyQualifiedName) {
+        return fullyQualifiedName.getFullyQualifiedName().replace('.', '/') + ".class";
+    }
 
-	private static String getPackageName(FullyQualifiedName fullyQualifiedName) {
-		String packageName = fullyQualifiedName.getFullyQualifiedName()
-		        .substring(0 , fullyQualifiedName.getFullyQualifiedName().lastIndexOf("."));
-		return packageName;
-	}
+    private static String getPackageName(FullyQualifiedName fullyQualifiedName) {
+        String packageName = fullyQualifiedName.getFullyQualifiedName()
+                .substring(0, fullyQualifiedName.getFullyQualifiedName().lastIndexOf("."));
+        return packageName;
+    }
 
-	private static void addSourceFiles(File sourceCodeOutputDir, Set<String> javaFileNames, TinyBundle bundle) {
-		javaFileNames.forEach(s -> {
+    private static void addSourceFiles(File sourceCodeOutputDir, Set<String> javaFileNames, TinyBundle bundle) {
+        javaFileNames.forEach(s -> {
             try {
                 bundle.add(s, new FileInputStream(new File(sourceCodeOutputDir.getAbsolutePath(), s)));
             } catch (FileNotFoundException e) {
                 throw new RuntimeException("File not found: " + s, e);
             }
         });
-	}
+    }
 
     @SneakyThrows(URISyntaxException.class)
     public static URI calculateAsm2SDKTemplateScriptURI() {
@@ -314,7 +331,7 @@ public class Asm2SDK {
     }
 
     @SuppressWarnings("unused")
-	private static InputStream getClassByteCode(@SuppressWarnings("rawtypes") Class clazz) {
+    private static InputStream getClassByteCode(@SuppressWarnings("rawtypes") Class clazz) {
         return clazz.getClassLoader().getResourceAsStream(getClassFileName(clazz));
     }
 
