@@ -9,7 +9,9 @@ import java.net.URI;
 import java.util.Optional;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -56,15 +58,17 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
 		temporaryDirectory.deleteOnExit();
 		temporaryDirectory.mkdir();
 
-		InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
-				.asmModel(asmModel.get())
-				.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)))
-				.scriptDir(transformationScriptRoot).sourceCodeOutputDir(temporaryDirectory)
-				.metricsCollector(metricsCollector));
-		
-		checkState(asm2JAXRSBundle != null, "No InputStream created");
+		try (final Log logger = new StringBuilderLogger(log)) {
+			InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
+					.asmModel(asmModel.get())
+					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new BufferedSlf4jLogger(log)))
+					.scriptDir(transformationScriptRoot).sourceCodeOutputDir(temporaryDirectory)
+					.metricsCollector(metricsCollector));
 
-		getTransformationContext().put(JAXRSAPI_OUTPUT, asm2JAXRSBundle);
+			checkState(asm2JAXRSBundle != null, "No InputStream created");
+
+			getTransformationContext().put(JAXRSAPI_OUTPUT, asm2JAXRSBundle);
+		}
 
 	}
 

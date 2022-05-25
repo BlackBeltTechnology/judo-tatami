@@ -1,6 +1,9 @@
 package hu.blackbelt.judo.tatami.expression.asm.validation;
 
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.expression.adapters.asm.ExpressionEpsilonValidatorOnAsm;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
@@ -30,10 +33,12 @@ public class ExpressionValidationOnAsmWork extends AbstractTransformationWork {
         Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
         asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
 
-        ExpressionEpsilonValidatorOnAsm.validateExpressionOnAsm(new Slf4jLog(log),
-                asmModel.get(),
-                measureModel.get(),
-                expressionModel.get(),
-                ExpressionEpsilonValidatorOnAsm.calculateExpressionValidationScriptURI());
+        try (final Log logger = new StringBuilderLogger(log)) {
+            ExpressionEpsilonValidatorOnAsm.validateExpressionOnAsm(logger,
+                    asmModel.get(),
+                    measureModel.get(),
+                    expressionModel.get(),
+                    ExpressionEpsilonValidatorOnAsm.calculateExpressionValidationScriptURI());
+        }
     }
 }

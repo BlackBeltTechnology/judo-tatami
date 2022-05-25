@@ -54,7 +54,7 @@ public class Asm2SDKService {
 
 
     public void install(AsmModel asmModel, BundleContext bundleContext) throws Exception {
-        Log logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
         try {
 
             java.net.URI scriptUri =

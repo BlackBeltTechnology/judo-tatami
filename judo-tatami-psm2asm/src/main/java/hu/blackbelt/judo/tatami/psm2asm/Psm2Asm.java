@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
@@ -53,7 +54,7 @@ public class Psm2Asm {
         java.net.URI scriptUri = calculatePsm2AsmTransformationScriptURI();
 
         @Builder.Default
-        Log log = new Slf4jLog(Psm2Asm.log);
+        Log log = new BufferedSlf4jLogger(Psm2Asm.log);
 
         @Builder.Default
         Boolean createTrace = false;
@@ -68,54 +69,57 @@ public class Psm2Asm {
 
     public static Psm2AsmTransformationTrace executePsm2AsmTransformation(Psm2AsmParameter parameter) throws Exception {
 
-        // Executrion context
-        ExecutionContext executionContext = executionContextBuilder()
-                .log(parameter.log)
-                .modelContexts(ImmutableList.of(
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("JUDOPSM")
-                                .resource(parameter.psmModel.getResource())
-                                .build(),
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("ASM")
-                                .resource(parameter.asmModel.getResource())
-                                .build()))
-                .injectContexts(ImmutableMap.of(
-                        "asmUtils", new AsmUtils(parameter.asmModel.getResourceSet()),
-                        "psmUtils", new PsmUtils()
-                )).build();
+        try (final Log logger = parameter.log) {
+            // Executrion context
+            ExecutionContext executionContext = executionContextBuilder()
+                    .log(logger)
+                    .modelContexts(ImmutableList.of(
+                            wrappedEmfModelContextBuilder()
+                                    .log(logger)
+                                    .name("JUDOPSM")
+                                    .resource(parameter.psmModel.getResource())
+                                    .build(),
+                            wrappedEmfModelContextBuilder()
+                                    .log(logger)
+                                    .name("ASM")
+                                    .resource(parameter.asmModel.getResource())
+                                    .build()))
+                    .injectContexts(ImmutableMap.of(
+                            "asmUtils", new AsmUtils(parameter.asmModel.getResourceSet()),
+                            "psmUtils", new PsmUtils()
+                    )).build();
 
-        // run the model / metadata loading
-        executionContext.load();
+            // run the model / metadata loading
+            executionContext.load();
 
-        EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
-                .source(UriUtil.resolve("psmToAsm.etl", parameter.scriptUri))
-                .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelName").value(parameter.psmModel.getName()).build(),
-                        programParameterBuilder().name("nsURI").value("http://blackbelt.hu/judo/" + parameter.psmModel.getName()).build(),
-                        programParameterBuilder().name("nsPrefix").value("runtime" + parameter.psmModel.getName()).build(),
-                        programParameterBuilder().name("extendedMetadataURI").value(HTTP_BLACKBELT_HU_JUDO_META_EXTENDED_METADATA).build()
-                ))
-                .parallel(parameter.parallel)
-                .build();
+            EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
+                    .source(UriUtil.resolve("psmToAsm.etl", parameter.scriptUri))
+                    .parameters(ImmutableList.of(
+                            programParameterBuilder().name("modelName").value(parameter.psmModel.getName()).build(),
+                            programParameterBuilder().name("nsURI").value("http://blackbelt.hu/judo/" + parameter.psmModel.getName()).build(),
+                            programParameterBuilder().name("nsPrefix").value("runtime" + parameter.psmModel.getName()).build(),
+                            programParameterBuilder().name("extendedMetadataURI").value(HTTP_BLACKBELT_HU_JUDO_META_EXTENDED_METADATA).build()
+                    ))
+                    .parallel(parameter.parallel)
+                    .build();
 
-        // Transformation script
-        executionContext.executeProgram(etlExecutionContext);
-        executionContext.commit();
-        executionContext.close();
+            // Transformation script
+            executionContext.executeProgram(etlExecutionContext);
+            executionContext.commit();
+            executionContext.close();
 
-        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-        if (parameter.createTrace) {
-            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(
-                    Psm2AsmTransformationTrace.PSM_2_ASM_URI_POSTFIX, etlExecutionContext);
-            traceMap = resolvePsm2AsmTrace(traceModel, parameter.psmModel, parameter.asmModel);
+            Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+            if (parameter.createTrace) {
+                List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(
+                        Psm2AsmTransformationTrace.PSM_2_ASM_URI_POSTFIX, etlExecutionContext);
+                traceMap = resolvePsm2AsmTrace(traceModel, parameter.psmModel, parameter.asmModel);
+            }
+            return Psm2AsmTransformationTrace.psm2AsmTransformationTraceBuilder()
+                    .asmModel(parameter.asmModel)
+                    .psmModel(parameter.psmModel)
+                    .trace(traceMap).build();
+
         }
-        return Psm2AsmTransformationTrace.psm2AsmTransformationTraceBuilder()
-                .asmModel(parameter.asmModel)
-                .psmModel(parameter.psmModel)
-                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)
