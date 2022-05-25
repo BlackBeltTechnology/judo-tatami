@@ -240,6 +240,16 @@ operation genDtoInterface(dto: ASM!EClass) : String {
     return fileName;
 }
 
+operation genDaoProviderModule() : String {
+    var daoProviderModulePackageName = getDaoProviderModulePrefix() + getDaoProviderModuleName();
+    var daoProviderModulePackagePath = daoProviderModulePackageName.replaceAll("\\.", "/");
+
+    var template = TemplateFactory.load("DaoProviderModule.java.egl");
+    var fileName = daoProviderModulePackagePath + ".java";
+    template.generate(fileName);
+    return fileName;
+}
+
 operation genEnum(e: ASM!EEnum) : String {
     var template = TemplateFactory.load("Enum.java.egl");
     var fileName = e.getClassNameBase(getSdkPrefix()) + ".java";
@@ -518,17 +528,27 @@ operation ASM!EClass idType() : String {
 
 @cached
 operation getSdkPrefix() : String {
-    return "sdk.";
+    return packagePrefix + "sdk.";
 }
 
 @cached
 operation getInternalPrefix() : String {
-    return "internal.";
+    return packagePrefix + "internal.";
 }
 
 @cached
 operation getCustomOperationsPrefix() : String {
-    return "operation.";
+    return packagePrefix + "operation.";
+}
+
+@cached
+operation getDaoProviderModulePrefix() : String {
+    return packagePrefix + "daoprovider.";
+}
+
+@cached
+operation getDaoProviderModuleName() : String {
+    return asmUtils.getModel().get().name.firstToUpperCase() + "DaoModules";
 }
 
 @cached
