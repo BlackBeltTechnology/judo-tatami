@@ -38,7 +38,7 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 		Boolean compile = true;
 
 		@Builder.Default
-		Boolean compress = true;
+		Boolean createJar = true;
 
 		@Builder.Default
 		String packagePrefix = "";
@@ -117,7 +117,7 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
 					.scriptUri(transformationScriptRoot)
 					.compile(workParameter.compile)
-					.compress(workParameter.compress)
+					.createJar(workParameter.compress)
 					.sourceCodeOutputDir(outputDirectory)
 					.packagePrefix(workParameter.packagePrefix)
 					.metricsCollector(metricsCollector));

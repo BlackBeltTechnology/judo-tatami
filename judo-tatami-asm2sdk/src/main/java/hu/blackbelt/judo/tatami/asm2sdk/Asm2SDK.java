@@ -67,7 +67,7 @@ public class Asm2SDK {
         Boolean compile = true;
 
         @Builder.Default
-        Boolean compress = true;
+        Boolean createJar = true;
 
         @Builder.Default
         String packagePrefix = null;
@@ -158,7 +158,7 @@ public class Asm2SDK {
                 }
             }
 
-            if (parameter.compress) {
+            if (parameter.createJar) {
                 final Long packagingStartTs = System.nanoTime();
                 boolean packagingFailed = false;
                 try {
