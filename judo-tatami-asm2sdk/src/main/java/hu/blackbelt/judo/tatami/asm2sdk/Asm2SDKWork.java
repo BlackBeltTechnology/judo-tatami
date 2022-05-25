@@ -24,6 +24,8 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 	private static final String SDK_OUTPUT = "asm2SDK:output";
 	private static final String SDK_OUTPUT_INTERNAL = "asm2SDK:output-internal";
 
+	private static final String SDK_OUTPUT_BOOTSTRAP = "asm2SDK:output-bootstrap";
+
 	final URI transformationScriptRoot;
 
 	@Builder(builderMethodName = "asm2SDKWorkParameter")
@@ -76,6 +78,17 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_INTERNAL);
 	}
 
+	public static void putSdkBootstrapStream(TransformationContext transformationContext, InputStream stream) {
+		transformationContext.put(SDK_OUTPUT_BOOTSTRAP, stream);
+	}
+
+	public static Optional<InputStream> getSdkBootstrapStream(TransformationContext transformationContext) {
+		return transformationContext.get(InputStream.class, SDK_OUTPUT_BOOTSTRAP);
+	}
+
+	public static Boolean verifySdkBootstrapStream(TransformationContext transformationContext) {
+		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_BOOTSTRAP);
+	}
 
 	@Override
 	public void execute() throws Exception {
