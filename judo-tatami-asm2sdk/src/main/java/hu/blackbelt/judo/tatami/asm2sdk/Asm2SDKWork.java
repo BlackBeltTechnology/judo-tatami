@@ -117,12 +117,12 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
 					.scriptUri(transformationScriptRoot)
 					.compile(workParameter.compile)
-					.createJar(workParameter.compress)
+					.createJar(workParameter.createJar)
 					.sourceCodeOutputDir(outputDirectory)
 					.packagePrefix(workParameter.packagePrefix)
 					.metricsCollector(metricsCollector));
 
-			if (workParameter.compress) {
+			if (workParameter.createJar) {
 				checkState(bundleStreams != null, "No InputStream created");
 				putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
 				putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
