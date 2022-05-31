@@ -3,11 +3,11 @@ package hu.blackbelt.judo.tatami.asm2sdk;
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.framework.compiler.api.FullyQualifiedName;
@@ -29,9 +29,8 @@ import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -72,6 +71,18 @@ public class Asm2SDK {
         @Builder.Default
         String packagePrefix = null;
 
+        @Builder.Default
+        Boolean generateSdk = true;
+
+        @Builder.Default
+        Boolean generateInternal = true;
+
+        @Builder.Default
+        Boolean generateGuice = true;
+
+        @Builder.Default
+        Boolean generateSpring = true;
+
     }
 
     public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter.Asm2SDKParameterBuilder builder) throws Exception {
@@ -91,10 +102,15 @@ public class Asm2SDK {
                                             .build()
                             )
                     )
-                    .injectContexts(ImmutableMap.of(
-                            "asmUtils", new AsmUtils((parameter.asmModel.getResourceSet())),
-                            "transformationUtils", new TransformationUtils()
-                    ))
+                    .injectContexts(ImmutableMap.<String, Object>builder()
+                            .put("asmUtils", new AsmUtils((parameter.asmModel.getResourceSet())))
+                            .put("transformationUtils", new TransformationUtils())
+                            .put("generateSdk", parameter.generateSdk)
+                            .put("generateInternal", parameter.generateInternal)
+                            .put("generateGuice", parameter.generateGuice)
+                            .put("generateSpring", parameter.generateSpring)
+                            .build()
+                    )
                     .build();
 
             // run the model / metadata loading
@@ -103,13 +119,12 @@ public class Asm2SDK {
             EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
                     .source(UriUtil.resolve("main.egl", parameter.scriptUri))
                     .outputRoot(parameter.sourceCodeOutputDir.getAbsolutePath())
-                    .parameters(ImmutableList.of(
-                            programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
-                            programParameterBuilder().name("packagePrefix").value(
-                                    parameter.packagePrefix == null ? "" : parameter.packagePrefix).build(),
-                            programParameterBuilder().name("extendedMetadataURI")
-                                    .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
-                    ))
+                    .parameters(ImmutableList.<ProgramParameter>builder()
+                                    .add(programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build())
+                                    .add(programParameterBuilder().name("packagePrefix").value(parameter.packagePrefix == null ? "" : parameter.packagePrefix).build())
+                                    .add(programParameterBuilder().name("extendedMetadataURI").value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build())
+                            .build()
+                    )
                     .build();
 
             // Transformation script
@@ -127,7 +142,10 @@ public class Asm2SDK {
             @SuppressWarnings("unchecked")
             Set<String> providedSdkInterfaces = (Set<String>) executionContext.getContext().get("providedSdkInterfaces");
 
-            String daoProviderModuleFileName = (String) executionContext.getContext().get("daoProviderModule");
+            String guiceDaoProviderModuleFileName = (String) executionContext.getContext().get("guiceDaoProviderModule");
+            String springModuleJavaFileName = (String) executionContext.getContext().get("springModuleJava");
+            String springModuleConfigFileName = (String) executionContext.getContext().get("springModuleConfiguration");
+
 
             executionContext.commit();
             executionContext.close();
@@ -135,7 +153,8 @@ public class Asm2SDK {
             Set<String> allJavaFiles = new HashSet<>();
             allJavaFiles.addAll(sdkJavaFileNames);
             allJavaFiles.addAll(internalJavaFileNames);
-            allJavaFiles.add(daoProviderModuleFileName);
+            allJavaFiles.add(guiceDaoProviderModuleFileName);
+            allJavaFiles.add(springModuleJavaFileName);
 
             Iterable<JavaFileObject> compiled = ImmutableList.of();
 
@@ -167,16 +186,20 @@ public class Asm2SDK {
                     }
 
                     // Generating bundle
-                    return generateBundlesAsStream(
-                            parameter.asmModel.getName(),
-                            parameter.asmModel.getVersion(),
-                            parameter.sourceCodeOutputDir,
-                            sdkJavaFileNames,
-                            internalJavaFileNames,
-                            internalXmlFileNames,
-                            providedSdkInterfaces,
-                            daoProviderModuleFileName,
-                            compiled);
+                    return generateBundlesAsStream(GenerateBundleParameters.builder()
+                                    .asm2SDKParameter(parameter)
+                                    .name(parameter.asmModel.getName())
+                                    .version(parameter.asmModel.getVersion())
+                                    .sourceCodeOutputDir(parameter.sourceCodeOutputDir)
+                                    .sdkJavaFileNames(sdkJavaFileNames)
+                                    .internalJavaFileNames(internalJavaFileNames)
+                                    .internalXmlFileNames(internalXmlFileNames)
+                                    .providedSdkInterfaces(providedSdkInterfaces)
+                                    .guiceDaoProviderModule(guiceDaoProviderModuleFileName)
+                                    .springModuleJava(springModuleJavaFileName)
+                                    .springModuleConfig(springModuleConfigFileName)
+                                    .compiled(compiled)
+                            .build());
                 } catch (Exception ex) {
                     packagingFailed = true;
                     throw ex;
@@ -207,98 +230,185 @@ public class Asm2SDK {
     }
 
 
-    private static Asm2SDKBundleStreams generateBundlesAsStream(String name, String version, File sourceCodeOutputDir,
-                                                                Set<String> sdkJavaFileNames, Set<String> internalJavaFileNames,
-                                                                Set<String> internalXmlFileNames, Set<String> providedSdkInterfaces,
-                                                                String daoProviderModule, Iterable<JavaFileObject> compiled) throws Exception {
-        TinyBundle sdkBundle = bundle();
-        TinyBundle internalBundle = bundle();
-        TinyBundle bootstrapBundle = bundle();
-        TinyBundle springBundle = bundle();
+    @Builder
+    private static class GenerateBundleParameters {
+        @NonNull
+        Asm2SDKParameter asm2SDKParameter;
+
+        @NonNull
+        String name;
+
+        @NonNull
+        String version;
+
+        @NonNull
+        File sourceCodeOutputDir;
+
+        @NonNull
+        Set<String> sdkJavaFileNames;
+
+        @NonNull
+        Set<String> internalJavaFileNames;
+
+        @NonNull
+        Set<String> internalXmlFileNames;
+
+        @NonNull
+        Set<String> providedSdkInterfaces;
+
+        String guiceDaoProviderModule;
+
+        String springModuleJava;
+
+        String springModuleConfig;
+
+        @NonNull
+        Iterable<JavaFileObject> compiled;
+    }
+
+    private static Asm2SDKBundleStreams generateBundlesAsStream(GenerateBundleParameters parameters) throws Exception {
+        Set<JavaFileObject> compiled = new HashSet<>();
+        parameters.compiled.forEach(compiled::add);
 
         Set<String> sdkExportedPackages = Sets.newHashSet();
         Set<String> internalExportedPackages = Sets.newHashSet();
         Set<String> bootstrapExportedPackages = Sets.newHashSet();
         Set<String> springExportedPackages = Sets.newHashSet();
 
-        compiled.forEach(c -> {
-            FullyQualifiedName fullyQualifiedName = (FullyQualifiedName) c;
-            try {
-                if (fullyQualifiedName.getFullyQualifiedName().startsWith("internal")) {
-                    internalBundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
-                    internalExportedPackages.add(getPackageName(fullyQualifiedName));
-                } else {
-                    sdkBundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
-                    sdkExportedPackages.add(getPackageName(fullyQualifiedName));
-                }
-            } catch (IOException e) {
-                throw new RuntimeException("File not found: " + c.getName(), e);
-            }
-        });
+        TinyBundle sdkBundle = generateSdkBundle(parameters, compiled, sdkExportedPackages);
+        TinyBundle internalBundle = generateInternalBundle(parameters, compiled, sdkExportedPackages, internalExportedPackages);
+        TinyBundle bootstrapBundle = generateGuiceBundle(parameters, compiled, sdkExportedPackages, internalExportedPackages, bootstrapExportedPackages);
+        TinyBundle springBundle = generateSpringBundle(parameters, compiled, sdkExportedPackages, internalExportedPackages, springExportedPackages);
 
+        /*
+        TODO:
         addSourceFiles(sourceCodeOutputDir, sdkJavaFileNames, sdkBundle);
         addSourceFiles(sourceCodeOutputDir, internalJavaFileNames, internalBundle);
         addSourceFiles(sourceCodeOutputDir, ImmutableSet.of(daoProviderModule), bootstrapBundle);
+         */
 
-        addCommonBundleHeaders(sdkBundle, version);
-        addCommonBundleHeaders(internalBundle, version);
-        addCommonBundleHeaders(bootstrapBundle, version);
+        return new Asm2SDKBundleStreams(new CachingInputStream(sdkBundle.build()),
+                new CachingInputStream(internalBundle.build()),
+                new CachingInputStream(bootstrapBundle.build()),
+                new CachingInputStream(springBundle.build()));
+    }
 
-        sdkBundle.set(Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-sdk")
-                .set(Constants.IMPORT_PACKAGE,
+    private static Predicate<JavaFileObject> packageIsPrefixed(String packagePrefix, String type) {
+        return (c) -> {
+            String prefix = type;
+            if (packagePrefix != null) {
+                prefix = packagePrefix + type;
+            }
+            return ((FullyQualifiedName) c).getFullyQualifiedName().startsWith(prefix);
+        };
+    }
+
+    private static TinyBundle generateBundleFilteredWithPrefix(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, String packageName, Set<String> exportedPackages) {
+        TinyBundle bundle = bundle();
+        compiled.stream()
+                .filter(packageIsPrefixed(parameters.asm2SDKParameter.packagePrefix, packageName))
+                .forEach(c -> {
+                            FullyQualifiedName fullyQualifiedName  = (FullyQualifiedName) c;
+                            try {
+                                bundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
+                                exportedPackages.add(getPackageName(fullyQualifiedName));
+                            } catch (IOException e) {
+                                throw new RuntimeException("Could not open: " + fullyQualifiedName, e);
+                            }
+                        }
+                );
+
+        addCommonBundleHeaders(bundle, parameters.version);
+        addExportedPackages(bundle, exportedPackages);
+        return bundle;
+    }
+
+    private static TinyBundle generateSdkBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedPackages) {
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "sdk", exportedPackages);
+        bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-sdk");
+        bundle.set(Constants.IMPORT_PACKAGE,
                         "org.osgi.framework;version=\"[1.8,2.0)\"," +
                                 "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
                                 "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
                                 "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
                                 "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\""
                 );
-
-        internalBundle.set(Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-internal")
-                .set(Constants.IMPORT_PACKAGE,
-                        "org.osgi.framework;version=\"[1.8,2.0)\"," +
-                                "hu.blackbelt.judo.dao.api;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
-                                "org.eclipse.emf.ecore," +
-                                "org.eclipse.emf.common," +
-                                "org.eclipse.emf.common.util," +
-                                "org.slf4j;version=\"1.7.2\", " +
-                                Joiner.on(",").join(sdkExportedPackages));
-
-        bootstrapBundle.set(Constants.BUNDLE_SYMBOLICNAME, name + "-asm2sdk-bootstrap")
-                .set(Constants.IMPORT_PACKAGE,
-                        "org.osgi.framework;version=\"[1.8,2.0)\"," +
-                                "hu.blackbelt.judo.dao.api;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
-                                "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
-                                "org.eclipse.emf.ecore," +
-                                "org.eclipse.emf.common," +
-                                "org.eclipse.emf.common.util," +
-                                "com.google.inject," +
-                                "org.slf4j;version=\"1.7.2\", " +
-                                Joiner.on(",").join(bootstrapExportedPackages));
-
-        addExportedPackages(sdkBundle, sdkExportedPackages);
-        addExportedPackages(internalBundle, internalExportedPackages);
-        addExportedPackages(bootstrapBundle, internalExportedPackages);
-
-        addXmlDesciptors(internalBundle, sourceCodeOutputDir, internalXmlFileNames);
-        addProvidedCapabilities(internalBundle, providedSdkInterfaces);
-
-        sdkBundle.add("pom.xml", generatePomXml(name, version));
-
-        return new Asm2SDKBundleStreams(new CachingInputStream(sdkBundle.build()),
-                new CachingInputStream(internalBundle.build()),
-                new CachingInputStream(bootstrapBundle.build()));
+        bundle.add("pom.xml", generatePomXml(parameters.name, parameters.version));
+        return bundle;
     }
 
-    private static void addXmlDesciptors(TinyBundle bundle, File sourceDir, Set<String> xmlFilenames) {
+    private static TinyBundle generateInternalBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedSdkPackages, Set<String> exportedPackages) {
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "internal", exportedPackages);
+
+        bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-internal");
+        bundle.set(Constants.IMPORT_PACKAGE,
+                        "org.osgi.framework;version=\"[1.8,2.0)\"," +
+                                "hu.blackbelt.judo.dao.api;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
+                                "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
+                                "org.eclipse.emf.ecore," +
+                                "org.eclipse.emf.common," +
+                                "org.eclipse.emf.common.util," +
+                                "org.slf4j;version=\"1.7.2\", " +
+                                Joiner.on(",").join(exportedSdkPackages));
+
+        addServiceComponentsDesciptors(bundle, parameters.sourceCodeOutputDir, parameters.internalXmlFileNames);
+        addProvidedCapabilities(bundle, parameters.providedSdkInterfaces);
+        return bundle;
+    }
+
+
+    private static TinyBundle generateGuiceBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedSdkPackages, Set<String> exportedInternalPackages, Set<String> exportedPackages) {
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "guice", exportedPackages);
+
+        bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-guice");
+        bundle.set(Constants.IMPORT_PACKAGE,
+                        "com.google.inject," +
+                        "hu.blackbelt.judo.dao.api;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
+                        "org.eclipse.emf.ecore," +
+                        "org.eclipse.emf.common," +
+                        "org.eclipse.emf.common.util," +
+                        "org.slf4j;version=\"1.7.2\", " +
+                        Joiner.on(",").join(exportedSdkPackages) + ", " +
+                        Joiner.on(",").join(exportedInternalPackages)
+                );
+        addProvidedCapabilities(bundle, parameters.providedSdkInterfaces);
+        return bundle;
+    }
+
+    private static TinyBundle generateSpringBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedSdkPackages, Set<String> exportedInternalPackages, Set<String> exportedPackages) {
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "spring", exportedPackages);
+
+        bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-spring");
+        bundle.set(Constants.IMPORT_PACKAGE,
+                        "org.springframework.beans.factory.annotation,"+
+                        "org.springframework.context.annotation," +
+                        "hu.blackbelt.judo.dao.api;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.dispatcher.api;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.meta.asm.runtime;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.structured.map.proxy;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.sdk;version=\"[1.0,2.0)\"," +
+                        "hu.blackbelt.judo.sdk.query;version=\"[1.0,2.0)\"," +
+                        "org.eclipse.emf.ecore," +
+                        "org.eclipse.emf.common," +
+                        "org.eclipse.emf.common.util," +
+                        "org.slf4j;version=\"1.7.2\", " +
+                        Joiner.on(",").join(exportedSdkPackages) + ", " +
+                        Joiner.on(",").join(exportedInternalPackages)
+        );
+        addProvidedCapabilities(bundle, parameters.providedSdkInterfaces);
+        return bundle;
+    }
+
+    private static void addServiceComponentsDesciptors(TinyBundle bundle, File sourceDir, Set<String> xmlFilenames) {
         xmlFilenames.forEach(s -> {
             try {
                 bundle.add(s, new FileInputStream(new File(sourceDir.getAbsolutePath(), s)));

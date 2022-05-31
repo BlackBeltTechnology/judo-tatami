@@ -6,13 +6,15 @@ public class Asm2SDKBundleStreams {
 
 	private final InputStream sdkBundleStream;
 	private final InputStream internalBundleStream;
+	private final InputStream guiceBundleStream;
+	private final InputStream springBundleStream;
 
-	private final InputStream bootstrapBundleStream;
-
-	public Asm2SDKBundleStreams(InputStream sdkBundleStream, InputStream internalBundleStream, InputStream bootstrapBundleStream) {
+	public Asm2SDKBundleStreams(InputStream sdkBundleStream, InputStream internalBundleStream,
+								InputStream guiceBundleStream, InputStream springBundleStream) {
 		this.sdkBundleStream = sdkBundleStream;
 		this.internalBundleStream = internalBundleStream;
-		this.bootstrapBundleStream = bootstrapBundleStream;
+		this.guiceBundleStream = guiceBundleStream;
+		this.springBundleStream = springBundleStream;
 	}
 
 	public InputStream getSdkBundleStream() {
@@ -23,8 +25,12 @@ public class Asm2SDKBundleStreams {
 		return internalBundleStream;
 	}
 
-	public InputStream getBootstrapBundleStream() {
-		return bootstrapBundleStream;
+	public InputStream getGuiceBundleStream() {
+		return guiceBundleStream;
+	}
+
+	public InputStream getSpringBundleStream() {
+		return springBundleStream;
 	}
 
 }

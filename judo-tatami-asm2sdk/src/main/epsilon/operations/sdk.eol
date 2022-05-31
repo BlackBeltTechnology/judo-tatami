@@ -240,12 +240,29 @@ operation genDtoInterface(dto: ASM!EClass) : String {
     return fileName;
 }
 
-operation genDaoProviderModule() : String {
-    var daoProviderModulePackageName = getDaoProviderModulePrefix() + getDaoProviderModuleName();
+operation genGuiceDaoProviderModule() : String {
+    var daoProviderModulePackageName = getGuiceDaoProviderModulePrefix() + getGuiceDaoProviderModuleName();
     var daoProviderModulePackagePath = daoProviderModulePackageName.replaceAll("\\.", "/");
 
-    var template = TemplateFactory.load("DaoProviderModule.java.egl");
+    var template = TemplateFactory.load("guice/GuiceDaoProviderModule.java.egl");
     var fileName = daoProviderModulePackagePath + ".java";
+    template.generate(fileName);
+    return fileName;
+}
+
+operation genSpringDaoModuleJava() : String {
+    var daoSpringModulePackageName = getSpringModulePrefix() + getSpringDaoModuleName();
+    var daoSpringModulePackagePath = daoSpringModulePackageName.replaceAll("\\.", "/");
+
+    var template = TemplateFactory.load("spring/SpringDaoModuleConfiguration.java.egl");
+    var fileName = daoSpringModulePackagePath + ".java";
+    template.generate(fileName);
+    return fileName;
+}
+
+operation genSpringModuleConfiguration() : String {
+    var template = TemplateFactory.load("spring/SpringModuleConfiguration.factories.egl");
+    var fileName =  "META-INF/spring.factories";
     template.generate(fileName);
     return fileName;
 }
@@ -542,13 +559,23 @@ operation getCustomOperationsPrefix() : String {
 }
 
 @cached
-operation getDaoProviderModulePrefix() : String {
+operation getGuiceDaoProviderModulePrefix() : String {
     return packagePrefix + "daoprovider.";
 }
 
 @cached
-operation getDaoProviderModuleName() : String {
+operation getSpringModulePrefix() : String {
+    return packagePrefix + "spring.";
+}
+
+@cached
+operation getGuiceDaoProviderModuleName() : String {
     return asmUtils.getModel().get().name.firstToUpperCase() + "DaoModules";
+}
+
+@cached
+operation getSpringDaoModuleName() : String {
+    return asmUtils.getModel().get().name.firstToUpperCase() + "DaoConfiguration";
 }
 
 @cached
