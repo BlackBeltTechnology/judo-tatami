@@ -214,10 +214,12 @@ public class Asm2SDK {
         TinyBundle sdkBundle = bundle();
         TinyBundle internalBundle = bundle();
         TinyBundle bootstrapBundle = bundle();
+        TinyBundle springBundle = bundle();
 
         Set<String> sdkExportedPackages = Sets.newHashSet();
         Set<String> internalExportedPackages = Sets.newHashSet();
         Set<String> bootstrapExportedPackages = Sets.newHashSet();
+        Set<String> springExportedPackages = Sets.newHashSet();
 
         compiled.forEach(c -> {
             FullyQualifiedName fullyQualifiedName = (FullyQualifiedName) c;
