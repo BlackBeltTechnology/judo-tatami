@@ -10,6 +10,7 @@ executionContext.getContext().put("sdkJavaClasses", sdkJavaClasses);
 executionContext.getContext().put("internalJavaClasses", internalJavaClasses);
 executionContext.getContext().put("internalScrXmls", internalScrXmls);
 executionContext.getContext().put("providedSdkInterfaces", providedSdkInterfaces);
+executionContext.getContext().put("daoProviderModule", genDaoProviderModule());
 
 for (c in getAllEnums()) {
     sdkJavaClasses.add(genEnum(c));

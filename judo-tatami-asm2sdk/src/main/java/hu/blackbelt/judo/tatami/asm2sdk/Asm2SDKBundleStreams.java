@@ -7,9 +7,12 @@ public class Asm2SDKBundleStreams {
 	private final InputStream sdkBundleStream;
 	private final InputStream internalBundleStream;
 
-	public Asm2SDKBundleStreams(InputStream sdkBundleStream, InputStream internalBundleStream) {
+	private final InputStream bootstrapBundleStream;
+
+	public Asm2SDKBundleStreams(InputStream sdkBundleStream, InputStream internalBundleStream, InputStream bootstrapBundleStream) {
 		this.sdkBundleStream = sdkBundleStream;
 		this.internalBundleStream = internalBundleStream;
+		this.bootstrapBundleStream = bootstrapBundleStream;
 	}
 
 	public InputStream getSdkBundleStream() {
@@ -18,6 +21,10 @@ public class Asm2SDKBundleStreams {
 
 	public InputStream getInternalBundleStream() {
 		return internalBundleStream;
+	}
+
+	public InputStream getBootstrapBundleStream() {
+		return bootstrapBundleStream;
 	}
 
 }
