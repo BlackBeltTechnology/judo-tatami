@@ -14,10 +14,10 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 public class [%= getSpringDaoModuleName() %] {
 
     @Autowired
-    DAO dao
+    DAO dao;
 
     @Autowired
-    AsmModel asmModel
+    AsmModel asmModel;
 
     [% for (dto in getAllDTOs()) {
         if (asmUtils.isMappedTransferObjectType(dto)) {

@@ -3,7 +3,6 @@ package hu.blackbelt.judo.tatami.asm2sdk;
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Sets;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
@@ -30,7 +29,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -70,6 +68,9 @@ public class Asm2SDK {
 
         @Builder.Default
         String packagePrefix = null;
+
+        @Builder.Default
+        Boolean addSourceToJar = true;
 
         @Builder.Default
         Boolean generateSdk = true;
@@ -133,19 +134,30 @@ public class Asm2SDK {
             @SuppressWarnings("unchecked")
             Set<String> sdkJavaFileNames = ((Set<String>) executionContext.getContext().get("sdkJavaClasses"))
                     .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
+
             @SuppressWarnings("unchecked")
             Set<String> internalJavaFileNames = ((Set<String>) executionContext.getContext().get("internalJavaClasses"))
                     .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
-            @SuppressWarnings("unchecked")
-            Set<String> internalXmlFileNames = (Set<String>) executionContext.getContext().get("internalScrXmls");
 
             @SuppressWarnings("unchecked")
-            Set<String> providedSdkInterfaces = (Set<String>) executionContext.getContext().get("providedSdkInterfaces");
+            Set<String> internalXmlFileNames = ((Set<String>) executionContext.getContext().get("internalScrXmls"))
+                    .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
 
-            String guiceDaoProviderModuleFileName = (String) executionContext.getContext().get("guiceDaoProviderModule");
-            String springModuleJavaFileName = (String) executionContext.getContext().get("springModuleJava");
-            String springModuleConfigFileName = (String) executionContext.getContext().get("springModuleConfiguration");
+            @SuppressWarnings("unchecked")
+            Set<String> providedSdkInterfaces = ((Set<String>) executionContext.getContext().get("providedSdkInterfaces"))
+                    .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
 
+            @SuppressWarnings("unchecked")
+            Set<String> guiceDaoProviderModuleFileNames = ((Set<String>) executionContext.getContext().get("guiceDaoProviderModules"))
+                    .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
+
+            @SuppressWarnings("unchecked")
+            Set<String> springDaoModuleJavaFileNames = ((Set<String>) executionContext.getContext().get("springDaoModuleJavas"))
+                    .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
+
+            @SuppressWarnings("unchecked")
+            Set<String> springModuleConfigFileNames = ((Set<String>) executionContext.getContext().get("springModuleConfigurations"))
+                    .stream().map(s -> s.replaceAll("//", "/")).collect(Collectors.toSet());
 
             executionContext.commit();
             executionContext.close();
@@ -153,13 +165,18 @@ public class Asm2SDK {
             Set<String> allJavaFiles = new HashSet<>();
             allJavaFiles.addAll(sdkJavaFileNames);
             allJavaFiles.addAll(internalJavaFileNames);
-            allJavaFiles.add(guiceDaoProviderModuleFileName);
-            allJavaFiles.add(springModuleJavaFileName);
+            if (parameter.generateGuice) {
+                allJavaFiles.addAll(guiceDaoProviderModuleFileNames);
+            }
+
+            if (parameter.generateSpring) {
+                allJavaFiles.addAll(springDaoModuleJavaFileNames);
+            }
 
             Iterable<JavaFileObject> compiled = ImmutableList.of();
 
             if (parameter.compile) {
-                final Long compilerStartTs = System.nanoTime();
+                final long compilerStartTs = System.nanoTime();
                 boolean compilerFailed = false;
                 try {
                     if (parameter.metricsCollector != null) {
@@ -195,9 +212,9 @@ public class Asm2SDK {
                                     .internalJavaFileNames(internalJavaFileNames)
                                     .internalXmlFileNames(internalXmlFileNames)
                                     .providedSdkInterfaces(providedSdkInterfaces)
-                                    .guiceDaoProviderModule(guiceDaoProviderModuleFileName)
-                                    .springModuleJava(springModuleJavaFileName)
-                                    .springModuleConfig(springModuleConfigFileName)
+                                    .guiceDaoProviderModule(guiceDaoProviderModuleFileNames)
+                                    .springModuleJava(springDaoModuleJavaFileNames)
+                                    .springModuleConfig(springModuleConfigFileNames)
                                     .compiled(compiled)
                             .build());
                 } catch (Exception ex) {
@@ -256,62 +273,71 @@ public class Asm2SDK {
         @NonNull
         Set<String> providedSdkInterfaces;
 
-        String guiceDaoProviderModule;
+        @NonNull
+        Set<String> guiceDaoProviderModule;
 
-        String springModuleJava;
+        @NonNull
+        Set<String> springModuleJava;
 
-        String springModuleConfig;
+        @NonNull
+        Set<String> springModuleConfig;
 
         @NonNull
         Iterable<JavaFileObject> compiled;
     }
 
-    private static Asm2SDKBundleStreams generateBundlesAsStream(GenerateBundleParameters parameters) throws Exception {
+    private static Asm2SDKBundleStreams generateBundlesAsStream(GenerateBundleParameters parameters) {
         Set<JavaFileObject> compiled = new HashSet<>();
         parameters.compiled.forEach(compiled::add);
 
-        Set<String> sdkExportedPackages = Sets.newHashSet();
-        Set<String> internalExportedPackages = Sets.newHashSet();
-        Set<String> bootstrapExportedPackages = Sets.newHashSet();
-        Set<String> springExportedPackages = Sets.newHashSet();
+        Set<String> sdkExportedPackages = parameters.sdkJavaFileNames.stream().filter(f -> f.endsWith(".java"))
+                .map(f -> f.replaceAll("/", "."))
+                .map(f -> getPackageName(getPackageName(f))).collect(Collectors.toSet());
+
+        Set<String> internalExportedPackages = parameters.internalJavaFileNames.stream().filter(f -> f.endsWith(".java"))
+                .map(f -> f.replaceAll("/", "."))
+                .map(f -> getPackageName(getPackageName(f))).collect(Collectors.toSet());
+
+        Set<String> guiceExportedPackages = parameters.guiceDaoProviderModule.stream().filter(f -> f.endsWith(".java"))
+                .map(f -> f.replaceAll("/", "."))
+                .map(f -> getPackageName(getPackageName(f))).collect(Collectors.toSet());
+
+        Set<String> springExportedPackages = parameters.springModuleJava.stream().filter(f -> f.endsWith(".java"))
+                .map(f -> f.replaceAll("/", "."))
+                .map(f -> getPackageName(getPackageName(f))).collect(Collectors.toSet());
 
         TinyBundle sdkBundle = generateSdkBundle(parameters, compiled, sdkExportedPackages);
         TinyBundle internalBundle = generateInternalBundle(parameters, compiled, sdkExportedPackages, internalExportedPackages);
-        TinyBundle bootstrapBundle = generateGuiceBundle(parameters, compiled, sdkExportedPackages, internalExportedPackages, bootstrapExportedPackages);
+        TinyBundle guiceBundle = generateGuiceBundle(parameters, compiled, sdkExportedPackages, internalExportedPackages, guiceExportedPackages);
         TinyBundle springBundle = generateSpringBundle(parameters, compiled, sdkExportedPackages, internalExportedPackages, springExportedPackages);
 
-        /*
-        TODO:
-        addSourceFiles(sourceCodeOutputDir, sdkJavaFileNames, sdkBundle);
-        addSourceFiles(sourceCodeOutputDir, internalJavaFileNames, internalBundle);
-        addSourceFiles(sourceCodeOutputDir, ImmutableSet.of(daoProviderModule), bootstrapBundle);
-         */
+        if (parameters.asm2SDKParameter.addSourceToJar) {
+            addSourceFiles(parameters.sourceCodeOutputDir, parameters.sdkJavaFileNames, sdkBundle);
+            addSourceFiles(parameters.sourceCodeOutputDir, parameters.internalJavaFileNames, internalBundle);
+            if (parameters.asm2SDKParameter.generateGuice) {
+                addSourceFiles(parameters.sourceCodeOutputDir, parameters.guiceDaoProviderModule, guiceBundle);
+
+            }
+            if (parameters.asm2SDKParameter.generateSpring) {
+                addSourceFiles(parameters.sourceCodeOutputDir, parameters.springModuleJava, springBundle);
+                addSourceFiles(parameters.sourceCodeOutputDir, parameters.springModuleConfig, springBundle);
+            }
+        }
 
         return new Asm2SDKBundleStreams(new CachingInputStream(sdkBundle.build()),
                 new CachingInputStream(internalBundle.build()),
-                new CachingInputStream(bootstrapBundle.build()),
+                new CachingInputStream(guiceBundle.build()),
                 new CachingInputStream(springBundle.build()));
     }
 
-    private static Predicate<JavaFileObject> packageIsPrefixed(String packagePrefix, String type) {
-        return (c) -> {
-            String prefix = type;
-            if (packagePrefix != null) {
-                prefix = packagePrefix + type;
-            }
-            return ((FullyQualifiedName) c).getFullyQualifiedName().startsWith(prefix);
-        };
-    }
-
-    private static TinyBundle generateBundleFilteredWithPrefix(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, String packageName, Set<String> exportedPackages) {
+    private static TinyBundle generateBundleFilteredWithPrefix(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> packagesToFilter) {
         TinyBundle bundle = bundle();
         compiled.stream()
-                .filter(packageIsPrefixed(parameters.asm2SDKParameter.packagePrefix, packageName))
+                .filter(c -> packagesToFilter.contains(getPackageName((FullyQualifiedName) c)))
                 .forEach(c -> {
                             FullyQualifiedName fullyQualifiedName  = (FullyQualifiedName) c;
                             try {
                                 bundle.add(getPathInBundle(fullyQualifiedName), c.openInputStream());
-                                exportedPackages.add(getPackageName(fullyQualifiedName));
                             } catch (IOException e) {
                                 throw new RuntimeException("Could not open: " + fullyQualifiedName, e);
                             }
@@ -319,12 +345,12 @@ public class Asm2SDK {
                 );
 
         addCommonBundleHeaders(bundle, parameters.version);
-        addExportedPackages(bundle, exportedPackages);
+        addExportedPackages(bundle, packagesToFilter);
         return bundle;
     }
 
     private static TinyBundle generateSdkBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedPackages) {
-        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "sdk", exportedPackages);
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, exportedPackages);
         bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-sdk");
         bundle.set(Constants.IMPORT_PACKAGE,
                         "org.osgi.framework;version=\"[1.8,2.0)\"," +
@@ -338,7 +364,7 @@ public class Asm2SDK {
     }
 
     private static TinyBundle generateInternalBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedSdkPackages, Set<String> exportedPackages) {
-        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "internal", exportedPackages);
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, exportedPackages);
 
         bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-internal");
         bundle.set(Constants.IMPORT_PACKAGE,
@@ -362,7 +388,7 @@ public class Asm2SDK {
 
 
     private static TinyBundle generateGuiceBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedSdkPackages, Set<String> exportedInternalPackages, Set<String> exportedPackages) {
-        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "guice", exportedPackages);
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, exportedPackages);
 
         bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-guice");
         bundle.set(Constants.IMPORT_PACKAGE,
@@ -385,7 +411,7 @@ public class Asm2SDK {
     }
 
     private static TinyBundle generateSpringBundle(GenerateBundleParameters parameters, Collection<JavaFileObject> compiled, Set<String> exportedSdkPackages, Set<String> exportedInternalPackages, Set<String> exportedPackages) {
-        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, "spring", exportedPackages);
+        TinyBundle bundle = generateBundleFilteredWithPrefix(parameters, compiled, exportedPackages);
 
         bundle.set(Constants.BUNDLE_SYMBOLICNAME, parameters.name + "-asm2sdk-spring");
         bundle.set(Constants.IMPORT_PACKAGE,
@@ -444,8 +470,15 @@ public class Asm2SDK {
     }
 
     private static String getPackageName(FullyQualifiedName fullyQualifiedName) {
-        String packageName = fullyQualifiedName.getFullyQualifiedName()
-                .substring(0, fullyQualifiedName.getFullyQualifiedName().lastIndexOf("."));
+        return getPackageName(fullyQualifiedName.getFullyQualifiedName());
+    }
+
+    private static String getPackageName(String fullyQualifiedName) {
+        if (!fullyQualifiedName.contains(".")) {
+            return fullyQualifiedName;
+        }
+        String packageName = fullyQualifiedName
+                .substring(0, fullyQualifiedName.lastIndexOf("."));
         return packageName;
     }
 

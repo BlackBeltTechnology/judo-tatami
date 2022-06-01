@@ -24,7 +24,9 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 	private static final String SDK_OUTPUT = "asm2SDK:output";
 	private static final String SDK_OUTPUT_INTERNAL = "asm2SDK:output-internal";
 
-	private static final String SDK_OUTPUT_BOOTSTRAP = "asm2SDK:output-bootstrap";
+	private static final String SDK_OUTPUT_GUICE = "asm2SDK:output-guice";
+
+	private static final String SDK_OUTPUT_SPRING = "asm2SDK:output-spring";
 
 	final URI transformationScriptRoot;
 
@@ -42,6 +44,22 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 
 		@Builder.Default
 		String packagePrefix = "";
+
+		@Builder.Default
+		Boolean addSourceToJar = true;
+
+		@Builder.Default
+		Boolean generateSdk = true;
+
+		@Builder.Default
+		Boolean generateInternal = true;
+
+		@Builder.Default
+		Boolean generateGuice = true;
+
+		@Builder.Default
+		Boolean generateSpring = true;
+
 
 	}
 
@@ -78,16 +96,28 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_INTERNAL);
 	}
 
-	public static void putSdkBootstrapStream(TransformationContext transformationContext, InputStream stream) {
-		transformationContext.put(SDK_OUTPUT_BOOTSTRAP, stream);
+	public static void putSdkGuiceStream(TransformationContext transformationContext, InputStream stream) {
+		transformationContext.put(SDK_OUTPUT_GUICE, stream);
 	}
 
-	public static Optional<InputStream> getSdkBootstrapStream(TransformationContext transformationContext) {
-		return transformationContext.get(InputStream.class, SDK_OUTPUT_BOOTSTRAP);
+	public static Optional<InputStream> getSdkGuiceStream(TransformationContext transformationContext) {
+		return transformationContext.get(InputStream.class, SDK_OUTPUT_GUICE);
 	}
 
-	public static Boolean verifySdkBootstrapStream(TransformationContext transformationContext) {
-		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_BOOTSTRAP);
+	public static Boolean verifySdkGuiceStream(TransformationContext transformationContext) {
+		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_GUICE);
+	}
+
+	public static void putSdkSpringStream(TransformationContext transformationContext, InputStream stream) {
+		transformationContext.put(SDK_OUTPUT_SPRING, stream);
+	}
+
+	public static Optional<InputStream> getSdkSpringStream(TransformationContext transformationContext) {
+		return transformationContext.get(InputStream.class, SDK_OUTPUT_SPRING);
+	}
+
+	public static Boolean verifySdkSpringStream(TransformationContext transformationContext) {
+		return transformationContext.transformationContextVerifier.verifyKeyPresent(InputStream.class, SDK_OUTPUT_SPRING);
 	}
 
 	@Override
@@ -120,6 +150,11 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 					.createJar(workParameter.createJar)
 					.sourceCodeOutputDir(outputDirectory)
 					.packagePrefix(workParameter.packagePrefix)
+					.addSourceToJar(workParameter.addSourceToJar)
+					.generateSdk(workParameter.generateSdk)
+					.generateInternal(workParameter.generateInternal)
+					.generateGuice(workParameter.generateGuice)
+					.generateSpring(workParameter.generateSpring)
 					.metricsCollector(metricsCollector));
 
 			if (workParameter.createJar) {

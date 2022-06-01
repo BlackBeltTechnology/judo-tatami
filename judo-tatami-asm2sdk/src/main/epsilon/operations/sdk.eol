@@ -241,7 +241,7 @@ operation genDtoInterface(dto: ASM!EClass) : String {
 }
 
 operation genGuiceDaoProviderModule() : String {
-    var daoProviderModulePackageName = getGuiceDaoProviderModulePrefix() + getGuiceDaoProviderModuleName();
+    var daoProviderModulePackageName = getGuiceDaoProviderModulePrefix() + getModelPackageName() + "." + getGuiceDaoProviderModuleName();
     var daoProviderModulePackagePath = daoProviderModulePackageName.replaceAll("\\.", "/");
 
     var template = TemplateFactory.load("guice/GuiceDaoProviderModule.java.egl");
@@ -251,7 +251,7 @@ operation genGuiceDaoProviderModule() : String {
 }
 
 operation genSpringDaoModuleJava() : String {
-    var daoSpringModulePackageName = getSpringModulePrefix() + getSpringDaoModuleName();
+    var daoSpringModulePackageName = getSpringModulePrefix() + getModelPackageName() + "." + getSpringDaoModuleName();
     var daoSpringModulePackagePath = daoSpringModulePackageName.replaceAll("\\.", "/");
 
     var template = TemplateFactory.load("spring/SpringDaoModuleConfiguration.java.egl");
@@ -560,7 +560,7 @@ operation getCustomOperationsPrefix() : String {
 
 @cached
 operation getGuiceDaoProviderModulePrefix() : String {
-    return packagePrefix + "daoprovider.";
+    return packagePrefix + "guice.";
 }
 
 @cached

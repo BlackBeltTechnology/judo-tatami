@@ -5,17 +5,24 @@ var sdkJavaClasses = new Set();
 var internalJavaClasses = new Set();
 var internalScrXmls = new Set();
 var providedSdkInterfaces = new Set();
+var guiceDaoProviderModules = new Set();
+var springDaoModuleJavas = new Set();
+var springModuleConfigurations = new Set();
 
 executionContext.getContext().put("sdkJavaClasses", sdkJavaClasses);
 executionContext.getContext().put("internalJavaClasses", internalJavaClasses);
 executionContext.getContext().put("internalScrXmls", internalScrXmls);
 executionContext.getContext().put("providedSdkInterfaces", providedSdkInterfaces);
+executionContext.getContext().put("guiceDaoProviderModules", guiceDaoProviderModules);
+executionContext.getContext().put("springDaoModuleJavas", springDaoModuleJavas);
+executionContext.getContext().put("springModuleConfigurations", springModuleConfigurations);
+
 if (generateGuice) {
-    executionContext.getContext().put("guiceDaoProviderModule", genGuiceDaoProviderModule());
+    guiceDaoProviderModules.add(genGuiceDaoProviderModule());
 }
 if (generateSpring) {
-    executionContext.getContext().put("springDaoModuleJava", genSpringDaoModuleJava());
-    executionContext.getContext().put("springModuleConfiguration", genSpringModuleConfiguration());
+    springDaoModuleJavas.add(genSpringDaoModuleJava());
+    springModuleConfigurations.add(genSpringModuleConfiguration());
 }
 
 if (generateSdk) {
