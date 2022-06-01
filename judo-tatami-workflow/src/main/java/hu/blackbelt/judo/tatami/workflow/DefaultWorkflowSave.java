@@ -42,8 +42,7 @@ import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbm
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.SaveArguments.scriptSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getAsm2RdbmsTrace;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getRdbmsModel;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkInternalStream;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkStream;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.*;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork.getLiquibaseModel;
 import static hu.blackbelt.judo.tatami.workflow.ThrowingCosumerWrapper.executeWrapper;
 
@@ -158,6 +157,16 @@ public class DefaultWorkflowSave {
 
 		getSdkInternalStream(transformationContext).ifPresent(executeWrapper(catchError, (m) -> {
 			Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2sdk-internal.jar")).toPath());
+			m.close();
+		}));
+
+		getSdkGuiceStream(transformationContext).ifPresent(executeWrapper(catchError, (m) -> {
+			Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2sdk-guice.jar")).toPath());
+			m.close();
+		}));
+
+		getSdkSpringStream(transformationContext).ifPresent(executeWrapper(catchError, (m) -> {
+			Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2sdk-spring.jar")).toPath());
 			m.close();
 		}));
 

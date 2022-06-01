@@ -58,9 +58,18 @@ public class Asm2SDKTest {
 				new File(TARGET_TEST_CLASSES, String.format("%s-sdk.jar", MODEL_NAME)));
         ByteStreams.copy(bundleStreams.getSdkBundleStream(), sdkOutputStream);
         bundleStreams.getSdkBundleStream();
+
         OutputStream internalOutputStream = new FileOutputStream(
 				new File(TARGET_TEST_CLASSES, String.format("%s-sdk-internal.jar", MODEL_NAME)));
         ByteStreams.copy(bundleStreams.getInternalBundleStream(), internalOutputStream);
+
+		OutputStream guiceOutputStreams = new FileOutputStream(
+				new File(TARGET_TEST_CLASSES, String.format("%s-sdk-guice.jar", MODEL_NAME)));
+		ByteStreams.copy(bundleStreams.getGuiceBundleStream(), guiceOutputStreams);
+
+		OutputStream springOutputStreams = new FileOutputStream(
+				new File(TARGET_TEST_CLASSES, String.format("%s-sdk-spring.jar", MODEL_NAME)));
+		ByteStreams.copy(bundleStreams.getSpringBundleStream(), springOutputStreams);
 
 	}
 }

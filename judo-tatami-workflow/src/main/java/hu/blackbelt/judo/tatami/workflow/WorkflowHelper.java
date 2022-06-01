@@ -53,7 +53,6 @@ import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.LoadArguments.
 import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.LoadArguments.openapiLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder;
-import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
@@ -344,12 +343,21 @@ public class WorkflowHelper {
     public void loadSdk(final InputStream sdk,
                         final URI sdkSourceURI,
                         final InputStream sdkInternal,
-                        final URI sdkInternalSourceURI
+                        final URI sdkInternalSourceURI,
+                        final InputStream sdkGuice,
+                        final URI sdkGuiceSourceURI,
+                        final InputStream sdkSpring,
+                        final URI sdkSpringSourceURI
+
     ) {
 
         if (sdk == null && sdkSourceURI == null || sdkInternal == null && sdkInternalSourceURI == null ) {
             return;
         }
+        Asm2SDKWorkParameter params =
+                transformationContext.getByClass(Asm2SDKWorkParameter.class)
+                        .orElseGet(() -> Asm2SDKWorkParameter.asm2SDKWorkParameter().build());
+
         putSdkStream(transformationContext, ofNullable(sdk).orElseGet(
                 ThrowingSupplier.sneaky(() -> of(sdkSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("sdk or sdkSourceURI have to be defined"))
@@ -359,6 +367,22 @@ public class WorkflowHelper {
                 ThrowingSupplier.sneaky(() -> of(sdkInternalSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("sdkInternal or sdkInternalSourceURI have to be defined"))
                         .toURL().openStream())));
+
+        if (params.getGenerateGuice()) {
+            putSdkGuiceStream(transformationContext, ofNullable(sdkGuice).orElseGet(
+                    ThrowingSupplier.sneaky(() -> of(sdkGuiceSourceURI).orElseThrow(() ->
+                                    new IllegalArgumentException("sdkGuice or sdkGuiceSourceURI have to be defined"))
+                            .toURL().openStream())));
+
+        }
+
+        if (params.getGenerateSpring()) {
+            putSdkSpringStream(transformationContext, ofNullable(sdkSpring).orElseGet(
+                    ThrowingSupplier.sneaky(() -> of(sdkSpringSourceURI).orElseThrow(() ->
+                                    new IllegalArgumentException("sdkGuice or sdkGuiceSourceURI have to be defined"))
+                            .toURL().openStream())));
+
+        }
 
     }
 
