@@ -55,10 +55,10 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 		Boolean generateInternal = true;
 
 		@Builder.Default
-		Boolean generateGuice = true;
+		Boolean generateGuice = false;
 
 		@Builder.Default
-		Boolean generateSpring = true;
+		Boolean generateSpring = false;
 
 
 	}

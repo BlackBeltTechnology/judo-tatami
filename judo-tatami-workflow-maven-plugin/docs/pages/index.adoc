@@ -10,28 +10,28 @@ This plugin manages and executes generators for JUDO models.
 
 It generates intermediate models and Java codes from ESM model. It also supports partial run, which means the previously generated models can be loaded and the missing transformation steps can be executed.
 
-## Requirements
+== Requirements
 
 - Maven 3.6 and Java 1.8
 
-## Installation
+== Installation
 
 Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION` to the latest tagged version.
 
-```
+[source]
+----
 <plugin>
     <groupId>hu.blackbelt.judo.tatami</groupId>
     <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
     <version>LATEST_VERSION</version>
     ...
 </plugin>
-...
+----
 
-```
+== Usage
 
-## Usage
-
-```xml
+[source,xml]
+----
 <execution>
     <id>execute-esm-model-from-artifact</id>
     <phase>compile</phase>
@@ -39,57 +39,67 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <goal>default-workflow</goal>
     </goals>
     <configuration>
-        <esm>${basedir}/target/classes/esm/model-esm.model</esm> <1>
-        <modelName>test</modelName> <2>
-        <destination>${basedir}/target/classes/esm/artifact</destination> <3>
-        <psm>${basedir}/target/classes/esm/model-psm.model</psm> <4>
-        <asm>${basedir}/target/classes/esm/model-asm.model</asm> <5>
-        <psm2AsmTrace>${basedir}/target/classes/esm/model-psm2asm.model</psm2AsmTrace> <6>
-        <measure>${basedir}/target/classes/esm/model-measure.model</measure> <7>
-        <psm2MeasureTrace>${basedir}/target/classes/esm/model-psm2measure.model</psm2MeasureTrace> <8>
-        <expression>${basedir}/target/classes/esm/model-expression.model</expression> <9>
-        <script>${basedir}/target/classes/esm/model-script.model</script> <10>
-        <keycloak>${basedir}/target/classes/esm/model-keycloak.model</keycloak> <11>
-        <asm2KeycloakTrace>${basedir}/target/classes/esm/model-asm2Keycloak.model</asm2KeycloakTrace> <12>
-        <openapi>${basedir}/target/classes/esm/model-openapi.model</openapi> <13>
-        <jaxrsapi>${basedir}/target/classes/esm/model-jaxrsapi.jar</jaxrsapi> <14>
-        <sdk>${basedir}/target/classes/esm/model-sdk.jar</sdk> <15>
-        <sdk-internal>${basedir}/target/classes/esm/model-sdk-internal.jar</sdk-internal> <16>
-        <operation>${basedir}/target/classes/esm/model-operation.jar</sdkoperation> <17>
-        <dialectList>hsqldb,postgresql,oracle</dialectList> <18>
-        <dialects> <19>
+        <esm>${basedir}/target/classes/esm/model-esm.model</esm> <!--1-->
+        <modelName>test</modelName> <!--2-->
+        <destination>${basedir}/target/classes/esm/artifact</destination> <!--3-->
+        <psm>${basedir}/target/classes/esm/model-psm.model</psm> <!--4-->
+        <asm>${basedir}/target/classes/esm/model-asm.model</asm> <!--5-->
+        <psm2AsmTrace>${basedir}/target/classes/esm/model-psm2asm.model</psm2AsmTrace> <!--6-->
+        <measure>${basedir}/target/classes/esm/model-measure.model</measure> <!--7-->
+        <psm2MeasureTrace>${basedir}/target/classes/esm/model-psm2measure.model</psm2MeasureTrace> <!--8-->
+        <expression>${basedir}/target/classes/esm/model-expression.model</expression> <!--9-->
+        <script>${basedir}/target/classes/esm/model-script.model</script> <!--10-->
+        <keycloak>${basedir}/target/classes/esm/model-keycloak.model</keycloak> <!--11-->
+        <asm2KeycloakTrace>${basedir}/target/classes/esm/model-asm2Keycloak.model</asm2KeycloakTrace> <!--12-->
+        <openapi>${basedir}/target/classes/esm/model-openapi.model</openapi> <!--13-->
+        <jaxrsapi>${basedir}/target/classes/esm/model-jaxrsapi.jar</jaxrsapi> <!--14-->
+        <sdk>${basedir}/target/classes/esm/model-sdk.jar</sdk> <!--15-->
+        <sdkInternal>${basedir}/target/classes/esm/model-sdk-internal.jar</sdkInternal> <!--16-->
+        <sdkGuice>${basedir}/target/classes/esm/model-sdk-guice.jar</sdkGuice> <!--17-->
+        <sdkSpring>${basedir}/target/classes/esm/model-sdk-spring.jar</sdkSpring> <!--18-->
+        <operation>${basedir}/target/classes/esm/model-operation.jar</sdkoperation> <!--19-->
+        <dialectList>hsqldb,postgresql,oracle</dialectList> <!--20-->
+        <dialects> <!--21-->
             <hsqldb>
-                <rdbms>${basedir}/target/classes/esm/model-rdbms_hsqldb.model</rdbms> <20>
-                <liquibase>${basedir}/target/classes/esm/model-rdbms_hsqldb.changelog.xml</liquibase> <21>
-                <asm2rdbmsTrace>${basedir}/target/classes/esm/model-asm2rdbms_hsqldb.model</asm2RdbmsTrace> <22>
+                <rdbms>${basedir}/target/classes/esm/model-rdbms_hsqldb.model</rdbms> <!--22-->
+                <liquibase>${basedir}/target/classes/esm/model-rdbms_hsqldb.changelog.xml</liquibase> <!--23-->
+                <asm2rdbmsTrace>${basedir}/target/classes/esm/model-asm2rdbms_hsqldb.model</asm2RdbmsTrace> <!--24-->
             </hsqldb>
         </dialects>
-        <ignoreEsm2Psm>false</ignoreEsm2Psm> <23>
-        <ignoreEsm2PsmTrace>false</ignoreEsm2PsmTrace> <24>
-        <ignorePsm2Asm>false</ignorePsm2Asm> <25>
-        <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <26>
-        <ignorePsm2Measure>false</ignorePsm2Measure> <27>
-        <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <28>
-        <ignoreAsm2Openapi>false</ignoreAsm2Openapi> <29>
-        <ignoreAsm2OpenapiTrace>false</ignoreAsm2OpenapiTrace> <30>
-        <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <31>
-        <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <32>
-        <ignoreAsm2Keycloak>false</ignoreAsm2Keycloak> <33>
-        <ignoreAsm2KeycloakTrace>false</ignoreAsm2KeycloakTrace> <34>
-        <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <35>
-        <ignoreAsm2sdk>false</ignoreAsm2sdk> <36>
-        <ignoreAsm2jaxrsapi>false</ignoreAsm2jaxrsapi> <37>
-        <ignoreAsm2Expression>false</ignoreAsm2Expression> <38>
-        <ignoreAsm2Script>false</ignoreAsm2Script> <39>
-        <ignoreScript2Operation>false</ignoreScript2Operation> <40>
-        <runInParallel>true</runInParallel> <41>
-        <saveModels>true</saveModels> <42>
-        <enableMetrics>true<enableMetrics> <43>
-        <validateModels>false</validateModels> <44>
+        <ignoreEsm2Psm>false</ignoreEsm2Psm> <!--25-->
+        <ignoreEsm2PsmTrace>false</ignoreEsm2PsmTrace> <!--26-->
+        <ignorePsm2Asm>false</ignorePsm2Asm> <!--27-->
+        <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <!--28-->
+        <ignorePsm2Measure>false</ignorePsm2Measure> <!--29-->
+        <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <!--30-->
+        <ignoreAsm2Openapi>false</ignoreAsm2Openapi> <!--31-->
+        <ignoreAsm2OpenapiTrace>false</ignoreAsm2OpenapiTrace> <!--32-->
+        <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <!--33-->
+        <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <!--34-->
+        <ignoreAsm2Keycloak>false</ignoreAsm2Keycloak> <!--35-->
+        <ignoreAsm2KeycloakTrace>false</ignoreAsm2KeycloakTrace> <!--36-->
+        <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <!--37-->
+        <ignoreAsm2sdk>false</ignoreAsm2sdk> <!--38-->
+        <ignoreAsm2jaxrsapi>false</ignoreAsm2jaxrsapi> <!--39-->
+        <ignoreAsm2Expression>false</ignoreAsm2Expression> <!--40-->
+        <ignoreAsm2Script>false</ignoreAsm2Script> <!--41-->
+        <ignoreScript2Operation>false</ignoreScript2Operation> <!--42-->
+        <runInParallel>true</runInParallel> <!--43-->
+        <saveModels>true</saveModels> <!--44-->
+        <enableMetrics>true</enableMetrics> <!--45-->
+        <validateModels>false</validateModels> <!--46-->
+        <createSdkJar>true</createSdkJar> <!--47-->
+        <compileSdk>true</compileSdk>  <!--48-->
+        <sdkOutputDirectory/> <!--49-->
+        <sdkPackagePrefix/> <!--50-->
+        <sdkAddSourceToJar>true</sdkAddSourceToJar> <!--51-->
+        <generateSdk>true</generateSdk> <!--52-->
+        <generateSdkInternal>true</generateSdkInternal> <!--53-->
+        <generateSdkGuice>false</generateSdkGuice> <!--54-->
+        <generateSdkSpring>false</generateSdkSpring> <!--55-->
     </configuration>
 </execution>
-
-```
+----
 
 Where the parameter type is URI, the scheme can be file or mvn as follows:
 `mvn:<groupId>:<artifactId>[:<extension>[:<classifier>]]:<version>[!path/in/archive]`
@@ -130,70 +140,112 @@ on that case Asm2Keycloak work is skipped.
 
 <16> SDK internal bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2Sdk work will be skipped.
 
-<17> Operation bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Script2Operation work will be skipped.
+<17> SDK Guice bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2Sdk work will be skipped.
 
+<18> SDK Spring bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2Sdk work will be skipped.
 
-<18> Coma separated list of dialects generated. Valid values are: 
+<19> Operation bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Script2Operation work will be skipped.
+
+<20> Coma separated list of dialects generated. Valid values are:
 - hsqldb, 
 - postgresql
 - oracle
 
-<19> Dialect dependent model URI's definitions
+<21> Dialect dependent model URI's definitions
 
-<20> RDBMS model URI. (Optional) If it is defined it tryes to load, so earlier generated model can be reused,
+<22> RDBMS model URI. (Optional) If it is defined it tryes to load, so earlier generated model can be reused,
 on that case Asm2Rdbms work is skipped. When Asm2Keycloak trace model is not presented and `ignoreAsm2RdbmsTrace` false,
 on that case Asm2Rdbms is executed.
 
-<21> Asm2Rdbms model trace URI. (Optional) If it is defined it tryes to load, so earlier generated model can be reused,
+<23> Asm2Rdbms model trace URI. (Optional) If it is defined it tryes to load, so earlier generated model can be reused,
 on that case Asm2Rdbms work is skipped.
 
-<22> Liquibase model URI. (Optional) If it is defined it tryes to load, so earlier generated model can be reused,
+<24> Liquibase model URI. (Optional) If it is defined it tryes to load, so earlier generated model can be reused,
 on that case Rdbms2Liquibase work is skipped.
 
-<23> Ignore Esm2Psm work. (Optional) Default: `false`
+<25> Ignore Esm2Psm work. (Optional) Default: `false`
 
-<24> Ignore Esm2Psm Trace. (Optional) Default: `true`
+<26> Ignore Esm2Psm Trace. (Optional) Default: `true`
 
-<25> Ignore Psm2Asm work. (Optional) Default: `false`
+<27> Ignore Psm2Asm work. (Optional) Default: `false`
 
-<26> Ignore Psm2Asm Trace. (Optional) Default: `true`
+<28> Ignore Psm2Asm Trace. (Optional) Default: `true`
 
-<27> Ignore Psm2Measure work. (Optional) Default: `false`
+<29> Ignore Psm2Measure work. (Optional) Default: `false`
 
-<28> Ignore Psm2Measure Trace. (Optional) Default: `true`
+<30> Ignore Psm2Measure Trace. (Optional) Default: `true`
 
-<29> Ignore Asm2OpenAPI work. (Optional) Default: `false`
+<31> Ignore Asm2OpenAPI work. (Optional) Default: `false`
 
-<30> Ignore Asm2OpenAPI Trace. (Optional) Default: `true`
+<32> Ignore Asm2OpenAPI Trace. (Optional) Default: `true`
 
-<31> Ignore Asm2Rdbms work. (Optional) Default: `false`
+<33> Ignore Asm2Rdbms work. (Optional) Default: `false`
 
-<32> Ignore Asm2Rdbms Trace. (Optional) Default: `false`
+<34> Ignore Asm2Rdbms Trace. (Optional) Default: `false`
 
-<33> Ignore Asm2Keycloak work. (Optional) Default: `false`
+<35> Ignore Asm2Keycloak work. (Optional) Default: `false`
 
-<34> Ignore Asm2Keycloak Trace. (Optional) Default: `false`
+<36> Ignore Asm2Keycloak Trace. (Optional) Default: `false`
 
-<35> Ignore Rdbms2Liquibase work. (Optional) Default: `false`
+<37> Ignore Rdbms2Liquibase work. (Optional) Default: `false`
 
-<36> Ignore Asm2sdk work. (Optional) Default: `false`
+<38> Ignore Asm2sdk work. (Optional) Default: `false`
 
-<37> Ignore Asm2jaxrsapi work. (Optional) Default: `false`
+<39> Ignore Asm2jaxrsapi work. (Optional) Default: `false`
 
-<38> Ignore Asm2Expression work. (Optional) Default: `false`
+<40> Ignore Asm2Expression work. (Optional) Default: `false`
 
-<39> Ignore Asm2Script work. (Optional) Default: `false`
+<41> Ignore Asm2Script work. (Optional) Default: `false`
 
-<40> Ignore Script2Operation work. (Optional) Default: `false`
+<42> Ignore Script2Operation work. (Optional) Default: `false`
 
-<41> Run in parallel (Optional) when possible parallel execution is used in multicore system
+<43> Run in parallel (Optional) when possible parallel execution is used in multicore system
 (Default: `true`)
 
-<42> Save models after execution (Optional) After execution the models are stored on destination.
+<44> Save models after execution (Optional) After execution the models are stored on destination.
 (Default: `false`)
 
-<43> Enable generation time print (Optional) Print statistics after execution
+<45> Enable generation time print (Optional) Print statistics after execution
 (Default: `true`)
 
-<44> Validate model on load and save (Optional)
+<46> Validate model on load and save (Optional)
+(Default: `false`)
+
+
+<47> The generated SDK code can be compressed as JAR. It performed only when `compileSdk` flag
+emabled. (Optional)
+(Default: `true`)
+
+<48> The generated SDK code can be compiled while the transformation. (Optional)
+(Default: `true`)
+
+<49> The generated SDK source file directory. If it is not defined a generated temproary
+directory is used (Optional)
+
+<50> SDK Package prefix used to store all generated model element under.
+The generated Java package form <prefix>.<model fq name>.<sdk type>.<model defined packages>.<model name>
++
+- `model fq name` is created from `model` tag. There `::` used for package separation. In this form it replaced with `_`
+- `sdk type` name includes the type of generated package. It can be `internal`, `sdk` or `daoprovider` currently.
+- `model defined packages` is the base and imported model's packages. The `::` replaced with `.`.
+- `model name` The mode name without package. All of name tokens in package context are in lowercase format.
+
++
+SDK package prefix. All of generated JAVA file can contain a defined prefix before
+the generated package. (Optiinal)
+(Default: `<none>`)
+
+<51> Add generated source codes to SDK JAR files. (Optional)
+(Default: `true`)
+
+<52> Generate SDK interfaces. When internal, guice or spring is generated, it have to be enabled (Optional)
+(Default: `true`)
+
+<53> Generate Internal Wrapper implementation. When guice or spring is generated, it have to be enabled (Optional)
+(Default: `true`)
+
+<54> Generate Guice SDK implementation. (Optional)
+(Default: `false`)
+
+<55> Generate Spring SDK implementation. (Optional)
 (Default: `false`)

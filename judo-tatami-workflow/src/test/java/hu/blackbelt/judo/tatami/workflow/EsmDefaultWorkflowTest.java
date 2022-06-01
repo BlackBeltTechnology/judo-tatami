@@ -145,7 +145,8 @@ public class EsmDefaultWorkflowTest {
 				new File(TARGET_CLASSES, MODEL_NAME + "-asm2keycloak.model").toURI());
 
 		workflowHelper.loadSdk(null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk.jar").toURI(),
-				null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk-internal.jar").toURI());
+				null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk-internal.jar").toURI(),
+				null, null, null, null);
 
 		workflowHelper.loadScriptOperation(null, new File(TARGET_CLASSES, MODEL_NAME + "-script2operation.jar").toURI());
 
