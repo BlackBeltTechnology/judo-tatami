@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 
 import static hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakWork.Asm2KeycloakWorkParameter.asm2KeycloakWorkParameter;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.Asm2RdbmsWorkParameter.asm2RdbmsWorkParameter;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.Asm2SDKWorkParameter.asm2SDKWorkParameter;
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ParallelFlow.Builder.aNewParallelFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
@@ -69,6 +70,17 @@ public abstract class AbstractTatamiPipelineWorkflow {
 		transformationContext.put(asm2OpenAPIWork().createTrace(!parameters.getIgnoreAsm2OpenapiTrace()).build());
 		transformationContext.put(asm2KeycloakWorkParameter().createTrace(!parameters.getIgnoreAsm2KeycloakTrace()).build());
 		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2RdbmsTrace()).build());
+		transformationContext.put(asm2SDKWorkParameter()
+						.createJar(parameters.getCreateSdkJar())
+						.compile(parameters.getCompileSdk())
+						.outputDirectory(parameters.getSdkOutputDirectory())
+						.packagePrefix(parameters.getSdkPackagePrefix())
+						.addSourceToJar(parameters.getSdkAddSourceToJar())
+						.generateSdk(parameters.getGenerateSdk())
+						.generateInternal(parameters.getGenerateSdkInternal())
+						.generateSpring(parameters.getGenerateSdkSpring())
+						.generateGuice(parameters.getGenerateSdkGuice())
+				.build());
 
 		loadModels(workflowHelper, metrics, transformationContext, parameters);
 
