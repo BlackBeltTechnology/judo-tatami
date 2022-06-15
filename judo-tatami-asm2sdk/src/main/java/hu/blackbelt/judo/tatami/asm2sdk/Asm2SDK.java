@@ -14,9 +14,7 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.tatami.core.CachingInputStream;
 import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.eclipse.epsilon.common.util.UriUtil;
@@ -29,6 +27,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -55,8 +54,7 @@ public class Asm2SDK {
         @Builder.Default
         java.net.URI scriptUri = calculateAsm2SDKTemplateScriptURI();
 
-        @Builder.Default
-        Log log = new BufferedSlf4jLogger(Asm2SDK.log);
+        Log log;
 
         MetricsCollector metricsCollector;
 
@@ -92,12 +90,19 @@ public class Asm2SDK {
 
     public static Asm2SDKBundleStreams executeAsm2SDKGeneration(Asm2SDKParameter parameter) throws Exception {
 
-        try (final Log logger = parameter.log) {
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                () -> {
+                                                    loggerToBeClosed.set(true);
+                                                    return new BufferedSlf4jLogger(Asm2SDK.log);
+                                                });
+
+        try {
             ExecutionContext executionContext = executionContextBuilder()
-                    .log(logger)
+                    .log(log)
                     .modelContexts(ImmutableList.of(
                                     wrappedEmfModelContextBuilder()
-                                            .log(logger)
+                                            .log(log)
                                             .name("ASM")
                                             .resource(parameter.asmModel.getResourceSet().getResource(parameter.asmModel.getUri(), false))
                                             .build()
@@ -227,6 +232,10 @@ public class Asm2SDK {
                 }
             }
             return null;
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
+            }
         }
     }
 

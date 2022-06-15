@@ -1,9 +1,6 @@
 package hu.blackbelt.judo.tatami.rdbms2liquibase;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -70,14 +67,12 @@ public class Rdbms2LiquibaseWork extends AbstractTransformationWork {
                 .orElseGet(() -> buildLiquibaseModel().name(rdbmsModel.getName()).build());
         putLiquibaseModel(getTransformationContext(), liquibaseModel, dialect);
 
-        try (final Log logger = new StringBuilderLogger(log)) {
-            Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter()
-                    .rdbmsModel(rdbmsModel)
-                    .liquibaseModel(liquibaseModel)
-                    .log((Log) getTransformationContext().get(Log.class).orElseGet(() -> logger))
-                    .scriptUri(transformationScriptRoot)
-                    .dialect(dialect));
-        }
+        Rdbms2Liquibase.executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter()
+                .rdbmsModel(rdbmsModel)
+                .liquibaseModel(liquibaseModel)
+                .log(getTransformationContext().getByClass(Log.class).orElse(null))
+                .scriptUri(transformationScriptRoot)
+                .dialect(dialect));
     }
 
 }

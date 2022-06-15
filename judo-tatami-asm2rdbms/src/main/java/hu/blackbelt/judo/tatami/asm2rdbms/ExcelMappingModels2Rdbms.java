@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -120,14 +120,16 @@ public class ExcelMappingModels2Rdbms {
         registerRdbmsTableMappingRulesMetamodel(rdbmsModel.getResourceSet());
 
 
-        ExcelMappingModels2Rdbms.injectExcelMappings(
-                rdbmsModel,
-                new Slf4jLog(log),
-                ExcelMappingModels2Rdbms.calculateExcelMapping2RdbmsTransformationScriptURI(),
-                ExcelMappingModels2Rdbms.calculateExcelMappingModelURI(),
-                dialect);
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            ExcelMappingModels2Rdbms.injectExcelMappings(
+                    rdbmsModel,
+                    bufferedLog,
+                    ExcelMappingModels2Rdbms.calculateExcelMapping2RdbmsTransformationScriptURI(),
+                    ExcelMappingModels2Rdbms.calculateExcelMappingModelURI(),
+                    dialect);
+        }
 
         rdbmsModel.saveRdbmsModel(RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder().file(rdbmsModelFile));
     }
-    
+
 }

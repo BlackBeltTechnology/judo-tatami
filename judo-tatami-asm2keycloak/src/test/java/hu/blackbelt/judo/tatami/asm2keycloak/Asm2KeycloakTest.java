@@ -1,7 +1,5 @@
 package hu.blackbelt.judo.tatami.asm2keycloak;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.keycloak.Client;
@@ -13,23 +11,15 @@ import hu.blackbelt.judo.meta.psm.data.Attribute;
 import hu.blackbelt.judo.meta.psm.data.EntityType;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.psm.type.BooleanType;
-import hu.blackbelt.judo.meta.psm.type.NumericType;
-import hu.blackbelt.judo.meta.psm.type.StringType;
-import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
+import hu.blackbelt.judo.meta.psm.type.*;
 import hu.blackbelt.model.northwind.Demo;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.ECollections;
-import org.eclipse.emf.common.util.EMap;
-import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.common.util.*;
 import org.eclipse.emf.ecore.EObject;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel.SaveArguments.keycloakSaveArgumentsBuilder;
@@ -55,15 +45,8 @@ public class Asm2KeycloakTest {
     public static final String NORTHWIND_ASM_2_KEYCLOAK_MODEL_POSTFIX = "-asm2keycloak.model";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     AsmModel asmModel;
     KeycloakModel keycloakModel;
-
-    @BeforeEach
-    public void setUp() {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-    }
 
     @Test
     public void testAsm2KeycloakTransformation() throws Exception {

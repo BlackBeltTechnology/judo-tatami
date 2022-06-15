@@ -1,7 +1,29 @@
 package hu.blackbelt.judo.tatami.psm2asm;
 
-import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
+import com.google.common.collect.ImmutableList;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
+import hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType;
+import hu.blackbelt.judo.meta.psm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.psm.data.*;
+import hu.blackbelt.judo.meta.psm.derived.StaticNavigation;
+import hu.blackbelt.judo.meta.psm.namespace.Model;
+import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.meta.psm.service.*;
+import hu.blackbelt.judo.meta.psm.type.StringType;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.ecore.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.Optional;
+
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.SaveArguments.asmSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
@@ -23,37 +45,6 @@ import static org.hamcrest.core.IsNull.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.File;
-import java.util.Arrays;
-import java.util.Optional;
-
-import hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType;
-import hu.blackbelt.judo.meta.psm.accesspoint.ActorType;
-import hu.blackbelt.judo.meta.psm.data.Attribute;
-import hu.blackbelt.judo.meta.psm.data.Relation;
-import hu.blackbelt.judo.meta.psm.service.TransferObjectRelation;
-import hu.blackbelt.judo.meta.psm.service.TransferObjectType;
-import hu.blackbelt.judo.meta.psm.type.StringType;
-import org.eclipse.emf.ecore.EAnnotation;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EReference;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import com.google.common.collect.ImmutableList;
-
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
-import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
-import hu.blackbelt.judo.meta.psm.data.EntityType;
-import hu.blackbelt.judo.meta.psm.derived.StaticNavigation;
-import hu.blackbelt.judo.meta.psm.namespace.Model;
-import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType;
-import hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType;
-import lombok.extern.slf4j.Slf4j;
-
 @Slf4j
 public class Psm2AsmAccessPointTest {
 
@@ -62,15 +53,12 @@ public class Psm2AsmAccessPointTest {
 
     public static final String EXPRESSION_SOURCE = AsmUtils.getAnnotationUri("expression");
 
-    Log slf4jlog;
     PsmModel psmModel;
     AsmModel asmModel;
     AsmUtils asmUtils;
 
     @BeforeEach
     public void setUp() {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
         // Loading PSM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         psmModel = buildPsmModel()
@@ -89,7 +77,9 @@ public class Psm2AsmAccessPointTest {
                 .build());
 
         assertTrue(psmModel.isValid());
-        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
+        }
 
         executePsm2AsmTransformation(psm2AsmParameter()
                 .psmModel(psmModel)

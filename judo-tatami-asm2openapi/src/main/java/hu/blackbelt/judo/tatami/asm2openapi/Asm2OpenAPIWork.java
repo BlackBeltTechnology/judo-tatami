@@ -1,9 +1,6 @@
 package hu.blackbelt.judo.tatami.asm2openapi;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -14,8 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.net.URI;
 import java.util.Optional;
 
-import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
 import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.buildOpenapiModel;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
 
 @Slf4j
 public class Asm2OpenAPIWork extends AbstractTransformationWork {
@@ -43,7 +40,7 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
     public void execute() throws Exception {
         Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
         asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
-        
+
         OpenapiModel openapiModel = getTransformationContext().getByClass(OpenapiModel.class)
         		.orElseGet( () -> buildOpenapiModel().name(asmModel.get().getName()).build());
         getTransformationContext().put(openapiModel);
@@ -51,19 +48,16 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         Asm2OpenAPIWorkParameter workParameter = getTransformationContext().getByClass(Asm2OpenAPIWorkParameter.class)
                 .orElseGet(() -> Asm2OpenAPIWork.Asm2OpenAPIWorkParameter.asm2OpenAPIWork().build());
 
-        try (final Log logger = new StringBuilderLogger(log)) {
+        Asm2OpenAPITransformationTrace asm2OpenapiTransformationTrace = executeAsm2OpenAPITransformation(
+                Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
+                        .asmModel(asmModel.get())
+                        .openAPIModel(openapiModel)
+                        .log(getTransformationContext().getByClass(Log.class).orElse(null))
+                        .scriptUri(transformationScriptRoot)
+                        .createTrace(workParameter.createTrace)
+                        .parallel(workParameter.parallel));
 
-            Asm2OpenAPITransformationTrace asm2OpenapiTransformationTrace = executeAsm2OpenAPITransformation(
-                    Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
-                            .asmModel(asmModel.get())
-                            .openAPIModel(openapiModel)
-                            .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
-                            .scriptUri(transformationScriptRoot)
-                            .createTrace(workParameter.createTrace)
-                            .parallel(workParameter.parallel));
-
-            getTransformationContext().put(asm2OpenapiTransformationTrace);
-        }
+        getTransformationContext().put(asm2OpenapiTransformationTrace);
     }
 }
 

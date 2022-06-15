@@ -1,8 +1,5 @@
 package hu.blackbelt.judo.tatami.asm2expression.osgi;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
@@ -13,7 +10,6 @@ import org.osgi.service.component.annotations.Component;
 
 @Component(immediate = true, service = Asm2ExpressionTranformationSerivce.class)
 @Slf4j
-
 public class Asm2ExpressionTranformationSerivce {
 
     public ExpressionModel install(AsmModel asmModel, MeasureModel measureModel) {
@@ -25,19 +21,10 @@ public class Asm2ExpressionTranformationSerivce {
                 .tags(asmModel.getTags())
                 .build();
 
-        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
-
-        try {
-            Asm2Expression.executeAsm2Expression(Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter()
-                    .asmModel(asmModel)
-                    .measureModel(measureModel)
-                    .expressionModel(expressionModel));
-
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
-        } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
-            throw e;
-        }
+        Asm2Expression.executeAsm2Expression(Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter()
+                .asmModel(asmModel)
+                .measureModel(measureModel)
+                .expressionModel(expressionModel));
         return expressionModel;
     }
 }

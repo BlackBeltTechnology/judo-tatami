@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.tatami.rdbms2liquibase;
 
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.liquibase.Column;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LiquibaseValidationException;
@@ -43,8 +42,6 @@ public class Rdbms2LiquibaseContentTest {
     final static String NUMBER_FIELD_NAME = "NumberField";
     final static String TEST_TABLE1_FK = TEST_TABLE1_NAME + "_fk1";
     final static String TEST_TABLE2_FK = TEST_TABLE2_NAME + "_fk2";
-
-    private static final Slf4jLog logger = new Slf4jLog(log);
 
     private LiquibaseUtils liquibaseUtils;
 
@@ -203,7 +200,7 @@ public class Rdbms2LiquibaseContentTest {
         } catch (LiquibaseValidationException e) {
             fail("Liquibase model is not valid", e);
         } catch (IOException e) {
-            logger.warn("Unable to save model(s)");
+            log.warn("Unable to save model(s)");
         } catch (Exception e) {
             fail("Unknown exception", e);
         }

@@ -58,17 +58,15 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
 		temporaryDirectory.deleteOnExit();
 		temporaryDirectory.mkdir();
 
-		try (final Log logger = new StringBuilderLogger(log)) {
-			InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
-					.asmModel(asmModel.get())
-					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new BufferedSlf4jLogger(log)))
-					.scriptDir(transformationScriptRoot).sourceCodeOutputDir(temporaryDirectory)
-					.metricsCollector(metricsCollector));
+		InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
+				.asmModel(asmModel.get())
+				.log(getTransformationContext().getByClass(Log.class).orElse(null))
+				.scriptDir(transformationScriptRoot).sourceCodeOutputDir(temporaryDirectory)
+				.metricsCollector(metricsCollector));
 
-			checkState(asm2JAXRSBundle != null, "No InputStream created");
+		checkState(asm2JAXRSBundle != null, "No InputStream created");
 
-			getTransformationContext().put(JAXRSAPI_OUTPUT, asm2JAXRSBundle);
-		}
+		getTransformationContext().put(JAXRSAPI_OUTPUT, asm2JAXRSBundle);
 
 	}
 
