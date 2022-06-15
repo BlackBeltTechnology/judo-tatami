@@ -2,39 +2,26 @@ package hu.blackbelt.judo.tatami.esm2psm;
 
 import com.google.common.collect.ImmutableSet;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccessBuilder;
 import hu.blackbelt.judo.meta.esm.accesspoint.util.builder.ActorTypeBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
-import hu.blackbelt.judo.meta.esm.structure.TwoWayRelationMember;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.MappingBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.TwoWayRelationMemberBuilder;
+import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.*;
 import hu.blackbelt.judo.meta.psm.data.BoundOperation;
 import hu.blackbelt.judo.meta.psm.namespace.NamedElement;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.io.File;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
+import java.util.*;
+import java.util.stream.*;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.ActorKind.SYSTEM;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
@@ -47,7 +34,6 @@ import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
-import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static java.util.Arrays.asList;
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -55,13 +41,14 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.lang.Class;
+
 @Slf4j
 public class Esm2PsmTwoWayRelationOperationTest {
     private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
     private final String MODEL_NAME = "M";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     Map<EObject, List<EObject>> resolvedTrace;
@@ -70,9 +57,6 @@ public class Esm2PsmTwoWayRelationOperationTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(MODEL_NAME).build();
@@ -107,7 +91,9 @@ public class Esm2PsmTwoWayRelationOperationTest {
 
     private void transform() throws Exception {
         assertTrue(esmModel.isValid());
-        validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
+        }
 
         // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
@@ -116,7 +102,9 @@ public class Esm2PsmTwoWayRelationOperationTest {
                 .createTrace(true));
 
         assertTrue(psmModel.isValid());
-        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
+        }
     }
 
     private void createEsmModelAndTransform(int requiredCardinality) {

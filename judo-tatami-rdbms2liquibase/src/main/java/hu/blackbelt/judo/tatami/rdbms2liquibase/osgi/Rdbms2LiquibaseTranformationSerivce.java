@@ -1,8 +1,7 @@
 package hu.blackbelt.judo.tatami.rdbms2liquibase.osgi;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.osgi.BundleURIHandler;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
@@ -45,8 +44,7 @@ public class Rdbms2LiquibaseTranformationSerivce {
                 .uriHandler(liquibaseNamespaceFixUriHandlerFromBundle)
                 .build();
 
-        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
-        try {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             java.net.URI scriptUri =
                     bundleContext.getBundle()
                             .getEntry("/tatami/rdbms2liquibase/transformations/rdbmsToLiquibase.etl")
@@ -56,14 +54,10 @@ public class Rdbms2LiquibaseTranformationSerivce {
             executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter.rdbms2LiquibaseParameter()
                     .rdbmsModel(rdbmsModel)
                     .liquibaseModel(liquibaseModel)
-                    .log(logger)
+                    .log(bufferedLog)
                     .scriptUri(scriptUri)
                     .dialect("hsqldb"));
 
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
-        } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
-            throw e;
         }
 
         return liquibaseModel;

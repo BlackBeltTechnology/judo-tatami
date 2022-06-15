@@ -1,24 +1,21 @@
 package hu.blackbelt.judo.tatami.asm2rdbms;
 
-import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
-import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
-import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
-import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
-import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
-
-import java.net.URI;
-import java.util.Optional;
-
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
+
+import java.net.URI;
+import java.util.Optional;
+
+import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.buildRdbmsModel;
+import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
+import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
+import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
+import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms.executeAsm2RdbmsTransformation;
 
 @Slf4j
 public class Asm2RdbmsWork extends AbstractTransformationWork {
@@ -35,7 +32,7 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 
 	final URI transformationScriptRoot;
 	final URI modelRoot;
-	
+
 	private String dialect;
 
 	public Asm2RdbmsWork(TransformationContext transformationContext, URI transformationScriptRoot, URI modelRoot, String dialect) {
@@ -85,20 +82,17 @@ public class Asm2RdbmsWork extends AbstractTransformationWork {
 
 		putModel(getTransformationContext(), rdbmsModel, dialect);
 
-		try (final Log logger = new StringBuilderLogger(log)) {
+		Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter()
+				.asmModel(asmModel.get())
+				.rdbmsModel(rdbmsModel)
+				.log(getTransformationContext().getByClass(Log.class).orElse(null))
+				.scriptUri(transformationScriptRoot)
+				.excelModelUri(modelRoot)
+				.dialect(dialect)
+				.parallel(workParameter.parallel)
+				.modelVersion(workParameter.modelVersion)
+				.createTrace(workParameter.createTrace));
 
-			Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter()
-					.asmModel(asmModel.get())
-					.rdbmsModel(rdbmsModel)
-					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
-					.scriptUri(transformationScriptRoot)
-					.excelModelUri(modelRoot)
-					.dialect(dialect)
-					.parallel(workParameter.parallel)
-					.modelVersion(workParameter.modelVersion)
-					.createTrace(workParameter.createTrace));
-
-			putAsm2RdbmsTrace(getTransformationContext(), asm2RdbmsTransformationTrace, dialect);
-		}
+		putAsm2RdbmsTrace(getTransformationContext(), asm2RdbmsTransformationTrace, dialect);
 	}
 }

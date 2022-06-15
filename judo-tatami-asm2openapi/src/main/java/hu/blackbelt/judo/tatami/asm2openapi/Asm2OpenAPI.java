@@ -6,23 +6,20 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiUtils;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.epsilon.common.util.UriUtil;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -30,7 +27,7 @@ import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.p
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace.ASM_2_OPENAPI_URI_POSTFIX;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace.resolveAsm2OpenAPITrace;
-import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.*;
+import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
 
 @Slf4j
 public class Asm2OpenAPI {
@@ -46,8 +43,7 @@ public class Asm2OpenAPI {
         @NonNull
         OpenapiModel openAPIModel;
 
-        @Builder.Default
-        Log log = new BufferedSlf4jLogger(Asm2OpenAPI.log);
+        Log log;
 
         @Builder.Default
         java.net.URI scriptUri = calculateAsm2OpenapiTransformationScriptURI();
@@ -64,18 +60,26 @@ public class Asm2OpenAPI {
     }
 
     public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(Asm2OpenAPIParameter parameter) throws Exception {
-        try (final Log logger = parameter.log) {
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                () -> {
+                                                    loggerToBeClosed.set(true);
+                                                    return new BufferedSlf4jLogger(Asm2OpenAPI.log);
+                                                });
+
+        EtlExecutionContext etlExecutionContext;
+        try {
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
-                    .log(logger)
+                    .log(log)
                     .modelContexts(ImmutableList.of(
                                     wrappedEmfModelContextBuilder()
-                                            .log(parameter.log)
+                                            .log(log)
                                             .name("ASM")
                                             .resource(parameter.asmModel.getResource())
                                             .build(),
                                     wrappedEmfModelContextBuilder()
-                                            .log(parameter.log)
+                                            .log(log)
                                             .name("OPENAPI")
                                             .resource(parameter.openAPIModel.getResource())
                                             .build()
@@ -88,7 +92,7 @@ public class Asm2OpenAPI {
             // run the model / metadata loading
             executionContext.load();
 
-            EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
+            etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("asmToOpenAPI.etl", parameter.scriptUri))
                     .parameters(ImmutableList.of(
                             programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
@@ -103,19 +107,23 @@ public class Asm2OpenAPI {
 
             executionContext.commit();
             executionContext.close();
-
-            Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-
-            if (parameter.createTrace) {
-                List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
-                traceMap = resolveAsm2OpenAPITrace(traceModel, parameter.asmModel, parameter.openAPIModel);
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
             }
-
-            return Asm2OpenAPITransformationTrace.asm2OpenAPITransformationTraceBuilder()
-                    .asmModel(parameter.asmModel)
-                    .openAPIModel(parameter.openAPIModel)
-                    .trace(traceMap).build();
         }
+
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+
+        if (parameter.createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
+            traceMap = resolveAsm2OpenAPITrace(traceModel, parameter.asmModel, parameter.openAPIModel);
+        }
+
+        return Asm2OpenAPITransformationTrace.asm2OpenAPITransformationTraceBuilder()
+                .asmModel(parameter.asmModel)
+                .openAPIModel(parameter.openAPIModel)
+                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)

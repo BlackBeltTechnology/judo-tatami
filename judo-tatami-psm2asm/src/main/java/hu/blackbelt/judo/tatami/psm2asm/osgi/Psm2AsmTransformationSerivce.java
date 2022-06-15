@@ -2,8 +2,7 @@ package hu.blackbelt.judo.tatami.psm2asm.osgi;
 
 import com.google.common.collect.Maps;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.core.TransformationTrace;
@@ -48,8 +47,7 @@ public class Psm2AsmTransformationSerivce {
                 .tags(psmModel.getTags())
                 .build();
 
-        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
-        try {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             java.net.URI scriptUri =
                     bundleContext.getBundle()
                             .getEntry("/tatami/psm2asm/transformations/asm/psmToAsm.etl")
@@ -59,15 +57,11 @@ public class Psm2AsmTransformationSerivce {
             Psm2AsmTransformationTrace transformationTrace = executePsm2AsmTransformation(Psm2Asm.Psm2AsmParameter.psm2AsmParameter()
                     .psmModel(psmModel)
                     .asmModel(asmModel)
-                    .log(logger)
+                    .log(bufferedLog)
                     .scriptUri(scriptUri));
 
             psm2AsmTransformationTraceRegistration.put(psmModel,
                     bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>()));
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
-        } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
-            throw e;
         }
         return asmModel;
     }

@@ -21,9 +21,9 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -48,8 +48,7 @@ public class Asm2Keycloak {
         @NonNull
         KeycloakModel keycloakModel;
 
-        @Builder.Default
-        Log log = new BufferedSlf4jLogger(Asm2Keycloak.log);
+        Log log;
 
         @Builder.Default
         java.net.URI scriptUri = calculateAsm2KeycloakTransformationScriptURI();
@@ -67,18 +66,26 @@ public class Asm2Keycloak {
 
 
     public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(final Asm2KeycloakParameter parameter) throws Exception {
-        try (final Log logger = parameter.log) {
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                () -> {
+                                                    loggerToBeClosed.set(true);
+                                                    return new BufferedSlf4jLogger(Asm2Keycloak.log);
+                                                });
+
+        EtlExecutionContext asm2keycloakExecutionContext;
+        try {
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
-                    .log(logger)
+                    .log(log)
                     .modelContexts(ImmutableList.of(
                                     wrappedEmfModelContextBuilder()
-                                            .log(parameter.log)
+                                            .log(log)
                                             .name("ASM")
                                             .resource(parameter.asmModel.getResource())
                                             .build(),
                                     wrappedEmfModelContextBuilder()
-                                            .log(parameter.log)
+                                            .log(log)
                                             .name("KEYCLOAK")
                                             .resource(parameter.keycloakModel.getResource())
                                             .build()
@@ -92,7 +99,7 @@ public class Asm2Keycloak {
             // run the model / metadata loading
             executionContext.load();
 
-            EtlExecutionContext asm2keycloakExecutionContext = etlExecutionContextBuilder()
+            asm2keycloakExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("asmToKeycloak.etl", parameter.scriptUri))
                     .parameters(ImmutableList.of(
                             programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build()
@@ -104,20 +111,24 @@ public class Asm2Keycloak {
 
             executionContext.commit();
             executionContext.close();
-
-            Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-            if (parameter.createTrace) {
-                List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_KEYCLOAK_URI_POSTFIX, asm2keycloakExecutionContext);
-                traceMap = resolveAsm2KeycloakTrace(traceModel, parameter.asmModel, parameter.keycloakModel);
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
             }
-
-
-            return Asm2KeycloakTransformationTrace.asm2KeycloakTransformationTraceBuilder()
-                    .asmModel(parameter.asmModel)
-                    .keycloakModel(parameter.keycloakModel)
-                    .trace(traceMap).build();
-
         }
+
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+        if (parameter.createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_KEYCLOAK_URI_POSTFIX, asm2keycloakExecutionContext);
+            traceMap = resolveAsm2KeycloakTrace(traceModel, parameter.asmModel, parameter.keycloakModel);
+        }
+
+
+        return Asm2KeycloakTransformationTrace.asm2KeycloakTransformationTraceBuilder()
+                .asmModel(parameter.asmModel)
+                .keycloakModel(parameter.keycloakModel)
+                .trace(traceMap).build();
+
     }
 
     public static URI calculateAsm2KeycloakTransformationScriptURI() {

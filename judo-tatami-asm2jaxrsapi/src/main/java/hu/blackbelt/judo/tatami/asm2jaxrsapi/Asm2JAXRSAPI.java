@@ -1,34 +1,30 @@
 package hu.blackbelt.judo.tatami.asm2jaxrsapi;
 
 import com.google.common.base.Joiner;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Sets;
+import com.google.common.collect.*;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.framework.compiler.api.FullyQualifiedName;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.tatami.core.CachingInputStream;
 import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.epsilon.common.util.UriUtil;
 import org.ops4j.pax.tinybundles.core.TinyBundle;
 import org.osgi.framework.Constants;
+
 import javax.tools.JavaFileObject;
 import javax.ws.rs.core.Application;
 import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Collections;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -48,8 +44,7 @@ public class Asm2JAXRSAPI {
         @NonNull
         AsmModel asmModel;
 
-        @Builder.Default
-        Log log = new BufferedSlf4jLogger(Asm2JAXRSAPI.log);
+        Log log;
 
         @Builder.Default
         URI scriptDir = calculateAsm2JaxrsapiTemplateScriptURI();
@@ -67,42 +62,57 @@ public class Asm2JAXRSAPI {
 
     public static InputStream executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters parameters) throws Exception {
 
-        // Execution context
-        ExecutionContext executionContext = executionContextBuilder()
-                .log(parameters.log)
-                .modelContexts(ImmutableList.of(
-                        wrappedEmfModelContextBuilder()
-                                .log(parameters.log)
-                                .name("ASM")
-                                .resource(parameters.asmModel.getResourceSet().getResource(parameters.asmModel.getUri(), false))
-                                .build()
-                        )
-                )
-                .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils((parameters.asmModel.getResourceSet()))))
-                .build();
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameters.log,
+                                                () -> {
+                                                    loggerToBeClosed.set(true);
+                                                    return new BufferedSlf4jLogger(Asm2JAXRSAPI.log);
+                                                });
 
-        // run the model / metadata loading
-        executionContext.load();
+        Set<String> javaFileNames;
+        Set<String> scrXmlFileNames;
+        try {
+            // Execution context
+            ExecutionContext executionContext = executionContextBuilder()
+                    .log(log)
+                    .modelContexts(ImmutableList.of(
+                                           wrappedEmfModelContextBuilder()
+                                                   .log(log)
+                                                   .name("ASM")
+                                                   .resource(parameters.asmModel.getResourceSet().getResource(parameters.asmModel.getUri(), false))
+                                                   .build()
+                                   )
+                    )
+                    .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils((parameters.asmModel.getResourceSet()))))
+                    .build();
 
-        EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
-                .source(UriUtil.resolve("main.egl", parameters.scriptDir))
-                .outputRoot(parameters.sourceCodeOutputDir.getAbsolutePath())
-                .parameters(ImmutableList.of(
-                        programParameterBuilder().name("modelVersion").value(parameters.asmModel.getVersion()).build(),
-                        programParameterBuilder().name("extendedMetadataURI")
-                                .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
-                ))
-                .build();
+            // run the model / metadata loading
+            executionContext.load();
 
-        // Transformation script
-        executionContext.executeProgram(eglExecutionContext);
+            EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
+                    .source(UriUtil.resolve("main.egl", parameters.scriptDir))
+                    .outputRoot(parameters.sourceCodeOutputDir.getAbsolutePath())
+                    .parameters(ImmutableList.of(
+                            programParameterBuilder().name("modelVersion").value(parameters.asmModel.getVersion()).build(),
+                            programParameterBuilder().name("extendedMetadataURI")
+                                                     .value("http://blackbelt.hu/judo/meta/ExtendedMetadata").build()
+                    ))
+                    .build();
 
-        Set<String> javaFileNames = (Set<String>)executionContext.getContext().get("outputJavaClasses");
-        Set<String> scrXmlFileNames = (Set<String>)executionContext.getContext().get("outputScrXmls");
+            // Transformation script
+            executionContext.executeProgram(eglExecutionContext);
 
-        // compile(outputDir, (Set<String>)executionContext.getContext().get("outputJavaClasses"));
-        executionContext.commit();
-        executionContext.close();
+            javaFileNames = (Set<String>) executionContext.getContext().get("outputJavaClasses");
+            scrXmlFileNames = (Set<String>) executionContext.getContext().get("outputScrXmls");
+
+            // compile(outputDir, (Set<String>)executionContext.getContext().get("outputJavaClasses"));
+            executionContext.commit();
+            executionContext.close();
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
+            }
+        }
 
         Iterable<JavaFileObject> compiled;
         final Long compilerStartTs = System.nanoTime();

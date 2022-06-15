@@ -1,9 +1,6 @@
 package hu.blackbelt.judo.tatami.script2operation;
 
 import com.google.common.io.ByteStreams;
-
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
@@ -13,9 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
+import java.io.*;
 
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.Asm2ScriptParameter.asm2ScriptParameter;
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
@@ -32,13 +27,10 @@ public class Script2OperationTest {
     public static final String NORTHWIND = "northwind";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     ScriptModel scriptModel;
 
     @BeforeEach
     public void setUp() throws Exception {
-    	slf4jlog = new Slf4jLog(log);
-
         final PsmModel psmModel = new Demo().fullDemo();
 
         // Create empty ASM model

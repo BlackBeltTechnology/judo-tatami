@@ -2,12 +2,11 @@ package hu.blackbelt.judo.tatami.rdbms2liquibase;
 
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.liquibase.ChangeSet;
-import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
+import hu.blackbelt.judo.meta.liquibase.runtime.*;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LiquibaseValidationException;
-import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler;
-import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseUtils;
 import hu.blackbelt.judo.meta.rdbms.RdbmsField;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.RdbmsValidationException;
@@ -25,14 +24,10 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.sql.Connection;
-import java.util.Map;
 import java.util.Optional;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -72,41 +67,43 @@ public class Excel2RdbmsTest {
         RdbmsModel originalModel = buildRdbmsModel().name(ORIGINAL_MODEL_NAME).build();
         RdbmsModel newModel = buildRdbmsModel().name("NewModel").build();
 
-        // Execution context
-        ExecutionContext excelToRdbmsEtlContext = executionContextBuilder()
-                .log(new Slf4jLog(log))
-                .resourceSet(originalModel.getResourceSet())
-                .modelContexts(ImmutableList.of(
-                        excelModelContextBuilder()
-                                .name("EXCEL")
-                                .aliases(singletonList("XLS"))
-                                .excel(getUri(this.getClass(), "RdbmsIncrementalTests.xlsx").toString())
-                                .excelConfiguration(getUri(this.getClass(), "mapping.xml").toString())
-                                .build(),
-                        wrappedEmfModelContextBuilder()
-                                .name("ORIGINAL_MODEL")
-                                .aliases(singletonList("ORIGINAL"))
-                                .resource(originalModel.getResource())
-                                .build(),
-                        wrappedEmfModelContextBuilder()
-                                .name("NEW_MODEL")
-                                .aliases(singletonList("NEW"))
-                                .resource(newModel.getResource())
-                                .build()))
-                .build();
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            // Execution context
+            ExecutionContext excelToRdbmsEtlContext = executionContextBuilder()
+                    .log(bufferedLog)
+                    .resourceSet(originalModel.getResourceSet())
+                    .modelContexts(ImmutableList.of(
+                            excelModelContextBuilder()
+                                    .name("EXCEL")
+                                    .aliases(singletonList("XLS"))
+                                    .excel(getUri(this.getClass(), "RdbmsIncrementalTests.xlsx").toString())
+                                    .excelConfiguration(getUri(this.getClass(), "mapping.xml").toString())
+                                    .build(),
+                            wrappedEmfModelContextBuilder()
+                                    .name("ORIGINAL_MODEL")
+                                    .aliases(singletonList("ORIGINAL"))
+                                    .resource(originalModel.getResource())
+                                    .build(),
+                            wrappedEmfModelContextBuilder()
+                                    .name("NEW_MODEL")
+                                    .aliases(singletonList("NEW"))
+                                    .resource(newModel.getResource())
+                                    .build()))
+                    .build();
 
-        excelToRdbmsEtlContext.load();
+            excelToRdbmsEtlContext.load();
 
-        URI testRoot = getUri(Excel2RdbmsTest.class, "/");
+            URI testRoot = getUri(Excel2RdbmsTest.class, "/");
 
-        excelToRdbmsEtlContext.executeProgram(
-                etlExecutionContextBuilder()
-                        .source(UriUtil.resolve("createExcelModel.etl", testRoot))
-                        .parameters(singletonList(programParameterBuilder().name("dialect").value(dialect).build()))
-                        .build());
+            excelToRdbmsEtlContext.executeProgram(
+                    etlExecutionContextBuilder()
+                            .source(UriUtil.resolve("createExcelModel.etl", testRoot))
+                            .parameters(singletonList(programParameterBuilder().name("dialect").value(dialect).build()))
+                            .build());
 
-        excelToRdbmsEtlContext.commit();
-        excelToRdbmsEtlContext.close();
+            excelToRdbmsEtlContext.commit();
+            excelToRdbmsEtlContext.close();
+        }
 
         final RdbmsUtils rdbmsUtilsOriginal = new RdbmsUtils(originalModel.getResourceSet());
         final RdbmsUtils rdbmsUtilsNew = new RdbmsUtils(newModel.getResourceSet());
