@@ -1,26 +1,5 @@
 package hu.blackbelt.judo.tatami.asm2openapi;
 
-import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.SaveArguments.openapiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter;
-import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
-import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace.fromModelsAndTrace;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
-
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.Writer;
-import java.util.List;
-import java.util.Map;
-
-import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
-import org.eclipse.emf.ecore.EObject;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.API;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
@@ -31,6 +10,20 @@ import io.swagger.models.Swagger;
 import io.swagger.util.Json;
 import io.swagger.util.Yaml;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.ecore.EObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+import java.util.List;
+import java.util.Map;
+
+import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.SaveArguments.openapiSaveArgumentsBuilder;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
+import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace.fromModelsAndTrace;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 
 @Slf4j
 public class Asm2OpenAPITest {
@@ -40,22 +33,18 @@ public class Asm2OpenAPITest {
     public static final String NORTHWIND_ASM_2_OPENAPI_MODEL = "northwind-asm2openapi.model";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     AsmModel asmModel;
     OpenapiModel openapiModel;
 
     @BeforeEach
     public void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         PsmModel psmModel = new Demo().fullDemo();
 
         // Create empty ASM model
         asmModel = AsmModel.buildAsmModel()
                 .name(NORTHWIND)
                 .build();
-        
+
         executePsm2AsmTransformation(psm2AsmParameter()
                 .psmModel(psmModel)
                 .asmModel(asmModel));

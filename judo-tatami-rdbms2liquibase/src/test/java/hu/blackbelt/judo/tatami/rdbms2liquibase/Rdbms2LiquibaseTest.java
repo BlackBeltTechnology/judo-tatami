@@ -1,13 +1,9 @@
 package hu.blackbelt.judo.tatami.rdbms2liquibase;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.tatami.asm2rdbms.Asm2Rdbms;
-import hu.blackbelt.judo.tatami.psm2asm.Psm2Asm;
 import hu.blackbelt.model.northwind.Demo;
 import liquibase.Liquibase;
 import liquibase.database.Database;
@@ -44,16 +40,11 @@ public class Rdbms2LiquibaseTest {
     public static final String NORTHWIND_LIQUIBASE_MODEL = "northwind.changelog.xml";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     RdbmsModel rdbmsModel;
     LiquibaseModel liquibaseModel;
 
     @BeforeEach
     public void setUp() throws Exception {
-
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         final PsmModel psmModel = new Demo().fullDemo();
 
         // Create empty ASM model

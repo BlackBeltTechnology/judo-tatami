@@ -2,15 +2,12 @@ package hu.blackbelt.judo.tatami.esm2psm;
 
 import com.google.common.collect.ImmutableSet;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
 import hu.blackbelt.judo.meta.esm.measure.Measure;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
@@ -18,15 +15,11 @@ import hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.io.File;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
+import java.util.stream.*;
 
 import static hu.blackbelt.judo.meta.esm.measure.util.builder.MeasureBuilders.newDurationUnitBuilder;
 import static hu.blackbelt.judo.meta.esm.measure.util.builder.MeasureBuilders.newMeasureBuilder;
@@ -47,6 +40,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.IsEqual.equalTo;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.Class;
+
 @Slf4j
 public class QueryCustomizerTest {
 
@@ -57,7 +52,6 @@ public class QueryCustomizerTest {
     private static final String EXTENSION_PACKAGE_NAME = "_extension";
     private static final String QUERY_CUSTOMIZER_NAME_PREFIX = "_QueryCustomizer";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -67,9 +61,6 @@ public class QueryCustomizerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
@@ -104,17 +95,19 @@ public class QueryCustomizerTest {
 
     private void transform() throws Exception {
         assertTrue(esmModel.isValid());
-        validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
 
-        // Make transformation which returns the trace with the serialized URI's
-        esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
-                .esmModel(esmModel)
-                .psmModel(psmModel)
-                .log(new Slf4jLog(log))
-                .scriptUri(calculateEsm2PsmTransformationScriptURI()));
+            // Make transformation which returns the trace with the serialized URI's
+            esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
+                    .esmModel(esmModel)
+                    .psmModel(psmModel)
+                    .log(bufferedLog)
+                    .scriptUri(calculateEsm2PsmTransformationScriptURI()));
 
-        assertTrue(psmModel.isValid());
-        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
+            assertTrue(psmModel.isValid());
+            validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
+        }
     }
 
     @Test

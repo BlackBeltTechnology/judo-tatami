@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
@@ -58,7 +59,6 @@ public class EsmAccesspoint2PsmAccesspointTest {
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -68,9 +68,6 @@ public class EsmAccesspoint2PsmAccesspointTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
@@ -106,7 +103,9 @@ public class EsmAccesspoint2PsmAccesspointTest {
     private void transform() throws Exception {
     	log.debug("ESM diagnostics: {}", esmModel.getDiagnosticsAsString());
     	assertTrue(esmModel.isValid());
-    	validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
+        }
 
         // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
@@ -116,7 +115,9 @@ public class EsmAccesspoint2PsmAccesspointTest {
 
         log.debug("PSM diagnostics: {}", psmModel.getDiagnosticsAsString());
         assertTrue(psmModel.isValid());
-        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
+        }
     }
 
     @Test

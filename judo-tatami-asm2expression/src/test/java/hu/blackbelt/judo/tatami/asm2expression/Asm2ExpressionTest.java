@@ -34,16 +34,12 @@ public class Asm2ExpressionTest {
     public static final String NORTHWIND_MEASURE_MODEL = "northwind-measure.model";
     public static final String NORTHWIND_EXPRESSION_MODEL = "northwind-expression.model";
 
-    Log slf4jlog;
     AsmModel asmModel;
     MeasureModel measureModel;
     ExpressionModel expressionModel;
 
     @BeforeEach
     public void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-        
         PsmModel psmModel = new Demo().fullDemo();
 
         // Create empty ASM model
@@ -55,7 +51,7 @@ public class Asm2ExpressionTest {
         measureModel = MeasureModel.buildMeasureModel()
                 .name(NORTHWIND)
                 .build();
-        
+
         executePsm2AsmTransformation(psm2AsmParameter()
                 .psmModel(psmModel)
                 .asmModel(asmModel));

@@ -5,17 +5,16 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.epsilon.common.util.UriUtil;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -39,8 +38,7 @@ public class Rdbms2Liquibase {
         @NonNull
         String dialect;
 
-        @Builder.Default
-        Log log = new BufferedSlf4jLogger(Rdbms2Liquibase.log);
+        Log log;
 
         @Builder.Default
         java.net.URI scriptUri = calculateRdbms2LiquibaseTransformationScriptURI();
@@ -57,19 +55,26 @@ public class Rdbms2Liquibase {
     }
 
     public static void executeRdbms2LiquibaseTransformation(Rdbms2Liquibase.Rdbms2LiquibaseParameter parameter) throws Exception {
-        try (final Log logger = parameter.log) {
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                 () -> {
+                                                     loggerToBeClosed.set(true);
+                                                     return new BufferedSlf4jLogger(Rdbms2Liquibase.log);
+                                                 });
+
+        try {
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
-                    .log(parameter.log)
+                    .log(log)
                     .resourceSet(parameter.liquibaseModel.getResourceSet())
                     .modelContexts(ImmutableList.of(
                             wrappedEmfModelContextBuilder()
-                                    .log(parameter.log)
+                                    .log(log)
                                     .name("RDBMS")
                                     .resource(parameter.rdbmsModel.getResourceSet().getResource(parameter.rdbmsModel.getUri(), false))
                                     .build(),
                             wrappedEmfModelContextBuilder()
-                                    .log(parameter.log)
+                                    .log(log)
                                     .name("LIQUIBASE")
                                     .resource(parameter.liquibaseModel.getResource())
                                     .build()))
@@ -90,6 +95,10 @@ public class Rdbms2Liquibase {
 
             executionContext.commit();
             executionContext.close();
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
+            }
         }
     }
 

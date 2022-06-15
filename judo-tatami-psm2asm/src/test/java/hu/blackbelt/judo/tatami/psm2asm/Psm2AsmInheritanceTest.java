@@ -2,7 +2,7 @@ package hu.blackbelt.judo.tatami.psm2asm;
 
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.psm.accesspoint.ActorType;
@@ -13,15 +13,10 @@ import hu.blackbelt.judo.meta.psm.derived.StaticNavigation;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.meta.psm.namespace.Package;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType;
-import hu.blackbelt.judo.meta.psm.service.TransferObjectRelation;
-import hu.blackbelt.judo.meta.psm.service.TransferObjectType;
-import hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType;
+import hu.blackbelt.judo.meta.psm.service.*;
 import hu.blackbelt.judo.meta.psm.type.Primitive;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EAnnotation;
-import org.eclipse.emf.ecore.EAttribute;
-import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -47,7 +42,6 @@ import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.*;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardinalityBuilder;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.calculatePsm2AsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -60,16 +54,11 @@ public class Psm2AsmInheritanceTest {
 
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     PsmModel psmModel;
     AsmModel asmModel;
 
     @BeforeEach
     public void setUp() throws Exception {
-
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         // Loading PSM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         psmModel = buildPsmModel()
@@ -80,8 +69,9 @@ public class Psm2AsmInheritanceTest {
         // the loading check does not run caused by some reason
         assertTrue(psmModel.isValid());
 
-        validatePsm(new Slf4jLog(log), psmModel,
-                calculatePsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
+        }
 
         // Create empty ASM model
         asmModel = buildAsmModel()
@@ -91,7 +81,7 @@ public class Psm2AsmInheritanceTest {
 
     @Test
     public void testInheritance() throws Exception {
-        slf4jlog.info("testInheritance~~~~~~~~~~~~~~~~~~~~");
+        log.info("testInheritance~~~~~~~~~~~~~~~~~~~~");
         Primitive string = newStringTypeBuilder().withName("String").withMaxLength(255).build();
         EntityType personEntity = newEntityTypeBuilder().withName("Person")
                 .withAttributes(ImmutableList.of(

@@ -2,7 +2,7 @@ package hu.blackbelt.judo.tatami.asm2sdk;
 
 import com.google.common.io.ByteStreams;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
@@ -11,16 +11,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
+import java.io.*;
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.SaveArguments.asmSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.PsmTestModelBuilder.Cardinality.cardinality;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
-import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.Asm2SDKParameter.asm2SDKParameter;
 import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
@@ -32,16 +30,11 @@ public class Asm2SDKOperationTest {
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
     public static final String GENERATED_JAVA = "/asm2sdk-operation-test";
 
-    @SuppressWarnings("unused")
-	private Log slf4jlog;
     private AsmModel asmModel;
 	private PsmModel psmModel;
 
     @BeforeEach
     public void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         // Loading PSM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         psmModel = buildPsmModel()
@@ -74,7 +67,9 @@ public class Asm2SDKOperationTest {
         psmModel.savePsmModel(PsmModel.SaveArguments.psmSaveArgumentsBuilder()
                 .file(new File(TARGET_TEST_CLASSES, getClass().getName() + "-" + testName + "-psm.model"))
                 .build());
-        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
+		try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+			validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
+		}
 
         executePsm2AsmTransformation(Psm2Asm.Psm2AsmParameter.psm2AsmParameter()
 				.psmModel(psmModel)

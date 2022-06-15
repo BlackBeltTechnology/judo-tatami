@@ -1,24 +1,18 @@
 package hu.blackbelt.judo.tatami.asm2sdk;
 
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import com.google.common.io.ByteStreams;
-
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.model.northwind.Demo;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.*;
+
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
+import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
 
 @Slf4j
 public class Asm2SDKTest {
@@ -28,15 +22,10 @@ public class Asm2SDKTest {
 	public static final String NORTHWIND_ASM_MODEL = "northwind-asm.model";
 	public static final String GENERATED_JAVA = "generated/java";
 
-	Log slf4jlog;
 	AsmModel asmModel;
 
 	@BeforeEach
 	public void setUp() throws Exception {
-		// Default logger
-		@SuppressWarnings("unused")
-		final Log slf4jlog = new Slf4jLog(log);
-
 		final PsmModel psmModel = new Demo().fullDemo();
 
 		// Create empty ASM model
