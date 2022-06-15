@@ -7,13 +7,10 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.epsilon.common.util.UriUtil;
@@ -30,7 +27,7 @@ import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContex
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
 import static hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace.resolveAsm2KeycloakTrace;
-import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.*;
+import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
 
 @Slf4j
 public class Asm2Keycloak {
@@ -73,7 +70,6 @@ public class Asm2Keycloak {
                                                     return new BufferedSlf4jLogger(Asm2Keycloak.log);
                                                 });
 
-        EtlExecutionContext asm2keycloakExecutionContext;
         try {
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
@@ -99,7 +95,7 @@ public class Asm2Keycloak {
             // run the model / metadata loading
             executionContext.load();
 
-            asm2keycloakExecutionContext = etlExecutionContextBuilder()
+            EtlExecutionContext asm2keycloakExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("asmToKeycloak.etl", parameter.scriptUri))
                     .parameters(ImmutableList.of(
                             programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build()
@@ -111,24 +107,24 @@ public class Asm2Keycloak {
 
             executionContext.commit();
             executionContext.close();
+
+            Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+            if (parameter.createTrace) {
+                List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_KEYCLOAK_URI_POSTFIX, asm2keycloakExecutionContext);
+                traceMap = resolveAsm2KeycloakTrace(traceModel, parameter.asmModel, parameter.keycloakModel);
+            }
+
+
+            return Asm2KeycloakTransformationTrace.asm2KeycloakTransformationTraceBuilder()
+                    .asmModel(parameter.asmModel)
+                    .keycloakModel(parameter.keycloakModel)
+                    .trace(traceMap).build();
+
         } finally {
             if (loggerToBeClosed.get()) {
                 log.close();
             }
         }
-
-        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-        if (parameter.createTrace) {
-            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_KEYCLOAK_URI_POSTFIX, asm2keycloakExecutionContext);
-            traceMap = resolveAsm2KeycloakTrace(traceModel, parameter.asmModel, parameter.keycloakModel);
-        }
-
-
-        return Asm2KeycloakTransformationTrace.asm2KeycloakTransformationTraceBuilder()
-                .asmModel(parameter.asmModel)
-                .keycloakModel(parameter.keycloakModel)
-                .trace(traceMap).build();
-
     }
 
     public static URI calculateAsm2KeycloakTransformationScriptURI() {

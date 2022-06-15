@@ -44,22 +44,25 @@ public class Asm2OpenAPITransformationService {
                 .tags(asmModel.getTags())
                 .build();
 
-        java.net.URI scriptUri = bundleContext.getBundle()
-                                              .getEntry("/tatami/asm2openapi/transformations/openapi/asmToOpenAPI.etl")
-                                              .toURI()
-                                              .resolve(".");
-        Asm2OpenAPITransformationTrace asm2OpenAPITransformationTrace;
-        try (Log bufferedLogger = new BufferedSlf4jLogger(log)) {
-            asm2OpenAPITransformationTrace = executeAsm2OpenAPITransformation(
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            java.net.URI scriptUri =
+                    bundleContext.getBundle()
+                            .getEntry("/tatami/asm2openapi/transformations/openapi/asmToOpenAPI.etl")
+                            .toURI()
+                            .resolve(".");
+
+            Asm2OpenAPITransformationTrace asm2OpenAPITransformationTrace = executeAsm2OpenAPITransformation(
                     Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
                             .asmModel(asmModel)
                             .openAPIModel(openapiModel)
-                            .log(bufferedLogger)
+                            .log(bufferedLog)
                             .scriptUri(scriptUri)
                             .createTrace(false));
+
+            asm2openAPITransformationTraceRegistration.put(asmModel, bundleContext.registerService(
+                            TransformationTrace.class, asm2OpenAPITransformationTrace, new Hashtable<>()));
+
         }
-        asm2openAPITransformationTraceRegistration.put(asmModel, bundleContext.registerService(
-                TransformationTrace.class, asm2OpenAPITransformationTrace, new Hashtable<>()));
         return openapiModel;
     }
 

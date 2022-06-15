@@ -52,30 +52,31 @@ public class Asm2RdbmsTransformationSerivce {
         registerRdbmsDataTypesMetamodel(rdbmsModel.getResourceSet());
         registerRdbmsTableMappingRulesMetamodel(rdbmsModel.getResourceSet());
 
-        java.net.URI scriptUri =
-                bundleContext.getBundle()
-                        .getEntry("/tatami/asm2rdbms/transformations/asmToRdbms.etl")
-                        .toURI()
-                        .resolve(".");
-
-        java.net.URI excelModelUri =
-                bundleContext.getBundle()
-                        .getEntry("/tatami/asm2rdbms/model/typemapping.xml")
-                        .toURI()
-                        .resolve(".");
-
-        Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(
-                    Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter()
-                                                .asmModel(asmModel)
-                                                .rdbmsModel(rdbmsModel)
-                                                .log(bufferedLog)
-                                                .scriptUri(scriptUri)
-                                                .excelModelUri(excelModelUri)
-                                                .dialect(dialect));
+            java.net.URI scriptUri =
+                    bundleContext.getBundle()
+                            .getEntry("/tatami/asm2rdbms/transformations/asmToRdbms.etl")
+                            .toURI()
+                            .resolve(".");
+
+            java.net.URI excelModelUri =
+                    bundleContext.getBundle()
+                            .getEntry("/tatami/asm2rdbms/model/typemapping.xml")
+                            .toURI()
+                            .resolve(".");
+
+            Asm2RdbmsTransformationTrace asm2RdbmsTransformationTrace = executeAsm2RdbmsTransformation(Asm2Rdbms.Asm2RdbmsParameter.asm2RdbmsParameter()
+                            .asmModel(asmModel)
+                            .rdbmsModel(rdbmsModel)
+                            .log(bufferedLog)
+                            .scriptUri(scriptUri)
+                            .excelModelUri(excelModelUri)
+                            .dialect(dialect));
+
+            asm2rdbmsTransformationTraceRegistration.put(asmModel,
+                    bundleContext.registerService(TransformationTrace.class, asm2RdbmsTransformationTrace, new Hashtable<>()));
+
         }
-        asm2rdbmsTransformationTraceRegistration.put(asmModel, bundleContext.registerService(TransformationTrace.class, asm2RdbmsTransformationTrace, new Hashtable<>()));
         return rdbmsModel;
     }
 

@@ -67,7 +67,6 @@ public class Asm2OpenAPI {
                                                     return new BufferedSlf4jLogger(Asm2OpenAPI.log);
                                                 });
 
-        EtlExecutionContext etlExecutionContext;
         try {
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
@@ -92,7 +91,7 @@ public class Asm2OpenAPI {
             // run the model / metadata loading
             executionContext.load();
 
-            etlExecutionContext = etlExecutionContextBuilder()
+            EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("asmToOpenAPI.etl", parameter.scriptUri))
                     .parameters(ImmutableList.of(
                             programParameterBuilder().name("modelVersion").value(parameter.asmModel.getVersion()).build(),
@@ -107,23 +106,23 @@ public class Asm2OpenAPI {
 
             executionContext.commit();
             executionContext.close();
+
+            Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+
+            if (parameter.createTrace) {
+                List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
+                traceMap = resolveAsm2OpenAPITrace(traceModel, parameter.asmModel, parameter.openAPIModel);
+            }
+
+            return Asm2OpenAPITransformationTrace.asm2OpenAPITransformationTraceBuilder()
+                    .asmModel(parameter.asmModel)
+                    .openAPIModel(parameter.openAPIModel)
+                    .trace(traceMap).build();
         } finally {
             if (loggerToBeClosed.get()) {
                 log.close();
             }
         }
-
-        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
-
-        if (parameter.createTrace) {
-            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ASM_2_OPENAPI_URI_POSTFIX, etlExecutionContext);
-            traceMap = resolveAsm2OpenAPITrace(traceModel, parameter.asmModel, parameter.openAPIModel);
-        }
-
-        return Asm2OpenAPITransformationTrace.asm2OpenAPITransformationTraceBuilder()
-                .asmModel(parameter.asmModel)
-                .openAPIModel(parameter.openAPIModel)
-                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)
