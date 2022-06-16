@@ -305,6 +305,7 @@
             <artifactId>hu.blackbelt.judo.meta.expression.osgi</artifactId>
         </dependency>
 
+        <!--
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.asm</artifactId>
@@ -319,7 +320,7 @@
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.measure</artifactId>
         </dependency>
-
+-->
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.measure.osgi</artifactId>

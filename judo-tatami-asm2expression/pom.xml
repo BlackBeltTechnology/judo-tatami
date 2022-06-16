@@ -57,14 +57,17 @@
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.expression.model</artifactId>
 		</dependency>
+
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.expression.builder.jql</artifactId>
 		</dependency>
+		<!--
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.expression.builder.jql.asm</artifactId>
 		</dependency>
+
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.expression.model.adapter.asm</artifactId>
@@ -72,7 +75,7 @@
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.expression.model.adapter.measure</artifactId>
-		</dependency>
+		</dependency> -->
 
 		<dependency>
 			<groupId>hu.blackbelt.judo.tatami</groupId>
@@ -104,6 +107,7 @@
 			<artifactId>judo-tatami-psm2measure</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.psm.model.northwind</artifactId>

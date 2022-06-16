@@ -63,6 +63,7 @@
             <artifactId>hu.blackbelt.judo.meta.measure.model</artifactId>
         </dependency>
 
+        <!--
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.asm</artifactId>
@@ -72,7 +73,7 @@
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.measure</artifactId>
         </dependency>
-
+        -->
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-psm2asm</artifactId>
