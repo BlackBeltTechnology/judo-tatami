@@ -2,7 +2,8 @@ package hu.blackbelt.judo.tatami.asm2openapi.osgi;
 
 import com.google.common.collect.Maps;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI;
@@ -44,7 +45,8 @@ public class Asm2OpenAPITransformationService {
                 .tags(asmModel.getTags())
                 .build();
 
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        try {
             java.net.URI scriptUri =
                     bundleContext.getBundle()
                             .getEntry("/tatami/asm2openapi/transformations/openapi/asmToOpenAPI.etl")
@@ -55,13 +57,17 @@ public class Asm2OpenAPITransformationService {
                     Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
                             .asmModel(asmModel)
                             .openAPIModel(openapiModel)
-                            .log(bufferedLog)
+                            .log(logger)
                             .scriptUri(scriptUri)
                             .createTrace(false));
 
             asm2openAPITransformationTraceRegistration.put(asmModel, bundleContext.registerService(
                             TransformationTrace.class, asm2OpenAPITransformationTrace, new Hashtable<>()));
 
+            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+        } catch (Exception e) {
+            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            throw e;
         }
         return openapiModel;
     }

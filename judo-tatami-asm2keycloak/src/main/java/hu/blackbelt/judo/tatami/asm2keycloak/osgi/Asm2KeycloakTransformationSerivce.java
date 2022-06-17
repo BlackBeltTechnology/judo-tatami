@@ -2,7 +2,8 @@ package hu.blackbelt.judo.tatami.asm2keycloak.osgi;
 
 import com.google.common.collect.Maps;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak;
@@ -43,21 +44,28 @@ public class Asm2KeycloakTransformationSerivce {
                 .tags(asmModel.getTags())
                 .build();
 
-        java.net.URI scriptUri =
-                bundleContext.getBundle()
-                             .getEntry("/tatami/asm2keycloak/transformations/asmToKeycloak.etl")
-                             .toURI()
-                             .resolve(".");
-        Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(
-                    Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter()
-                                                      .asmModel(asmModel)
-                                                      .keycloakModel(keycloakModel)
-                                                      .log(bufferedLog)
-                                                      .scriptUri(scriptUri));
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        try {
+            java.net.URI scriptUri =
+                    bundleContext.getBundle()
+                            .getEntry("/tatami/asm2keycloak/transformations/asmToKeycloak.etl")
+                            .toURI()
+                            .resolve(".");
+
+            Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter()
+                            .asmModel(asmModel)
+                            .keycloakModel(keycloakModel)
+                            .log(logger)
+                            .scriptUri(scriptUri));
+
+            asm2keycloakTransformationTraceRegistration.put(asmModel,
+                    bundleContext.registerService(TransformationTrace.class, asm2KeycloakTransformationTrace, new Hashtable<>()));
+
+            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+        } catch (Exception e) {
+            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            throw e;
         }
-        asm2keycloakTransformationTraceRegistration.put(asmModel, bundleContext.registerService(TransformationTrace.class, asm2KeycloakTransformationTrace, new Hashtable<>()));
         return keycloakModel;
     }
 

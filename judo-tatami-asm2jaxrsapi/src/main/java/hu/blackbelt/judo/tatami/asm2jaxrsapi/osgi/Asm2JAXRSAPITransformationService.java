@@ -2,16 +2,23 @@ package hu.blackbelt.judo.tatami.asm2jaxrsapi.osgi;
 
 import com.google.common.collect.Maps;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI;
 import lombok.extern.slf4j.Slf4j;
-import org.osgi.framework.*;
-import org.osgi.service.component.annotations.*;
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.BundleException;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Comparator;
 import java.util.Map;
 
@@ -45,19 +52,27 @@ public class Asm2JAXRSAPITransformationService {
     }
 
     public void install(AsmModel asmModel, BundleContext bundleContext) throws Exception {
-        java.net.URI scriptUri = scriptBundleContext.getBundle()
-                                                    .getEntry("/tatami/asm2jaxrsapi/templates/main.egl")
-                                                    .toURI()
-                                                    .resolve(".");
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        try {
+
+            java.net.URI scriptUri =
+                    scriptBundleContext.getBundle()
+                            .getEntry("/tatami/asm2jaxrsapi/templates/main.egl")
+                            .toURI()
+                            .resolve(".");
+
             asm2jaxrsAPIBundles.put(asmModel,
                     bundleContext.installBundle(this.getClass().getName(),
                             executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
                                     .asmModel(asmModel)
-                                    .log(bufferedLog)
+                                    .log(logger)
                                     .scriptDir(scriptUri)
                                     .sourceCodeOutputDir(new File(tempDir.getAbsolutePath(), asmModel.getName())))
                     ));
+            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+        } catch (Exception e) {
+            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            throw e;
         }
         asm2jaxrsAPIBundles.get(asmModel).start();
     }

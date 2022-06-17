@@ -1,5 +1,8 @@
 package hu.blackbelt.judo.tatami.asm2script.osgi;
 
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
@@ -12,7 +15,7 @@ import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
 
 @Component(immediate = true, service = Asm2ScriptTranformationSerivce.class)
 @Slf4j
-// TODO: Typo in class name
+
 public class Asm2ScriptTranformationSerivce {
 
     public ScriptModel install(AsmModel asmModel, MeasureModel measureModel) {
@@ -24,10 +27,19 @@ public class Asm2ScriptTranformationSerivce {
                 .tags(asmModel.getTags())
                 .build();
 
-        executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
-                .asmModel(asmModel)
-                .measureModel(measureModel)
-                .scriptModel(scriptModel));
+        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+
+        try {
+            executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
+                    .asmModel(asmModel)
+                    .measureModel(measureModel)
+                    .scriptModel(scriptModel));
+
+            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+        } catch (Exception e) {
+            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            throw e;
+        }
         return scriptModel;
     }
 }
