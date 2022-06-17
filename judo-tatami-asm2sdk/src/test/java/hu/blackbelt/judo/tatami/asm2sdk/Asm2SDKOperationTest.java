@@ -2,6 +2,7 @@ package hu.blackbelt.judo.tatami.asm2sdk;
 
 import com.google.common.io.ByteStreams;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
@@ -74,7 +75,9 @@ public class Asm2SDKOperationTest {
         psmModel.savePsmModel(PsmModel.SaveArguments.psmSaveArgumentsBuilder()
                 .file(new File(TARGET_TEST_CLASSES, getClass().getName() + "-" + testName + "-psm.model"))
                 .build());
-        validatePsm(new Slf4jLog(log), psmModel, calculatePsmValidationScriptURI());
+		try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+			validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
+		}
 
         executePsm2AsmTransformation(Psm2Asm.Psm2AsmParameter.psm2AsmParameter()
 				.psmModel(psmModel)

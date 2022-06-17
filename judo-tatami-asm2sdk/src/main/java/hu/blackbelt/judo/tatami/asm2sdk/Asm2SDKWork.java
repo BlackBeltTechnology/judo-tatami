@@ -1,22 +1,20 @@
 package hu.blackbelt.judo.tatami.asm2sdk;
 
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
-import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import java.net.URI;
-import java.util.Optional;
-
-import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-
-import static com.google.common.base.Preconditions.checkState;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
 
 import java.io.File;
 import java.io.InputStream;
+import java.net.URI;
+import java.util.Optional;
+
+import static com.google.common.base.Preconditions.checkState;
+import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDK.executeAsm2SDKGeneration;
 
 @Slf4j
 public class Asm2SDKWork extends AbstractTransformationWork {
@@ -139,29 +137,25 @@ public class Asm2SDKWork extends AbstractTransformationWork {
 			outputDirectory.deleteOnExit();
 			outputDirectory.mkdir();
 		}
+		Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(Asm2SDK.Asm2SDKParameter.asm2SDKParameter()
+				.asmModel(asmModel.get())
+				.log(getTransformationContext().getByClass(Log.class).orElse(null))
+				.scriptUri(transformationScriptRoot)
+				.compile(workParameter.compile)
+				.createJar(workParameter.createJar)
+				.sourceCodeOutputDir(outputDirectory)
+				.packagePrefix(workParameter.packagePrefix)
+				.addSourceToJar(workParameter.addSourceToJar)
+				.generateSdk(workParameter.generateSdk)
+				.generateInternal(workParameter.generateInternal)
+				.generateGuice(workParameter.generateGuice)
+				.generateSpring(workParameter.generateSpring)
+				.metricsCollector(metricsCollector));
 
-		try (final Log logger = new StringBuilderLogger(log)) {
-
-			Asm2SDKBundleStreams bundleStreams = executeAsm2SDKGeneration(Asm2SDK.Asm2SDKParameter.asm2SDKParameter()
-					.asmModel(asmModel.get())
-					.log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
-					.scriptUri(transformationScriptRoot)
-					.compile(workParameter.compile)
-					.createJar(workParameter.createJar)
-					.sourceCodeOutputDir(outputDirectory)
-					.packagePrefix(workParameter.packagePrefix)
-					.addSourceToJar(workParameter.addSourceToJar)
-					.generateSdk(workParameter.generateSdk)
-					.generateInternal(workParameter.generateInternal)
-					.generateGuice(workParameter.generateGuice)
-					.generateSpring(workParameter.generateSpring)
-					.metricsCollector(metricsCollector));
-
-			if (workParameter.createJar) {
-				checkState(bundleStreams != null, "No InputStream created");
-				putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
-				putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
-			}
+		if (workParameter.createJar) {
+			checkState(bundleStreams != null, "No InputStream created");
+			putSdkStream(getTransformationContext(), bundleStreams.getSdkBundleStream());
+			putSdkInternalStream(getTransformationContext(), bundleStreams.getInternalBundleStream());
 		}
 	}
 }

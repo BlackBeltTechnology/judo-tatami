@@ -13,7 +13,6 @@ import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
@@ -77,7 +76,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
 		}
 	}
 
-	public static void main(String[] args) throws IOException, EsmModel.EsmValidationException, URISyntaxException, PsmModel.PsmValidationException, ScriptExecutionException {
+	public static void main(String[] args) throws Exception {
 
 		File esmModelFile = new File(args[0]);
 		String modelName = args[1];
@@ -98,7 +97,9 @@ public class Esm2PsmWork extends AbstractTransformationWork {
 				esmLoadArgumentsBuilder().file(esmModelFile).name(modelName));
 
 		if (validate) {
-			EsmEpsilonValidator.validateEsm(new Slf4jLog(log), esmModel, EsmEpsilonValidator.calculateEsmValidationScriptURI());
+			try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+				EsmEpsilonValidator.validateEsm(bufferedLog, esmModel, EsmEpsilonValidator.calculateEsmValidationScriptURI());
+			}
 		}
 
 		transformationContext = new TransformationContext(modelName);

@@ -6,32 +6,26 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.tatami.core.TransformationTraceUtil;
-import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.epsilon.common.util.UriUtil;
 
-import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
-import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.*;
+import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace.resolvePsm2AsmTrace;
 
 @Slf4j
@@ -53,8 +47,7 @@ public class Psm2Asm {
         @Builder.Default
         java.net.URI scriptUri = calculatePsm2AsmTransformationScriptURI();
 
-        @Builder.Default
-        Log log = new BufferedSlf4jLogger(Psm2Asm.log);
+        Log log;
 
         @Builder.Default
         Boolean createTrace = false;
@@ -69,18 +62,25 @@ public class Psm2Asm {
 
     public static Psm2AsmTransformationTrace executePsm2AsmTransformation(Psm2AsmParameter parameter) throws Exception {
 
-        try (final Log logger = parameter.log) {
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                 () -> {
+                                                     loggerToBeClosed.set(true);
+                                                     return new BufferedSlf4jLogger(Psm2Asm.log);
+                                                 });
+
+        try {
             // Executrion context
             ExecutionContext executionContext = executionContextBuilder()
-                    .log(logger)
+                    .log(log)
                     .modelContexts(ImmutableList.of(
                             wrappedEmfModelContextBuilder()
-                                    .log(logger)
+                                    .log(log)
                                     .name("JUDOPSM")
                                     .resource(parameter.psmModel.getResource())
                                     .build(),
                             wrappedEmfModelContextBuilder()
-                                    .log(logger)
+                                    .log(log)
                                     .name("ASM")
                                     .resource(parameter.asmModel.getResource())
                                     .build()))
@@ -119,6 +119,10 @@ public class Psm2Asm {
                     .psmModel(parameter.psmModel)
                     .trace(traceMap).build();
 
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
+            }
         }
     }
 

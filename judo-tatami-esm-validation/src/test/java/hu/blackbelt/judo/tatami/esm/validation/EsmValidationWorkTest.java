@@ -30,7 +30,7 @@ class EsmValidationWorkTest {
     EsmValidationWork esmValidationWork;
 
 	@BeforeEach
-	void setUp() throws IOException, EsmModel.EsmValidationException, URISyntaxException, ScriptExecutionException {
+	void setUp() throws Exception {
 
 		EsmModel esmModel = NorthwindEsmModel.fullDemo();
 		transformationContext = new TransformationContext(NORTHWIND);
