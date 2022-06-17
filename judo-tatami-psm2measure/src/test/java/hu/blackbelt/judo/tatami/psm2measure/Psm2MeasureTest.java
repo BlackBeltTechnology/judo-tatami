@@ -1,8 +1,5 @@
 package hu.blackbelt.judo.tatami.psm2measure;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.model.northwind.Demo;
@@ -12,15 +9,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.SaveArguments.measureSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureModel;
-import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
-import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.loadPsmModel;
-import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.*;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
+import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace.fromModelsAndTrace;
 
 @Slf4j
@@ -31,15 +26,11 @@ public class Psm2MeasureTest {
     public final static String NORTHWIND_PSM_2_MEASURE_MODEL = "northwind-psm2measure.model";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     PsmModel psmModel;
     MeasureModel measureModel;
 
     @BeforeEach
     public void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new Slf4jLog(log);
-
         psmModel = new Demo().fullDemo();
 
         // Create empty MEASURE model

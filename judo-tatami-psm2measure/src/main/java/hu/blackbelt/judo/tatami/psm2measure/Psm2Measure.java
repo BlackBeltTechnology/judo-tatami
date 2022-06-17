@@ -6,23 +6,20 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureUtils;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.epsilon.common.util.UriUtil;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -48,8 +45,7 @@ public class Psm2Measure {
         @Builder.Default
         java.net.URI scriptUri = calculatePsm2MeasureTransformationScriptURI();
 
-        @Builder.Default
-        Log log = new BufferedSlf4jLogger(Psm2Measure.log);
+        Log log;
 
         @Builder.Default
         Boolean createTrace = false;
@@ -63,19 +59,26 @@ public class Psm2Measure {
     }
 
     public static Psm2MeasureTransformationTrace executePsm2MeasureTransformation(Psm2MeasureParameter parameter) throws Exception {
-        try (final Log logger = parameter.log) {
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                 () -> {
+                                                     loggerToBeClosed.set(true);
+                                                     return new BufferedSlf4jLogger(Psm2Measure.log);
+                                                 });
+
+        try {
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
-                    .log(logger)
+                    .log(log)
                     .resourceSet(parameter.measureModel.getResourceSet())
                     .modelContexts(ImmutableList.of(
                             wrappedEmfModelContextBuilder()
-                                    .log(logger)
+                                    .log(log)
                                     .name("JUDOPSM")
                                     .resource(parameter.psmModel.getResource())
                                     .build(),
                             wrappedEmfModelContextBuilder()
-                                    .log(logger)
+                                    .log(log)
                                     .name("MEASURES")
                                     .resource(parameter.measureModel.getResource())
                                     .build()))
@@ -108,6 +111,10 @@ public class Psm2Measure {
                     .measureModel(parameter.measureModel)
                     .psmModel(parameter.psmModel)
                     .trace(traceMap).build();
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
+            }
         }
     }
 

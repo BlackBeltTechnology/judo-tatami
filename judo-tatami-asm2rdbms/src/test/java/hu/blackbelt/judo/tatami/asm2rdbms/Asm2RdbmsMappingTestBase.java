@@ -1,12 +1,14 @@
 package hu.blackbelt.judo.tatami.asm2rdbms;
 
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel.AsmValidationException;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.RdbmsValidationException;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.io.File;
@@ -36,7 +38,7 @@ public class Asm2RdbmsMappingTestBase {
     protected static final String ENTITY_ANNOTATION = "entity";
     protected static final String VALUE_ANNOTATION = "true";
 
-    protected static final Slf4jLog logger = new Slf4jLog(log);
+    protected Log logger;
 
     protected AsmModel asmModel;
     protected RdbmsModel rdbmsModel;
@@ -45,6 +47,8 @@ public class Asm2RdbmsMappingTestBase {
 
     @BeforeEach
     protected void setUp() {
+        logger = new BufferedSlf4jLogger(log);
+
         logger.debug("Building models");
         asmModel = buildAsmModel().name(ASM_MODEL_NAME).build();
         rdbmsModel = buildRdbmsModel().name(RDBMS_MODEL_NAME).build();
@@ -52,6 +56,11 @@ public class Asm2RdbmsMappingTestBase {
         registerRdbmsNameMappingMetamodel(rdbmsModel.getResourceSet());
         registerRdbmsDataTypesMetamodel(rdbmsModel.getResourceSet());
         registerRdbmsTableMappingRulesMetamodel(rdbmsModel.getResourceSet());
+    }
+
+    @AfterEach
+    protected void tearDown() throws Exception {
+        logger.close();
     }
 
     protected void executeTransformation(final String testName) {
