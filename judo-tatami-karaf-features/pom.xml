@@ -93,6 +93,7 @@
                                         <feature>wrap</feature>
                                     </framework>
                                     <features>
+                                        <feature>judo-tatami-java-compiler</feature>
                                         <feature>judo-tatami-meta-asm</feature>
                                         <feature>judo-tatami-meta-esm</feature>
                                         <feature>judo-tatami-meta-psm</feature>

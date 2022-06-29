@@ -2,9 +2,9 @@ package hu.blackbelt.judo.tatami.script2operation;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
-import hu.blackbelt.judo.framework.compiler.api.FullyQualifiedName;
-import hu.blackbelt.judo.framework.compiler.api.fileobject.JavaFileObjects;
+import hu.blackbelt.java.embedded.compiler.api.CompilerUtil;
+import hu.blackbelt.java.embedded.compiler.api.FullyQualifiedName;
+import hu.blackbelt.java.embedded.compiler.api.fileobject.JavaFileObjects;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
 import hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport;
 import hu.blackbelt.judo.script.codegen.generator.Script2JavaGenerator;
@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static hu.blackbelt.judo.framework.compiler.api.CompilerContext.compilerContextBuilder;
+import static hu.blackbelt.java.embedded.compiler.api.CompilerContext.compilerContextBuilder;
 import static hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport.scriptModelResourceSupportBuilder;
 import static org.ops4j.pax.tinybundles.core.TinyBundles.bundle;
 
@@ -156,6 +156,7 @@ public class Script2Operation {
                                 .collect(Collectors.toList())
                 )
                 .sameClassLoaderAs(Script2Operation.class)
+                .preferEclipseCompiler(true)
                 .build());
         return compiled;
     }
