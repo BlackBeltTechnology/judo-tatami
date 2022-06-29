@@ -91,8 +91,16 @@
 			<artifactId>judo-tatami-core</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>hu.blackbelt.judo.framework</groupId>
-			<artifactId>compiler-api</artifactId>
+			<groupId>hu.blackbelt</groupId>
+			<artifactId>java-embedded-compiler</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>hu.blackbelt</groupId>
+			<artifactId>java-embedded-compiler-jdt</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>hu.blackbelt</groupId>
+			<artifactId>java-embedded-compiler-ecj</artifactId>
 		</dependency>
 
 		<dependency>

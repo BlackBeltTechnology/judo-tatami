@@ -6,8 +6,8 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
-import hu.blackbelt.judo.framework.compiler.api.FullyQualifiedName;
+import hu.blackbelt.java.embedded.compiler.api.CompilerUtil;
+import hu.blackbelt.java.embedded.compiler.api.FullyQualifiedName;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.tatami.core.CachingInputStream;
@@ -31,7 +31,7 @@ import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionC
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext.eglExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.ProgramParameter.programParameterBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
-import static hu.blackbelt.judo.framework.compiler.api.CompilerContext.compilerContextBuilder;
+import static hu.blackbelt.java.embedded.compiler.api.CompilerContext.compilerContextBuilder;
 import static org.ops4j.pax.tinybundles.core.TinyBundles.bundle;
 
 @Slf4j
@@ -169,6 +169,7 @@ public class Asm2JAXRSAPI {
         Iterable<JavaFileObject> compiled = CompilerUtil.compile(compilerContextBuilder()
                 .compilationFiles(fileNamesToFile(sourceDir, sourceCodeFiles))
                 .sameClassLoaderAs(Asm2JAXRSAPI.class)
+                .preferEclipseCompiler(true)
                 .build());
         return compiled;
     }
