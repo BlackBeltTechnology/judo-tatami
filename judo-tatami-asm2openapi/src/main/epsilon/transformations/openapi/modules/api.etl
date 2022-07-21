@@ -92,7 +92,7 @@ rule CreateBadRequestErrorDefinition
         t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
         t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
-        t.schema.ref.ref = s.equivalent("CreateFeedbackItemArraySchemaDeclaration").getReference();
+        t.schema.ref.ref = s.equivalent("CreateValidationResultArraySchemaDeclaration").getReference();
 }
 @lazy
 rule CreateAuthenticationRequiredErrorDefinition
@@ -104,7 +104,7 @@ rule CreateAuthenticationRequiredErrorDefinition
         t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
         t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
-        t.schema.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
+        t.schema.ref.ref = s.equivalent("CreateValidationResultSchemaDeclaration").getReference();
 }
 @lazy
 rule CreateForbiddenErrorDefinition
@@ -116,7 +116,7 @@ rule CreateForbiddenErrorDefinition
         t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
         t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
-        t.schema.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
+        t.schema.ref.ref = s.equivalent("CreateValidationResultSchemaDeclaration").getReference();
 }
 @lazy
 rule CreateNotFoundErrorDefinition
@@ -128,14 +128,14 @@ rule CreateNotFoundErrorDefinition
         t.schema.setId(t.getId() + "/Schema");
         t.schema.ref = new OPENAPI!SchemaReference;
         t.schema.ref.setId(t.schema.getId() + "/SchemaReference");
-        t.schema.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
+        t.schema.ref.ref = s.equivalent("CreateValidationResultSchemaDeclaration").getReference();
 }
 
 @lazy
-rule CreateFeedbackItemSchema
+rule CreateValidationResultSchema
     transform s : ASM!EClass
     to t : OPENAPI!Schema {
-        t.setId("(asm/" + s.getId() + ")/FeedbackItemSchema");
+        t.setId("(asm/" + s.getId() + ")/ValidationResultSchema");
         t.type = OPENAPI!JSONDataType#object;
         var codeDeclaration = new OPENAPI!PropertyDeclaration;
         codeDeclaration.setId(t.getId() + "/CodeDeclaration");
@@ -165,21 +165,21 @@ rule CreateFeedbackItemSchema
 }
 
 @lazy
-rule CreateFeedbackItemSchemaDeclaration
+rule CreateValidationResultSchemaDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!SchemaDeclaration {
-        t.setId("(asm/" + s.getId() + ")/FeedbackItemSchemaDeclaration");
-        t.name = "_FeedbackItem";
-        t.schema = s.equivalent("CreateFeedbackItemSchema");
+        t.setId("(asm/" + s.getId() + ")/ValidationResultSchemaDeclaration");
+        t.name = "_ValidationResult";
+        t.schema = s.equivalent("CreateValidationResultSchema");
         s.equivalent("CreateOpenAPIActorType").definitions.add(t);
 }
 
 @lazy
-rule CreateFeedbackItemArraySchemaDeclaration
+rule CreateValidationResultArraySchemaDeclaration
     transform s : ASM!EClass
     to t : OPENAPI!SchemaDeclaration {
-        t.setId("(asm/" + s.getId() + ")/FeedbackItemArraySchemaDeclaration");
-        t.name = "_FeedbackItemArray";
+        t.setId("(asm/" + s.getId() + ")/ValidationResultArraySchemaDeclaration");
+        t.name = "_ValidationResultArray";
         t.schema = new OPENAPI!Schema;
         t.schema.setId(t.getId() + "/Schema");
         t.schema.type = OPENAPI!JSONDataType#array;
@@ -187,6 +187,6 @@ rule CreateFeedbackItemArraySchemaDeclaration
         t.schema.items.setId(t.schema.getId() + "/Property");
         t.schema.items.ref = new OPENAPI!SchemaReference;
         t.schema.items.ref.setId(t.schema.items.getId() + "/SchemaReference");
-        t.schema.items.ref.ref = s.equivalent("CreateFeedbackItemSchemaDeclaration").getReference();
+        t.schema.items.ref.ref = s.equivalent("CreateValidationResultSchemaDeclaration").getReference();
         s.equivalent("CreateOpenAPIActorType").definitions.add(t);
 }
