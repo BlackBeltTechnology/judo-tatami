@@ -122,7 +122,7 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "validateModels", defaultValue = "false")
 	private Boolean validateModels = false;
-
+	
 	Set<URL> classPathUrls = new HashSet<>();
 
 	private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
