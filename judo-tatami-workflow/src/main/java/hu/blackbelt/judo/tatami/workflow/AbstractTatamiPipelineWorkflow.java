@@ -80,6 +80,8 @@ public abstract class AbstractTatamiPipelineWorkflow {
 						.generateInternal(parameters.getGenerateSdkInternal())
 						.generateSpring(parameters.getGenerateSdkSpring())
 						.generateGuice(parameters.getGenerateSdkGuice())
+						.generatePayloadValidator(parameters.getGenerateSdkPayloadValidator())
+
 				.build());
 
 		loadModels(workflowHelper, metrics, transformationContext, parameters);

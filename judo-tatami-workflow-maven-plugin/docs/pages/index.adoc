@@ -97,6 +97,7 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <generateSdkInternal>true</generateSdkInternal> <!--53-->
         <generateSdkGuice>false</generateSdkGuice> <!--54-->
         <generateSdkSpring>false</generateSdkSpring> <!--55-->
+        <generateSdkDaoPayloadValidator>false</generateSdkDaoPayloadValidator> <!--56-->
     </configuration>
 </execution>
 ----
@@ -248,4 +249,7 @@ the generated package. (Optiinal)
 (Default: `false`)
 
 <55> Generate Spring SDK implementation. (Optional)
+(Default: `false`)
+
+<56> Generate SDK payload validation in DAO calls. (Optional)
 (Default: `false`)

@@ -158,6 +158,9 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "generateSdkSpring", defaultValue = "false")
 	private Boolean generateSdkSpring = false;
 
+	@Parameter(property = "generateSdkDaoPayloadValidator", defaultValue = "false")
+	private Boolean generateSdkDaoPayloadValidator = false;
+
 	@Parameter(property = "runInParallel", defaultValue = "true")
 	private Boolean runInParallel = true;
 
@@ -449,7 +452,8 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 						.generateSdk(generateSdk)
 						.generateSdkInternal(generateSdkInternal)
 						.generateSdkGuice(generateSdkGuice)
-						.generateSdkSpring(generateSdkSpring);
+						.generateSdkSpring(generateSdkSpring)
+						.generateSdkPayloadValidator(generateSdkDaoPayloadValidator);
 
 		defaultWorkflow = new DefaultWorkflow(parameters);
 
