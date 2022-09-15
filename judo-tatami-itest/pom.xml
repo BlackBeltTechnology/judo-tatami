@@ -500,6 +500,7 @@
             <scope>test</scope>
         </dependency>
 
+        <!--
         <dependency>
             <groupId>hu.blackbelt.judo.framework</groupId>
             <artifactId>itest</artifactId>
@@ -507,6 +508,7 @@
             <version>${judo-framework-version}</version>
             <scope>test</scope>
         </dependency>
+        -->
 
         <dependency>
             <groupId>org.apache.cxf.karaf</groupId>
@@ -716,11 +718,13 @@
         </dependency>
 
         <!-- Framework -->
+        <!--
         <dependency>
             <groupId>hu.blackbelt.judo.framework</groupId>
             <artifactId>compiler-api</artifactId>
             <scope>test</scope>
         </dependency>
+        -->
 
         <!-- Tatami -->
         <!-- dependency>
