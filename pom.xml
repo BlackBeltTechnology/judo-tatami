@@ -59,7 +59,7 @@
         <surefire-version>3.0.0-M5</surefire-version>
 
         <liquibase-version>4.4.3</liquibase-version>
-        <epsilon-runtime-version>1.4.0.20220629_123622_4279f257_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.0</epsilon-runtime-version>
 
         <java-embedded-compiler-version>1.0.0.20220628_233650_32ca0303_develop</java-embedded-compiler-version>
 
@@ -89,24 +89,14 @@
         <judo-script-codegen-version>1.1.0.20220904_231930_aa98c608_develop</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.0.20220902_155843_fae617e1_develop</judo-operation-utils-version>
 
-        <structured-map-proxy-version>1.1.0.20220807_065738_525bb031_develop</structured-map-proxy-version>
+        <structured-map-proxy-version>1.1.0</structured-map-proxy-version>
 
         <xtext-version>2.22.0</xtext-version>
 
         <cxf-version>3.4.5</cxf-version>
-        <osgi-utils-version>1.0.11</osgi-utils-version>
-        <bouncycastle-karaf-features-version>1.61.2</bouncycastle-karaf-features-version>
-        <tinybundles-karaf-features-version>1.0.0</tinybundles-karaf-features-version>
-        <google-karaf-features-version>1.0.7</google-karaf-features-version>
-        <eclipse-emf-karaf-features-version>1.0.1</eclipse-emf-karaf-features-version>
-        <eclipse-epsilon-karaf-features-version>1.0.6</eclipse-epsilon-karaf-features-version>
-        <eclipse-xtext-karaf-features-version>1.0.2</eclipse-xtext-karaf-features-version>
-        <antlr-karaf-features-version>1.0.1</antlr-karaf-features-version>
-        <apache-commons-karaf-features-version>1.0.6</apache-commons-karaf-features-version>
-        <apache-poi-karaf-features-version>1.0.4</apache-poi-karaf-features-version>
-        <apache-httpclient-karaf-features-version>1.0.0</apache-httpclient-karaf-features-version>
+        <osgi-utils-version>1.1.0</osgi-utils-version>
         <cxf-jaxrs-application-manager-version>0.7.1.20220301_152701_1df46756_develop</cxf-jaxrs-application-manager-version>
-        <openapi-generator-karaf-features-version>1.0.1</openapi-generator-karaf-features-version>
+        <karaf-features-version>2.0.0</karaf-features-version>
         <log4j.configuration>log4j.properties</log4j.configuration>
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
 
