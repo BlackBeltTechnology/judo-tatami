@@ -618,6 +618,7 @@
             <scope>test</scope>
         </dependency>
 
+        <!--
         <dependency>
             <groupId>hu.blackbelt.karaf.features</groupId>
             <artifactId>openapi-generator-features</artifactId>
@@ -626,7 +627,7 @@
             <type>xml</type>
             <scope>test</scope>
         </dependency>
-
+        -->
 
         <dependency>
             <groupId>hu.blackbelt.epsilon</groupId>
