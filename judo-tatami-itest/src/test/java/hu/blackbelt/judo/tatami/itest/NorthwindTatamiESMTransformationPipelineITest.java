@@ -123,6 +123,16 @@ public class NorthwindTatamiESMTransformationPipelineITest extends TatamiESMTran
                 log.log(LOG_INFO, "Dispatcher called - " + operation + " Payload: " + payload.toString());
                 return ImmutableMap.<String, Object>of();
             }
+
+            @Override
+            public <S, T> T coerce(S s, Class<T> aClass) {
+                return null;
+            }
+
+            @Override
+            public <S, T> T coerce(S s, String s1) {
+                return null;
+            }
         };
         AsmUtils asmUtils = new AsmUtils(asmModel.getResourceSet());
         Dictionary<String, Object> props = new Hashtable<>();
