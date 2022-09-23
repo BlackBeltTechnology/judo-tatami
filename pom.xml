@@ -69,20 +69,20 @@
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.0</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.1.0.20220921_233715_a2febb01_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.1.0</judo-meta-esm-version>
         <judo-meta-psm-version>1.2.1</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1</judo-meta-jql-version>
-        <judo-meta-jcl-version>1.0.1.20220902_155504_9ae32ba7_develop</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.1.20220904_231455_8e9253c3_develop</judo-meta-script-version>
+        <judo-meta-jcl-version>1.0.1</judo-meta-jcl-version>
+        <judo-meta-script-version>1.0.1</judo-meta-script-version>
         <judo-meta-asm-version>1.1.1</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.1</judo-meta-expression-version>
         <judo-meta-expression-asm-version>1.0.1</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.1.20220921_234927_95b898fd_develop</judo-meta-expression-esm-version>
+        <judo-meta-expression-esm-version>1.0.1</judo-meta-expression-esm-version>
         <judo-meta-expression-psm-version>1.0.1</judo-meta-expression-psm-version>
         <judo-meta-measure-version>1.0.0</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.1</judo-meta-liquibase-version>
-        <judo-meta-openapi-version>1.0.0.20220922_011607_960d1d29_develop</judo-meta-openapi-version>
-        <judo-meta-keycloak-version>1.0.0.20220922_011554_2992681e_develop</judo-meta-keycloak-version>
+        <judo-meta-openapi-version>1.0.0</judo-meta-openapi-version>
+        <judo-meta-keycloak-version>1.0.0</judo-meta-keycloak-version>
         <judo-dao-api-version>1.0.2.20220901_121014_d87d7719_develop</judo-dao-api-version>
         <judo-sdk-common-version>1.0.0.20220902_155840_4580d478_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2.20220901_121018_b6e9cf92_develop</judo-dispatcher-api-version>
@@ -1135,6 +1135,7 @@
                             <serverId>ossrh</serverId>
                             <nexusUrl>https://oss.sonatype.org/</nexusUrl>
                             <autoReleaseAfterClose>true</autoReleaseAfterClose>
+                            <stagingProgressTimeoutMinutes>15</stagingProgressTimeoutMinutes>
                         </configuration>
                     </plugin>
 
