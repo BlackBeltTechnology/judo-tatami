@@ -32,7 +32,6 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
 
-import static hu.blackbelt.judo.framework.KarafTestUtil.*;
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.SaveArguments.asmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.SaveArguments.measureSaveArgumentsBuilder;
@@ -40,6 +39,7 @@ import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.SaveArguments.
 import static hu.blackbelt.judo.meta.openapi.runtime.exporter.OpenAPIExporter.convertModelToFile;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
+import static hu.blackbelt.judo.tatami.itest.KarafTestUtil.*;
 import static hu.blackbelt.judo.tatami.itest.TatamiTestUtil.*;
 import static org.ops4j.pax.exam.CoreOptions.mavenBundle;
 import static org.ops4j.pax.exam.CoreOptions.systemProperty;
@@ -145,8 +145,6 @@ public abstract class TatamiPSMTransformationPipelineITest {
                 features(blackbeltEpsilonRuntime()),
 
                 features(blackbeltEclipseXtext()),
-
-                features(blackbeltOpenapiGenerator()),
 
                 features(apacheCxf(), FEATURE_SWAGGER_CORE, FEATURE_CXF_JACKSON, FEATURE_CXF_JAXRS),
 
