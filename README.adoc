@@ -1,4 +1,15 @@
-# judo-tatami
+= judo-tatami
+
+image::https://github.com/BlackBeltTechnology/judo-tatami/actions/workflows/build.yml/badge.svg?branch=develop[link="https://github.com/BlackBeltTechnology/judo-tatami/actions/workflows/build.yml" float="center"]
+
+== Introduction
+
+This project contains the transformation steps which are used to make the full transformation pipeline
+to create application models from source models for the JUDO platform. This project contains pipeline
+steps only which can be utilized in workflows defined in other projects (for example https://github.com/BlackBeltTechnology/judo-tatami-jsl[judo-tatami-jsl])
+
+The orders of steps show the relation between transformation steps source / destination model and how the steps
+can be chained.
 
 [[model-processing-pipeline]]
 .Model processing pipeline
@@ -86,28 +97,16 @@ package "LSM" {
 
 ----
 
+== Context
 
-== Parameters
+This project is a building block of the https://github.com/BlackBeltTechnology/judo-community[judo-community] aggregator
+project. In order to better understand how this module fits into our ecosystem, please check the corresponding documentation!
 
-=== -DclientTemplateDebug
-> Default: `false`
+== Contributing to the project
 
-If provided, renders additional debug info about templates into the code.
+Everyone is welcome to contribute to JUDO! As a starter, please read the corresponding link:CONTRIBUTING.adoc[CONTRIBUTING] guide for details!
 
-== Client Template Overrides
+== License
 
-=== Simple (redundant way)
-By placing a template file on the same path as it's in Tatami, but inside the
-project's `client-generator-overrides/templates` folder, one can completely
-replace what the generator will use.
+This project is licensed under the https://www.eclipse.org/legal/epl-2.0/[Eclipse Public License - v 2.0].
 
-This is the simplest way of overriding, but will result in developers copy-pasting
-tons of code potentially, given they need to implement a template fully.
-
-=== Override Template File (unstable)
-The other way of overriding is similar to the one above, but in this case
-developers can place a template override file on the same path as above, but with
-a `.override.hbs` extension. The generator can pick these
-files up instead of the default ones, and if inside these templates one would
-like to fall back to the original template in a condition, he/she can, by loading
-the original partial (don't forget to provide all params!).
