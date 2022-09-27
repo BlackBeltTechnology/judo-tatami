@@ -42,6 +42,8 @@ import java.util.UUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static hu.blackbelt.judo.framework.KarafTestUtil.karafConfig;
 import static hu.blackbelt.judo.framework.KarafTestUtil.karafStandardRepo;
+import static hu.blackbelt.judo.tatami.itest.KarafTestUtil.karafConfig;
+import static hu.blackbelt.judo.tatami.itest.KarafTestUtil.karafStandardRepo;
 import static hu.blackbelt.judo.tatami.itest.TatamiTestUtil.*;
 import static hu.blackbelt.judo.tatami.itest.TestUtility.testTargetDir;
 import static hu.blackbelt.judo.tatami.itest.TestUtility.waitWebPage;
@@ -121,8 +123,6 @@ public class JaxRSITest {
                 features(blackbeltEpsilonRuntime()),
 
                 features(blackbeltEclipseXtext()),
-
-                features(blackbeltOpenapiGenerator()),
 
                 features(apacheCxf(), FEATURE_SWAGGER_CORE, FEATURE_CXF_JACKSON, FEATURE_CXF_JAXRS),
 
