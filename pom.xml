@@ -64,7 +64,7 @@
         <java-embedded-compiler-version>1.0.0</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.0</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.1</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.2.20220927_213144_ba785269_develop</judo-tatami-base-version>
 
 
         <!-- Model versions -->
@@ -73,12 +73,12 @@
         <judo-meta-psm-version>1.2.1</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.1</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.1</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.1</judo-meta-script-version>
+        <judo-meta-script-version>1.0.2.20220927_210409_e918e58f_develop</judo-meta-script-version>
         <judo-meta-asm-version>1.1.1</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.1</judo-meta-expression-version>
-        <judo-meta-expression-asm-version>1.0.1</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.1</judo-meta-expression-esm-version>
-        <judo-meta-expression-psm-version>1.0.1</judo-meta-expression-psm-version>
+        <judo-meta-expression-version>1.0.2.20220927_193829_dde3fbf4_develop</judo-meta-expression-version>
+        <judo-meta-expression-asm-version>1.0.2.20220927_202345_3d5d26ef_develop</judo-meta-expression-asm-version>
+        <judo-meta-expression-esm-version>1.0.2.20220927_200807_cf71eaea_develop</judo-meta-expression-esm-version>
+        <judo-meta-expression-psm-version>1.0.2.20220927_202350_14002bfe_develop</judo-meta-expression-psm-version>
         <judo-meta-measure-version>1.0.0</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.0</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.0</judo-meta-openapi-version>
@@ -86,7 +86,7 @@
         <judo-dao-api-version>1.0.2</judo-dao-api-version>
         <judo-sdk-common-version>1.0.1</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20220904_231930_aa98c608_develop</judo-script-codegen-version>
+        <judo-script-codegen-version>1.1.0.20220927_212202_c4497fb0_develop</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.0</judo-operation-utils-version>
         <structured-map-proxy-version>1.2.0</structured-map-proxy-version>
         <cxf-jaxrs-application-manager-version>0.7.1.20220301_152701_1df46756_develop</cxf-jaxrs-application-manager-version>
