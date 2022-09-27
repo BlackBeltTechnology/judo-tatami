@@ -36,7 +36,8 @@
         <profile>
             <id>verify-feature</id>
             <activation>
-                <activeByDefault>true</activeByDefault>
+                <!-- Deactivated until script osgi version fixed -->
+                <activeByDefault>false</activeByDefault>
             </activation>
             <build>
                 <plugins>
