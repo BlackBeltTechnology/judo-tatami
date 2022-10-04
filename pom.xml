@@ -64,21 +64,21 @@
         <java-embedded-compiler-version>1.1.0.20220927_074518_c3713ba6_develop</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.1.20221002_212035_77939a62_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.2.20221004_204142_34feff98_feature_JNG_3834_TestCI</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.2.20221004_230752_f5f41082_feature_JNG_3834_TestCI</judo-tatami-base-version>
 
 
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.1.20220921_225003_7bd9d181_develop</judo-meta-rdbms-version>
         <judo-meta-esm-version>1.1.1.20220923_090329_3372d82b_develop</judo-meta-esm-version>
-        <judo-meta-psm-version>1.2.2.20221004_203608_d0e7e901_feature_JNG_3834_TestCI</judo-meta-psm-version>
-        <judo-meta-jql-version>1.0.2.20221003_151639_45e97d16_develop</judo-meta-jql-version>
-        <judo-meta-jcl-version>1.0.2.20220923_091621_86277731_develop</judo-meta-jcl-version>
+        <judo-meta-psm-version>1.2.2.20221004_210100_3e5b00d0_feature_JNG_3834_TestCI</judo-meta-psm-version>
+        <judo-meta-jql-version>1.0.2.20221004_225904_6d3e8bdf_develop</judo-meta-jql-version>
+        <judo-meta-jcl-version>1.0.2.20221004_230215_61a77834_develop</judo-meta-jcl-version>
         <judo-meta-script-version>1.0.2.20220927_210409_e918e58f_develop</judo-meta-script-version>
         <judo-meta-asm-version>1.1.2.20220921_230227_7d158c9b_develop</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.2.20221003_151739_58a45ea4_develop</judo-meta-expression-version>
-        <judo-meta-expression-asm-version>1.0.2.20221002_212336_fd4b8e05_develop</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.2.20220927_200807_cf71eaea_develop</judo-meta-expression-esm-version>
-        <judo-meta-expression-psm-version>1.0.2.20221004_203921_998bb42d_feature_JNG_3834_TestCI</judo-meta-expression-psm-version>
+        <judo-meta-expression-version>1.0.2.20221004_230224_8b7145c4_develop</judo-meta-expression-version>
+        <judo-meta-expression-asm-version>1.0.2.20221004_230559_f2239b5a_develop</judo-meta-expression-asm-version>
+        <judo-meta-expression-esm-version>1.0.2.20221004_230551_60311914_develop</judo-meta-expression-esm-version>
+        <judo-meta-expression-psm-version>1.0.2.20221004_230544_2c26f347_feature_JNG_3834_TestCI</judo-meta-expression-psm-version>
         <judo-meta-measure-version>1.0.1.20220921_224938_dbd1c8fa_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.1.20220921_224934_d7629408_develop</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.1.20220923_085439_c8c75d86_develop</judo-meta-openapi-version>
