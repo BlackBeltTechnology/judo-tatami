@@ -64,7 +64,7 @@
         <java-embedded-compiler-version>1.1.0.20220927_074518_c3713ba6_develop</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.1.20221002_212035_77939a62_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.2.20221005_124817_b12dd004_feature_JNG_3795_Support_capitalize_on_strings</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.2.20221005_140502_f5620fb7_develop</judo-tatami-base-version>
 
 
         <!-- Model versions -->
@@ -73,12 +73,12 @@
         <judo-meta-psm-version>1.2.2.20220921_224946_fcbce10a_develop</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.2.20221004_225904_6d3e8bdf_develop</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.2.20221004_230215_61a77834_develop</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.2.20221005_125316_92310580_feature_JNG_3795_Support_capitalize_on_strings</judo-meta-script-version>
+        <judo-meta-script-version>1.0.2.20221005_140513_b0deb561_develop</judo-meta-script-version>
         <judo-meta-asm-version>1.1.2.20220921_230227_7d158c9b_develop</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.2.20221005_124208_4caf2979_feature_JNG_3795_Support_capitalize_on_strings</judo-meta-expression-version>
-        <judo-meta-expression-asm-version>1.0.2.20221005_124535_68f571da_feature_JNG_3795_Support_capitalize_on_strings</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.2.20221005_124542_38690b47_feature_JNG_3795_Support_capitalize_on_strings</judo-meta-expression-esm-version>
-        <judo-meta-expression-psm-version>1.0.2.20221005_124549_478e5343_feature_JNG_3795_Support_capitalize_on_strings</judo-meta-expression-psm-version>
+        <judo-meta-expression-version>1.0.2.20221005_135846_bc0821eb_develop</judo-meta-expression-version>
+        <judo-meta-expression-asm-version>1.0.2.20221005_140218_67fdfc1c_develop</judo-meta-expression-asm-version>
+        <judo-meta-expression-esm-version>1.0.2.20221005_140226_78461002_develop</judo-meta-expression-esm-version>
+        <judo-meta-expression-psm-version>1.0.2.20221005_140232_f4fddedd_develop</judo-meta-expression-psm-version>
         <judo-meta-measure-version>1.0.1.20220921_224938_dbd1c8fa_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.1.20220921_224934_d7629408_develop</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.1.20220923_085439_c8c75d86_develop</judo-meta-openapi-version>
@@ -86,7 +86,7 @@
         <judo-dao-api-version>1.0.3.20220930_100653_2b31acaa_develop</judo-dao-api-version>
         <judo-sdk-common-version>1.0.2.20221002_212048_24544196_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.3.20220926_012329_fb44a05f_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20221005_125848_19e548d9_feature_JNG_3795_Support_capitalize_on_strings</judo-script-codegen-version>
+        <judo-script-codegen-version>1.1.0.20221005_141038_c8f3ba9c_develop</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.1.20221002_212104_0f501950_develop</judo-operation-utils-version>
         <structured-map-proxy-version>1.2.1.20220927_090501_89bce74f_develop</structured-map-proxy-version>
         <cxf-jaxrs-application-manager-version>0.7.1.20220301_152701_1df46756_develop</cxf-jaxrs-application-manager-version>
