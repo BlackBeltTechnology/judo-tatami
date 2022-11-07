@@ -29,7 +29,7 @@ public class [%= className %] {
 	@javax.ws.rs.Path("/[% if (fullyQualifiedOperation) { %][%= op.toJAXRSPath() %][% } else { %][%= op.name %][% } %]")
 	@hu.blackbelt.judo.dispatcher.api.JudoOperation ("[%= asmUtils.getOperationFQName(op) %]")
     public javax.ws.rs.core.Response [%= op.name %](
-        @javax.ws.rs.core.Context javax.ws.rs.core.SecurityContext securityContext[%
+        @javax.ws.rs.core.Context javax.ws.rs.core.SecurityContext securityContext, @javax.ws.rs.HeaderParam("X-Judo-CountRecords") java.lang.String __countRecords[%
         if (asmUtils.isBound(op)) { %]
 ,
         @javax.ws.rs.HeaderParam("X-Judo-SignedIdentifier") java.lang.String __signedIdentifier[%
@@ -48,6 +48,9 @@ public class [%= className %] {
     	}
 		java.util.Map<java.lang.String, java.lang.Object> parameters = new java.util.HashMap();
         parameters.put("__exposed", Boolean.TRUE);
+        if (__countRecords != null && __countRecords.trim().length() > 0) {
+            parameters.put("__countRecords", Boolean.TRUE);
+        }
 		[% if (asmUtils.isBound(op)) { %] parameters.put("__signedIdentifier", __signedIdentifier);
 		[% } %]
         if (securityContext != null) {
