@@ -199,14 +199,14 @@ post {
 	}
 	
 	for (o in JUDOPSM!TransferOperation.all.select(op | op.behaviour.isDefined())) {
-		
 		if (o.behaviour.owner.isKindOf(JUDOPSM!TransferObjectRelation)) {
 			var newOwner : JUDOPSM!TransferObjectRelation = o.eContainer.relations.select(r | r.name.equals(o.behaviour.owner.name)).first();
 			o.behaviour.owner = newOwner;
 			
 			if (o.behaviour.behaviourType == JUDOPSM!TransferOperationBehaviourType#GET_RANGE) {
 			    var inputTypeOwner = o.input.type.relations.selectOne(r | r.name == "owner");
-			    
+                var discriminatorName = esmUtils.getNamespaceElementFQName(o.eContainer.~source).replace("::","_");
+
 			    if (inputTypeOwner.target <> o.eContainer.~source.getPSMOptionalEquivalent()) {
 			         var newInputType = ecoreUtil.copy(o.input.type);
 			         newInputType.name = "_GetRangeInput" + o.eContainer.~source.name.firstToUpperCase() + o.behaviour.owner.name.firstToUpperCase();
@@ -214,11 +214,11 @@ post {
                      newInputTypeOwner.target = o.eContainer.~source.getPSMOptionalEquivalent();
                      o.input.type.eContainer.elements.add(newInputType);
 
-                     newInputType.setId("(" + o.input.type.getId() +  ")_(" + inputTypeOwner.getId() + ")");
+                     newInputType.setId("(" + o.input.type.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
                      for (relation in newInputType.relations) {
                          var orig = o.input.type.relations.selectOne(p | p.name == relation.name);
-                         relation.setId("(" + orig.getId() +  ")_(" + inputTypeOwner.getId() + ")");
-                         relation.cardinality.setId("(" + orig.cardinality.getId() +  ")_(" + inputTypeOwner.getId() + ")");
+                         relation.setId("(" + orig.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
+                         relation.cardinality.setId("(" + orig.cardinality.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
                      }
 
                      o.input.type = newInputType;
