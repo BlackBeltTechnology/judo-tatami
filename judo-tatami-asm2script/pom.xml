@@ -71,6 +71,14 @@
 		</dependency>
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
+			<artifactId>hu.blackbelt.judo.meta.jql.model</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>hu.blackbelt.judo.meta</groupId>
+			<artifactId>hu.blackbelt.judo.meta.expression.model</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.script.builder.jcl</artifactId>
 		</dependency>
 		<dependency>
@@ -84,6 +92,14 @@
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.expression.model.adapter.measure</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>hu.blackbelt.judo.meta</groupId>
+			<artifactId>hu.blackbelt.judo.meta.script.model.adapter.asm</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>hu.blackbelt.judo.meta</groupId>
+			<artifactId>hu.blackbelt.judo.meta.expression.builder.jql</artifactId>
 		</dependency>
 
 		<dependency>
