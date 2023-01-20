@@ -50,10 +50,6 @@
             <artifactId>epsilon-runtime-execution</artifactId>
         </dependency>
         <dependency>
-            <groupId>hu.blackbelt.epsilon</groupId>
-            <artifactId>epsilon-runtime-osgi</artifactId>
-        </dependency>        
-        <dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.asm.model</artifactId>
 		</dependency>
