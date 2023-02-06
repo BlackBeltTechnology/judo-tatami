@@ -20,6 +20,8 @@ import java.util.Hashtable;
 import java.util.Map;
 
 import static hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak.executeAsm2KeycloakTransformation;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.red;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.yellow;
 
 @Component(immediate = true, service = Asm2KeycloakTransformationSerivce.class)
 @Slf4j
@@ -61,9 +63,9 @@ public class Asm2KeycloakTransformationSerivce {
             asm2keycloakTransformationTraceRegistration.put(asmModel,
                     bundleContext.registerService(TransformationTrace.class, asm2KeycloakTransformationTrace, new Hashtable<>()));
 
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+            log.info(yellow("{}"), logger.getBuffer());
         } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            log.info(red("{}"), logger.getBuffer());
             throw e;
         }
         return keycloakModel;

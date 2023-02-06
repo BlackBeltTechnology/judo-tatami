@@ -38,6 +38,8 @@ import static org.ops4j.pax.tinybundles.core.TinyBundles.bundle;
 public class Asm2JAXRSAPI {
 
     public static final String SCRIPT_ROOT_TATAMI_ASM_2_JAXRSAPI = "tatami/asm2jaxrsapi/templates/";
+    public static final String JAXRS_COMPILE = "JAXRS-compile";
+    public static final String JAXRS_PACKAGE = "JAXRS-package";
 
     @Builder(builderMethodName = "asm2JAXRSAPIParameter")
     public static final class Asm2JAXRSAPIParameters {
@@ -119,7 +121,7 @@ public class Asm2JAXRSAPI {
         boolean compilerFailed = false;
         try {
             if (parameters.metricsCollector != null) {
-                parameters.metricsCollector.invokedTransformation("JAXRS-compile");
+                parameters.metricsCollector.invokedTransformation(JAXRS_COMPILE);
             }
 
             compiled = compile(parameters.sourceCodeOutputDir, javaFileNames);
@@ -128,7 +130,7 @@ public class Asm2JAXRSAPI {
             throw ex;
         } finally {
             if (parameters.metricsCollector != null) {
-                parameters.metricsCollector.stoppedTransformation("JAXRS-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+                parameters.metricsCollector.stoppedTransformation(JAXRS_COMPILE, System.nanoTime() - compilerStartTs, compilerFailed);
             }
         }
 
@@ -136,7 +138,7 @@ public class Asm2JAXRSAPI {
         boolean packagingFailed = false;
         try {
             if (parameters.metricsCollector != null) {
-                parameters.metricsCollector.invokedTransformation("JAXRS-package");
+                parameters.metricsCollector.invokedTransformation(JAXRS_PACKAGE);
             }
 
             // Generating bundle
@@ -153,7 +155,7 @@ public class Asm2JAXRSAPI {
             throw ex;
         } finally {
             if (parameters.metricsCollector != null) {
-                parameters.metricsCollector.stoppedTransformation("JAXRS-package", System.nanoTime() - packagingStartTs, packagingFailed);
+                parameters.metricsCollector.stoppedTransformation(JAXRS_PACKAGE, System.nanoTime() - packagingStartTs, packagingFailed);
             }
         }
     }

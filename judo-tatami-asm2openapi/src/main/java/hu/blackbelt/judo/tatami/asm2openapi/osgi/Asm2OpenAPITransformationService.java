@@ -21,6 +21,8 @@ import java.util.Map;
 
 import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.buildOpenapiModel;
 import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPI.executeAsm2OpenAPITransformation;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.red;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.yellow;
 
 @Component(immediate = true, service = Asm2OpenAPITransformationService.class)
 @Slf4j
@@ -64,9 +66,9 @@ public class Asm2OpenAPITransformationService {
             asm2openAPITransformationTraceRegistration.put(asmModel, bundleContext.registerService(
                             TransformationTrace.class, asm2OpenAPITransformationTrace, new Hashtable<>()));
 
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+            log.info(yellow("{}"), logger.getBuffer());
         } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            log.info(red("{}"), logger.getBuffer());
             throw e;
         }
         return openapiModel;
