@@ -34,6 +34,9 @@ import static org.ops4j.pax.tinybundles.core.TinyBundles.bundle;
 
 public class Script2Operation {
 
+    public static final String SCRIPT_COMPILE = "script-compile";
+    public static final String SCRIPT_PACKAGE = "script-package";
+
     @Builder(builderMethodName = "script2OperationParameter")
     public static final class Script2OperationParameter {
 
@@ -105,7 +108,7 @@ public class Script2Operation {
         boolean compilerFailed = false;
         try {
             if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.invokedTransformation("script-compile");
+                parameter.metricsCollector.invokedTransformation(SCRIPT_COMPILE);
             }
 
             compiled = compile(sourceCodesByFqName);
@@ -114,7 +117,7 @@ public class Script2Operation {
             throw ex;
         } finally {
             if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.stoppedTransformation("script-compile", System.nanoTime() - compilerStartTs, compilerFailed);
+                parameter.metricsCollector.stoppedTransformation(SCRIPT_COMPILE, System.nanoTime() - compilerStartTs, compilerFailed);
             }
         }
 
@@ -122,7 +125,7 @@ public class Script2Operation {
         boolean packagingFailed = false;
         try {
             if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.invokedTransformation("script-package");
+                parameter.metricsCollector.invokedTransformation(SCRIPT_PACKAGE);
             }
 
             // Generating bundle
@@ -138,7 +141,7 @@ public class Script2Operation {
             throw ex;
         } finally {
             if (parameter.metricsCollector != null) {
-                parameter.metricsCollector.stoppedTransformation("script-package", System.nanoTime() - packagingStartTs, packagingFailed);
+                parameter.metricsCollector.stoppedTransformation(SCRIPT_PACKAGE, System.nanoTime() - packagingStartTs, packagingFailed);
             }
         }
     }

@@ -12,6 +12,8 @@ import org.eclipse.emf.common.util.URI;
 import org.osgi.service.component.annotations.Component;
 
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.red;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.yellow;
 
 @Component(immediate = true, service = Asm2ScriptTranformationSerivce.class)
 @Slf4j
@@ -35,9 +37,9 @@ public class Asm2ScriptTranformationSerivce {
                     .measureModel(measureModel)
                     .scriptModel(scriptModel));
 
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+            log.info(yellow("{}"), logger.getBuffer());
         } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            log.info(red("{}"), logger.getBuffer());
             throw e;
         }
         return scriptModel;

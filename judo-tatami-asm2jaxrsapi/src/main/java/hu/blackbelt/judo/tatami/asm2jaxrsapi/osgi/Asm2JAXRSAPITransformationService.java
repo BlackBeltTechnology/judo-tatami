@@ -6,6 +6,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI;
+import hu.blackbelt.judo.tatami.core.AnsiColor;
 import lombok.extern.slf4j.Slf4j;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
@@ -23,6 +24,8 @@ import java.util.Comparator;
 import java.util.Map;
 
 import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI.executeAsm2JAXRSAPIGeneration;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.red;
+import static hu.blackbelt.judo.tatami.core.AnsiColor.yellow;
 
 @Component(immediate = true, service = Asm2JAXRSAPITransformationService.class)
 @Slf4j
@@ -69,9 +72,10 @@ public class Asm2JAXRSAPITransformationService {
                                     .scriptDir(scriptUri)
                                     .sourceCodeOutputDir(new File(tempDir.getAbsolutePath(), asmModel.getName())))
                     ));
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
+
+            log.info(yellow("{}"), logger.getBuffer());
         } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
+            log.info(red("{}"), logger.getBuffer());
             throw e;
         }
         asm2jaxrsAPIBundles.get(asmModel).start();
