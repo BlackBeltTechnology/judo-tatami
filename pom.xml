@@ -56,7 +56,7 @@
         <pax-exam-version>4.13.4</pax-exam-version>
         <slf4j-version>1.7.36</slf4j-version>
 
-        <surefire-version>3.0.0-M5</surefire-version>
+        <surefire-version>3.0.0-M9</surefire-version>
 
         <liquibase-version>4.4.3</liquibase-version>
         <epsilon-runtime-version>1.5.1.20230206_213546_3ade0dbb_develop</epsilon-runtime-version>
