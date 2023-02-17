@@ -71,7 +71,8 @@ public abstract class AbstractTatamiPipelineWorkflow {
 		transformationContext.put(psm2MeasureWorkParameter().createTrace(!parameters.getIgnorePsm2MeasureTrace()).build());
 		transformationContext.put(asm2OpenAPIWork().createTrace(!parameters.getIgnoreAsm2OpenapiTrace()).build());
 		transformationContext.put(asm2KeycloakWorkParameter().createTrace(!parameters.getIgnoreAsm2KeycloakTrace()).build());
-		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2RdbmsTrace()).build());
+		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2RdbmsTrace())
+				.modelVersion(modelVersion).build());
 		transformationContext.put(asm2SDKWorkParameter()
 						.createJar(parameters.getCreateSdkJar())
 						.compile(parameters.getCompileSdk())
