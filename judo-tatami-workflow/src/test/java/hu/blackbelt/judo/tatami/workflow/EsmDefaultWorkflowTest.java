@@ -121,6 +121,7 @@ public class EsmDefaultWorkflowTest {
 		defaultWorkflow = new EsmDefaultWorkflow(DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
 				.esmModelSourceURI(new File(FILE_LOCATION).toURI())
 				.modelName(MODEL_NAME)
+				.modelVersion("1.0.0")
 				.dialectList(DIALECT_LIST));
 
 		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
