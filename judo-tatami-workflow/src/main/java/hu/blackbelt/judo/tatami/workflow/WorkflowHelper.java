@@ -70,14 +70,18 @@ public class WorkflowHelper {
     final private TransformationContext transformationContext;
     final private WorkflowMetrics workflowMetrics;
 
+    final private String version;
+
     public WorkflowHelper(AbstractTatamiPipelineWorkflow workflow) {
         this.transformationContext = workflow.getTransformationContext();
         this.workflowMetrics = workflow.getMetrics();
+        this.version = workflow.parameters.getModelVersion();
     }
 
-    public WorkflowHelper(TransformationContext transformationContext, WorkflowMetrics workflowMetrics) {
+    public WorkflowHelper(TransformationContext transformationContext, WorkflowMetrics workflowMetrics, String version) {
         this.transformationContext = transformationContext;
         this.workflowMetrics = workflowMetrics;
+        this.version = version;
     }
 
     public void loadEsmModel(final String modelName,
@@ -93,7 +97,9 @@ public class WorkflowHelper {
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
+
     }
 
     public void loadPsmModel(final String modelName,
@@ -109,7 +115,8 @@ public class WorkflowHelper {
                                 of(psmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("psmModel or psmModelSourceUri have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
     }
 
     public void loadScriptModel(final String modelName,
@@ -125,7 +132,8 @@ public class WorkflowHelper {
                                 of(scriptModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("scriptModel or scriptModelSourceURI have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
     }
 
     public void loadAsmModel(final String modelName,
@@ -144,7 +152,8 @@ public class WorkflowHelper {
                                 of(asmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
 
         Optional<PsmModel> psmModelFromContext = transformationContext.getByClass(PsmModel.class);
 
@@ -177,7 +186,8 @@ public class WorkflowHelper {
                                 of(measureModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("measureModel or measureModelSourceURI have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
 
         Optional<PsmModel> psmModelFromContext = transformationContext.getByClass(PsmModel.class);
 
@@ -207,7 +217,8 @@ public class WorkflowHelper {
                                 of(expressionModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("expressionModel or expressionModelSourceUri have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
     }
 
     public void loadKeycloakModel(final String modelName,
@@ -226,7 +237,8 @@ public class WorkflowHelper {
                                 of(keycloakModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("keycloakModel or keycloakModelSourceURI have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
 
         Optional<AsmModel> asmModelFromContext = transformationContext.getByClass(AsmModel.class);
 
@@ -256,7 +268,8 @@ public class WorkflowHelper {
                                 of(openapiModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("openapiModel or openapiModelSourceURI have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
     }
 
     public void loadRdbmsModel(final String modelName,
@@ -281,7 +294,8 @@ public class WorkflowHelper {
                                 of(rdbmsModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
 
         Optional<AsmModel> asmModelFromContext = transformationContext.getByClass(AsmModel.class);
 
@@ -312,7 +326,8 @@ public class WorkflowHelper {
                                 of(liquibaseModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("liquibaseModel or liquibaseModelSourceURI have to be defined"))
                                         .toURL().openStream())
-                        .name(modelName)))));
+                        .name(modelName)
+                        .version(version == null ? "1.0.0" : version)))));
     }
 
     public void loadJaxrsAPI(final InputStream jaxrsAPI,

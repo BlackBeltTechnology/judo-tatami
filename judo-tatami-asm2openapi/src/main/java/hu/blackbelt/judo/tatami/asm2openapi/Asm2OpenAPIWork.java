@@ -45,7 +45,9 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
         
         OpenapiModel openapiModel = getTransformationContext().getByClass(OpenapiModel.class)
-        		.orElseGet( () -> buildOpenapiModel().name(asmModel.get().getName()).build());
+        		.orElseGet( () -> buildOpenapiModel()
+                        .name(asmModel.get().getName())
+                        .version(asmModel.get().getVersion()).build());
         getTransformationContext().put(openapiModel);
 
         Asm2OpenAPIWorkParameter workParameter = getTransformationContext().getByClass(Asm2OpenAPIWorkParameter.class)
