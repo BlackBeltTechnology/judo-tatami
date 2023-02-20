@@ -36,6 +36,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -414,6 +415,13 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			}
 		}
 
+		// Fixing model version
+		if (modelVersion == null || modelVersion.trim().equals("")) {
+			modelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT";
+		} else if (modelVersion.endsWith("-SNAPSHOT")) {
+			modelVersion = modelVersion.replace("-SNAPSHOT", "." +
+					new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT");
+		}
 
 		DefaultWorkflow defaultWorkflow;
 
