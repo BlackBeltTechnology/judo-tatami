@@ -45,7 +45,10 @@ public class Asm2KeycloakWork extends AbstractTransformationWork {
 		asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
 
 		KeycloakModel keycloakModel = getTransformationContext().getByClass(KeycloakModel.class)
-				.orElseGet(() -> buildKeycloakModel().name(asmModel.get().getName()).build());
+				.orElseGet(() -> buildKeycloakModel()
+						.name(asmModel.get().getName())
+						.version(asmModel.get().getVersion())
+						.build());
 
 		getTransformationContext().put(keycloakModel);
 
