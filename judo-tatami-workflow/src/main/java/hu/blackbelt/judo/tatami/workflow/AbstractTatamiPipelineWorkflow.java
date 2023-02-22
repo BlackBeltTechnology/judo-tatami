@@ -46,10 +46,14 @@ public abstract class AbstractTatamiPipelineWorkflow {
 		this(builder.build());
 	}
 
-	public AbstractTatamiPipelineWorkflow(DefaultWorkflowSetupParameters params) {
-		this.parameters = params;
-		this.transformationContext = new TransformationContext(this.parameters.getModelName());
-		this.metrics = parameters.getEnableMetrics() ? new DefaultWorkflowMetricsCollector() : null;
+	public AbstractTatamiPipelineWorkflow(DefaultWorkflowSetupParameters parameters) {
+		this(parameters, new TransformationContext(parameters.getModelName()), parameters.getEnableMetrics() ? new DefaultWorkflowMetricsCollector() : null);
+	}
+
+	public AbstractTatamiPipelineWorkflow(DefaultWorkflowSetupParameters parameters, TransformationContext transformationContext, WorkflowMetrics metrics) {
+		this.parameters = parameters;
+		this.transformationContext = transformationContext;
+		this.metrics = metrics;
 	}
 
 	abstract public void loadModels(WorkflowHelper workflowFactory, WorkflowMetrics metrics, TransformationContext transformationContext, DefaultWorkflowSetupParameters parameters);
@@ -57,7 +61,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
 	public WorkReport startDefaultWorkflow() {
 
 		TransformationContext.TransformationContextVerifier verifier = transformationContext.transformationContextVerifier;
-		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metrics, parameters.getModelVersion());
+		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metrics);
 
 		transformationContext.put(esm2PsmWorkParameter().createTrace(!parameters.getIgnoreEsm2PsmTrace()).build());
 		transformationContext.put(psm2AsmWorkParameter().createTrace(!parameters.getIgnorePsm2AsmTrace()).build());
@@ -66,20 +70,21 @@ public abstract class AbstractTatamiPipelineWorkflow {
 		transformationContext.put(asm2KeycloakWorkParameter().createTrace(!parameters.getIgnoreAsm2KeycloakTrace()).build());
 		transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2RdbmsTrace()).build());
 		transformationContext.put(asm2SDKWorkParameter()
-						.createJar(parameters.getCreateSdkJar())
-						.compile(parameters.getCompileSdk())
-						.outputDirectory(parameters.getSdkOutputDirectory())
-						.packagePrefix(parameters.getSdkPackagePrefix())
-						.addSourceToJar(parameters.getSdkAddSourceToJar())
-						.generateSdk(parameters.getGenerateSdk())
-						.generateInternal(parameters.getGenerateSdkInternal())
-						.generateSpring(parameters.getGenerateSdkSpring())
-						.generateGuice(parameters.getGenerateSdkGuice())
-						.generatePayloadValidator(parameters.getGenerateSdkPayloadValidator())
-
+				.createJar(parameters.getCreateSdkJar())
+				.compile(parameters.getCompileSdk())
+				.outputDirectory(parameters.getSdkOutputDirectory())
+				.packagePrefix(parameters.getSdkPackagePrefix())
+				.addSourceToJar(parameters.getSdkAddSourceToJar())
+				.generateSdk(parameters.getGenerateSdk())
+				.generateInternal(parameters.getGenerateSdkInternal())
+				.generateSpring(parameters.getGenerateSdkSpring())
+				.generateGuice(parameters.getGenerateSdkGuice())
+				.generatePayloadValidator(parameters.getGenerateSdkPayloadValidator())
 				.build());
 
-		loadModels(workflowHelper, metrics, transformationContext, parameters);
+		if (!verifier.verifyClassPresent(EsmModel.class) && !verifier.verifyClassPresent(PsmModel.class)) {
+			loadModels(workflowHelper, metrics, transformationContext, parameters);
+		}
 
 		Optional<Work> validateEsmWork = parameters.getValidateModels() && verifier.verifyClassPresent(EsmModel.class) ?
 				Optional.of(workflowHelper.createEsmValidateWork()) :

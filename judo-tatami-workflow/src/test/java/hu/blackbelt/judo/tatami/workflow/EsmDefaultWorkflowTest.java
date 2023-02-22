@@ -121,14 +121,13 @@ public class EsmDefaultWorkflowTest {
 		defaultWorkflow = new EsmDefaultWorkflow(DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
 				.esmModelSourceURI(new File(FILE_LOCATION).toURI())
 				.modelName(MODEL_NAME)
-				.modelVersion("1.0.0")
 				.dialectList(DIALECT_LIST));
 
 		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
-		workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-esm.model").toURI());
+		workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-esm.model").toURI(), "1.0.0");
 
-		workflowHelper.loadPsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI());
+		workflowHelper.loadPsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), "1.0.0");
 
 		workflowHelper.loadMeasureModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), null,
 				new File(TARGET_CLASSES, MODEL_NAME + "-psm2measure.model").toURI());
@@ -174,9 +173,9 @@ public class EsmDefaultWorkflowTest {
 
 		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
-		workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-esm.model").toURI());
+		workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-esm.model").toURI(), "1.0.0");
 
-		workflowHelper.loadPsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI());
+		workflowHelper.loadPsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), "1.0.0");
 
 		workflowHelper.loadMeasureModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), null,
 				new File(TARGET_CLASSES, MODEL_NAME + "-psm2measure.model").toURI());

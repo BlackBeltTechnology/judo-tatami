@@ -1,8 +1,8 @@
 package hu.blackbelt.judo.tatami.workflow.maven.plugin;
 
-import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.workflow.*;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
@@ -37,21 +37,15 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
-import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
-import static java.util.Optional.of;
 
 @Mojo(name = "default-workflow",
 		defaultPhase = LifecyclePhase.COMPILE,
 		requiresDependencyResolution = ResolutionScope.COMPILE)
 public class DefaultWorkflowMojo extends AbstractMojo {
 
-	public static final String MODEL_VERSION_PLACEHOLDER = "$MODEL_VERSION_PLACEHOLDER$";
 	final int BUFFER_SIZE = 4096;
 
 	@Parameter(defaultValue = "${project}", readonly = true, required = true)
@@ -394,45 +388,15 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			throw new MojoExecutionException("Failed to set classloader", e);
 		}
 
+		WorkflowMetrics metricsCollector = enableMetrics ? new DefaultWorkflowMetricsCollector() : null;
+		TransformationContext transformationContext = new TransformationContext(modelName);
+		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metricsCollector);
 
 		// Load ESM model
 		EsmModel esmModel = null;
 		URI esmUri = null;
 		if (esm != null && !esm.trim().equals("")) {
 			esmUri = getArtifact(esm).toURI();
-
-			if (modelName == null || modelName.trim().equals("")) {
-				try {
-					esmModel = EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
-							.inputStream(
-									of(esmUri).orElseThrow(() ->
-													new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
-											.toURL().openStream())
-							.validateModel(false)
-							.name("forName"));
-
-					Model model = getStreamOf(esmModel.getResourceSet(), Model.class)
-							.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find ESM Model element"));
-					modelName = model.getName();
-
-					if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)
-							&& (modelVersion == null || modelVersion.trim().equals(""))) {
-						modelVersion = model.getVersion();
-					} else {
-						model.setVersion(normalizeVersion(modelVersion));
-					}
-
-					// Rewrap model
-					esmModel = EsmModel.buildEsmModel()
-							.name(modelName)
-							.resourceSet(esmModel.getResourceSet())
-							.version(normalizeVersion(model.getVersion()))
-							.build();
-
-				} catch (IOException | EsmModel.EsmValidationException e) {
-					throw new MojoExecutionException("Could not load model: ", e);
-				}
-			}
 		}
 
 		// Load PSM model if defined. It will override ESM
@@ -440,39 +404,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		URI psmUri = null;
 		if (psm != null && !psm.trim().equals("")) {
 			psmUri = getArtifact(psm).toURI();
-
-			if (modelName == null || modelName.trim().equals("")) {
-				try {
-					psmModel = PsmModel.loadPsmModel(psmLoadArgumentsBuilder()
-							.inputStream(
-									of(psmUri).orElseThrow(() ->
-													new IllegalArgumentException("psmModel or psmModelSourceUri have to be defined"))
-											.toURL().openStream())
-							.validateModel(false)
-							.name("forName"));
-
-					hu.blackbelt.judo.meta.psm.namespace.Model model = getStreamOf(psmModel.getResourceSet(),
-							hu.blackbelt.judo.meta.psm.namespace.Model.class)
-							.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find PSM Model element"));
-
-					modelName = model.getName();
-					if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)
-							&& (modelVersion == null || modelVersion.trim().equals(""))) {
-						modelVersion = model.getVersion();
-					} else {
-						model.setVersion(normalizeVersion(modelVersion));
-					}
-
-					psmModel = PsmModel.buildPsmModel()
-							.name(modelName)
-							.resourceSet(psmModel.getResourceSet())
-							.version(normalizeVersion(model.getVersion()))
-							.build();
-
-				} catch (IOException | PsmModel.PsmValidationException e) {
-					throw new MojoExecutionException("Could not load model: ", e);
-				}
-			}
 		}
 
 		DefaultWorkflow defaultWorkflow;
@@ -480,7 +411,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
 				DefaultWorkflowSetupParameters
 						.defaultWorkflowSetupParameters()
-						.modelVersion(normalizeVersion(modelVersion))
 						.runInParallel(runInParallel)
 						.enableMetrics(enableMetrics)
 						.ignoreEsm2Psm(ignoreEsm2Psm)
@@ -515,35 +445,14 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 						.generateSdkSpring(generateSdkSpring)
 						.generateSdkPayloadValidator(generateSdkDaoPayloadValidator);
 
-		defaultWorkflow = new DefaultWorkflow(parameters);
+		defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);
 
-		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
-
-		if (esmModel != null) {
-			defaultWorkflow.getTransformationContext().put(esmModel);
-		} else if (esm != null && !esm.trim().equals("")) {
-			workflowHelper.loadEsmModel(modelName, esmModel, esmUri);
-
-			Model model = getStreamOf(esmModel.getResourceSet(), Model.class)
-					.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find ESM Model element"));
-			model.setVersion(normalizeVersion(modelVersion));
+		if (esm != null && !esm.trim().equals("")) {
+			workflowHelper.loadEsmModel(modelName, esmModel, esmUri, modelVersion);
 		}
 
-
-		if (psmModel != null) {
-			defaultWorkflow.getTransformationContext().put(psmModel);
-		} else if (psm != null) {
-			workflowHelper.loadPsmModel(modelName, psmModel, getArtifact(psm).toURI());
-			psmModel = defaultWorkflow.getTransformationContext().getByClass(PsmModel.class)
-					.orElseThrow(() -> new IllegalStateException("Cannot find PSM Model element"));
-			hu.blackbelt.judo.meta.psm.namespace.Model model = getStreamOf(psmModel.getResourceSet(), hu.blackbelt.judo.meta.psm.namespace.Model.class)
-					.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find PSM Model element"));
-
-			if (model.getVersion() == null || model.getVersion().trim().equals("")) {
-				model.setVersion(modelVersion);
-			} else {
-				modelVersion = model.getVersion();
-			}
+		if (psm != null) {
+			workflowHelper.loadPsmModel(modelName, psmModel, psmUri, modelVersion);
 		}
 
 		if (asm != null && (ignorePsm2AsmTrace || psm2AsmTrace != null)) {
@@ -632,16 +541,4 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				.filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
 	}
 
-
-	private String normalizeVersion(String version) {
-		String calculatedModelVersion = version;
-		// All snapshot replaced to timestamped version
-		if (calculatedModelVersion == null || calculatedModelVersion.trim().equals("")) {
-			calculatedModelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT";
-		} else if (calculatedModelVersion.endsWith("-SNAPSHOT")) {
-			calculatedModelVersion = calculatedModelVersion.replace("-SNAPSHOT", "." +
-					new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT");
-		}
-		return calculatedModelVersion;
-	}
 }

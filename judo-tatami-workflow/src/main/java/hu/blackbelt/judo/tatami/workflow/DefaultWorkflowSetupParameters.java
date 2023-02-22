@@ -14,8 +14,6 @@ import java.util.List;
 @Getter
 public class DefaultWorkflowSetupParameters {
 
-	private String modelVersion;
-
 	/**
 	 * When psmModel is defined psmModelSourceURI is ignored.
 	 */
@@ -30,8 +28,9 @@ public class DefaultWorkflowSetupParameters {
 
 	private URI esmModelSourceURI;
 
-	@NonNull
-	private String modelName;
+
+	@Builder.Default
+	private String modelName = null;
 
 	@NonNull
 	private List<String> dialectList;

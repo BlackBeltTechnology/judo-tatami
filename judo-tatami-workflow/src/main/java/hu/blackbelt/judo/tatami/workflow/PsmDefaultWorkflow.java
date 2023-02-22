@@ -16,6 +16,6 @@ public class PsmDefaultWorkflow extends AbstractTatamiPipelineWorkflow {
 
 	@Override
 	public void loadModels(WorkflowHelper workflowHelper, WorkflowMetrics metrics, TransformationContext transformationContext, DefaultWorkflowSetupParameters parameters) {
-		workflowHelper.loadPsmModel(parameters.getModelName(), parameters.getPsmModel(), parameters.getPsmModelSourceURI());
+		workflowHelper.loadPsmModel(parameters.getModelName(), parameters.getPsmModel(), parameters.getPsmModelSourceURI(), null);
 	}
 }
