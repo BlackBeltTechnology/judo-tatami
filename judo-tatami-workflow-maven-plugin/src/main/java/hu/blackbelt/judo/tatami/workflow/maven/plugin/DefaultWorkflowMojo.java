@@ -1,7 +1,11 @@
 package hu.blackbelt.judo.tatami.workflow.maven.plugin;
 
+import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.workflow.*;
 import lombok.SneakyThrows;
@@ -449,15 +453,18 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		if (esm != null && !esm.trim().equals("")) {
 			workflowHelper.loadEsmModel(modelName, esmModel, esmUri, modelVersion);
+			getLog().info("ESM model version: " + workflowHelper.getEsmRoot().getVersion());
 		}
 
 		if (psm != null) {
 			workflowHelper.loadPsmModel(modelName, psmModel, psmUri, modelVersion);
+			getLog().info("PSM model version: " + workflowHelper.getPsmRoot().getVersion());
 		}
 
 		if (asm != null && (ignorePsm2AsmTrace || psm2AsmTrace != null)) {
 			workflowHelper.loadAsmModel(modelName, null, getArtifact(asm).toURI(),
 					null, getArtifact(psm2AsmTrace).toURI());
+			getLog().info("ASM model version: " + new AsmUtils(transformationContext.getByClass(AsmModel.class).get().getResourceSet()).getVersion());
 		}
 
 		if (measure != null && (ignorePsm2MeasureTrace || psm2MeasureTrace != null)) {
@@ -505,6 +512,13 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				if (entry.getValue().getRdbms() != null && entry.getValue().getAsm2rdbmsTrace() != null) {
 					workflowHelper.loadRdbmsModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getRdbms()).toURI(),
 							null, getArtifact(entry.getValue().getAsm2rdbmsTrace()).toURI());
+					RdbmsModel rdbmsModel = transformationContext.get(RdbmsModel.class, "rdbms:" + entry.getKey()).get();
+					RdbmsModelResourceSupport resourceSupport = RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
+							.resourceSet(rdbmsModel.getResourceSet())
+							.uri(org.eclipse.emf.common.util.URI.createURI("rdbms:test"))
+							.build();
+					getLog().info("RDBMS (" + entry.getKey() + ") model version: " + resourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get().getVersion());
+
 				}
 				if (entry.getValue().getLiquibase() != null) {
 					workflowHelper.loadLiquibaseModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getLiquibase()).toURI());
