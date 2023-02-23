@@ -155,8 +155,7 @@ public class WorkflowHelper {
         } else {
             transformationContext.setModelName(model.getName());
         }
-        if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)
-                && (modelVersion == null || modelVersion.isBlank())) {
+        if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
             String version = model.getVersion();
             setEsmMeta(modelName == null || modelName.isBlank() ? model.getName() : modelName, normalizeVersion(version));
         } else {
@@ -185,8 +184,7 @@ public class WorkflowHelper {
         } else {
             transformationContext.setModelName(model.getName());
         }
-        if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)
-                && (modelVersion == null || modelVersion.isBlank())) {
+        if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
             String version = model.getVersion();
             setPsmMeta(modelName == null || modelName.isBlank() ? model.getName() : modelName, normalizeVersion(version));
         } else {
