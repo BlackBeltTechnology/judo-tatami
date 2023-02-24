@@ -55,9 +55,6 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "destination")
 	private File destination;
 
-	@Parameter(property = "modelName")
-	private String modelName;
-	
 	@Parameter(property = "dialectList")
 	private List<String> dialectList;
 
@@ -166,7 +163,6 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
 						.ignoreScript2Operation(ignoreScript2Operation)
 						.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
 						.validateModels(validateModels)
-						.modelName(modelName)
 						.dialectList(dialectList);
 
 			//DefaultWorkflowSetupParameters.addTransformerCalculatedUris(parameters);

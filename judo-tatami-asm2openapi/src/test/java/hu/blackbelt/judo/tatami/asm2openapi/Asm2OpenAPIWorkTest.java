@@ -35,7 +35,6 @@ class Asm2OpenAPIWorkTest {
 
         // Create empty ASM model
         AsmModel asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
 
         executePsm2AsmTransformation(psm2AsmParameter()

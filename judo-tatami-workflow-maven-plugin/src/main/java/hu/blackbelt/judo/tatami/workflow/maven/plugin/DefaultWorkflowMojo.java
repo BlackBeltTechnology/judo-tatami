@@ -1,7 +1,13 @@
 package hu.blackbelt.judo.tatami.workflow.maven.plugin;
 
+import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
+import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.workflow.*;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
@@ -39,9 +45,6 @@ import java.net.URLClassLoader;
 import java.util.*;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
-import static java.util.Optional.of;
 
 @Mojo(name = "default-workflow",
 		defaultPhase = LifecyclePhase.COMPILE,
@@ -121,9 +124,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "destination")
 	private File destination;
-
-	@Parameter(property = "modelName")
-	private String modelName;
 
 	@Parameter(property = "modelVersion", defaultValue = "${project.version}")
 	private String modelVersion;
@@ -390,86 +390,50 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			throw new MojoExecutionException("Failed to set classloader", e);
 		}
 
+		String modelName = null;
+
+		WorkflowMetrics metricsCollector = enableMetrics ? new DefaultWorkflowMetricsCollector() : null;
+		TransformationContext transformationContext = new TransformationContext(modelName);
+		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metricsCollector);
+
+		// Load ESM model
 		EsmModel esmModel = null;
 		URI esmUri = null;
-
 		if (esm != null && !esm.trim().equals("")) {
 			esmUri = getArtifact(esm).toURI();
-
-			if (modelName == null || modelName.trim().equals("")) {
-				try {
-					EsmModel esmModelForName = EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
-							.inputStream(
-									of(esmUri).orElseThrow(() ->
-													new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
-											.toURL().openStream())
-							.validateModel(false)
-							.name("forName"));
-
-					modelName = getStreamOf(esmModelForName.getResourceSet(), Model.class)
-							.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find Model element")).getName();
-				} catch (IOException | EsmModel.EsmValidationException e) {
-					throw new MojoExecutionException("Could not load model: ", e);
-				}
-			}
 		}
 
-
-		DefaultWorkflow defaultWorkflow;
-
-		DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
-				DefaultWorkflowSetupParameters
-						.defaultWorkflowSetupParameters()
-						.modelVersion(modelVersion)
-						.runInParallel(runInParallel)
-						.enableMetrics(enableMetrics)
-						.ignoreEsm2Psm(ignoreEsm2Psm)
-						.ignorePsm2Asm(ignorePsm2Asm)
-						.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
-						.ignoreAsm2Openapi(ignoreAsm2Openapi)
-						.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
-						.ignoreAsm2Keycloak(ignoreAsm2Keycloak)
-						.ignoreAsm2sdk(ignoreAsm2sdk)
-						.ignoreAsm2Expression(ignoreAsm2Expression)
-						.ignoreAsm2Script(ignoreAsm2Script)
-						.ignorePsm2Measure(ignorePsm2Measure)
-						.ignoreScript2Operation(ignoreScript2Operation)
-						.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
-						.ignoreEsm2PsmTrace(ignoreEsm2PsmTrace)
-						.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
-						.ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
-						.ignoreAsm2OpenapiTrace(ignoreAsm2OpenapiTrace)
-						.ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
-						.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
-						.validateModels(validateModels)
-						.modelName(modelName)
-						.dialectList(dialectList)
-						.createSdkJar(createSdkJar)
-						.compileSdk(compileSdk)
-						.sdkOutputDirectory(sdkOutputDirectory)
-						.sdkPackagePrefix(sdkPackagePrefix)
-						.sdkAddSourceToJar(sdkAddSourceToJar)
-						.generateSdk(generateSdk)
-						.generateSdkInternal(generateSdkInternal)
-						.generateSdkGuice(generateSdkGuice)
-						.generateSdkSpring(generateSdkSpring)
-						.generateSdkPayloadValidator(generateSdkDaoPayloadValidator);
-
-		defaultWorkflow = new DefaultWorkflow(parameters);
-
-		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
+		// Load PSM model if defined. It will override ESM
+		PsmModel psmModel = null;
+		URI psmUri = null;
+		if (psm != null && !psm.trim().equals("")) {
+			psmUri = getArtifact(psm).toURI();
+		}
 
 		if (esm != null && !esm.trim().equals("")) {
-			workflowHelper.loadEsmModel(modelName, esmModel, esmUri);
+			workflowHelper.loadEsmModel(esmModel, esmUri, modelVersion);
+			getLog().info("ESM model version: " + workflowHelper.getEsmRoot().getVersion());
+			Model model = workflowHelper.getEsmRoot();
+			modelName = model.getName();
+			modelVersion = model.getVersion();
 		}
 
 		if (psm != null) {
-			workflowHelper.loadPsmModel(modelName, null, getArtifact(psm).toURI());
+			workflowHelper.loadPsmModel(psmModel, psmUri, modelVersion);
+			getLog().info("PSM model version: " + workflowHelper.getPsmRoot().getVersion());
+			hu.blackbelt.judo.meta.psm.namespace.Model model = workflowHelper.getPsmRoot();
+			modelName = model.getName();
+			modelVersion = model.getVersion();
 		}
 
 		if (asm != null && (ignorePsm2AsmTrace || psm2AsmTrace != null)) {
 			workflowHelper.loadAsmModel(modelName, null, getArtifact(asm).toURI(),
 					null, getArtifact(psm2AsmTrace).toURI());
+			String version = new AsmUtils(transformationContext.getByClass(AsmModel.class).get().getResourceSet()).getVersion();
+			getLog().info("ASM model version: " + version);
+			if (version != null && !version.isBlank()) {
+				modelVersion = version;
+			}
 		}
 
 		if (measure != null && (ignorePsm2MeasureTrace || psm2MeasureTrace != null)) {
@@ -517,6 +481,13 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				if (entry.getValue().getRdbms() != null && entry.getValue().getAsm2rdbmsTrace() != null) {
 					workflowHelper.loadRdbmsModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getRdbms()).toURI(),
 							null, getArtifact(entry.getValue().getAsm2rdbmsTrace()).toURI());
+					RdbmsModel rdbmsModel = transformationContext.get(RdbmsModel.class, "rdbms:" + entry.getKey()).get();
+					RdbmsModelResourceSupport resourceSupport = RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
+							.resourceSet(rdbmsModel.getResourceSet())
+							.uri(org.eclipse.emf.common.util.URI.createURI("rdbms:test"))
+							.build();
+					getLog().info("RDBMS (" + entry.getKey() + ") model version: " + resourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get().getVersion());
+
 				}
 				if (entry.getValue().getLiquibase() != null) {
 					workflowHelper.loadLiquibaseModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getLiquibase()).toURI());
@@ -524,6 +495,45 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			}
 		}
 
+		DefaultWorkflow defaultWorkflow;
+
+		DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
+				DefaultWorkflowSetupParameters
+						.defaultWorkflowSetupParameters()
+						.runInParallel(runInParallel)
+						.enableMetrics(enableMetrics)
+						.ignoreEsm2Psm(ignoreEsm2Psm)
+						.ignorePsm2Asm(ignorePsm2Asm)
+						.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
+						.ignoreAsm2Openapi(ignoreAsm2Openapi)
+						.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
+						.ignoreAsm2Keycloak(ignoreAsm2Keycloak)
+						.ignoreAsm2sdk(ignoreAsm2sdk)
+						.ignoreAsm2Expression(ignoreAsm2Expression)
+						.ignoreAsm2Script(ignoreAsm2Script)
+						.ignorePsm2Measure(ignorePsm2Measure)
+						.ignoreScript2Operation(ignoreScript2Operation)
+						.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+						.ignoreEsm2PsmTrace(ignoreEsm2PsmTrace)
+						.ignorePsm2AsmTrace(ignorePsm2AsmTrace)
+						.ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
+						.ignoreAsm2OpenapiTrace(ignoreAsm2OpenapiTrace)
+						.ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
+						.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
+						.validateModels(validateModels)
+						.dialectList(dialectList)
+						.createSdkJar(createSdkJar)
+						.compileSdk(compileSdk)
+						.sdkOutputDirectory(sdkOutputDirectory)
+						.sdkPackagePrefix(sdkPackagePrefix)
+						.sdkAddSourceToJar(sdkAddSourceToJar)
+						.generateSdk(generateSdk)
+						.generateSdkInternal(generateSdkInternal)
+						.generateSdkGuice(generateSdkGuice)
+						.generateSdkSpring(generateSdkSpring)
+						.generateSdkPayloadValidator(generateSdkDaoPayloadValidator);
+
+		defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);
 		Exception error = null;
 		try {
 			defaultWorkflow.startDefaultWorkflow();
@@ -552,4 +562,5 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		return StreamSupport.stream(contents.spliterator(), false)
 				.filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
 	}
+
 }

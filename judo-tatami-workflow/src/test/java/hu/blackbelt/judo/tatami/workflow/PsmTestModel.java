@@ -30,7 +30,7 @@ public class PsmTestModel {
     public static final String FILE_LOCATION = "target/test-classes/psm/" + MODEL_NAME + "-psm.model";
 
     public static void createPsmModelelAndSave() throws IOException, PsmModel.PsmValidationException {
-        PsmModel psmModel = buildPsmModel().uri(URI.createURI(FILE_LOCATION)).name(MODEL_NAME).build();
+        PsmModel psmModel = buildPsmModel().uri(URI.createURI(FILE_LOCATION)).build();
 
         StringType strType = newStringTypeBuilder().withName("string").withMaxLength(256).build();
         NumericType intType = newNumericTypeBuilder().withName("int").withPrecision(6).withScale(0).build();
@@ -77,7 +77,7 @@ public class PsmTestModel {
         entity1.getRelations().addAll(ImmutableList.of(association, associationPartner1, containment));
         entity4.getRelations().addAll(ImmutableList.of(associationPartner2));
 
-        Model model = newModelBuilder().withName("M").withElements(ImmutableList.of(abstractEntity1, abstractEntity2,
+        Model model = newModelBuilder().withName(MODEL_NAME).withElements(ImmutableList.of(abstractEntity1, abstractEntity2,
                 entity1, entity2, entity3, entity4, strType, intType, boolType, custom, measuredType, m))
                 .build();
 

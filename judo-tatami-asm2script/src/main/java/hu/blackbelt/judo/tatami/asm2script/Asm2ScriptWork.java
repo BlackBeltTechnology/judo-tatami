@@ -38,7 +38,10 @@ public class Asm2ScriptWork extends AbstractTransformationWork {
 
 		ScriptModel
 				scriptModel = getTransformationContext().getByClass(ScriptModel.class)
-				.orElseGet(() -> buildScriptModel().name(asmModel.get().getName()).build());
+				.orElseGet(() -> buildScriptModel()
+						.name(asmModel.get().getName())
+						.version(asmModel.get().getVersion())
+						.build());
 		getTransformationContext().put(scriptModel);
 
 		executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()

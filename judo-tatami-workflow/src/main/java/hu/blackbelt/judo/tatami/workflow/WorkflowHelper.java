@@ -2,6 +2,7 @@ package hu.blackbelt.judo.tatami.workflow;
 
 import com.pivovarit.function.ThrowingSupplier;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
@@ -34,15 +35,18 @@ import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork;
-import hu.blackbelt.judo.tatami.script2operation.Script2Operation;
 import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
+import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import java.io.InputStream;
 import java.net.URI;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.LoadArguments.asmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
@@ -67,6 +71,8 @@ import static java.util.Optional.of;
 import static java.util.Optional.ofNullable;
 
 public class WorkflowHelper {
+    public static final String MODEL_VERSION_PLACEHOLDER = "$MODEL_VERSION_PLACEHOLDER$";
+
     final private TransformationContext transformationContext;
     final private WorkflowMetrics workflowMetrics;
 
@@ -80,25 +86,49 @@ public class WorkflowHelper {
         this.workflowMetrics = workflowMetrics;
     }
 
-    public void loadEsmModel(final String modelName,
-                             final EsmModel esmModel,
-                             final URI esmModelSourceURI) {
+
+    public Model getEsmRoot() {
+        EsmModel esmModelWork = transformationContext.getByClass(EsmModel.class)
+                .orElseThrow(() -> new IllegalStateException("Cannot find ESM Model in context"));
+
+        Model model = getStreamOf(esmModelWork.getResourceSet(), Model.class)
+                .findFirst().orElseThrow(() -> new IllegalStateException("Cannot find ESM Model element"));
+
+        return model;
+    }
+
+    public hu.blackbelt.judo.meta.psm.namespace.Model getPsmRoot() {
+        PsmModel esmModelWork = transformationContext.getByClass(PsmModel.class)
+                .orElseThrow(() -> new IllegalStateException("Cannot find PSM Model in context"));
+
+        hu.blackbelt.judo.meta.psm.namespace.Model model = getStreamOf(esmModelWork.getResourceSet(), hu.blackbelt.judo.meta.psm.namespace.Model.class)
+                .findFirst().orElseThrow(() -> new IllegalStateException("Cannot find PSM Model element"));
+
+        return model;
+    }
+
+    public void loadEsmModel(final EsmModel esmModel,
+                             final URI esmModelSourceURI, final String modelVersion) {
 
         if (esmModel == null && esmModelSourceURI == null) {
             return;
         }
+
         transformationContext.put(ofNullable(esmModel).orElseGet(
                 ThrowingSupplier.sneaky(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
                         .inputStream(
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName)))));
+                                        .toURL().openStream())))));
+        Model model = getEsmRoot();
+        transformationContext.setModelName(model.getName());
+        if (model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
+            model.setVersion(normalizeVersion(modelVersion));
+        }
     }
 
-    public void loadPsmModel(final String modelName,
-                             final PsmModel psmModel,
-                             final URI psmModelSourceURI) {
+    public void loadPsmModel(final PsmModel psmModel,
+                             final URI psmModelSourceURI, final String modelVersion) {
 
         if (psmModel == null && psmModelSourceURI == null) {
             return;
@@ -108,8 +138,12 @@ public class WorkflowHelper {
                         .inputStream(
                                 of(psmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("psmModel or psmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName)))));
+                                        .toURL().openStream())))));
+        hu.blackbelt.judo.meta.psm.namespace.Model model = getPsmRoot();
+        transformationContext.setModelName(model.getName());
+        if (model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
+            model.setVersion(normalizeVersion(modelVersion));
+        }
     }
 
     public void loadScriptModel(final String modelName,
@@ -143,8 +177,7 @@ public class WorkflowHelper {
                         .inputStream(
                                 of(asmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName)))));
+                                        .toURL().openStream())))));
 
         Optional<PsmModel> psmModelFromContext = transformationContext.getByClass(PsmModel.class);
 
@@ -389,7 +422,7 @@ public class WorkflowHelper {
     public Work createEsmValidateWork() {
         return aNewConditionalFlow()
                 .named("Conditional when Esm model exists then Execute EsmValidation")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class), "Verify ESM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         new EsmValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
@@ -400,7 +433,7 @@ public class WorkflowHelper {
     public Work createPsmValidateWork() {
         return aNewConditionalFlow()
                 .named("Conditional when Psm model exists then Execute PsmValidation")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class), "Verify PSM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         new PsmValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
@@ -415,14 +448,14 @@ public class WorkflowHelper {
     public Work createEsm2PsmWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Esm model exists then Execute Esm2Psm")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class), "Verify ESM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Esm2Psm")
                                 .execute(
                                         new Esm2PsmWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(esm2PsmOutputPredicate())
+                                        new CheckWork(esm2PsmOutputPredicate(), "Verify ESM2PSM output is presented")
                                 )
                                 .build()
                 )
@@ -438,14 +471,14 @@ public class WorkflowHelper {
     public Work createPsm2MeasureWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Psm model exists then Execute Psm2Measure")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class), "Verify PSM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Psm2Measure")
                                 .execute(
                                         new Psm2MeasureWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(psm2MeasureOutputPredicate())
+                                        new CheckWork(psm2MeasureOutputPredicate(), "Verify PSM2Measure output is presented")
                                 )
                                 .build()
                 )
@@ -461,14 +494,14 @@ public class WorkflowHelper {
     public Work createPsm2AsmWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Psm model exists then Execute Psm2Asm")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class), "Verify PSM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Psm2Asm")
                                 .execute(
                                         new Psm2AsmWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(psm2AsmOutputPredicate())
+                                        new CheckWork(psm2AsmOutputPredicate(), "Verify PSM2ASM output is presented")
                                 )
                                 .build()
                 )
@@ -483,7 +516,7 @@ public class WorkflowHelper {
     public Work createAsm2ExpressionWork(boolean validateExpression) {
         return 	aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Expression")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
@@ -495,7 +528,7 @@ public class WorkflowHelper {
                                                         validateExpression ? Optional.of(new ExpressionValidationOnAsmWork(transformationContext).withMetricsCollector(workflowMetrics)) : Optional.empty()
                                                 ).filter(Optional::isPresent).map(Optional::get).toArray(Work[]::new)
                                         ).build(),
-                                        new CheckWork(asm2ExpressionOutputPredicate())
+                                        new CheckWork(asm2ExpressionOutputPredicate(), "Verify ASM2Expression output is presented")
                                 )
                                 .build()
                 )
@@ -509,14 +542,14 @@ public class WorkflowHelper {
     public Work createAsm2ScriptWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Script")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Asm2Script")
                                 .execute(
                                         new Asm2ScriptWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2ScriptOutputPredicate())
+                                        new CheckWork(asm2ScriptOutputPredicate(), "Verify ASM2Script output is presented")
                                 )
                                 .build()
                 )
@@ -532,14 +565,14 @@ public class WorkflowHelper {
     public Work createAsm2KeycloakWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Keycloak")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Asm2Keycloak")
                                 .execute(
                                         new Asm2KeycloakWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2KeycloakOutputPredicate())
+                                        new CheckWork(asm2KeycloakOutputPredicate(), "Verify ASM2Keycloak output is presented")
                                 )
                                 .build()
                 )
@@ -554,14 +587,14 @@ public class WorkflowHelper {
     public Work createAsm2OpenAPIWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2OpenAPI")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Asm2OpenAPI")
                                 .execute(
                                         new Asm2OpenAPIWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2OpenAPIOutputPredicate())
+                                        new CheckWork(asm2OpenAPIOutputPredicate(), "Verify ASM2Openapi output is presented")
                                 )
                                 .build()
                 )
@@ -576,14 +609,14 @@ public class WorkflowHelper {
     public Work createAsm2JAXRSAPIWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2JAXRSAPIWork")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Asm2JAXRSAPIWork")
                                 .execute(
                                         new Asm2JAXRSAPIWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2JAXRSAPIOutputPredicate())
+                                        new CheckWork(asm2JAXRSAPIOutputPredicate(), "Verify ASM2JAXRSAPI output is presented")
                                 )
                                 .build()
                 )
@@ -598,14 +631,14 @@ public class WorkflowHelper {
     public Work createAsm2SDKWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2SDK")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Asm2SDK")
                                 .execute(
                                         new Asm2SDKWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2SDKPredicate())
+                                        new CheckWork(asm2SDKPredicate(), "Verify ASM2SDK output is presented")
                                 )
                                 .build()
                 )
@@ -620,14 +653,14 @@ public class WorkflowHelper {
     public Work createScript2OperationWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Script model exists then Execute Script2Operation")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(ScriptModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(ScriptModel.class), "Verify Script model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Script2Operation")
                                 .execute(
                                         new Script2OperationWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(script2OperationOutputPredicate())
+                                        new CheckWork(script2OperationOutputPredicate(), "Verify Script2Operation output is presented")
                                 )
                                 .build()
                 )
@@ -643,14 +676,14 @@ public class WorkflowHelper {
     public Work createAsm2RdbmsWork(String dialect, boolean ignoreLiquibase) {
         return 	aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Rdbms")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Asm2Rdbms")
                                 .execute(
                                         new Asm2RdbmsWork(transformationContext, dialect).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2RdbmsOutputPredicate(dialect))
+                                        new CheckWork(asm2RdbmsOutputPredicate(dialect), "Verify ASM2Rdbms output is presented")
                                 )
                                 .build()
                 )
@@ -665,19 +698,37 @@ public class WorkflowHelper {
     public Work createRdbms2LiquibaseWork(String dialect) {
         return 	aNewConditionalFlow()
                 .named("Conditional when Rdbms model exists then Execute Rdbms2Liquibase")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyKeyPresent(RdbmsModel.class, "rdbms:" + dialect)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyKeyPresent(RdbmsModel.class, "rdbms:" + dialect), "Verify RDBMS model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Rdbms2Liquibase")
                                 .execute(
                                         new Rdbms2LiquibaseWork(transformationContext, dialect).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(rdbms2LiquibaseOutputPredicate(dialect))
+                                        new CheckWork(rdbms2LiquibaseOutputPredicate(dialect), "Verify RDBMS2Liquibase output is presented")
                                 )
                                 .build()
                 )
                 .otherwise(new NoOpWork())
                 .build();
+    }
+
+    public <T> Stream<T> getStreamOf(ResourceSet resourceSet, final Class<T> clazz) {
+        final Iterable<Notifier> contents = resourceSet::getAllContents;
+        return StreamSupport.stream(contents.spliterator(), false)
+                .filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
+    }
+
+    public String normalizeVersion(String version) {
+        String calculatedModelVersion = version;
+        // All snapshot replaced to timestamped version
+        if (calculatedModelVersion == null || calculatedModelVersion.trim().equals("")) {
+            calculatedModelVersion = "1.0.0." + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT";
+        } else if (calculatedModelVersion.endsWith("-SNAPSHOT")) {
+            calculatedModelVersion = calculatedModelVersion.replace("-SNAPSHOT", "." +
+                    new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_SNAPSHOT");
+        }
+        return calculatedModelVersion;
     }
 
 }

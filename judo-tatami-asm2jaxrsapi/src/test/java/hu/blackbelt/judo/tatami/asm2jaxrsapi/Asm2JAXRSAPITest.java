@@ -18,7 +18,6 @@ import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformat
 @Slf4j
 public class Asm2JAXRSAPITest {
 
-    public static final String NORTHWIND = "northwind";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
     AsmModel asmModel;
@@ -29,7 +28,6 @@ public class Asm2JAXRSAPITest {
 
         // Create empty RDBMS model
         asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
 
         executePsm2AsmTransformation(psm2AsmParameter()
@@ -40,7 +38,7 @@ public class Asm2JAXRSAPITest {
     @Test
     public void testExecuteAsm2JAXRSAPIGeneration() throws Exception {
         try (OutputStream bundleOutputStream =
-                     new FileOutputStream(new File(TARGET_TEST_CLASSES, NORTHWIND + "-rest.jar"))) {
+                     new FileOutputStream(new File(TARGET_TEST_CLASSES, asmModel.getName() + "-rest.jar"))) {
             ByteStreams.copy(
                     executeAsm2JAXRSAPIGeneration(asm2JAXRSAPIParameter()
                             .asmModel(asmModel)

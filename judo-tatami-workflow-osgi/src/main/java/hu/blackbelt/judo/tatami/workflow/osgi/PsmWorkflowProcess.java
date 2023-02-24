@@ -50,7 +50,6 @@ public class PsmWorkflowProcess {
         DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder workflowSetupParameters = DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters();
         //DefaultWorkflowSetupParameters.addTransformerCalculatedUris(workflowSetupParameters);
         workflowSetupParameters
-                .modelName(psmModel.getName())
                 .psmModel(psmModel)
                 .dialectList(ImmutableList.of(config.sqlDialect()));
 

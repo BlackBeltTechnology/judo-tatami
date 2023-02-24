@@ -22,6 +22,7 @@ rule CreateModel
   to t : JUDOPSM!Model
   extends CreateNamedElement {
     t.setId("(esm/" + s.getId() + ")/Model");
+    t.version = s.version;
     log.debug("Created model: " + t.name);
 }
 
