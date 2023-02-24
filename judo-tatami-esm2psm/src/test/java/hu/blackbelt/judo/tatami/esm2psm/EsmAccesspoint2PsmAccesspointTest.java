@@ -2,7 +2,6 @@ package hu.blackbelt.judo.tatami.esm2psm;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -17,7 +16,6 @@ import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.service.*;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.junit.jupiter.api.AfterEach;
@@ -48,14 +46,12 @@ import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
-import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.calculateEsm2PsmTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Slf4j
 public class EsmAccesspoint2PsmAccesspointTest {
 
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
@@ -70,10 +66,10 @@ public class EsmAccesspoint2PsmAccesspointTest {
     void setUp() throws Exception {
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
+        esmModel = buildEsmModel().build();
 
         // Create empty PSM model
-        psmModel = buildPsmModel().name(TEST).build();
+        psmModel = buildPsmModel().build();
     }
 
     @AfterEach

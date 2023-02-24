@@ -9,12 +9,16 @@ public class DefaultWorkflow extends AbstractTatamiPipelineWorkflow {
 		super(builder);
 	}
 
+	public DefaultWorkflow(DefaultWorkflowSetupParameters parameters, TransformationContext transformationContext, WorkflowMetrics metrics) {
+		super(parameters, transformationContext, metrics);
+	}
+
 	public DefaultWorkflow(DefaultWorkflowSetupParameters params) {
 		super(params);
 	}
 
 	@Override
 	public void loadModels(WorkflowHelper workflowHelper, WorkflowMetrics metrics, TransformationContext transformationContext, DefaultWorkflowSetupParameters parameters) {
-		workflowHelper.loadEsmModel(parameters.getModelName(), parameters.getEsmModel(), parameters.getEsmModelSourceURI());
+		workflowHelper.loadEsmModel(parameters.getEsmModel(), parameters.getEsmModelSourceURI(), null);
 	}
 }

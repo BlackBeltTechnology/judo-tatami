@@ -64,7 +64,6 @@
 							<esmGeneratorClassName>hu.blackbelt.model.northwind.esm.NorthwindEsmModel</esmGeneratorClassName>
 							<esmGeneratorMethodName>fullDemo</esmGeneratorMethodName>
 							<destination>${basedir}/target/classes/esm/general</destination>
-							<modelName>northwind</modelName>
 							<dialectList>hsqldb,postgresql</dialectList>
 						</configuration>
 					</execution>
@@ -78,7 +77,6 @@
 						<configuration>
 							<esmModelFile>${basedir}/target/classes/esm/northwind-esm.model</esmModelFile>
 							<destination>${basedir}/target/classes/esm/file</destination>
-							<modelName>northwind</modelName>
 							<dialectList>hsqldb,postgresql</dialectList>
 						</configuration>
 					</execution>
@@ -93,7 +91,6 @@
 							<psmGeneratorClassName>hu.blackbelt.model.northwind.Demo</psmGeneratorClassName>
 							<psmGeneratorMethodName>fullDemo</psmGeneratorMethodName>
 							<destination>${basedir}/target/classes/psm/general</destination>
-							<modelName>northwind</modelName>
 							<dialectList>hsqldb,postgresql</dialectList>
 						</configuration>
 					</execution>
@@ -107,7 +104,6 @@
 						<configuration>
 							<psmModelFile>${basedir}/target/classes/esm/general/northwind-psm.model</psmModelFile>
 							<destination>${basedir}/target/classes/psm/file</destination>
-							<modelName>northwind</modelName>
 							<dialectList>hsqldb,postgresql</dialectList>
 						</configuration>
 					</execution>

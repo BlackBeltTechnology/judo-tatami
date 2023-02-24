@@ -8,7 +8,6 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.*;
@@ -36,7 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Slf4j
 public class EsmMeasure2PsmMeasureTest {
 
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
@@ -52,13 +50,10 @@ public class EsmMeasure2PsmMeasureTest {
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         esmModel = buildEsmModel()
-                .uri(URI.createURI(TEST_SOURCE_MODEL_NAME))
-                .name(TEST)
                 .build();
 
         // Create empty PSM model
         psmModel = buildPsmModel()
-                .name(TEST)
                 .build();
     }
 

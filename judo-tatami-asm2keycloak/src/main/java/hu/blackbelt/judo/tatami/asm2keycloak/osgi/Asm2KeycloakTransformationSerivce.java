@@ -41,9 +41,6 @@ public class Asm2KeycloakTransformationSerivce {
         KeycloakModel keycloakModel = KeycloakModel.buildKeycloakModel()
                 .name(asmModel.getName())
                 .version(asmModel.getVersion())
-                .uri(URI.createURI("keycloak:" + asmModel.getName() + ".model"))
-                .checksum(asmModel.getChecksum())
-                .tags(asmModel.getTags())
                 .build();
 
         StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));

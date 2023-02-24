@@ -28,7 +28,6 @@ import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformat
 @Slf4j
 public class Asm2OpenAPITest {
 
-    public static final String NORTHWIND = "northwind";
     public static final String NORTHWIND_OPENAPI_MODEL = "northwind-openapi.model";
     public static final String NORTHWIND_ASM_2_OPENAPI_MODEL = "northwind-asm2openapi.model";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
@@ -42,7 +41,6 @@ public class Asm2OpenAPITest {
 
         // Create empty ASM model
         asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
 
         executePsm2AsmTransformation(psm2AsmParameter()
@@ -51,7 +49,7 @@ public class Asm2OpenAPITest {
 
         // Create empty OPENAPI model
         openapiModel = OpenapiModel.buildOpenapiModel()
-                .name(NORTHWIND)
+                .name(psmModel.getName())
                 .build();
     }
 
@@ -69,7 +67,7 @@ public class Asm2OpenAPITest {
 
         // Loading trace map
         Asm2OpenAPITransformationTrace asm2OpenAPITransformationTraceLoaded =
-                fromModelsAndTrace(NORTHWIND, asmModel, openapiModel, new File(TARGET_TEST_CLASSES, NORTHWIND_ASM_2_OPENAPI_MODEL));
+                fromModelsAndTrace(asmModel.getName(), asmModel, openapiModel, new File(TARGET_TEST_CLASSES, NORTHWIND_ASM_2_OPENAPI_MODEL));
 
 
         Map<EObject, List<EObject>> resolvedTrace =
