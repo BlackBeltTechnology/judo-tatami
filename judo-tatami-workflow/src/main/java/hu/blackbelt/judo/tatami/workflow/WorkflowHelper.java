@@ -35,7 +35,6 @@ import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork;
-import hu.blackbelt.judo.tatami.script2operation.Script2Operation;
 import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.resource.ResourceSet;
@@ -108,34 +107,7 @@ public class WorkflowHelper {
         return model;
     }
 
-    public void setEsmMeta(String modelName, String version) {
-        EsmModel esmModelWork = transformationContext.getByClass(EsmModel.class)
-                .orElseThrow(() -> new IllegalStateException("Cannot find ESM Model in context"));
-
-        esmModelWork = EsmModel.buildEsmModel()
-                .name(modelName)
-                .resourceSet(esmModelWork.getResourceSet())
-                .version(normalizeVersion(version))
-                .build();
-
-        transformationContext.put(esmModelWork);
-    }
-
-    public void setPsmMeta(String modelName, String version) {
-        PsmModel psmModelWork = transformationContext.getByClass(PsmModel.class)
-                .orElseThrow(() -> new IllegalStateException("Cannot find PSM Model in context"));
-
-        psmModelWork = PsmModel.buildPsmModel()
-                .name(modelName)
-                .resourceSet(psmModelWork.getResourceSet())
-                .version(normalizeVersion(version))
-                .build();
-
-        transformationContext.put(psmModelWork);
-    }
-
-    public void loadEsmModel(final String modelName,
-                             final EsmModel esmModel,
+    public void loadEsmModel(final EsmModel esmModel,
                              final URI esmModelSourceURI, final String modelVersion) {
 
         if (esmModel == null && esmModelSourceURI == null) {
@@ -147,25 +119,15 @@ public class WorkflowHelper {
                         .inputStream(
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName == null ? "NOT_SET" : modelName)))));
+                                        .toURL().openStream())))));
         Model model = getEsmRoot();
-        if (modelName != null && !modelName.isBlank() && !modelName.equals(model.getName())) {
-            throw new IllegalArgumentException("The given model name not matches with loaded ESM model name");
-        } else {
-            transformationContext.setModelName(model.getName());
-        }
-        if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
-            String version = model.getVersion();
-            setEsmMeta(modelName == null || modelName.isBlank() ? model.getName() : modelName, normalizeVersion(version));
-        } else {
+        transformationContext.setModelName(model.getName());
+        if (model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
             model.setVersion(normalizeVersion(modelVersion));
-            setEsmMeta(modelName == null  || modelName.isBlank() ? model.getName() : modelName, normalizeVersion(modelVersion));
         }
     }
 
-    public void loadPsmModel(final String modelName,
-                             final PsmModel psmModel,
+    public void loadPsmModel(final PsmModel psmModel,
                              final URI psmModelSourceURI, final String modelVersion) {
 
         if (psmModel == null && psmModelSourceURI == null) {
@@ -176,20 +138,11 @@ public class WorkflowHelper {
                         .inputStream(
                                 of(psmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("psmModel or psmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName == null ? "NOT_SET" : modelName)))));
+                                        .toURL().openStream())))));
         hu.blackbelt.judo.meta.psm.namespace.Model model = getPsmRoot();
-        if (modelName != null && !modelName.isBlank() && !modelName.equals(model.getName())) {
-            throw new IllegalArgumentException("The given model name not matches with loaded PSM model name");
-        } else {
-            transformationContext.setModelName(model.getName());
-        }
-        if (!model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
-            String version = model.getVersion();
-            setPsmMeta(modelName == null || modelName.isBlank() ? model.getName() : modelName, normalizeVersion(version));
-        } else {
+        transformationContext.setModelName(model.getName());
+        if (model.getVersion().equals(MODEL_VERSION_PLACEHOLDER)) {
             model.setVersion(normalizeVersion(modelVersion));
-            setPsmMeta(modelName == null  || modelName.isBlank() ? model.getName() : modelName, normalizeVersion(modelVersion));
         }
     }
 
@@ -224,8 +177,7 @@ public class WorkflowHelper {
                         .inputStream(
                                 of(asmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName)))));
+                                        .toURL().openStream())))));
 
         Optional<PsmModel> psmModelFromContext = transformationContext.getByClass(PsmModel.class);
 

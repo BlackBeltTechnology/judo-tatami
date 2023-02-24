@@ -47,7 +47,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
 	}
 
 	public AbstractTatamiPipelineWorkflow(DefaultWorkflowSetupParameters parameters) {
-		this(parameters, new TransformationContext(parameters.getModelName()), parameters.getEnableMetrics() ? new DefaultWorkflowMetricsCollector() : null);
+		this(parameters, new TransformationContext(null), parameters.getEnableMetrics() ? new DefaultWorkflowMetricsCollector() : null);
 	}
 
 	public AbstractTatamiPipelineWorkflow(DefaultWorkflowSetupParameters parameters, TransformationContext transformationContext, WorkflowMetrics metrics) {

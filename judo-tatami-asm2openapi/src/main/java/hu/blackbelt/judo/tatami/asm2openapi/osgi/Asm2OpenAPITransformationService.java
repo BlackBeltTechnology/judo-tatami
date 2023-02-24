@@ -42,9 +42,6 @@ public class Asm2OpenAPITransformationService {
         OpenapiModel openapiModel = buildOpenapiModel()
                 .name(asmModel.getName())
                 .version(asmModel.getVersion())
-                .uri(URI.createURI("openapi:" + asmModel.getName() + ".model"))
-                .checksum(asmModel.getChecksum())
-                .tags(asmModel.getTags())
                 .build();
 
         StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));

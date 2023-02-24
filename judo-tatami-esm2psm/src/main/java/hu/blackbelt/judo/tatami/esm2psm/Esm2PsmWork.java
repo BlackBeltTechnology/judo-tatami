@@ -58,8 +58,6 @@ public class Esm2PsmWork extends AbstractTransformationWork {
 
         PsmModel psmModel = getTransformationContext().getByClass(PsmModel.class)
                 .orElseGet(() -> buildPsmModel()
-						.name(esmModel.get().getName())
-						.version(esmModel.get().getVersion())
 						.build());
         getTransformationContext().put(psmModel);
 
@@ -97,7 +95,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
 		TransformationContext transformationContext;
 
 		EsmModel esmModel = EsmModel.loadEsmModel(
-				esmLoadArgumentsBuilder().file(esmModelFile).name(modelName));
+				esmLoadArgumentsBuilder().file(esmModelFile));
 
 		if (validate) {
 			try (Log bufferedLog = new BufferedSlf4jLogger(log)) {

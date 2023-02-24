@@ -24,10 +24,7 @@ import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2Measur
 @Slf4j
 public class Asm2ScriptTest {
 
-    public static final String NORTHWIND = "northwind";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
-    public static final String NORTHWIND_ASM_MODEL = "northwind-asm.model";
-    public static final String NORTHWIND_MEASURE_MODEL = "northwind-measure.model";
     public static final String NORTHWIND_SCRIPT_MODEL = "northwind-script.model";
 
     AsmModel asmModel;
@@ -40,20 +37,20 @@ public class Asm2ScriptTest {
 
         // Create empty ASM model
         asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
-                .build();
-
-        // Create empty Measure model
-        measureModel = MeasureModel.buildMeasureModel()
-                .name(NORTHWIND)
                 .build();
 
         executePsm2AsmTransformation(psm2AsmParameter().psmModel(psmModel).asmModel(asmModel));
+
+        // Create empty Measure model
+        measureModel = MeasureModel.buildMeasureModel()
+                .name(asmModel.getName())
+                .build();
+
         executePsm2MeasureTransformation(psm2MeasureParameter().psmModel(psmModel).measureModel(measureModel));
 
         // Create empty Expression model
         scriptModel = buildScriptModel()
-                .name(NORTHWIND)
+                .name(asmModel.getName())
                 .build();
     }
 

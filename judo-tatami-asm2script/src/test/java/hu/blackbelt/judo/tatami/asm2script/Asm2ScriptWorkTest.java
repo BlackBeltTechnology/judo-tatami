@@ -10,6 +10,7 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.ecore.util.builder.EPackageBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,10 +26,6 @@ import hu.blackbelt.model.northwind.Demo;
 
 @Slf4j
 public class Asm2ScriptWorkTest {
-	public static final String NORTHWIND = "northwind";
-	public static final String NORTHWIND_ASM_MODEL = "northwind-asm.model";
-	public static final String TARGET_TEST_CLASSES = "target/test-classes";
-
 	Asm2ScriptWork asm2ScriptWork;
 	TransformationContext transformationContext;
 
@@ -39,18 +36,23 @@ public class Asm2ScriptWorkTest {
 
         // Create empty ASM model
         AsmModel asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
+
+		asmModel.getAsmModelResourceSupport().addContent(EPackageBuilder.create()
+						.withName("test")
+						.withNsPrefix("test")
+						.withNsURI("http://blackbelt.hu/judo/test")
+				.build());
 
         // Create empty Measure model
         MeasureModel measureModel = MeasureModel.buildMeasureModel()
-                .name(NORTHWIND)
+                .name(asmModel.getName())
                 .build();
 
 		executePsm2AsmTransformation(psm2AsmParameter().psmModel(psmModel).asmModel(asmModel));
 		executePsm2MeasureTransformation(psm2MeasureParameter().psmModel(psmModel).measureModel(measureModel));
 
-		transformationContext = new TransformationContext(NORTHWIND);
+		transformationContext = new TransformationContext(asmModel.getName());
 		transformationContext.put(asmModel);
 		transformationContext.put(measureModel);
 

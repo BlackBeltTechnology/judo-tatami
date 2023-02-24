@@ -24,7 +24,6 @@ import static hu.blackbelt.judo.tatami.script2operation.Script2Operation.execute
 @Slf4j
 public class Script2OperationTest {
 
-    public static final String NORTHWIND = "northwind";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
     ScriptModel scriptModel;
@@ -35,22 +34,21 @@ public class Script2OperationTest {
 
         // Create empty ASM model
         AsmModel asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
+
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
         // Create empty Measure model
         MeasureModel measureModel = MeasureModel.buildMeasureModel()
-                .name(NORTHWIND)
+                .name(asmModel.getName())
                 .build();
         
         // Create empty Script model
         scriptModel = ScriptModel.buildScriptModel()
-                .name(NORTHWIND)
+                .name(asmModel.getName())
                 .build();
-        
-        executePsm2AsmTransformation(psm2AsmParameter()
-                .psmModel(psmModel)
-                .asmModel(asmModel));
 
         executePsm2MeasureTransformation(psm2MeasureParameter()
                 .psmModel(psmModel)
@@ -65,7 +63,7 @@ public class Script2OperationTest {
     @Test
     public void testExecuteScript2OperationGeneration() throws Exception {
         try (OutputStream outputStream =
-                     new FileOutputStream(new File(TARGET_TEST_CLASSES, NORTHWIND + "-script2operation.jar"))) {
+                     new FileOutputStream(new File(TARGET_TEST_CLASSES, scriptModel.getName() + "-script2operation.jar"))) {
             ByteStreams.copy(
                     executeScript2OperationGeneration(script2OperationParameter()
                             .scriptModel(scriptModel)),

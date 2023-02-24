@@ -31,7 +31,7 @@ public class EsmTestModel {
 
 
     public static void createEsmModelAndSave() throws EsmModel.EsmValidationException, IOException {
-        EsmModel esmModel = buildEsmModel().uri(URI.createURI(FILE_LOCATION)).name(MODEL_NAME).build();
+        EsmModel esmModel = buildEsmModel().uri(URI.createURI(FILE_LOCATION)).build();
 
         final EntityType entityA = EntityTypeBuilder.create().withName("A").build();
         entityA.setMapping(MappingBuilder.create().withTarget(entityA).build());

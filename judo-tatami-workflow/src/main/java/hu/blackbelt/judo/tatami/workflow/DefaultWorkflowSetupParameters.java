@@ -29,9 +29,6 @@ public class DefaultWorkflowSetupParameters {
 	private URI esmModelSourceURI;
 
 
-	@Builder.Default
-	private String modelName = null;
-
 	@NonNull
 	private List<String> dialectList;
 

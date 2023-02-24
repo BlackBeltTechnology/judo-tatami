@@ -125,9 +125,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "destination")
 	private File destination;
 
-	@Parameter(property = "modelName")
-	private String modelName;
-
 	@Parameter(property = "modelVersion", defaultValue = "${project.version}")
 	private String modelVersion;
 
@@ -393,6 +390,8 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			throw new MojoExecutionException("Failed to set classloader", e);
 		}
 
+		String modelName = null;
+
 		WorkflowMetrics metricsCollector = enableMetrics ? new DefaultWorkflowMetricsCollector() : null;
 		TransformationContext transformationContext = new TransformationContext(modelName);
 		WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metricsCollector);
@@ -412,7 +411,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		}
 
 		if (esm != null && !esm.trim().equals("")) {
-			workflowHelper.loadEsmModel(modelName, esmModel, esmUri, modelVersion);
+			workflowHelper.loadEsmModel(esmModel, esmUri, modelVersion);
 			getLog().info("ESM model version: " + workflowHelper.getEsmRoot().getVersion());
 			Model model = workflowHelper.getEsmRoot();
 			modelName = model.getName();
@@ -420,7 +419,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		}
 
 		if (psm != null) {
-			workflowHelper.loadPsmModel(modelName, psmModel, psmUri, modelVersion);
+			workflowHelper.loadPsmModel(psmModel, psmUri, modelVersion);
 			getLog().info("PSM model version: " + workflowHelper.getPsmRoot().getVersion());
 			hu.blackbelt.judo.meta.psm.namespace.Model model = workflowHelper.getPsmRoot();
 			modelName = model.getName();
@@ -522,7 +521,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 						.ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
 						.ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
 						.validateModels(validateModels)
-						.modelName(modelName)
 						.dialectList(dialectList)
 						.createSdkJar(createSdkJar)
 						.compileSdk(compileSdk)
