@@ -481,13 +481,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				if (entry.getValue().getRdbms() != null && entry.getValue().getAsm2rdbmsTrace() != null) {
 					workflowHelper.loadRdbmsModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getRdbms()).toURI(),
 							null, getArtifact(entry.getValue().getAsm2rdbmsTrace()).toURI());
-					RdbmsModel rdbmsModel = transformationContext.get(RdbmsModel.class, "rdbms:" + entry.getKey()).get();
-					RdbmsModelResourceSupport resourceSupport = RdbmsModelResourceSupport.rdbmsModelResourceSupportBuilder()
-							.resourceSet(rdbmsModel.getResourceSet())
-							.uri(org.eclipse.emf.common.util.URI.createURI("rdbms:test"))
-							.build();
-					getLog().info("RDBMS (" + entry.getKey() + ") model version: " + resourceSupport.getStreamOfRdbmsRdbmsModel().findFirst().get().getVersion());
-
+					getLog().info("RDBMS (" + entry.getKey() + ") model version: " + workflowHelper.getRdbmsRoot(entry.getKey()).getVersion());
 				}
 				if (entry.getValue().getLiquibase() != null) {
 					workflowHelper.loadLiquibaseModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getLiquibase()).toURI());

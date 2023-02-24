@@ -2,6 +2,7 @@ package hu.blackbelt.judo.tatami.workflow;
 
 import com.pivovarit.function.ThrowingSupplier;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
+import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
@@ -37,6 +38,7 @@ import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork;
 import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
 import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import java.io.InputStream;
@@ -91,20 +93,32 @@ public class WorkflowHelper {
         EsmModel esmModelWork = transformationContext.getByClass(EsmModel.class)
                 .orElseThrow(() -> new IllegalStateException("Cannot find ESM Model in context"));
 
-        Model model = getStreamOf(esmModelWork.getResourceSet(), Model.class)
+        return esmModelWork.getEsmModelResourceSupport().getStreamOfEsmNamespaceModel()
                 .findFirst().orElseThrow(() -> new IllegalStateException("Cannot find ESM Model element"));
-
-        return model;
     }
 
     public hu.blackbelt.judo.meta.psm.namespace.Model getPsmRoot() {
-        PsmModel esmModelWork = transformationContext.getByClass(PsmModel.class)
+        PsmModel psmModelWork = transformationContext.getByClass(PsmModel.class)
                 .orElseThrow(() -> new IllegalStateException("Cannot find PSM Model in context"));
 
-        hu.blackbelt.judo.meta.psm.namespace.Model model = getStreamOf(esmModelWork.getResourceSet(), hu.blackbelt.judo.meta.psm.namespace.Model.class)
+        return psmModelWork.getPsmModelResourceSupport().getStreamOfPsmNamespaceModel()
                 .findFirst().orElseThrow(() -> new IllegalStateException("Cannot find PSM Model element"));
+    }
 
-        return model;
+    public EPackage getAsmRoot() {
+        AsmModel asmModelWork = transformationContext.getByClass(AsmModel.class)
+                .orElseThrow(() -> new IllegalStateException("Cannot find ASM Model in context"));
+
+        return new AsmUtils(asmModelWork.getAsmModelResourceSupport().getResourceSet()).getModel()
+                .orElseThrow(() -> new IllegalStateException("Could not find ASM root package"));
+    }
+
+    public hu.blackbelt.judo.meta.rdbms.RdbmsModel getRdbmsRoot(String dialect) {
+        RdbmsModel rdbmsModelWork = transformationContext.get(RdbmsModel.class, "rdbms:" + dialect)
+                .orElseThrow(() -> new IllegalStateException("Cannot find RDBMS Model in context"));
+
+        return rdbmsModelWork.getRdbmsModelResourceSupport().getStreamOfRdbmsRdbmsModel().findFirst()
+                .orElseThrow(() -> new IllegalStateException("Could not find RDBMS model element"));
     }
 
     public void loadEsmModel(final EsmModel esmModel,
@@ -313,8 +327,7 @@ public class WorkflowHelper {
                         .inputStream(
                                 of(rdbmsModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("asmModel or asmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName)))));
+                                        .toURL().openStream())))));
 
         Optional<AsmModel> asmModelFromContext = transformationContext.getByClass(AsmModel.class);
 
