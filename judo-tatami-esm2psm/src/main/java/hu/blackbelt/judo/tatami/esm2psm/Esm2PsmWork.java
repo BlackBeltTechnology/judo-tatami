@@ -57,7 +57,8 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         esmModel.orElseThrow(() -> new IllegalArgumentException("ESM Model does not found in transformation context"));
 
         PsmModel psmModel = getTransformationContext().getByClass(PsmModel.class)
-                .orElseGet(() -> buildPsmModel().name(esmModel.get().getName()).build());
+                .orElseGet(() -> buildPsmModel()
+						.build());
         getTransformationContext().put(psmModel);
 
 		Esm2PsmWorkParameter workParam = getTransformationContext().getByClass(Esm2PsmWorkParameter.class)
@@ -94,7 +95,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
 		TransformationContext transformationContext;
 
 		EsmModel esmModel = EsmModel.loadEsmModel(
-				esmLoadArgumentsBuilder().file(esmModelFile).name(modelName));
+				esmLoadArgumentsBuilder().file(esmModelFile));
 
 		if (validate) {
 			try (Log bufferedLog = new BufferedSlf4jLogger(log)) {

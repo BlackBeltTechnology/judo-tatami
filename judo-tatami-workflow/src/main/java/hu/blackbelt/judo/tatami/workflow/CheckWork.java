@@ -7,14 +7,16 @@ import java.util.function.Supplier;
 public class CheckWork implements Work {
 
     final Supplier<Boolean> check;
+    final String name;
 
-    CheckWork(Supplier<Boolean> check) {
+    CheckWork(Supplier<Boolean> check, String name) {
         this.check = check;
+        this.name = name;
     }
 
     @Override
     public String getName() {
-        return "Check TransformationContext";
+        return name;
     }
 
     @Override

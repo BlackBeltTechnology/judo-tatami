@@ -38,11 +38,6 @@ public class Esm2PsmTransformationService {
 
     public PsmModel install(EsmModel esmModel) throws Exception {
         PsmModel psmModel = PsmModel.buildPsmModel()
-                .name(esmModel.getName())
-                .version(esmModel.getVersion())
-                .uri(URI.createURI("psm:" + esmModel.getName() + ".model"))
-                .checksum(esmModel.getChecksum())
-                .tags(esmModel.getTags())
                 .build();
 
         StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));

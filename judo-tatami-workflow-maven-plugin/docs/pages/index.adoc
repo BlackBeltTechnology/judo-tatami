@@ -107,8 +107,8 @@ Where the parameter type is URI, the scheme can be file or mvn as follows:
 
 <1> ESM model URI. (Optional)
 
-<2> Model Logical name. (Optional)
-(Default: model name defined in ESM.)
+<2> Model Logical name. If its given it have to match with the name defined in ESM or PSM model. (Optional)
+(Default: model name defined in ESM or PSM.)
 
 <3> The destination path where the transformation output is generated. If no actor or more than one actor is defined, each actor will have its own folder based on the name. If one actor is defined the destination is the defined actor's path. (Default: ${project.basedir}/target/classes/model)
 

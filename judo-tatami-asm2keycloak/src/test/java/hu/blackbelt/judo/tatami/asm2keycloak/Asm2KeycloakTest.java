@@ -40,7 +40,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
 public class Asm2KeycloakTest {
-    public static final String NORTHWIND = "northwind";
     public static final String NORTHWIND_KEYCLOAK_MODEL_POSTFIX = "-keycloak.model";
     public static final String NORTHWIND_ASM_2_KEYCLOAK_MODEL_POSTFIX = "-asm2keycloak.model";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
@@ -207,8 +206,6 @@ public class Asm2KeycloakTest {
                 .build();
 
         final PsmModel psmModel = PsmModel.buildPsmModel()
-                .name("realmCreation")
-                .uri(URI.createURI("psm:test"))
                 .build();
         psmModel.getResource().getContents().add(model);
 
@@ -229,7 +226,6 @@ public class Asm2KeycloakTest {
     private Map<EObject, List<EObject>> transform(final PsmModel psmModel) throws Exception {
         // Create empty ASM model
         asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
 
         executePsm2AsmTransformation(psm2AsmParameter()
@@ -238,7 +234,7 @@ public class Asm2KeycloakTest {
 
         // Create empty KEYCLOAK model
         keycloakModel = KeycloakModel.buildKeycloakModel()
-                .name(NORTHWIND)
+                .name(psmModel.getName())
                 .build();
 
         final Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace =
@@ -252,7 +248,7 @@ public class Asm2KeycloakTest {
 
         // Loading trace map
         final Asm2KeycloakTransformationTrace asm2KeycloakTransformationTraceLoaded =
-                fromModelsAndTrace(NORTHWIND, asmModel, keycloakModel, new File(TARGET_TEST_CLASSES, psmModel.getName() + NORTHWIND_ASM_2_KEYCLOAK_MODEL_POSTFIX));
+                fromModelsAndTrace(psmModel.getName(), asmModel, keycloakModel, new File(TARGET_TEST_CLASSES, psmModel.getName() + NORTHWIND_ASM_2_KEYCLOAK_MODEL_POSTFIX));
 
 
         // Resolve serialized URI's as EObject map
