@@ -23,8 +23,6 @@ import hu.blackbelt.model.northwind.Demo;
 @Slf4j
 public class Asm2JAXRSAPIWorkTest {
 
-	public static final String NORTHWIND = "northwind";
-
 	Asm2JAXRSAPIWork asm2jaxrsapiWork;
 	TransformationContext transformationContext;
 
@@ -34,14 +32,13 @@ public class Asm2JAXRSAPIWorkTest {
         PsmModel psmModel = new Demo().fullDemo();
         // Create empty RDBMS model
         AsmModel asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
 
 		executePsm2AsmTransformation(psm2AsmParameter()
 				.psmModel(psmModel)
 				.asmModel(asmModel));
 
-		transformationContext = new TransformationContext(NORTHWIND);
+		transformationContext = new TransformationContext(asmModel.getName());
 		transformationContext.put(asmModel);
 
 		asm2jaxrsapiWork = new Asm2JAXRSAPIWork(transformationContext);

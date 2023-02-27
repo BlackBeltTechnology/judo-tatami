@@ -13,7 +13,6 @@ import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.*;
 
@@ -45,7 +44,6 @@ import java.lang.Class;
 @Slf4j
 public class QueryCustomizerTest {
 
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
@@ -63,10 +61,10 @@ public class QueryCustomizerTest {
     void setUp() throws Exception {
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
+        esmModel = buildEsmModel().build();
 
         // Create empty PSM model
-        psmModel = buildPsmModel().name(TEST).build();
+        psmModel = buildPsmModel().build();
     }
 
     @AfterEach

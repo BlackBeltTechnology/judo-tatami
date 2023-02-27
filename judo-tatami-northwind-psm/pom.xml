@@ -49,7 +49,7 @@
                     <dependency>
                         <groupId>ch.qos.logback</groupId>
                         <artifactId>logback-classic</artifactId>
-                        <version>1.4.1</version>
+                        <version>1.2.11</version>
                     </dependency>
 
                 </dependencies>
@@ -67,7 +67,6 @@
                             <goal>default-workflow</goal>
                         </goals>
                         <configuration>
-                            <modelName>northwind</modelName>
                             <destination>${basedir}/target/classes/model</destination>
                             <psm>${basedir}/target/classes/model/northwind-psm.model</psm>
                             <dialectList>hsqldb,postgresql,oracle</dialectList>
@@ -104,12 +103,12 @@
                         <configuration>
                             <artifacts>
                                 <artifact>
-                                    <file>${basedir}/target/classes/model/northwind-asm2sdk.jar</file>
+                                    <file>${basedir}/target/classes/model/demo-asm2sdk.jar</file>
                                     <type>jar</type>
                                     <classifier>sdk</classifier>
                                 </artifact>
                                 <artifact>
-                                    <file>${basedir}/target/classes/model/northwind-asm2sdk-internal.jar</file>
+                                    <file>${basedir}/target/classes/model/demo-asm2sdk-internal.jar</file>
                                     <type>jar</type>
                                     <classifier>sdk-internal</classifier>
                                 </artifact>

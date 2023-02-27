@@ -27,10 +27,6 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 @Slf4j
 public class Script2OperationWorkTest {
-	public static final String NORTHWIND = "northwind";
-	public static final String NORTHWIND_ASM_MODEL = "northwind-asm.model";
-	public static final String TARGET_TEST_CLASSES = "target/test-classes";
-
 	Script2OperationWork script2OperationWork;
 	TransformationContext transformationContext;
 
@@ -40,22 +36,21 @@ public class Script2OperationWorkTest {
 
         // Create empty ASM model
         AsmModel asmModel = AsmModel.buildAsmModel()
-                .name(NORTHWIND)
                 .build();
+
+		executePsm2AsmTransformation(psm2AsmParameter()
+				.psmModel(psmModel)
+				.asmModel(asmModel));
 
         // Create empty Measure model
         MeasureModel measureModel = MeasureModel.buildMeasureModel()
-                .name(NORTHWIND)
+                .name(asmModel.getName())
                 .build();
         
         // Create empty Script model
         ScriptModel scriptModel = ScriptModel.buildScriptModel()
-                .name(NORTHWIND)
+				.name(asmModel.getName())
                 .build();
-        
-        executePsm2AsmTransformation(psm2AsmParameter()
-				.psmModel(psmModel)
-				.asmModel(asmModel));
 
         executePsm2MeasureTransformation(psm2MeasureParameter()
 				.psmModel(psmModel)
@@ -66,7 +61,7 @@ public class Script2OperationWorkTest {
 				.measureModel(measureModel)
 				.scriptModel(scriptModel));
         
-		transformationContext = new TransformationContext(NORTHWIND);
+		transformationContext = new TransformationContext(asmModel.getName());
 		transformationContext.put(scriptModel);
 
 		script2OperationWork = new Script2OperationWork(transformationContext);

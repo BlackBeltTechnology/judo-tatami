@@ -37,8 +37,6 @@ import lombok.extern.slf4j.Slf4j;
 @Disabled
 class ExpressionValidationOnEsmWorkTest {
 
-	public static final String NORTHWIND = "northwind";
-
     TransformationContext transformationContext;
     ExpressionValidationOnEsmWork expressionValidationOnEsmWork;
 
@@ -47,36 +45,34 @@ class ExpressionValidationOnEsmWorkTest {
 
 		EsmModel esmModel = NorthwindEsmModel.fullDemo();
 
-		PsmModel psmModel = PsmModel.buildPsmModel()
-				.name(NORTHWIND).build();
+		PsmModel psmModel = PsmModel.buildPsmModel().build();
 
 		executeEsm2PsmTransformation(esm2PsmParameter()
 				.esmModel(esmModel)
 				.psmModel(psmModel));
 
-		AsmModel asmModel = buildAsmModel()
-				.name(NORTHWIND).build();
+		AsmModel asmModel = buildAsmModel().build();
 
 		executePsm2AsmTransformation(psm2AsmParameter()
 				.psmModel(psmModel)
 				.asmModel(asmModel));
 
 		MeasureModel measureModel = buildMeasureModel()
-				.name(NORTHWIND).build();
+				.name(asmModel.getName()).build();
 
 		executePsm2MeasureTransformation(psm2MeasureParameter()
 				.psmModel(psmModel)
 				.measureModel(measureModel));
 
 		ExpressionModel expressionModel = buildExpressionModel()
-				.name(NORTHWIND).build();
+				.name(asmModel.getName()).build();
 
 		executeAsm2Expression(asm2ExpressionParameter()
 				.asmModel(asmModel)
 				.measureModel(measureModel)
 				.expressionModel(expressionModel));
 
-		transformationContext = new TransformationContext(NORTHWIND);
+		transformationContext = new TransformationContext(asmModel.getName());
 		transformationContext.put(expressionModel);
 		transformationContext.put(esmModel);
 

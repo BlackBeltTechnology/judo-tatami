@@ -18,8 +18,6 @@ import org.junit.jupiter.api.Test;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel.PsmValidationException;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
-import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
-import hu.blackbelt.judo.tatami.workflow.PsmDefaultWorkflow;
 
 public class PsmDefaultWorkflowTest {
 	
@@ -79,7 +77,6 @@ public class PsmDefaultWorkflowTest {
 
 		defaultWorkflow = new PsmDefaultWorkflow(DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
 				.psmModelSourceURI(new File(FILE_LOCATION).toURI())
-				.modelName(MODEL_NAME)
 				.dialectList(DIALECT_LIST));
 		workReport = defaultWorkflow.startDefaultWorkflow();
 		saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES, DIALECT_LIST);
