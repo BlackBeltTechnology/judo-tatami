@@ -64,7 +64,7 @@
         <java-embedded-compiler-version>1.0.0</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4.20230301_040738_cae7ddf5_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20230301_081017_cf24ba99_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20230308_222611_a849409a_feature_JNG_3902_Fix_timestamp_asstring</judo-tatami-base-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20230301_040916_c9ca5f62_develop</judo-meta-rdbms-version>
@@ -72,12 +72,12 @@
         <judo-meta-psm-version>1.3.0.20230301_040927_3c4bfc65_develop</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.4.20230301_040932_81b5ba16_develop</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.2.20230301_041314_9b90cd36_develop</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.2.20230302_040957_21bcae03_develop</judo-meta-script-version>
+        <judo-meta-script-version>1.0.2.20230308_222630_0d396666_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-script-version>
         <judo-meta-asm-version>1.1.4.20230301_041300_52553682_develop</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.5.20230301_041516_0da32240_develop</judo-meta-expression-version>
-        <judo-meta-expression-asm-version>1.0.5.20230301_041849_2eed5179_develop</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.2.20230302_040755_b5c94637_develop</judo-meta-expression-esm-version>
-        <judo-meta-expression-psm-version>1.0.5.20230301_041852_faf487e5_develop</judo-meta-expression-psm-version>
+        <judo-meta-expression-version>1.0.5.20230308_220602_28d80377_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-version>
+        <judo-meta-expression-asm-version>1.0.5.20230308_222359_353faafa_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-asm-version>
+        <judo-meta-expression-esm-version>1.0.2.20230308_222410_07e16054_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-esm-version>
+        <judo-meta-expression-psm-version>1.0.5.20230308_222358_097e8f85_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-psm-version>
         <judo-meta-measure-version>1.0.2.20230301_041300_fd454131_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.2.20230301_040930_1d5dcbc9_develop</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.1.20230301_040939_e06df675_develop</judo-meta-openapi-version>
@@ -85,7 +85,7 @@
         <judo-dao-api-version>1.0.4.20230223_142100_ea2fecf6_develop</judo-dao-api-version>
         <judo-sdk-common-version>1.0.4.20230301_080350_d4f94c18_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20230302_041534_68cfc4a9_develop</judo-script-codegen-version>
+        <judo-script-codegen-version>1.1.0.20230308_223107_250411ce_feature_JNG_3902_Fix_timestamp_asstring</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.3.20230301_041534_afb80e8f_develop</judo-operation-utils-version>
         <structured-map-proxy-version>1.2.0</structured-map-proxy-version>
         <cxf-jaxrs-application-manager-version>0.7.1.20220301_152701_1df46756_develop</cxf-jaxrs-application-manager-version>
