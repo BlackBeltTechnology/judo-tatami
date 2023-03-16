@@ -7,24 +7,24 @@ import "../../../../operations/_importAll.eol";
 
 @abstract
 rule CreateTransferObjectType
-	transform s: ESM!TransferObjectType
-	to t: JUDOPSM!TransferObjectType 
-	extends CreateNamespaceElement {
-	t.~source = s;
+    transform s: ESM!TransferObjectType
+    to t: JUDOPSM!TransferObjectType
+    extends CreateNamespaceElement {
+    t.~source = s;
 }
 
 rule CreateMappedTransferObjectType
-	transform s: ESM!TransferObjectType
-	to t: JUDOPSM!MappedTransferObjectType
-	extends CreateTransferObjectType {
-	  guard: s.isKindOf(ESM!TransferObjectType)  and not s.isKindOf(ESM!EntityType) and s.mapping.isDefined()
+    transform s: ESM!TransferObjectType
+    to t: JUDOPSM!MappedTransferObjectType
+    extends CreateTransferObjectType {
+      guard: s.isKindOf(ESM!TransferObjectType)  and not s.isKindOf(ESM!EntityType) and s.mapping.isDefined()
 
       t.setId("(esm/" + s.getId() + ")/MappedTransferObjectType");
 
-	  t.entityType = s.mapping.target.equivalent("CreateEntityType");
-	  t.filter = s.mapping.equivalent("CreateFilterExpressionForMappedTransferObjectType");
-      
-	  log.debug("Created Mapped TransferObject Type: " + t.name);
+      t.entityType = s.mapping.target.equivalent("CreateEntityType");
+      t.filter = s.mapping.equivalent("CreateFilterExpressionForMappedTransferObjectType");
+
+      log.debug("Created Mapped TransferObject Type: " + t.name);
 }
 
 @lazy
@@ -40,40 +40,40 @@ rule CreateFilterExpressionForMappedTransferObjectType
 }
 
 rule CreateUnmappedTransferObjectType
-	transform s: ESM!TransferObjectType 
-	to t: JUDOPSM!UnmappedTransferObjectType
-	extends CreateTransferObjectType {
-	  guard: s.isKindOf(ESM!TransferObjectType)  and not s.isKindOf(ESM!EntityType) and not s.mapping.isDefined()
+    transform s: ESM!TransferObjectType
+    to t: JUDOPSM!UnmappedTransferObjectType
+    extends CreateTransferObjectType {
+      guard: s.isKindOf(ESM!TransferObjectType)  and not s.isKindOf(ESM!EntityType) and not s.mapping.isDefined()
 
       t.setId("(esm/" + s.getId() + ")/UnmappedTransferObjectType");
 
-	  log.debug("Created UnmappedTransferObjectType: " + t.name);
+      log.debug("Created UnmappedTransferObjectType: " + t.name);
 }
 
 rule CreateDefaultMappedTransferObjectTypeForEntity
-	transform s: ESM!EntityType
-	to t: JUDOPSM!MappedTransferObjectType {
+    transform s: ESM!EntityType
+    to t: JUDOPSM!MappedTransferObjectType {
 
       t.setId("(esm/" + s.getId() + ")/DefaultMappedTransferObjectTypeForEntity");
 
-	  t.~source = s;
-	  t.name = s.name;
+      t.~source = s;
+      t.name = s.name;
 
       s.eContainer.getPSMGeneratedDefaultTransferObjectNamespaceEquivalent().elements.add(t);
 
-	  t.entityType = s.equivalent("CreateEntityType");
-	  log.debug("Created Default MappedTransferObjectType for EntityType: " + t.name);
+      t.entityType = s.equivalent("CreateEntityType");
+      log.debug("Created Default MappedTransferObjectType for EntityType: " + t.name);
 }
 
 @greedy
 rule CreateQueryCustomizerType
-	transform s: ESM!TransferObjectType
-	to t: JUDOPSM!UnmappedTransferObjectType {
-	  guard: s.mapping.isDefined()
+    transform s: ESM!TransferObjectType
+    to t: JUDOPSM!UnmappedTransferObjectType {
+      guard: s.mapping.isDefined()
 
       t.setId("(esm/" + s.getId() + ")/QueryCustomizerType");
 
-	  t.name = "_QueryCustomizer" + s.name;
+      t.name = "_QueryCustomizer" + s.name;
       t.queryCustomizer = true;
 
       var orderByTarget = s.equivalent("CreateQueryOrderingType");
@@ -126,16 +126,16 @@ rule CreateQueryCustomizerType
 
 @greedy
 rule CreateQueryOrderingEnumeration
-	transform s: ESM!TransferObjectType
-	to t: JUDOPSM!EnumerationType {
-	guard: s.mapping.isDefined() and s.getAllAttributes().exists(a | a.isSortable())
+    transform s: ESM!TransferObjectType
+    to t: JUDOPSM!EnumerationType {
+    guard: s.mapping.isDefined() and s.getAllAttributes().exists(a | a.isSortable())
 
       t.setId("(esm/" + s.getId() + ")/QueryOrderingEnumeration");
 
-	  t.name = "_OrderingAttribute" + s.name;
+      t.name = "_OrderingAttribute" + s.name;
 
-	  s.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
-	  log.debug("Query ordering enumeration created: " + t.name);
+      s.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
+      log.debug("Query ordering enumeration created: " + t.name);
 }
 
 @greedy
@@ -157,31 +157,31 @@ rule CreateQueryOrderingEnumerationMember
 @lazy
 rule CreateQueryOrderingType
     transform s: ESM!TransferObjectType
-	to t: JUDOPSM!UnmappedTransferObjectType {
-	guard: s.mapping.isDefined() and s.getAllAttributes().exists(a | a.isSortable())
+    to t: JUDOPSM!UnmappedTransferObjectType {
+    guard: s.mapping.isDefined() and s.getAllAttributes().exists(a | a.isSortable())
 
       t.setId("(esm/" + s.getId() + ")/QueryOrderingType");
 
-	  t.name = "_OrderingType" + s.name;
-	  t.queryCustomizer = true;
+      t.name = "_OrderingType" + s.name;
+      t.queryCustomizer = true;
 
-	  var attribute = new JUDOPSM!TransferAttribute;
+      var attribute = new JUDOPSM!TransferAttribute;
       attribute.setId("(esm/" + s.getId() + ")/QueryOrderingType/Attribute");
-	  attribute.name = "attribute";
-	  attribute.required = true;
-	  attribute.dataType = s.equivalent("CreateQueryOrderingEnumeration");
-	  t.attributes.add(attribute);
+      attribute.name = "attribute";
+      attribute.required = true;
+      attribute.dataType = s.equivalent("CreateQueryOrderingEnumeration");
+      t.attributes.add(attribute);
 
       var m : ESM!Model = ESM!Model.all.first();
-	  var descending = new JUDOPSM!TransferAttribute;
+      var descending = new JUDOPSM!TransferAttribute;
       descending.setId("(esm/" + s.getId() + ")/QueryOrderingType/Descending");
       descending.name = "descending";
       descending.required = false;
       descending.dataType = m.equivalent("CreateAutoGeneratedBooleanType");
       t.attributes.add(descending);
 
-	  s.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
-	  log.debug("Query ordering type created: " + t.name);
+      s.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
+      log.debug("Query ordering type created: " + t.name);
 }
 
 @greedy
@@ -419,30 +419,30 @@ rule CreateQueryFilterType
 @greedy
 @lazy
 rule CreateQuerySeekingType
-	transform s: ESM!TransferObjectType
-	to t: JUDOPSM!UnmappedTransferObjectType {
-	  t.name = "_Seek" + s.name;
-	  t.queryCustomizer = true;
+    transform s: ESM!TransferObjectType
+    to t: JUDOPSM!UnmappedTransferObjectType {
+      t.name = "_Seek" + s.name;
+      t.queryCustomizer = true;
 
       t.setId("(esm/" + s.getId() + ")/QuerySeekingType");
 
-	  var m : ESM!Model = ESM!Model.all.first();
+      var m : ESM!Model = ESM!Model.all.first();
 
-	  var limit = new JUDOPSM!TransferAttribute;
+      var limit = new JUDOPSM!TransferAttribute;
       limit.setId("(esm/" + s.getId() + ")/QuerySeekingType/Limit");
-	  limit.name = "limit";
-	  limit.required = true;
+      limit.name = "limit";
+      limit.required = true;
       limit.dataType = m.equivalent("CreateAutoGeneratedIntegerType");
-	  t.attributes.add(limit);
+      t.attributes.add(limit);
 
-	  var offset = new JUDOPSM!TransferAttribute;
+      var offset = new JUDOPSM!TransferAttribute;
       offset.setId("(esm/" + s.getId() + ")/QuerySeekingType/Offset");
-	  offset.name = "offset";
-	  offset.required = false;
+      offset.name = "offset";
+      offset.required = false;
       offset.dataType = m.equivalent("CreateAutoGeneratedIntegerType");
-	  t.attributes.add(offset);
+      t.attributes.add(offset);
 
-	  var reverse = new JUDOPSM!TransferAttribute;
+      var reverse = new JUDOPSM!TransferAttribute;
       reverse.setId("(esm/" + s.getId() + ")/QuerySeekingType/Reverse");
       reverse.name = "reverse";
       reverse.required = false;
@@ -462,7 +462,7 @@ rule CreateQuerySeekingType
       t.relations.add(lastItem);
 
       s.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
-	  log.debug("Query seeking type created: " + t.name);
+      log.debug("Query seeking type created: " + t.name);
 }
 
 @greedy
@@ -477,7 +477,7 @@ rule CreateOptionalMappedTransferObjectType
       t.optional = true;
       t.override = s.getPSMTransferObjectTypeEquivalent();
       t.entityType = s.mapping.target.getPSMEquivalent();
-      
+
       s.eContainer.getPSMGeneratedOptionalTransferObjectNamespaceEquivalent().elements.add(t);
       log.debug("Created Optional MappedTransferObjectType: " + t.name);
 }
@@ -502,7 +502,7 @@ rule CreateOptionalUnmappedTransferObjectType
 @greedy
 rule CreateGetRangeInputType
     transform s: ESM!RelationFeature
-    to t: JUDOPSM!UnmappedTransferObjectType { 
+    to t: JUDOPSM!UnmappedTransferObjectType {
 
       t.setId("(esm/" + s.getId() + ")/GetRangeInputType");
 
@@ -532,7 +532,7 @@ rule CreateGetRangeInputType
           queryCustomizer.cardinality.upper = 1;
           t.relations.add(queryCustomizer);
       }
-      
+
       s.eContainer.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
       log.debug("Get range input type created: " + t.name);
 }
@@ -541,7 +541,7 @@ rule CreateGetRangeInputType
 @greedy
 rule CreateGetRangeInputTypeForInputParameter
     transform s: ESM!Parameter
-    to t: JUDOPSM!UnmappedTransferObjectType { 
+    to t: JUDOPSM!UnmappedTransferObjectType {
 
       t.setId("(esm/" + s.getId() + ")/GetRangeInputTypeForInputParameter");
 
@@ -571,18 +571,18 @@ rule CreateGetRangeInputTypeForInputParameter
           queryCustomizer.cardinality.upper = 1;
           t.relations.add(queryCustomizer);
       }
-      
+
       s.eContainer.eContainer.eContainer.getPSMExtensionNamespaceEquivalent().elements.add(t);
       log.debug("Get range input type created: " + t.name);
 }
 
 @lazy
 rule CreateUploadTokenType
-	transform s: ESM!Model
-	to t: JUDOPSM!UnmappedTransferObjectType {
+    transform s: ESM!Model
+    to t: JUDOPSM!UnmappedTransferObjectType {
       t.setId("(esm/" + s.getId() + ")/UploadTokenType");
 
-	  t.name = "_UploadToken";
+      t.name = "_UploadToken";
 
       var token = new JUDOPSM!TransferAttribute();
       token.setId("(esm/" + s.getId() + ")/UploadTokenType/token");
