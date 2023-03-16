@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.workflow;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -479,7 +479,7 @@ public class WorkflowHelper {
     }
 
     public Work createEsm2PsmWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Esm model exists then Execute Esm2Psm")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class), "Verify ESM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -500,9 +500,9 @@ public class WorkflowHelper {
         return () -> transformationContext.transformationContextVerifier.verifyClassPresent(MeasureModel.class) &&
                 transformationContext.transformationContextVerifier.verifyClassPresent(Psm2MeasureTransformationTrace.class);
     }
-    
+
     public Work createPsm2MeasureWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Psm model exists then Execute Psm2Measure")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class), "Verify PSM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -525,7 +525,7 @@ public class WorkflowHelper {
     }
 
     public Work createPsm2AsmWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Psm model exists then Execute Psm2Asm")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(PsmModel.class), "Verify PSM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -547,7 +547,7 @@ public class WorkflowHelper {
     }
 
     public Work createAsm2ExpressionWork(boolean validateExpression) {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Expression")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -573,7 +573,7 @@ public class WorkflowHelper {
         return () -> transformationContext.transformationContextVerifier.verifyClassPresent(ScriptModel.class);
     }
     public Work createAsm2ScriptWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Script")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -596,7 +596,7 @@ public class WorkflowHelper {
     }
 
     public Work createAsm2KeycloakWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Keycloak")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -618,7 +618,7 @@ public class WorkflowHelper {
     }
 
     public Work createAsm2OpenAPIWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2OpenAPI")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -640,7 +640,7 @@ public class WorkflowHelper {
     }
 
     public Work createAsm2JAXRSAPIWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2JAXRSAPIWork")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -660,9 +660,9 @@ public class WorkflowHelper {
     public Supplier<Boolean> asm2SDKPredicate() {
         return () -> verifySdkStream(transformationContext) && verifySdkInternalStream(transformationContext);
     }
-    
+
     public Work createAsm2SDKWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2SDK")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -684,7 +684,7 @@ public class WorkflowHelper {
     }
 
     public Work createScript2OperationWork() {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Script model exists then Execute Script2Operation")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(ScriptModel.class), "Verify Script model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -707,7 +707,7 @@ public class WorkflowHelper {
     }
 
     public Work createAsm2RdbmsWork(String dialect, boolean ignoreLiquibase) {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Asm model exists then Execute Asm2Rdbms")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
                 .when(WorkReportPredicate.COMPLETED)
@@ -729,7 +729,7 @@ public class WorkflowHelper {
     }
 
     public Work createRdbms2LiquibaseWork(String dialect) {
-        return 	aNewConditionalFlow()
+        return     aNewConditionalFlow()
                 .named("Conditional when Rdbms model exists then Execute Rdbms2Liquibase")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyKeyPresent(RdbmsModel.class, "rdbms:" + dialect), "Verify RDBMS model is presented"))
                 .when(WorkReportPredicate.COMPLETED)

@@ -145,7 +145,7 @@ public class JaxRSITest {
                         .groupId("hu.blackbelt.cxf")
                         .artifactId("cxf-jaxrs-application-manager")
                         .versionAsInProject().start(),
-                
+
                 mavenBundle()
                         .groupId("org.json")
                         .artifactId("json")

@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.esm2psm;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -102,8 +102,8 @@ public class EsmType2PsmTypeTest {
     }
 
     private void transform() throws Exception {
-    	
-    	assertTrue(esmModel.isValid());
+
+        assertTrue(esmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -125,7 +125,7 @@ public class EsmType2PsmTypeTest {
         testName = "CreateXMLType";
 
         XMLType xmlType = newXMLTypeBuilder().withName("xml").withXmlNamespace("namespace").withXmlElement("element").build();
-        
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(xmlType)
@@ -145,13 +145,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmXmlType.get().getXmlNamespace(), IsEqual.equalTo(xmlType.getXmlNamespace()));
         assertThat(psmXmlType.get().getXmlElement(), IsEqual.equalTo(xmlType.getXmlElement()));
     }
-    
+
     @Test
     void testCreateCustomType() throws Exception {
         testName = "CreateCustomType";
 
         CustomType custom = newCustomTypeBuilder().withName("custom").build();
-        
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(custom)
@@ -169,13 +169,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmCustomType.get().getNamespace().getName()));
         assertThat(psmCustomType.get().getName(), IsEqual.equalTo(custom.getName()));
     }
-    
+
     @Test
     void testCreatePasswordType() throws Exception {
         testName = "CreatePasswordType";
 
         PasswordType password = newPasswordTypeBuilder().withName("password").build();
-        
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(password)
@@ -193,16 +193,16 @@ public class EsmType2PsmTypeTest {
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmPasswordType.get().getNamespace().getName()));
         assertThat(psmPasswordType.get().getName(), IsEqual.equalTo(password.getName()));
     }
-    
+
     @Test
     void testCreateStringType() throws Exception {
         testName = "CreateStringType";
 
         StringType string = newStringTypeBuilder().withName("string")
-        		.withMaxLength(256)
-        		.withRegExp(".*")
-        		.build();
-        
+                .withMaxLength(256)
+                .withRegExp(".*")
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(string)
@@ -220,16 +220,16 @@ public class EsmType2PsmTypeTest {
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmStringType.get().getNamespace().getName()));
         assertThat(psmStringType.get().getName(), IsEqual.equalTo(string.getName()));
     }
-    
+
     @Test
     void testCreateNumericType() throws Exception {
         testName = "CreateNumericType";
 
         NumericType numeric = newNumericTypeBuilder().withName("numeric")
-        		.withPrecision(2)
-        		.withScale(1)
-        		.build();
-        
+                .withPrecision(2)
+                .withScale(1)
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(numeric)
@@ -249,13 +249,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmNumericType.get().getPrecision(), IsEqual.equalTo(numeric.getPrecision()));
         assertThat(psmNumericType.get().getScale(), IsEqual.equalTo(numeric.getScale()));
     }
-    
+
     @Test
     void testCreateBooleanType() throws Exception {
         testName = "CreateBooleanType";
 
         BooleanType booleanType = newBooleanTypeBuilder().withName("boolean").build();
-        
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(booleanType)
@@ -273,13 +273,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmBooleanType.get().getNamespace().getName()));
         assertThat(psmBooleanType.get().getName(), IsEqual.equalTo(booleanType.getName()));
     }
-    
+
     @Test
     void testCreateDateType() throws Exception {
         testName = "CreateDateType";
 
         DateType dateType = newDateTypeBuilder().withName("date").build();
-        
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(dateType)
@@ -303,8 +303,8 @@ public class EsmType2PsmTypeTest {
         testName = "CreateTimestampType";
 
         TimestampType timestamp = newTimestampTypeBuilder().withName("timestamp").withBaseUnit(DurationType.HOUR)
-        		.build();
-        
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(timestamp)
@@ -354,12 +354,12 @@ public class EsmType2PsmTypeTest {
         testName = "CreateEnumerationType";
 
         EnumerationType enumeration = newEnumerationTypeBuilder().withName("enum")
-        		.withMembers(ImmutableList.of(
-        				newEnumerationMemberBuilder().withName("m1").withOrdinal(1).build(),
-        				newEnumerationMemberBuilder().withName("m2").withOrdinal(2).build()
-        				))
-        		.build();
-        
+                .withMembers(ImmutableList.of(
+                        newEnumerationMemberBuilder().withName("m1").withOrdinal(1).build(),
+                        newEnumerationMemberBuilder().withName("m2").withOrdinal(2).build()
+                        ))
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(enumeration)
@@ -377,18 +377,18 @@ public class EsmType2PsmTypeTest {
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmEnumType.get().getNamespace().getName()));
         assertThat(psmEnumType.get().getName(), IsEqual.equalTo(enumeration.getName()));
     }
-    
+
     @Test
     void testCreateEnumerationMember() throws Exception {
         testName = "CreateEnumerationMember";
 
         EnumerationType enumeration = newEnumerationTypeBuilder().withName("enum")
-        		.withMembers(ImmutableList.of(
-        				newEnumerationMemberBuilder().withName("m1").withOrdinal(1).build(),
-        				newEnumerationMemberBuilder().withName("m2").withOrdinal(2).build()
-        				))
-        		.build();
-        
+                .withMembers(ImmutableList.of(
+                        newEnumerationMemberBuilder().withName("m1").withOrdinal(1).build(),
+                        newEnumerationMemberBuilder().withName("m2").withOrdinal(2).build()
+                        ))
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(enumeration)
@@ -405,7 +405,7 @@ public class EsmType2PsmTypeTest {
         assertThat(psmEnumType.get().getMembers().get(0).getName(), IsEqual.equalTo(enumeration.getMembers().get(0).getName()));
         assertThat(psmEnumType.get().getMembers().get(1).getName(), IsEqual.equalTo(enumeration.getMembers().get(1).getName()));
     }
-    
+
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
         Iterable<T> iterable = () -> sourceIterator;
         return StreamSupport.stream(iterable.spliterator(), parallel);

@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.script2operation;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -256,7 +256,7 @@ public class Script2Operation {
     private static InputStream generatePomXml(String modelName, String version) {
         String templateFileName = "pom.xml.template";
         InputStream is = Script2Operation.class.getResourceAsStream(templateFileName);
-        try { 
+        try {
             String pomContent = IOUtils.toString(is, "UTF-8")
                 .replace("ARTIFACT_ID", modelName)
                 .replace("VERSION", version + "-SNAPSHOT");

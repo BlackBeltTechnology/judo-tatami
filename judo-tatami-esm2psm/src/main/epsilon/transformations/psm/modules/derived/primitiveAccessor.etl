@@ -7,16 +7,16 @@ import "../../../../operations/_importAll.eol";
 //owner is entity type
 
 rule CreateDataProperty
-	transform s : ESM!DataMember
-	to t : JUDOPSM!DataProperty
-	extends CreatePrimitiveTypedElement {
-	  guard: s.eContainer.isKindOf(ESM!EntityType)
-	           and s.memberType == ESM!MemberType#DERIVED
+    transform s : ESM!DataMember
+    to t : JUDOPSM!DataProperty
+    extends CreatePrimitiveTypedElement {
+      guard: s.eContainer.isKindOf(ESM!EntityType)
+               and s.memberType == ESM!MemberType#DERIVED
       t.setId("(esm/" + s.getId() + ")/DataProperty");
-	  t.getterExpression = s.equivalent("CreateGetterExpressionForDataProperty");
-	  
-	  s.eContainer.getPSMEquivalent().dataProperties.add(t);
-	  log.debug("Created Data Property: " + t.name);
+      t.getterExpression = s.equivalent("CreateGetterExpressionForDataProperty");
+
+      s.eContainer.getPSMEquivalent().dataProperties.add(t);
+      log.debug("Created Data Property: " + t.name);
 }
 
 @greedy
@@ -26,7 +26,7 @@ rule CreateStaticData
     extends CreatePrimitiveTypedElement {
        t.setId("(esm/" + s.getId() + ")/StaticData");
        t.getterExpression = s.equivalent("CreateGetterExpressionForStaticData");
-       
+
        s.eContainer.getPSMEquivalent().elements.add(t);
        log.debug("Created Static Data: " + t.name);
 }
@@ -34,7 +34,7 @@ rule CreateStaticData
 //owner is transfer object type and not entity type
 
 @lazy
-rule CreateStaticDataForTransferAttributeDefaultValue 
+rule CreateStaticDataForTransferAttributeDefaultValue
     transform s : ESM!DataMember
     to t : JUDOPSM!StaticData
     extends CreatePrimitiveTypedElement {
@@ -49,7 +49,7 @@ rule CreateStaticDataForTransferAttributeDefaultValue
 }
 
 @lazy
-rule CreateDataPropertyForTransferAttributeDefaultValue 
+rule CreateDataPropertyForTransferAttributeDefaultValue
     transform s : ESM!DataMember
     to t : JUDOPSM!DataProperty
     extends CreatePrimitiveTypedElement {
@@ -69,23 +69,23 @@ rule CreateDataPropertyForTransferAttributeBinding
     to t : JUDOPSM!DataProperty
     extends CreatePrimitiveTypedElement {
         guard: s.eContainer.isKindOf(ESM!TransferObjectType)
-            and not s.eContainer.isKindOf(ESM!EntityType) 
+            and not s.eContainer.isKindOf(ESM!EntityType)
             and s.memberType == ESM!MemberType#DERIVED
             and s.getterExpression.isDefined() and s.getterExpression.trim().length() > 0
        t.setId("(esm/" + s.getId() + ")/DataPropertyForTransferAttributeBinding");
        t.getterExpression = s.equivalent("CreateGetterExpressionForDataProperty");
        t.name = "_" + s.name + "_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
        s.eContainer.mapping.target.getPSMEquivalent().dataProperties.add(t);
-       log.debug("Created Data Property for transfer attribute binding: " + t.name); 
+       log.debug("Created Data Property for transfer attribute binding: " + t.name);
 }
 
 @lazy
-rule CreateStaticDataForTransferAttributeBinding 
+rule CreateStaticDataForTransferAttributeBinding
     transform s : ESM!DataMember
     to t : JUDOPSM!StaticData
     extends CreatePrimitiveTypedElement {
         guard: s.eContainer.isKindOf(ESM!TransferObjectType)
-            and not s.eContainer.isKindOf(ESM!EntityType) 
+            and not s.eContainer.isKindOf(ESM!EntityType)
             and s.memberType == ESM!MemberType#DERIVED
             and s.getterExpression.isDefined() and s.getterExpression.trim().length() > 0
             t.setId("(esm/" + s.getId() + ")/StaticDataForTransferAttributeBinding");

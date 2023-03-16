@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.esm2psm;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -117,8 +117,8 @@ public class EsmAccesspoint2PsmAccesspointTest {
     }
 
     private void transform() throws Exception {
-    	log.debug("ESM diagnostics: {}", esmModel.getDiagnosticsAsString());
-    	assertTrue(esmModel.isValid());
+        log.debug("ESM diagnostics: {}", esmModel.getDiagnosticsAsString());
+        assertTrue(esmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -165,16 +165,16 @@ public class EsmAccesspoint2PsmAccesspointTest {
                         .withTarget(unmappedTransferObjectType)
                         .build())
                 .build();
-    	
-    	ActorType actor = newActorTypeBuilder()
-    			.withName("actor")
-    			.withPrincipal(accessPoint)
-    			.withAnonymous(false)
-    			.withManaged(false)
-    			.withRealm("sandbox")
-    			.build();
-    	useTransferObjectType(accessPoint).withActorType(actor).build();
-    	
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor")
+                .withPrincipal(accessPoint)
+                .withAnonymous(false)
+                .withManaged(false)
+                .withRealm("sandbox")
+                .build();
+        useTransferObjectType(accessPoint).withActorType(actor).build();
+
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(Arrays.asList(unmappedTransferObjectType, accessPoint, actor)).build();
 
@@ -217,42 +217,42 @@ public class EsmAccesspoint2PsmAccesspointTest {
                 .withLower(0)
                 .withUpper(-1)
                 .build();
-        
+
         final TransferObjectType accessPoint = newTransferObjectTypeBuilder()
                 .withName(ACCESS_POINT_NAME)
                 .withRelations(eg)
                 .build();
-        
+
         ActorType actor = newActorTypeBuilder()
-        		.withName("actor")
-    			.withPrincipal(accessPoint)
-    			.withAnonymous(true)
-    			.withManaged(false)
-    			.build();
-    	useTransferObjectType(accessPoint).withActorType(actor).build();
-    	
-    	final EntityType entityTypeForAccess1 = newEntityTypeBuilder()
+                .withName("actor")
+                .withPrincipal(accessPoint)
+                .withAnonymous(true)
+                .withManaged(false)
+                .build();
+        useTransferObjectType(accessPoint).withActorType(actor).build();
+
+        final EntityType entityTypeForAccess1 = newEntityTypeBuilder()
                 .withName("ForAccess1")
                 .build();
-    	entityTypeForAccess1.setMapping(newMappingBuilder().withTarget(entityTypeForAccess1).build());
-        
-    	Access access1 = newAccessBuilder().withName("a1").withTarget(entityTypeForAccess1)
-    			.withLower(0)
-    			.withUpper(-1)
-    			.build();
-    	
-    	final EntityType entityTypeForAccess2 = newEntityTypeBuilder()
+        entityTypeForAccess1.setMapping(newMappingBuilder().withTarget(entityTypeForAccess1).build());
+
+        Access access1 = newAccessBuilder().withName("a1").withTarget(entityTypeForAccess1)
+                .withLower(0)
+                .withUpper(-1)
+                .build();
+
+        final EntityType entityTypeForAccess2 = newEntityTypeBuilder()
                 .withName("ForAccess2")
                 .build();
-    	entityTypeForAccess2.setMapping(newMappingBuilder().withTarget(entityTypeForAccess2).build());
-        
-    	Access access2 = newAccessBuilder().withName("a2").withTarget(entityTypeForAccess2)
-    			.withLower(0)
-    			.withUpper(-1)
-    			.build();
-    	
-    	useActorType(actor).withAccesses(access1,access2).build();
-        
+        entityTypeForAccess2.setMapping(newMappingBuilder().withTarget(entityTypeForAccess2).build());
+
+        Access access2 = newAccessBuilder().withName("a2").withTarget(entityTypeForAccess2)
+                .withLower(0)
+                .withUpper(-1)
+                .build();
+
+        useActorType(actor).withAccesses(access1,access2).build();
+
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(Arrays.asList(entityType, accessPoint, actor, entityTypeForAccess1, entityTypeForAccess2)).build();
 
@@ -272,32 +272,32 @@ public class EsmAccesspoint2PsmAccesspointTest {
         assertTrue(ap.get().getRelations().stream()
                 .filter(r -> r.isExposedGraph())
                 .anyMatch(g -> EXPOSED_GRAPH_NAME.equals(g.getName())));
-        
+
         final Optional<TransferObjectRelation> psmAccess1 = allPsm(TransferObjectRelation.class).filter(r -> r.getName().equals(access1.getName())).findAny();
         assertTrue(psmAccess1.isPresent());
         assertTrue(psmAccess1.get().isAccess());
         assertEquals(actorType.get(), psmAccess1.get().eContainer());
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmAccess1Target = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
                 .filter(t -> t.getName().contains(entityTypeForAccess1.getName()))
                 .findAny();
         assertTrue(psmAccess1Target.isPresent());
-        
+
         assertEquals(psmAccess1Target.get(), psmAccess1.get().getTarget());
-        
+
         final Optional<TransferObjectRelation> psmAccess2 = allPsm(TransferObjectRelation.class).filter(r -> r.getName().equals(access2.getName())).findAny();
         assertTrue(psmAccess2.isPresent());
         assertTrue(psmAccess2.get().isAccess());
         assertEquals(actorType.get(), psmAccess2.get().eContainer());
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmAccess2Target = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
                 .filter(t -> t.getName().contains(entityTypeForAccess2.getName()))
                 .findAny();
         assertTrue(psmAccess2Target.isPresent());
-        
+
         assertEquals(psmAccess2Target.get(), psmAccess2.get().getTarget());
     }
-    
+
     @Test
     void testGeneratingBehaviourOfExposedGraphs() throws Exception {
         testName = "testGeneratingBehaviourOfExposedGraphs";
@@ -382,7 +382,7 @@ public class EsmAccesspoint2PsmAccesspointTest {
                         .withDeleteable(true)
                         .build())
                 .build();
-        
+
         ActorType actor = newActorTypeBuilder()
                 .withName("actor")
                 .withPrincipal(accessPoint)
@@ -397,7 +397,7 @@ public class EsmAccesspoint2PsmAccesspointTest {
                         .withTarget(entityTypeE)
                         .build())
                 .build();
-    	useTransferObjectType(accessPoint).withActorType(actor).build();
+        useTransferObjectType(accessPoint).withActorType(actor).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(Arrays.asList(entityTypeE, entityTypeF, accessPoint, actor)).build();
@@ -441,7 +441,7 @@ public class EsmAccesspoint2PsmAccesspointTest {
         final Optional<hu.blackbelt.judo.meta.psm.accesspoint.ActorType> actorType = allPsm(hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class)
                 .findAny();
         assertTrue(actorType.isPresent());
-        
+
         final Optional<TransferObjectRelation> allEs = actorType.get().getRelations().stream().filter(r -> ACCESS_NAME.equals(r.getName())).findAny();
         assertTrue(allEs.isPresent());
 

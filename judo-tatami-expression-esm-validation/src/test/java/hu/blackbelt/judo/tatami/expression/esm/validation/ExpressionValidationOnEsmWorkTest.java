@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.expression.esm.validation;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -60,54 +60,54 @@ class ExpressionValidationOnEsmWorkTest {
     TransformationContext transformationContext;
     ExpressionValidationOnEsmWork expressionValidationOnEsmWork;
 
-	@BeforeEach
-	void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
 
-		EsmModel esmModel = NorthwindEsmModel.fullDemo();
+        EsmModel esmModel = NorthwindEsmModel.fullDemo();
 
-		PsmModel psmModel = PsmModel.buildPsmModel().build();
+        PsmModel psmModel = PsmModel.buildPsmModel().build();
 
-		executeEsm2PsmTransformation(esm2PsmParameter()
-				.esmModel(esmModel)
-				.psmModel(psmModel));
+        executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(psmModel));
 
-		AsmModel asmModel = buildAsmModel().build();
+        AsmModel asmModel = buildAsmModel().build();
 
-		executePsm2AsmTransformation(psm2AsmParameter()
-				.psmModel(psmModel)
-				.asmModel(asmModel));
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
-		MeasureModel measureModel = buildMeasureModel()
-				.name(asmModel.getName()).build();
+        MeasureModel measureModel = buildMeasureModel()
+                .name(asmModel.getName()).build();
 
-		executePsm2MeasureTransformation(psm2MeasureParameter()
-				.psmModel(psmModel)
-				.measureModel(measureModel));
+        executePsm2MeasureTransformation(psm2MeasureParameter()
+                .psmModel(psmModel)
+                .measureModel(measureModel));
 
-		ExpressionModel expressionModel = buildExpressionModel()
-				.name(asmModel.getName()).build();
+        ExpressionModel expressionModel = buildExpressionModel()
+                .name(asmModel.getName()).build();
 
-		executeAsm2Expression(asm2ExpressionParameter()
-				.asmModel(asmModel)
-				.measureModel(measureModel)
-				.expressionModel(expressionModel));
+        executeAsm2Expression(asm2ExpressionParameter()
+                .asmModel(asmModel)
+                .measureModel(measureModel)
+                .expressionModel(expressionModel));
 
-		transformationContext = new TransformationContext(asmModel.getName());
-		transformationContext.put(expressionModel);
-		transformationContext.put(esmModel);
+        transformationContext = new TransformationContext(asmModel.getName());
+        transformationContext.put(expressionModel);
+        transformationContext.put(esmModel);
 
-		expressionValidationOnEsmWork = new ExpressionValidationOnEsmWork(transformationContext);
-	}
+        expressionValidationOnEsmWork = new ExpressionValidationOnEsmWork(transformationContext);
+    }
 
-	@Test
-	void testSimpleWorkflow() {
-		WorkFlow workflow = aNewSequentialFlow().execute(expressionValidationOnEsmWork).build();
+    @Test
+    void testSimpleWorkflow() {
+        WorkFlow workflow = aNewSequentialFlow().execute(expressionValidationOnEsmWork).build();
 
-		WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
-		WorkReport workReport = workFlowEngine.run(workflow);
+        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
+        WorkReport workReport = workFlowEngine.run(workflow);
 
-		log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
-		assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
-	}
+        log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
+        assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
+    }
 
 }

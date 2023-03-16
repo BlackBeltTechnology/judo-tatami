@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.esm2psm;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -100,7 +100,7 @@ public class EsmNamespace2PsmNamespaceTest {
     }
 
     private void transform() throws Exception {
-    	assertTrue(esmModel.isValid());
+        assertTrue(esmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -134,11 +134,11 @@ public class EsmNamespace2PsmNamespaceTest {
         assertTrue(psmModel.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(model.getName()));
     }
-    
+
     @Test
     void testCreatePackage() throws Exception {
         testName = "CreateModel";
-        
+
         Package p1 = newPackageBuilder().withName("package1").build();
 
         final Model model = newModelBuilder()
@@ -151,7 +151,7 @@ public class EsmNamespace2PsmNamespaceTest {
 
         final Optional<hu.blackbelt.judo.meta.psm.namespace.Package> psmPackage = allPsm(hu.blackbelt.judo.meta.psm.namespace.Package.class)
                 .findAny();
-        
+
         assertTrue(psmPackage.isPresent());
         assertThat(psmPackage.get().getName(), IsEqual.equalTo(p1.getName()));
         assertThat(psmPackage.get().getNamespace().getName(), IsEqual.equalTo(model.getName()));
