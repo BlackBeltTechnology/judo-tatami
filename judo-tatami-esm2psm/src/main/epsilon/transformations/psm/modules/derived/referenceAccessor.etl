@@ -31,8 +31,8 @@ rule CreateCardinalityForTransferObjectRelationRange
     to t: JUDOPSM!Cardinality {
         t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationRange");
 
-	    t.lower = 0;
-	    t.upper = -1;
+        t.lower = 0;
+        t.upper = -1;
 }
 
 rule CreateNavigationProperty
@@ -48,7 +48,7 @@ rule CreateNavigationProperty
        s.eContainer.getPSMEquivalent().navigationProperties.add(t);
        t.getterExpression = s.equivalent("CreateGetterExpressionForNavigationProperty");
        t.target = s.target.getPSMEquivalent();
-       
+
        log.debug("Created Navigation Property: " + t.name);
 }
 
@@ -62,7 +62,7 @@ rule CreateStaticNavigation
         t.getterExpression = s.equivalent("CreateGetterExpressionForStaticNavigation");
         s.eContainer.getPSMEquivalent().elements.add(t);
         t.target = s.target.getPSMEquivalent();
-        
+
         log.debug("Created Static Navigation: " + t.name);
 }
 
@@ -84,13 +84,13 @@ rule CreateNavigationPropertyForTransferObjectRelationBinding
         t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationBinding");
         t.name = "_" + s.name + "_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
         s.eContainer.mapping.target.getPSMEquivalent().navigationProperties.add(t);
-        
+
         log.debug("Created Navigation Property for transfer object relation binding: " + t.name);
 }
 
 @lazy
 @greedy
-rule CreateStaticNavigationForTransferObjectRelationDefaultValue 
+rule CreateStaticNavigationForTransferObjectRelationDefaultValue
     transform s : ESM!RelationFeature
     to t : JUDOPSM!StaticNavigation
     extends CreateNamedElement {
@@ -103,7 +103,7 @@ rule CreateStaticNavigationForTransferObjectRelationDefaultValue
             t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationDefault");
             t.name = "_" + s.name + "_default_" + s.eContainer.name;
             (s.eContainer).eContainer.getPSMEquivalent().elements.add(t);
-            
+
             log.debug("Created Static Navigation for transfer object relation default value: " + t.name);
 }
 
@@ -117,13 +117,13 @@ rule CreateNavigationPropertyForTransferObjectRelationDefaultValue
 
             t.setId("(esm/" + s.getId() + ")/NavigationPropertyForTransferObjectRelationDefaultValue");
 
-	        t.target = s.target.mapping.target.getPSMEquivalent();
-	        t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationDefault");
-	        t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationDefault");
-	        t.name = "_" + s.name + "_default_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
-	        s.eContainer.mapping.target.getPSMEquivalent().navigationProperties.add(t);
-	        
-	        log.debug("Created Navigation Property for transfer object relation default value: " + t.name);
+            t.target = s.target.mapping.target.getPSMEquivalent();
+            t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationDefault");
+            t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationDefault");
+            t.name = "_" + s.name + "_default_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
+            s.eContainer.mapping.target.getPSMEquivalent().navigationProperties.add(t);
+
+            log.debug("Created Navigation Property for transfer object relation default value: " + t.name);
 }
 
 @lazy
@@ -152,25 +152,25 @@ rule CreateNavigationPropertyForTransferObjectRelationRange
 @lazy
 @greedy
 rule CreateStaticNavigationForTransferObjectRelationRange
-	transform s: ESM!RelationFeature
-	to t : JUDOPSM!StaticNavigation
-	extends CreateNamedElement {
-	  guard: esmUtils.isGetRangeSupported(s) and not s.eContainer.isMapped()
+    transform s: ESM!RelationFeature
+    to t : JUDOPSM!StaticNavigation
+    extends CreateNamedElement {
+      guard: esmUtils.isGetRangeSupported(s) and not s.eContainer.isMapped()
 
       t.setId("(esm/" + s.getId() + ")/StaticNavigationForTransferObjectRelationRange");
 
-	  var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
-	  ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
-	  t.name = "_" + s.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
-	  t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
+      var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
+      ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
+      t.name = "_" + s.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
+      t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
 
-	  if (s.rangeType == ESM!RangeType#ANY) {
-	      t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationAnyRange");
-	  } else {
-	      t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationDerivedRange");
-	  }
-	  t.target = s.target.mapping.target.equivalent("CreateEntityType");
-	  log.debug("Created StaticNavigation for range relation of unmapped transfer object: " + t.name);
+      if (s.rangeType == ESM!RangeType#ANY) {
+          t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationAnyRange");
+      } else {
+          t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationDerivedRange");
+      }
+      t.target = s.target.mapping.target.equivalent("CreateEntityType");
+      log.debug("Created StaticNavigation for range relation of unmapped transfer object: " + t.name);
 }
 
 @lazy
@@ -199,25 +199,25 @@ rule CreateNavigationPropertyForInputParameterRange
 @lazy
 @greedy
 rule CreateStaticNavigationForInputParameterRange
-	transform s: ESM!Parameter
-	to t : JUDOPSM!StaticNavigation
-	extends CreateNamedElement {
-	  guard: esmUtils.isGetRangeSupported(s) and not s.eContainer.eContainer.isMapped()
+    transform s: ESM!Parameter
+    to t : JUDOPSM!StaticNavigation
+    extends CreateNamedElement {
+      guard: esmUtils.isGetRangeSupported(s) and not s.eContainer.eContainer.isMapped()
 
       t.setId("(esm/" + s.getId() + ")/StaticNavigationForInputParameterRange");
 
-	  var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
-	  ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
-	  t.name = "_" + s.eContainer.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer.eContainer).replace("::","_");
-	  t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
+      var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
+      ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
+      t.name = "_" + s.eContainer.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer.eContainer).replace("::","_");
+      t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
 
-	  if (s.rangeType == ESM!RangeType#ANY) {
-	      t.getterExpression = s.equivalent("CreateGetterExpressionForInputParameterAnyRange");
-	  } else {
-	      t.getterExpression = s.equivalent("CreateGetterExpressionForInputParameterDerivedRange");
-	  }
-	  t.target = s.target.mapping.target.getPSMEquivalent();
-	  log.debug("Created StaticNavigation for input parameter of static operation: " + t.name);
+      if (s.rangeType == ESM!RangeType#ANY) {
+          t.getterExpression = s.equivalent("CreateGetterExpressionForInputParameterAnyRange");
+      } else {
+          t.getterExpression = s.equivalent("CreateGetterExpressionForInputParameterDerivedRange");
+      }
+      t.target = s.target.mapping.target.getPSMEquivalent();
+      log.debug("Created StaticNavigation for input parameter of static operation: " + t.name);
 }
 
 @lazy
@@ -232,21 +232,21 @@ rule CreateCardinalityForExposedGraphSelector
 }
 
 rule CreateStaticNavigationForExposedGraph
-	transform s : ESM!OneWayRelationMember
-	to t : JUDOPSM!StaticNavigation
-	extends CreateNamedElement {
-	  guard: not s.eContainer.isMapped() and s.target.mapping.isDefined() and s.getterExpression.isDefined() and s.getterExpression.trim() <> ''
+    transform s : ESM!OneWayRelationMember
+    to t : JUDOPSM!StaticNavigation
+    extends CreateNamedElement {
+      guard: not s.eContainer.isMapped() and s.target.mapping.isDefined() and s.getterExpression.isDefined() and s.getterExpression.trim() <> ''
 
       t.setId("(esm/" + s.getId() + ")/StaticNavigationForExposedGraph");
 
-	  var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
-	  ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
-	  t.name = "_" + s.name + "_selector_" + s.eContainer.name;
-	  t.cardinality = s.equivalent("CreateCardinalityForExposedGraphSelector");
-	  t.getterExpression = s.equivalent("CreateGetterExpressionForExposedGraphSelector");
-	  t.target = s.target.mapping.target.equivalent("CreateEntityType");
+      var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
+      ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
+      t.name = "_" + s.name + "_selector_" + s.eContainer.name;
+      t.cardinality = s.equivalent("CreateCardinalityForExposedGraphSelector");
+      t.getterExpression = s.equivalent("CreateGetterExpressionForExposedGraphSelector");
+      t.target = s.target.mapping.target.equivalent("CreateEntityType");
 
-	  log.debug("Created StaticNavigation for ExposedGraph: " + t.name);
+      log.debug("Created StaticNavigation for ExposedGraph: " + t.name);
 }
 
 rule CreateNavigationPropertyForAccessTransferObjectRelationWithBinding

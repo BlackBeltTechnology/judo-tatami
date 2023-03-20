@@ -10,7 +10,7 @@ rule CreateSequence
     t.cyclic = s.cyclic;
 }
 
-rule CreateEntitySequence 
+rule CreateEntitySequence
     transform s : ESM!EntitySequence
     to t : JUDOPSM!EntitySequence
     extends CreateSequence {
@@ -21,7 +21,7 @@ rule CreateEntitySequence
         log.debug("Created entity sequence: " + t.name);
 }
 
-rule CreateNamespaceSequence 
+rule CreateNamespaceSequence
     transform s : ESM!NamespaceSequence
     to t : JUDOPSM!NamespaceSequence
     extends CreateSequence {

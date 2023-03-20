@@ -12,7 +12,7 @@ rule CreateGetterExpressionForDataProperty
     transform s : ESM!DataMember
     to t: JUDOPSM!DataExpressionType {
     guard: s.getterExpression.isDefined()
-            and s.getterExpression.trim().length() > 0   
+            and s.getterExpression.trim().length() > 0
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForDataProperty");
         t.expression = s.getterExpression;
         if (s.input.isDefined()) {

@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.asm2openapi;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Asm2OpenApi
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
@@ -43,9 +63,9 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
     public void execute() throws Exception {
         Optional<AsmModel> asmModel = getTransformationContext().getByClass(AsmModel.class);
         asmModel.orElseThrow(() -> new IllegalArgumentException("ASM Model does not found in transformation context"));
-        
+
         OpenapiModel openapiModel = getTransformationContext().getByClass(OpenapiModel.class)
-        		.orElseGet( () -> buildOpenapiModel()
+                .orElseGet( () -> buildOpenapiModel()
                         .name(asmModel.get().getName())
                         .version(asmModel.get().getVersion()).build());
         getTransformationContext().put(openapiModel);

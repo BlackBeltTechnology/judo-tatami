@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Psm
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
@@ -82,8 +102,8 @@ public class EsmMeasure2PsmMeasureTest {
     }
 
     private void transform() throws Exception {
-    	
-    	assertTrue(esmModel.isValid());
+
+        assertTrue(esmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -93,7 +113,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .esmModel(esmModel)
                 .psmModel(psmModel)
                 .createTrace(true));
-        
+
         assertTrue(psmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
@@ -106,7 +126,7 @@ public class EsmMeasure2PsmMeasureTest {
 
         Unit unit = newUnitBuilder().withName("base").withSymbol("b").build();
         Measure measure = newMeasureBuilder().withName("measure").withSymbol("m").withUnits(unit).build();
-       
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(measure)
@@ -122,27 +142,27 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmMeasure.get().getName(), IsEqual.equalTo(measure.getName()));
         assertThat(psmMeasure.get().getSymbol(), IsEqual.equalTo(measure.getSymbol()));
     }
-    
+
     @Test
     void testCreateDerivedMeasure() throws Exception {
         testName = "CreateDerivedMeasure";
-        
+
         Unit unit1 = newUnitBuilder().withName("unit1").withSymbol("u1").build();
         MeasureDefinitionTerm term1 = newMeasureDefinitionTermBuilder().withExponent(1).withUnit(unit1).build();
         Unit unit2 = newUnitBuilder().withName("unit2").withSymbol("u2").build();
         MeasureDefinitionTerm term2 = newMeasureDefinitionTermBuilder().withExponent(-1).withUnit(unit2).build();
-        
+
         Measure measure1 = newMeasureBuilder().withName("measure1").withSymbol("m1")
-        		.withUnits(unit1)
-        		.build();
+                .withUnits(unit1)
+                .build();
         Measure measure2 = newMeasureBuilder().withName("measure2").withSymbol("m2")
-        		.withUnits(unit2)
-        		.build();
-        
+                .withUnits(unit2)
+                .build();
+
         Measure derivedMeasure = newMeasureBuilder().withName("dmeasure").withSymbol("dm")
-        		.withTerms(ImmutableList.of(term1,term2))
-        		.build();
-        
+                .withTerms(ImmutableList.of(term1,term2))
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(measure1,measure2,derivedMeasure))
@@ -158,26 +178,26 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmDerivedMeasure.get().getName(), IsEqual.equalTo(derivedMeasure.getName()));
         assertThat(psmDerivedMeasure.get().getSymbol(), IsEqual.equalTo(derivedMeasure.getSymbol()));
         assertEquals(2, psmDerivedMeasure.get().getTerms().size());
-        
+
         final hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm psmTerm1 = psmDerivedMeasure.get().getTerms().get(0);
         final hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm psmTerm2 = psmDerivedMeasure.get().getTerms().get(1);
         assertTrue((psmTerm1.getExponent() == 1 && psmTerm2.getExponent() == -1) || (psmTerm1.getExponent() == -1 && psmTerm2.getExponent() == 1));
         assertTrue((psmTerm1.getUnit().getName().equals(unit1.getName()) && psmTerm2.getUnit().getName().equals(unit2.getName()))
-        		|| (psmTerm1.getUnit().getName().equals(unit2.getName()) && psmTerm2.getUnit().getName().equals(unit1.getName())));
+                || (psmTerm1.getUnit().getName().equals(unit2.getName()) && psmTerm2.getUnit().getName().equals(unit1.getName())));
     }
-    
+
     @Test
     void testCreateUnitInMeasure() throws Exception {
         testName = "CreateUnit";
-        
+
         Unit unit = newUnitBuilder().withName("unit").withSymbol("u")
-        			.withRateDivisor(2)
-        			.withRateDividend(2)
-        			.build();
+                    .withRateDivisor(2)
+                    .withRateDividend(2)
+                    .build();
         Measure measure = newMeasureBuilder().withName("measure").withSymbol("m")
-        		.withUnits(unit)
-        		.build();
-        
+                .withUnits(unit)
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(measure)
@@ -196,20 +216,20 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmUnit.get().getRateDivisor(), IsEqual.equalTo(unit.getRateDivisor()));
         assertThat(psmUnit.get().getMeasure().getName(), IsEqual.equalTo(measure.getName()));
     }
-    
+
     @Test
     void testCreateDurationUnitInMeasure() throws Exception {
         testName = "CreateDurationUnit";
-        
+
         DurationUnit unit = newDurationUnitBuilder().withName("unit").withSymbol("u")
-        			.withRateDivisor(2)
-        			.withRateDividend(2)
-        			.withUnitType(DurationType.DAY)
-        			.build();
+                    .withRateDivisor(2)
+                    .withRateDividend(2)
+                    .withUnitType(DurationType.DAY)
+                    .build();
         Measure measure = newMeasureBuilder().withName("measure").withSymbol("m")
-        		.withUnits(unit)
-        		.build();
-        
+                .withUnits(unit)
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(measure)
@@ -229,38 +249,38 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmDurationUnit.get().getMeasure().getName(), IsEqual.equalTo(measure.getName()));
         assertThat(psmDurationUnit.get().getUnitType(), IsEqual.equalTo(hu.blackbelt.judo.meta.psm.measure.DurationType.DAY));
     }
-    
+
     @Test
     void testCreateDurationUnitInDerivedMeasure() throws Exception {
         testName = "CreateDurationUnit";
-        
+
         DurationUnit unit1 = newDurationUnitBuilder().withName("msec").withSymbol("ms")
-    			.withRateDivisor(1)
-    			.withRateDividend(1)
-    			.withUnitType(DurationType.MILLISECOND)
-        		.build();
-        
+                .withRateDivisor(1)
+                .withRateDividend(1)
+                .withUnitType(DurationType.MILLISECOND)
+                .build();
+
         Measure measure1 = newMeasureBuilder().withName("measure1").withSymbol("m1")
-        		.withUnits(unit1)
-        		.build();
-        
+                .withUnits(unit1)
+                .build();
+
         MeasureDefinitionTerm term1 = newMeasureDefinitionTermBuilder().withExponent(-2).withUnit(unit1).build();
-        
+
         Unit unit2 = newUnitBuilder().withName("unit2").withSymbol("u2")
-    			.withRateDivisor(1)
-    			.withRateDividend(1)
-        		.build();
-        
+                .withRateDivisor(1)
+                .withRateDividend(1)
+                .build();
+
         Measure measure2 = newMeasureBuilder().withName("measure2").withSymbol("m2")
-        		.withUnits(unit2)
-        		.build();
-        
+                .withUnits(unit2)
+                .build();
+
         MeasureDefinitionTerm term2 = newMeasureDefinitionTermBuilder().withExponent(1).withUnit(unit2).build();
-        
+
         Measure measure3 = newMeasureBuilder().withName("measure3").withSymbol("m3")
-        		.withTerms(ImmutableList.of(term1,term2))
-        		.build();
-        
+                .withTerms(ImmutableList.of(term1,term2))
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(measure1, measure2, measure3))
@@ -279,27 +299,27 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmDurationUnit.get().getRateDivisor(), IsEqual.equalTo(unit1.getRateDivisor()));
         assertThat(psmDurationUnit.get().getMeasure().getName(), IsEqual.equalTo(measure1.getName()));
     }
-    
+
     @Test
     void testCreateMeasureDefinitionTerm() throws Exception {
         testName = "CreateMeasureDefinitionTerm";
-        
+
         Unit unit1 = newUnitBuilder().withName("unit1").withSymbol("u1").build();
         MeasureDefinitionTerm term1 = newMeasureDefinitionTermBuilder().withExponent(1).withUnit(unit1).build();
         Unit unit2 = newUnitBuilder().withName("unit2").withSymbol("u2").build();
         MeasureDefinitionTerm term2 = newMeasureDefinitionTermBuilder().withExponent(-1).withUnit(unit2).build();
-        
+
         Measure measure1 = newMeasureBuilder().withName("measure1").withSymbol("m1")
-        		.withUnits(unit1)
-        		.build();
+                .withUnits(unit1)
+                .build();
         Measure measure2 = newMeasureBuilder().withName("measure2").withSymbol("m2")
-        		.withUnits(unit2)
-        		.build();
-        
+                .withUnits(unit2)
+                .build();
+
         Measure derivedMeasure = newMeasureBuilder().withName("dmeasure").withSymbol("dm")
-        		.withTerms(ImmutableList.of(term1,term2))
-        		.build();
-        
+                .withTerms(ImmutableList.of(term1,term2))
+                .build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(measure1,measure2,derivedMeasure))
@@ -318,19 +338,19 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmMeasureDefinitionUnit.get().getExponent(), IsEqual.equalTo(term1.getExponent()));
         assertThat(psmMeasure.get().getTerms().get(0), IsEqual.equalTo(psmMeasureDefinitionUnit.get()));
     }
-    
+
     @Test
     void testCreateMeasuredType() throws Exception {
         testName = "CreateMeasuredType";
-        
+
         DurationUnit unit = newDurationUnitBuilder().withName("unit").withSymbol("u").build();
-        
+
         Measure measure = newMeasureBuilder().withName("measure").withSymbol("m")
-        		.withUnits(unit)
-        		.build();
-        
+                .withUnits(unit)
+                .build();
+
         MeasuredType measuredType = newMeasuredTypeBuilder().withName("measuredType").withPrecision(5).withScale(1).withStoreUnit(unit).build();
-        
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(measure,measuredType))
