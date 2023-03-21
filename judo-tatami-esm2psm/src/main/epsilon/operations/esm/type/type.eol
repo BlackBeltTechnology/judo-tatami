@@ -1,47 +1,47 @@
 operation ESM!XMLType getPSMEquivalent(): JUDOPSM!XMLType {
-	return self.equivalent("CreateXMLType");
+    return self.equivalent("CreateXMLType");
 }
 
 operation ESM!CustomType getPSMEquivalent(): JUDOPSM!CustomType {
-	return self.equivalent("CreateCustomType");
+    return self.equivalent("CreateCustomType");
 }
 
 operation ESM!PasswordType getPSMEquivalent(): JUDOPSM!PasswordType {
-	return self.equivalent("CreatePasswordType");
+    return self.equivalent("CreatePasswordType");
 }
 
 operation ESM!StringType getPSMEquivalent(): JUDOPSM!StringType {
-	return self.equivalent("CreateStringType");
+    return self.equivalent("CreateStringType");
 }
 
 operation ESM!NumericType getPSMEquivalent(): JUDOPSM!NumericType {
-	return self.equivalent("CreateNumericType");
+    return self.equivalent("CreateNumericType");
 }
 
 operation ESM!BooleanType getPSMEquivalent(): JUDOPSM!BooleanType {
-	return self.equivalent("CreateBooleanType");
+    return self.equivalent("CreateBooleanType");
 }
 
 operation ESM!DateType getPSMEquivalent(): JUDOPSM!DateType {
-	return self.equivalent("CreateDateType");
+    return self.equivalent("CreateDateType");
 }
 
 operation ESM!TimestampType getPSMEquivalent(): JUDOPSM!TimestampType {
-	return self.equivalent("CreateTimestampType");
+    return self.equivalent("CreateTimestampType");
 }
 
 operation ESM!TimeType getPSMEquivalent(): JUDOPSM!TimeType {
-	return self.equivalent("CreateTimeType");
+    return self.equivalent("CreateTimeType");
 }
 
 operation ESM!EnumerationType getPSMEquivalent(): JUDOPSM!EnumerationType {
-	return self.equivalent("CreateEnumerationType");
+    return self.equivalent("CreateEnumerationType");
 }
 
 operation ESM!MeasuredType getPSMEquivalent(): JUDOPSM!MeasuredType {
-	return self.equivalent("CreateMeasuredType");
+    return self.equivalent("CreateMeasuredType");
 }
 
 operation ESM!BinaryType getPSMEquivalent(): JUDOPSM!BinaryType {
-	return self.equivalent("CreateBinaryType");
+    return self.equivalent("CreateBinaryType");
 }

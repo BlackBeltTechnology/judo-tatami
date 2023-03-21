@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Psm
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
@@ -90,7 +110,7 @@ public class EsmOperation2PsmOperationTest {
     }
 
     private void transform() throws Exception {
-    	assertTrue(esmModel.isValid());
+        assertTrue(esmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -185,14 +205,14 @@ public class EsmOperation2PsmOperationTest {
         final String body = "return;";
 
         final EntityType inputMapping = newEntityTypeBuilder()
-        		.withName(INPUT_PARAMETER_ENTITY_TYPE_NAME)
-        		.build();
+                .withName(INPUT_PARAMETER_ENTITY_TYPE_NAME)
+                .build();
         inputMapping.setMappedEntity(inputMapping);
-        
+
         final TransferObjectType inputParameterType = newTransferObjectTypeBuilder()
                 .withName(INPUT_PARAMETER_TYPE_NAME)
                 .build();
-        
+
         inputParameterType.setMappedEntity(inputMapping);
 
         final TransferObjectType outputParameterType = newTransferObjectTypeBuilder()
@@ -206,7 +226,7 @@ public class EsmOperation2PsmOperationTest {
         final TransferObjectType fault2Type = newTransferObjectTypeBuilder()
                 .withName(FAULT2_TYPE_NAME)
                 .build();
-        
+
         final EntityType entityType = newEntityTypeBuilder().withName(ENTITY_TYPE_NAME).withAbstract_(false)
                 .withOperations(parameterDecorator(newOperationBuilder()
                                 .withName(BOUND_OPERATION_NAME)
@@ -247,7 +267,7 @@ public class EsmOperation2PsmOperationTest {
                                 .withBody(""),
                         inputParameterType, outputParameterType, fault1Type, fault2Type).build())
                 .build();
-        
+
         final TransferObjectType unmappedTransferObjectType = newTransferObjectTypeBuilder().withName(UNMAPPED_TRANSFER_OBJECT_TYPE_NAME)
                 .withOperations(parameterDecorator(newOperationBuilder()
                                 .withName(STATIC_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE)
@@ -258,17 +278,17 @@ public class EsmOperation2PsmOperationTest {
                 .build();
 
         final Model model = newModelBuilder()
-        		.withName(MODEL_NAME)
-        		.withElements(entityType,
-        				abstractEntityType,
-        				mappedTransferObjectType,
-        				unmappedTransferObjectType,
-        				inputMapping,
-        				inputParameterType,
-        				outputParameterType,
-        				fault1Type,
-        				fault2Type)
-        		.build();
+                .withName(MODEL_NAME)
+                .withElements(entityType,
+                        abstractEntityType,
+                        mappedTransferObjectType,
+                        unmappedTransferObjectType,
+                        inputMapping,
+                        inputParameterType,
+                        outputParameterType,
+                        fault1Type,
+                        fault2Type)
+                .build();
 
         esmModel.addContent(model);
 
@@ -283,7 +303,7 @@ public class EsmOperation2PsmOperationTest {
                 .findAny();
         assertTrue(e.isPresent());
         assertTrue(e.get().getOperations().stream().anyMatch(o -> BOUND_OPERATION_NAME.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.data.EntityType> a = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(et -> ABSTRACT_ENTITY_TYPE_NAME.equals(et.getName()))
                 .findAny();
@@ -297,11 +317,11 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(m.isPresent());
         assertTrue(m.get().getOperations().stream().anyMatch(o -> BOUND_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
         Optional<TransferOperation> getInputRangeOperation = m.get().getOperations().stream().filter(o -> o.getBehaviour() != null && TransferOperationBehaviourType.GET_RANGE.equals(o.getBehaviour().getBehaviourType())).findAny();
-        
+
         assertTrue(getInputRangeOperation.isPresent());
         assertTrue(getInputRangeOperation.get().getBehaviour().getOwner() instanceof BoundTransferOperation);
         assertEquals(getInputRangeOperation.get().eContainer(), getInputRangeOperation.get().getBehaviour().getOwner().eContainer());
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> u = allPsm(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class)
                 .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
                 .findAny();
@@ -429,27 +449,27 @@ public class EsmOperation2PsmOperationTest {
                 .filter(t -> MAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
                 .findAny();
         assertTrue(m.isPresent());
-        
+
         final Optional<TransferOperation> psmBoundOperation1 = m.get().getOperations().stream().filter(o -> o.getName().equals("BoundOperation1")).findAny();
         assertTrue(psmBoundOperation1.isPresent());
         assertTrue(psmBoundOperation1.get().isDeleteOnResult());
         assertFalse(psmBoundOperation1.get().isUpdateOnResult());
-        
+
         final Optional<TransferOperation> psmBoundOperation2 = m.get().getOperations().stream().filter(o -> o.getName().equals("BoundOperation2")).findAny();
         assertTrue(psmBoundOperation2.isPresent());
         assertTrue(psmBoundOperation2.get().isDeleteOnResult());
         assertFalse(psmBoundOperation2.get().isUpdateOnResult());
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> u = allPsm(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class)
                 .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
                 .findAny();
         assertTrue(u.isPresent());
-        
+
         final Optional<TransferOperation> psmUnboundOperation = u.get().getOperations().stream().filter(o -> o.getName().equals(STATIC_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE)).findAny();
         assertTrue(psmUnboundOperation.isPresent());
         assertTrue(psmUnboundOperation.get().isDeleteOnResult());
         assertTrue(psmUnboundOperation.get().isUpdateOnResult());
-       
+
     }
 
     @Test
@@ -583,15 +603,15 @@ public class EsmOperation2PsmOperationTest {
 
         NumericType numeric = newNumericTypeBuilder().withName("numeric").withPrecision(2).withScale(1).build();
         DataMember id = newDataMemberBuilder().withName("id").withDataType(numeric).withMemberType(MemberType.STORED).withRequired(true).withIdentifier(true).build();
-    	id.setBinding(id);
-    	entityTypeD.getAttributes().add(id);
-    	
+        id.setBinding(id);
+        entityTypeD.getAttributes().add(id);
+
         hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor = newActorTypeBuilder().withName("actor")
-        		.withClaims(newClaimBuilder().withAttribute(id).withClaimType(ClaimType.USERNAME).build())
-        		.withAnonymous(false)
-        		.withRealm("sandbox")
-        		.withPrincipal(entityTypeD)
-        		.withManaged(false)
+                .withClaims(newClaimBuilder().withAttribute(id).withClaimType(ClaimType.USERNAME).build())
+                .withAnonymous(false)
+                .withRealm("sandbox")
+                .withPrincipal(entityTypeD)
+                .withManaged(false)
                 .withAccesses(newAccessBuilder()
                         .withName("dList")
                         .withTarget(entityTypeD)
@@ -602,7 +622,7 @@ public class EsmOperation2PsmOperationTest {
                         .withTargetDefinedCRUD(false)
                         .build())
                 .build();
-    	useTransferObjectType(entityTypeD).withActorType(actor).build();
+        useTransferObjectType(entityTypeD).withActorType(actor).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(Arrays.asList(entityTypeD, entityTypeE, entityTypeF, numeric, actor)).build();
@@ -637,7 +657,7 @@ public class EsmOperation2PsmOperationTest {
                 .filter(t -> ENTITY_TYPE_E_NAME.equals(t.getName()) && !t.isOptional())
                 .findAny();
         assertTrue(defaultE.isPresent());
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> optionalD = allPsm(MappedTransferObjectType.class)
                 .filter(t -> ENTITY_TYPE_D_NAME.equals(t.getName()) && t.isOptional())
                 .findAny();
@@ -649,7 +669,7 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(getRangeInputType.isPresent());
 
         final Optional<TransferObjectRelation> getRangeInputOwner = getRangeInputType.get().getRelations().stream()
-        		.filter(r -> r.getTarget().equals(optionalD.get())).findAny();
+                .filter(r -> r.getTarget().equals(optionalD.get())).findAny();
         assertTrue(getRangeInputOwner.isPresent());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultF = allPsm(MappedTransferObjectType.class)
@@ -826,7 +846,7 @@ public class EsmOperation2PsmOperationTest {
                 o.getOutput().getCardinality().getLower() == 0 && o.getOutput().getCardinality().getUpper() == -1 &&
                 EcoreUtil.equals(o.getOutput().getType(), defaultE.get())
         ));
-        
+
         assertTrue(defaultD.get().getOperations().stream().anyMatch(o -> NAME_OF_GET_TEMPLATE_D_OPERATION.equals(o.getName()) && (o instanceof UnboundOperation) &&
                 o.getBehaviour() != null && o.getBehaviour().getBehaviourType() == TransferOperationBehaviourType.GET_TEMPLATE &&
                 EcoreUtil.equals(o.getBehaviour().getOwner(), defaultD.get()) &&
@@ -1031,7 +1051,7 @@ public class EsmOperation2PsmOperationTest {
 
         assertEquals(2, initializers.size());
     }
-    
+
     @Test
     void testInitializerFlagInheritance() throws Exception {
         testName = "TestInitializerFlagInheritance";
@@ -1093,35 +1113,35 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(bound1.isPresent());
         assertTrue(bound1.get() instanceof UnboundOperation);
         assertTrue(((UnboundOperation) bound1.get()).isInitializer());
-        
+
         Optional<MappedTransferObjectType> mapped1 = allPsm(MappedTransferObjectType.class).filter(o -> o.getName().equals(entityChild.getName())).findAny();
         assertTrue(mapped1.isPresent());
         Optional<TransferOperation> unbound1 = mapped1.get().getOperations().stream().filter(o -> o.getName().equals("init")).findAny();
         assertTrue(unbound1.isPresent());
         assertTrue(unbound1.get() instanceof UnboundOperation);
         assertFalse(((UnboundOperation) unbound1.get()).isInitializer());
-        
+
         Optional<MappedTransferObjectType> mapped2 = allPsm(MappedTransferObjectType.class).filter(o -> o.getName().equals(entityGrandChild.getName())).findAny();
         assertTrue(mapped2.isPresent());
         Optional<TransferOperation> unbound2 = mapped2.get().getOperations().stream().filter(o -> o.getName().equals("init")).findAny();
         assertTrue(unbound2.isPresent());
         assertTrue(unbound2.get() instanceof UnboundOperation);
         assertFalse(((UnboundOperation) unbound2.get()).isInitializer());
-        
+
         Optional<UnmappedTransferObjectType> psmParent2 = allPsm(UnmappedTransferObjectType.class).filter(o -> o.getName().equals(parent.getName())).findAny();
         assertTrue(psmParent2.isPresent());
         Optional<TransferOperation> bound2 = psmParent2.get().getOperations().stream().filter(o -> o.getName().equals("init")).findAny();
         assertTrue(bound2.isPresent());
         assertTrue(bound2.get() instanceof UnboundOperation);
         assertTrue(((UnboundOperation) bound2.get()).isInitializer());
-        
+
         Optional<UnmappedTransferObjectType> unmapped1 = allPsm(UnmappedTransferObjectType.class).filter(o -> o.getName().equals(child.getName())).findAny();
         assertTrue(unmapped1.isPresent());
         Optional<TransferOperation> unbound3 = unmapped1.get().getOperations().stream().filter(o -> o.getName().equals("init")).findAny();
         assertTrue(unbound3.isPresent());
         assertTrue(unbound3.get() instanceof UnboundOperation);
         assertFalse(((UnboundOperation) unbound3.get()).isInitializer());
-        
+
         Optional<UnmappedTransferObjectType> unmapped2 = allPsm(UnmappedTransferObjectType.class).filter(o -> o.getName().equals(grandChild.getName())).findAny();
         assertTrue(unmapped2.isPresent());
         Optional<TransferOperation> unbound4 = unmapped2.get().getOperations().stream().filter(o -> o.getName().equals("init")).findAny();

@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.script2operation;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Script2Operation
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
@@ -27,54 +47,54 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 @Slf4j
 public class Script2OperationWorkTest {
-	Script2OperationWork script2OperationWork;
-	TransformationContext transformationContext;
+    Script2OperationWork script2OperationWork;
+    TransformationContext transformationContext;
 
-	@BeforeEach
-	void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         final PsmModel psmModel = new Demo().fullDemo();
 
         // Create empty ASM model
         AsmModel asmModel = AsmModel.buildAsmModel()
                 .build();
 
-		executePsm2AsmTransformation(psm2AsmParameter()
-				.psmModel(psmModel)
-				.asmModel(asmModel));
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
         // Create empty Measure model
         MeasureModel measureModel = MeasureModel.buildMeasureModel()
                 .name(asmModel.getName())
                 .build();
-        
+
         // Create empty Script model
         ScriptModel scriptModel = ScriptModel.buildScriptModel()
-				.name(asmModel.getName())
+                .name(asmModel.getName())
                 .build();
 
         executePsm2MeasureTransformation(psm2MeasureParameter()
-				.psmModel(psmModel)
-				.measureModel(measureModel));
+                .psmModel(psmModel)
+                .measureModel(measureModel));
 
         executeAsm2Script(asm2ScriptParameter()
-				.asmModel(asmModel)
-				.measureModel(measureModel)
-				.scriptModel(scriptModel));
-        
-		transformationContext = new TransformationContext(asmModel.getName());
-		transformationContext.put(scriptModel);
+                .asmModel(asmModel)
+                .measureModel(measureModel)
+                .scriptModel(scriptModel));
 
-		script2OperationWork = new Script2OperationWork(transformationContext);
-	}
+        transformationContext = new TransformationContext(asmModel.getName());
+        transformationContext.put(scriptModel);
 
-	@Test
-	void testSimpleWorkflow() {
-		WorkFlow workflow = aNewSequentialFlow().execute(script2OperationWork).build();
+        script2OperationWork = new Script2OperationWork(transformationContext);
+    }
 
-		WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
-		WorkReport workReport = workFlowEngine.run(workflow);
+    @Test
+    void testSimpleWorkflow() {
+        WorkFlow workflow = aNewSequentialFlow().execute(script2OperationWork).build();
 
-		log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
-		assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
-	}
+        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
+        WorkReport workReport = workFlowEngine.run(workflow);
+
+        log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
+        assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
+    }
 }
