@@ -27,31 +27,31 @@ import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.PsmValidationException
 
 @Slf4j
 public class Psm2MeasureWorkTest {
-	
-	public static final String NORTHWIND = "northwind";
-	public static final String NORTHWIND_PSM_MODEL = "northwind-psm.model";
-	public static final String TARGET_TEST_CLASSES = "target/test-classes";
-	
-	Psm2MeasureWork psm2measureWork;
-	TransformationContext transformationContext;
 
-	@BeforeEach
-	void setUp() {
-		PsmModel psmModel = new Demo().fullDemo();
-		transformationContext = new TransformationContext(NORTHWIND);
-		transformationContext.put(psmModel);
+    public static final String NORTHWIND = "northwind";
+    public static final String NORTHWIND_PSM_MODEL = "northwind-psm.model";
+    public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-		psm2measureWork = new Psm2MeasureWork(transformationContext, calculatePsm2MeasureTransformationScriptURI());
-	}
+    Psm2MeasureWork psm2measureWork;
+    TransformationContext transformationContext;
 
-	@Test
-	void testSimpleWorkFlow() {
-		WorkFlow workFlow = aNewSequentialFlow().execute(psm2measureWork).build();
+    @BeforeEach
+    void setUp() {
+        PsmModel psmModel = new Demo().fullDemo();
+        transformationContext = new TransformationContext(NORTHWIND);
+        transformationContext.put(psmModel);
 
-		WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
-		WorkReport workReport = workFlowEngine.run(workFlow);
+        psm2measureWork = new Psm2MeasureWork(transformationContext, calculatePsm2MeasureTransformationScriptURI());
+    }
 
-		log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
-		assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
-	}
+    @Test
+    void testSimpleWorkFlow() {
+        WorkFlow workFlow = aNewSequentialFlow().execute(psm2measureWork).build();
+
+        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
+        WorkReport workReport = workFlowEngine.run(workFlow);
+
+        log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
+        assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
+    }
 }

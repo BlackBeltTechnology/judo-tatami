@@ -1,3 +1,3 @@
 operation ESM!EntityType getPSMEquivalent(): JUDOPSM!EntityType {
-	return self.equivalent("CreateEntityType");
+    return self.equivalent("CreateEntityType");
 }
