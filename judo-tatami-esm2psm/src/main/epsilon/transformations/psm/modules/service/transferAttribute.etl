@@ -6,14 +6,14 @@ import "../../../../operations/_importAll.eol";
 
 rule CreateTransferAttributeFromAttribute
     transform s: ESM!DataMember
-    to t: JUDOPSM!TransferAttribute 
+    to t: JUDOPSM!TransferAttribute
     extends CreatePrimitiveTypedElement {
       guard: s.memberType == ESM!MemberType#TRANSIENT
 
       t.setId("(esm/" + s.getId() + ")/TransferAttributeFromAttribute");
 
       t.defaultValue = s.getPSMDefaultEquivalent();
-     
+
       s.eContainer.getPSMEquivalent().attributes.add(t);
       log.debug("Created TransferAttribute: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
@@ -29,14 +29,14 @@ rule CreateTransferAttributeForDefaultValue
       t.required = false;
       t.dataType = s.dataType.getPSMEquivalent();
       t.binding = s.getPSMDefaultEquivalent();
-     
+
       s.eContainer.getPSMTransferObjectTypeEquivalent().attributes.add(t);
       log.debug("Created Default TransferAttribute: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
 
 rule CreateTransferAttributeFromBound
     transform s: ESM!DataMember
-    to t: JUDOPSM!TransferAttribute 
+    to t: JUDOPSM!TransferAttribute
     extends CreatePrimitiveTypedElement {
       guard: s.memberType == ESM!MemberType#MAPPED
 
@@ -48,18 +48,18 @@ rule CreateTransferAttributeFromBound
       } else if (s.binding.memberType == ESM!MemberType#DERIVED) {
          t.binding = s.binding.equivalent("CreateDataProperty");
       }
-     
+
       s.eContainer.getPSMEquivalent().attributes.add(t);
-      
+
       log.debug("Created TransferAttribute: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
 
 rule CreateTransferAttributeFromProperty
     transform s: ESM!DataMember
-    to t: JUDOPSM!TransferAttribute 
+    to t: JUDOPSM!TransferAttribute
     extends CreatePrimitiveTypedElement {
       guard: s.eContainer.isKindOf(ESM!TransferObjectType)
-            and not s.eContainer.isKindOf(ESM!EntityType) 
+            and not s.eContainer.isKindOf(ESM!EntityType)
             and s.memberType == ESM!MemberType#DERIVED
 
       t.setId("(esm/" + s.getId() + ")/TransferAttributeFromProperty");
@@ -69,7 +69,7 @@ rule CreateTransferAttributeFromProperty
       } else {
          t.binding = s.equivalent("CreateStaticDataForTransferAttributeBinding");
       }
-      
+
       s.eContainer.getPSMEquivalent().attributes.add(t);
       log.debug("Created TransferAttribute: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
@@ -77,7 +77,7 @@ rule CreateTransferAttributeFromProperty
 //for default transfer object type
 rule CreateTransferAttributeFromAttributeForDefaultTransferObjectType
     transform s: ESM!DataMember
-    to t: JUDOPSM!TransferAttribute 
+    to t: JUDOPSM!TransferAttribute
     extends CreatePrimitiveTypedElement {
       guard: s.memberType == ESM!MemberType#STORED
 
@@ -85,14 +85,14 @@ rule CreateTransferAttributeFromAttributeForDefaultTransferObjectType
 
       t.defaultValue = s.getPSMDefaultEquivalent();
       t.binding = s.equivalent("CreateAttribute");
-      
+
       s.eContainer.getPSMTransferObjectTypeEquivalent().attributes.add(t);
       log.debug("Created TransferAttribute for DefaultTransferObjectType: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
 
 rule CreateTransferAttributeFromPropertyForDefaultTransferObjectType
     transform s: ESM!DataMember
-    to t: JUDOPSM!TransferAttribute 
+    to t: JUDOPSM!TransferAttribute
     extends CreatePrimitiveTypedElement {
       guard: s.eContainer.isKindOf(ESM!EntityType)
             and s.memberType == ESM!MemberType#DERIVED
@@ -100,7 +100,7 @@ rule CreateTransferAttributeFromPropertyForDefaultTransferObjectType
       t.setId("(esm/" + s.getId() + ")/TransferAttributeFromPropertyForDefaultTransferObjectType");
 
       t.binding = s.equivalent("CreateDataProperty");
-      
+
       s.eContainer.equivalent("CreateDefaultMappedTransferObjectTypeForEntity").attributes.add(t);
       log.debug("Created TransferAttribute for DefaultTransferObjectType: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
@@ -116,7 +116,7 @@ rule CreateOptionalTransferAttributeFromTransientAttribute
       t.name = s.name;
       t.dataType = s.dataType.getPSMEquivalent();
       t.required = false;
-      
+
       s.eContainer.getPSMOptionalEquivalent().attributes.add(t);
       log.debug("Created Optional Transfer Attribute: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
@@ -137,7 +137,7 @@ rule CreateOptionalTransferAttributeFromMappedAttribute
       } else if (s.binding.memberType == ESM!MemberType#DERIVED) {
           t.binding = s.binding.equivalent("CreateDataProperty");
       }
-     
+
       s.eContainer.getPSMOptionalEquivalent().attributes.add(t);
       log.debug("Created Optional Transfer Attribute: [" + t.name + "] into [" + t.eContainer.name + "]");
 }
@@ -153,7 +153,7 @@ rule CreateOptionalTransferAttributeFromStoredAttribute
       t.dataType = s.dataType.getPSMEquivalent();
       t.required = false;
       t.binding = s.equivalent("CreateAttribute");
-      
+
       s.eContainer.getPSMOptionalEquivalent().attributes.add(t);
       log.debug("Created Optional Transfer Attribute for Optional TransferObjectType: [" + t.name + "] into [" + t.eContainer.name + "]");
 }

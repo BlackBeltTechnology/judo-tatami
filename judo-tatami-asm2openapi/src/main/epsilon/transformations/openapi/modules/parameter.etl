@@ -7,7 +7,7 @@ rule CreateEntityIdParameterDeclaration
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and asmUtils.isEntityType(s.eContainer)
         t.setId("(asm/" + s.getId() + ")/EntityIdParameterDeclaration");
         t.name = "__identifier__" + asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName();
-        
+
         var actorType = asmUtils.getResolvedExposedBy(s);
         if (actorType.isPresent()) {
             actorType.get().equivalent("CreateOpenAPIActorType").parameters.add(t);
@@ -26,7 +26,7 @@ rule CreateEntityIdParameterDefinition
         t.type = OPENAPI!JSONDataType#string;
         t.description = "Signed ID of " + s.eContainer.name + " instance";
         t.required = true;
-        
+
         s.equivalent("CreateEntityIdParameterDeclaration").parameter = t;
 }
 
@@ -36,7 +36,7 @@ rule CreateParameterDeclaration
         guard: s.eContainer.isKindOf(ASM!EParameter) and s.source == asmUtils.getAnnotationUri("exposedBy")
         t.setId("(asm/" + s.getId() + ")/ParameterDeclaration");
         t.name = (asmUtils.getOperationFQName(s.eContainer.eOperation) + "__" + s.eContainer.name).toOpenAPIName();
-        
+
         var actorType = asmUtils.getResolvedExposedBy(s);
         if (actorType.isPresent()) {
             actorType.get().equivalent("CreateOpenAPIActorType").parameters.add(t);
@@ -53,7 +53,7 @@ rule CreateParameterDefinition
         t.name = s.eContainer.name;
         t.required = s.eContainer.required;
         t.`in` = OPENAPI!ParameterLocation#body;
-        
+
         s.equivalent("CreateParameterDeclaration").parameter = t;
 }
 
@@ -73,10 +73,10 @@ rule CreateParameterDefinitionSchemaReference
 
         if (s.eContainer.eType.isKindOf(ASM!EClass)) {
             var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eType, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
-		    if (transferObjectTypeExposedByAnnotation.isDefined()) {
-		        var behaviour = asmUtils.getBehaviour(s.eContainer.eOperation);
+            if (transferObjectTypeExposedByAnnotation.isDefined()) {
+                var behaviour = asmUtils.getBehaviour(s.eContainer.eOperation);
 
-		        if (behaviour.present and (behaviour.get().toString() == "CREATE_INSTANCE" or behaviour.get().toString() == "VALIDATE_CREATE" or behaviour.get().toString() == "UPDATE_INSTANCE" or behaviour.get().toString() == "VALIDATE_UPDATE")) {
+                if (behaviour.present and (behaviour.get().toString() == "CREATE_INSTANCE" or behaviour.get().toString() == "VALIDATE_CREATE" or behaviour.get().toString() == "UPDATE_INSTANCE" or behaviour.get().toString() == "VALIDATE_UPDATE")) {
                     if (s.eContainer.many) {
                         t.ref = transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectArraySchemaDeclarationForCreateAndUpdate").getReference();
                     } else {
@@ -95,16 +95,16 @@ rule CreateParameterDefinitionSchemaReference
                     } else {
                         t.ref = ap.equivalent("CreateSingleReferenceSchema").getReference();
                     }
-		        } else {
+                } else {
                     if (s.eContainer.many) {
                         t.ref = transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectArraySchemaDeclaration").getReference();
                     } else {
                         t.ref = transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDeclaration").getReference();
                     }
-		        }
-		    }
+                }
+            }
         }
-        
+
         s.equivalent("CreateParameterDefinitionSchema").ref = t;
 }
 
