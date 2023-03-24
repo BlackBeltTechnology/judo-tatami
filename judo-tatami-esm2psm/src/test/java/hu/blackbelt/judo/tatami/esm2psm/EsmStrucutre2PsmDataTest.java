@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Psm
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
@@ -87,7 +107,7 @@ public class EsmStrucutre2PsmDataTest {
     }
 
     private void transform() throws Exception {
-    	assertTrue(esmModel.isValid());
+        assertTrue(esmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -193,7 +213,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build());
 
         OneWayRelationMember containment = newOneWayRelationMemberBuilder().withName("containment").withMemberType(MemberType.STORED)
-        		.withRelationKind(RelationKind.COMPOSITION)
+                .withRelationKind(RelationKind.COMPOSITION)
                 .withLower(1).withUpper(3).withTarget(target)
                 .build();
         containment.setBinding(containment);
@@ -235,9 +255,9 @@ public class EsmStrucutre2PsmDataTest {
                 .build());
 
         OneWayRelationMember associationEnd = newOneWayRelationMemberBuilder().withName("associationEnd")
-        		.withMemberType(MemberType.STORED)
-        		.withRelationKind(RelationKind.ASSOCIATION)
-        		.withReverseCascadeDelete(false)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withReverseCascadeDelete(false)
                 .withLower(1).withUpper(3)
                 .withTarget(target)
                 .build();
@@ -263,7 +283,7 @@ public class EsmStrucutre2PsmDataTest {
         assertTrue(psmEntityType.getRelations().size() == 1);
 
         final hu.blackbelt.judo.meta.psm.data.Relation psmAssociationEnd = psmEntityType.getRelations().get(0);
-        
+
         assertTrue(psmAssociationEnd.getName().equals(associationEnd.getName()));
         assertTrue(psmAssociationEnd.getCardinality().getLower() == associationEnd.getLower());
         assertTrue(psmAssociationEnd.getCardinality().getUpper() == associationEnd.getUpper());
@@ -330,7 +350,7 @@ public class EsmStrucutre2PsmDataTest {
         assertTrue(psmAssociationEnd2.getTarget().equals(psmEntityType));
         assertFalse(((hu.blackbelt.judo.meta.psm.data.AssociationEnd)psmAssociationEnd2).isReverseCascadeDelete());
     }
-    
+
     @Test
     void testCreateEntitySequence() throws Exception {
         testName = "CreateEntitySequence";
@@ -338,8 +358,8 @@ public class EsmStrucutre2PsmDataTest {
         EntitySequence entitySequence = newEntitySequenceBuilder().withName("eSequence").withInitialValue(1).withIncrement(2).build();
 
         EntityType entityType = newEntityTypeBuilder().withName("entityType").withSequences(entitySequence).build();
-        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());	
-        
+        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(entityType))
@@ -350,7 +370,7 @@ public class EsmStrucutre2PsmDataTest {
 
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
-        
+
         assertTrue(psmEntityType.getSequences().size() == 1);
 
         final hu.blackbelt.judo.meta.psm.data.EntitySequence psmSequence = psmEntityType.getSequences().get(0);
@@ -359,7 +379,7 @@ public class EsmStrucutre2PsmDataTest {
         assertThat(psmSequence.getIncrement(), IsEqual.equalTo(Long.valueOf(entitySequence.getIncrement())));
         assertThat(psmSequence.getIncrement(), IsEqual.equalTo(Long.valueOf(entitySequence.getIncrement())));
     }
-    
+
     @Test
     void testCreateNamespaceSequence() throws Exception {
         testName = "CreateNamespaceSequence";
@@ -376,7 +396,7 @@ public class EsmStrucutre2PsmDataTest {
 
         final Optional<hu.blackbelt.judo.meta.psm.data.NamespaceSequence> psmNamespaceSequence = allPsm(hu.blackbelt.judo.meta.psm.data.NamespaceSequence.class)
                 .filter(s -> s.getName().equals(namespaceSequence.getName())).findAny();
-        
+
         assertThat(psmNamespaceSequence.get().getName(), IsEqual.equalTo(namespaceSequence.getName()));
         assertThat(psmNamespaceSequence.get().getInitialValue(), IsEqual.equalTo(Long.valueOf(namespaceSequence.getInitialValue())));
         assertThat(psmNamespaceSequence.get().getIncrement(), IsEqual.equalTo(Long.valueOf(namespaceSequence.getIncrement())));

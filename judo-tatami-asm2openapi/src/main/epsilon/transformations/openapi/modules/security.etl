@@ -1,9 +1,9 @@
 rule CreateSecuritySchemeDeclarationForActorType
     transform s : ASM!EAnnotation
     to t : OPENAPI!SecuritySchemeDeclaration {
-        guard: s.eContainer.isKindOf(ASM!EClass) 
-	        and asmUtils.isActorType(s.eContainer)
-	        and s.source == asmUtils.getAnnotationUri("realm")
+        guard: s.eContainer.isKindOf(ASM!EClass)
+            and asmUtils.isActorType(s.eContainer)
+            and s.source == asmUtils.getAnnotationUri("realm")
         t.setId("(asm/" + s.getId() + ")/SecuritySchemeDeclarationForActorType");
         t.name = s.details.get("value");
         s.eContainer.equivalent("CreateOpenAPIActorType").securityDefinitions.add(t);
@@ -13,13 +13,13 @@ rule CreateSecuritySchemeDeclarationForActorType
 rule CreateSecuritySchemeForActorType
     transform s : ASM!EAnnotation
     to t : OPENAPI!SecurityScheme {
-        guard: s.eContainer.isKindOf(ASM!EClass) 
-	        and asmUtils.isActorType(s.eContainer)
-	        and s.source == asmUtils.getAnnotationUri("realm")
+        guard: s.eContainer.isKindOf(ASM!EClass)
+            and asmUtils.isActorType(s.eContainer)
+            and s.source == asmUtils.getAnnotationUri("realm")
         t.setId("(asm/" + s.getId() + ")/SecuritySchemeForActorType");
         t.type = OPENAPI!SecuritySchemeType#apiKey;
         t.name = "Authorization";
         t.`in` = OPENAPI!APIKeyLocation#header;
-        
+
         s.equivalent("CreateSecuritySchemeDeclarationForActorType").securityScheme = t;
 }

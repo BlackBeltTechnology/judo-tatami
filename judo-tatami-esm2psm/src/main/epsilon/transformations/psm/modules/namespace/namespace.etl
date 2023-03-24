@@ -63,7 +63,7 @@ rule CreateGeneratedDefaultTransferObjectTypePackage
     t.setId("(esm/" + s.getId() + ")/DefaultTransferObjectTypePackage");
     t.name = s.name;
     s.eContainer.getPSMGeneratedDefaultTransferObjectNamespaceEquivalent().packages.add(t);
-    
+
     log.debug("Created Generated Package for DefaultTransferObjectType: " + t.name);
 }
 
@@ -104,6 +104,6 @@ rule CreateGeneratedOptionalTransferObjectTypePackage
     t.setId("(esm/" + s.getId() + ")/OptionalTransferObjectTypePackage");
     t.name = s.name;
     s.eContainer.getPSMGeneratedOptionalTransferObjectNamespaceEquivalent().packages.add(t);
-    
+
     log.debug("Created Generated Package for OptionalTransferObjectType: " + t.name);
 }

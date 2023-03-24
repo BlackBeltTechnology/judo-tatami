@@ -6,7 +6,7 @@ operation ESM!DataMember getPSMTransferAttributeEquivalent() : JUDOPSM!TransferA
             return self.equivalent("CreateTransferAttributeFromPropertyForDefaultTransferObjectType");
         } else {
             return self.equivalent("CreateTransferAttributeFromAttribute");
-        }        
+        }
     } else if (self.eContainer.isKindOf(ESM!TransferObjectType) and not self.eContainer.isKindOf(ESM!EntityType)){
         if (self.memberType == ESM!MemberType#DERIVED) {
             return self.equivalent("CreateTransferAttributeFromProperty");

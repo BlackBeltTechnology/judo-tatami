@@ -1,9 +1,9 @@
 operation ESM!Measure getPSMEquivalent(): JUDOPSM!Measure {
-	if(not self.terms.isEmpty()) {
-	  	return self.equivalent("CreateDerivedMeasure");
-	} else {
-		return self.equivalent("CreateMeasure");	  
-	}
+    if(not self.terms.isEmpty()) {
+          return self.equivalent("CreateDerivedMeasure");
+    } else {
+        return self.equivalent("CreateMeasure");
+    }
 }
 
 operation ESM!Unit getPSMEquivalent() : JUDOPSM!Unit {
