@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Psm
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
@@ -504,7 +524,7 @@ public class EsmStrucutre2PsmDerivedTest {
         assertThat(psmNavigationProperty.get().getGetterExpression().getExpression(), IsEqual.equalTo(associationEnd.getDefaultExpression()));
         assertNull(psmNavigationProperty.get().getSetterExpression());
     }
-    
+
     @Test
     void testCreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRangeContainment() throws Exception {
         testName = "CreateNavigationPropertyFromOneWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationRange";
@@ -559,11 +579,11 @@ public class EsmStrucutre2PsmDerivedTest {
         relationMember.setBinding(relationMember);
 
         TransferObjectType transferObjectType = newTransferObjectTypeBuilder()
-        		.withName("transferObjectType")
-        		.withRelations(relationMember)
-        		.withForm(newTransferObjectFormBuilder().withName("form").build())
-        		.withTable(newTransferObjectTableBuilder().withName("table").build())
-        		.build();
+                .withName("transferObjectType")
+                .withRelations(relationMember)
+                .withForm(newTransferObjectFormBuilder().withName("form").build())
+                .withTable(newTransferObjectTableBuilder().withName("table").build())
+                .build();
 
         EntityType entityWithOperation = newEntityTypeBuilder().withName("entityWithOperation")
                 .withOperations(OperationBuilders.newOperationBuilder().withName("operationWithInput")
@@ -587,7 +607,7 @@ public class EsmStrucutre2PsmDerivedTest {
         ActorType actor = newActorTypeBuilder().withName("Actor").withAccesses(
                 newAccessBuilder().withName("entityTypes").withTarget(entityWithOperation).withUpper(-1).withTargetDefinedCRUD(false).withCreateable(true).build()
         ).build();
-        
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(transferObjectType, target, entityWithOperation, actor, mapping))
@@ -749,10 +769,10 @@ public class EsmStrucutre2PsmDerivedTest {
         transferB.getGeneralizations().add(newGeneralizationBuilder().withTarget(transferA).build());
 
         TransferObjectType ap = newTransferObjectTypeBuilder()
-        		.withName("ap").build();
-        
+                .withName("ap").build();
+
         hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor = newActorTypeBuilder().withName("actor").withPrincipal(ap).withManaged(false).build();
-    	useTransferObjectType(ap).withActorType(actor).build();
+        useTransferObjectType(ap).withActorType(actor).build();
 
         OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("relation")
                 .withLower(0)
@@ -880,10 +900,10 @@ public class EsmStrucutre2PsmDerivedTest {
                                 "TestModel::E")
                         .build())
                 .build();
-       
+
         hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor = newActorTypeBuilder().withName("actor").withPrincipal(accessPoint).withManaged(false).build();
-    	useTransferObjectType(accessPoint).withActorType(actor).build();
-        
+        useTransferObjectType(accessPoint).withActorType(actor).build();
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(entity,unmapped,accessPoint,mapped,string,actor))

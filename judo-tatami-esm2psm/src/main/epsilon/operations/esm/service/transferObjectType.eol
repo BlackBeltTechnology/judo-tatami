@@ -1,14 +1,14 @@
 operation ESM!TransferObjectType getPSMEquivalent() : JUDOPSM!TransferObjectType {
-	if(self.mapping.isDefined()) {
-		return self.equivalent("CreateMappedTransferObjectType");
-	} else {
-		return self.equivalent("CreateUnmappedTransferObjectType");
-	}
+    if(self.mapping.isDefined()) {
+        return self.equivalent("CreateMappedTransferObjectType");
+    } else {
+        return self.equivalent("CreateUnmappedTransferObjectType");
+    }
 }
 
 operation ESM!TransferObjectType getPSMTransferObjectTypeEquivalent() : JUDOPSM!TransferObjectType {
     if (self.isKindOf(ESM!TransferObjectType) and not self.isTypeOf(ESM!EntityType)) {
-	    return self.getPSMEquivalent();
+        return self.getPSMEquivalent();
     } else if (self.isTypeOf(ESM!EntityType)) {
         return self.equivalent("CreateDefaultMappedTransferObjectTypeForEntity");
     }
@@ -19,9 +19,9 @@ operation ESM!Class getAllRelations() : Set {
 }
 
 operation ESM!TransferObjectType getPSMOptionalEquivalent() : JUDOPSM!TransferObjectType {
-	if(self.isMapped()) {
-		return self.equivalent("CreateOptionalMappedTransferObjectType");
-	} else {
-		return self.equivalent("CreateOptionalUnmappedTransferObjectType");
-	}
+    if(self.isMapped()) {
+        return self.equivalent("CreateOptionalMappedTransferObjectType");
+    } else {
+        return self.equivalent("CreateOptionalUnmappedTransferObjectType");
+    }
 }

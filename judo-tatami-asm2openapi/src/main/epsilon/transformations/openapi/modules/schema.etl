@@ -8,10 +8,10 @@ rule CreateTransferObjectSingleSchemaDeclaration
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
         t.setId("(asm/" + s.getId() + ")/TransferObjectSingleSchemaDeclaration");
         t.name = asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName();
-        
+
         var actorType = asmUtils.getResolvedExposedBy(s);
         if (actorType.isPresent()) {
-		    actorType.get().equivalent("CreateOpenAPIActorType").definitions.add(t);
+            actorType.get().equivalent("CreateOpenAPIActorType").definitions.add(t);
         } else {
             delete t;
         }
@@ -65,7 +65,7 @@ rule CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate
             referenceId.property.type = OPENAPI!JSONDataType#string;
 
             t.properties.add(referenceId);
-            
+
             var signedId = new OPENAPI!PropertyDeclaration;
             signedId.setId(t.getId() + "/SignedId");
             signedId.name = "__signedIdentifier";
@@ -160,7 +160,7 @@ rule CreateTransferObjectSingleSchemaDefinition
 
             t.properties.add(immutable);
         }
-        
+
         s.equivalent("CreateTransferObjectSingleSchemaDeclaration").schema = t;
 }
 
@@ -170,7 +170,7 @@ rule CreateTransferObjectArraySchemaDeclaration
         guard: s.eContainer.isKindOf(ASM!EClass) and s.source == asmUtils.getAnnotationUri("exposedBy") and (not asmUtils.isEntityType(s.eContainer) or asmUtils.isMappedTransferObjectType(s.eContainer))
         t.setId("(asm/" + s.getId() + ")/TransferObjectArraySchemaDeclaration");
         t.name = "arrayOf__" + asmUtils.getClassifierFQName(s.eContainer).toOpenAPIName();
-        
+
         var actorType = asmUtils.getResolvedExposedBy(s);
         if (actorType.isPresent()) {
             actorType.get().equivalent("CreateOpenAPIActorType").definitions.add(t);
@@ -186,7 +186,7 @@ rule CreateTransferObjectArraySchemaDefinition
         t.setId("(asm/" + s.getId() + ")/TransferObjectArraySchemaDefinition");
         t.description = "Array of " + s.eContainer.name + " instances";
         t.type = OPENAPI!JSONDataType#array;
-        
+
         s.equivalent("CreateTransferObjectArraySchemaDeclaration").schema = t;
 }
 
@@ -198,7 +198,7 @@ rule CreateTransferObjectArrayItemsDefinition
         t.ref = new OPENAPI!SchemaReference;
         t.ref.setId(t.getId() + "/SchemaReference");
         t.ref.ref = s.equivalent("CreateTransferObjectSingleSchemaDeclaration").getReference();
-        
+
         s.equivalent("CreateTransferObjectArraySchemaDefinition").items = t;
 }
 
@@ -213,7 +213,7 @@ rule CreateTransferObjectSingleSchemaDeclarationForCreateAndUpdate
 
         var actorType = asmUtils.getResolvedExposedBy(s);
         if (actorType.isPresent()) {
-		    actorType.get().equivalent("CreateOpenAPIActorType").definitions.add(t);
+            actorType.get().equivalent("CreateOpenAPIActorType").definitions.add(t);
         } else {
             delete t;
         }

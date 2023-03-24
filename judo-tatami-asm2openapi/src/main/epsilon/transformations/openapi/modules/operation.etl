@@ -27,15 +27,15 @@ rule CreateExposedServiceOperationParameter
         t.ref = s.equivalent("CreateParameterDeclaration").getReference();
 
         var operationExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
-	    if (operationExposedByAnnotation.isDefined()) {
-	        if (s.eContainer.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer.eContainer, "stateful")) {
-	            operationExposedByAnnotation.equivalent("CreateExposedServiceGetOperation").parameters.add(t);
-	        } else if (not s.eContainer.eContainer.eParameters.isEmpty or asmUtils.annotatedAsTrue(s.eContainer.eContainer, "stateful")) {
-	            operationExposedByAnnotation.equivalent("CreateExposedServicePostOperation").parameters.add(t);
-	        }
-	    } else {
-	    	delete t;
-	    }
+        if (operationExposedByAnnotation.isDefined()) {
+            if (s.eContainer.eContainer.eParameters.isEmpty and asmUtils.annotatedAsFalse(s.eContainer.eContainer, "stateful")) {
+                operationExposedByAnnotation.equivalent("CreateExposedServiceGetOperation").parameters.add(t);
+            } else if (not s.eContainer.eContainer.eParameters.isEmpty or asmUtils.annotatedAsTrue(s.eContainer.eContainer, "stateful")) {
+                operationExposedByAnnotation.equivalent("CreateExposedServicePostOperation").parameters.add(t);
+            }
+        } else {
+            delete t;
+        }
 }
 
 @abstract

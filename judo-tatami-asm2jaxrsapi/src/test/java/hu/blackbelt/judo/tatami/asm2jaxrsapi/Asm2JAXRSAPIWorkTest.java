@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.asm2jaxrsapi;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Asm2JAXRSApi
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
@@ -23,35 +43,35 @@ import hu.blackbelt.model.northwind.Demo;
 @Slf4j
 public class Asm2JAXRSAPIWorkTest {
 
-	Asm2JAXRSAPIWork asm2jaxrsapiWork;
-	TransformationContext transformationContext;
+    Asm2JAXRSAPIWork asm2jaxrsapiWork;
+    TransformationContext transformationContext;
 
-	@BeforeEach
-	void setUp() throws Exception {
-		
+    @BeforeEach
+    void setUp() throws Exception {
+
         PsmModel psmModel = new Demo().fullDemo();
         // Create empty RDBMS model
         AsmModel asmModel = AsmModel.buildAsmModel()
                 .build();
 
-		executePsm2AsmTransformation(psm2AsmParameter()
-				.psmModel(psmModel)
-				.asmModel(asmModel));
+        executePsm2AsmTransformation(psm2AsmParameter()
+                .psmModel(psmModel)
+                .asmModel(asmModel));
 
-		transformationContext = new TransformationContext(asmModel.getName());
-		transformationContext.put(asmModel);
+        transformationContext = new TransformationContext(asmModel.getName());
+        transformationContext.put(asmModel);
 
-		asm2jaxrsapiWork = new Asm2JAXRSAPIWork(transformationContext);
-	}
+        asm2jaxrsapiWork = new Asm2JAXRSAPIWork(transformationContext);
+    }
 
-	@Test
-	void testSimpleWorkflow() {
-		WorkFlow workflow = aNewSequentialFlow().execute(asm2jaxrsapiWork).build();
+    @Test
+    void testSimpleWorkflow() {
+        WorkFlow workflow = aNewSequentialFlow().execute(asm2jaxrsapiWork).build();
 
-		WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
-		WorkReport workReport = workFlowEngine.run(workflow);
+        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
+        WorkReport workReport = workFlowEngine.run(workflow);
 
-		log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
-		assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
-	}
+        log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
+        assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
+    }
 }

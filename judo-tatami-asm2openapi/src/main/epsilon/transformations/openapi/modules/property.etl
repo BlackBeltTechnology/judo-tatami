@@ -6,9 +6,9 @@ rule CreateDataPropertyDeclaration
         guard: s.eContainer.isKindOf(ASM!EAttribute) and s.source == asmUtils.getAnnotationUri("exposedBy") and not asmUtils.annotatedAsTrue(s.eContainer, "parameterized")
         t.setId("(asm/" + s.getId() + ")/DataPropertyDeclaration");
         t.name = s.eContainer.name;
-        
-	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
-	    transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinition").properties.add(t);
+
+        var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
+        transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinition").properties.add(t);
 }
 
 rule CreateDataPropertyDefinition
@@ -86,7 +86,7 @@ rule CreateDataPropertyDefinition
             transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinition").required.add(s.eContainer.name);
         }
 
-	    s.equivalent("CreateDataPropertyDeclaration").property = t;
+        s.equivalent("CreateDataPropertyDeclaration").property = t;
 }
 
 rule CreateReferencePropertyDeclaration
@@ -95,8 +95,8 @@ rule CreateReferencePropertyDeclaration
         guard: s.eContainer.isKindOf(ASM!EReference) and s.eContainer.containment and s.source == asmUtils.getAnnotationUri("exposedBy") and not asmUtils.annotatedAsTrue(s.eContainer, "parameterized")
         t.setId("(asm/" + s.getId() + ")/ReferencePropertyDeclaration");
         t.name = s.eContainer.name;
-	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
-	    transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinition").properties.add(t);
+        var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
+        transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinition").properties.add(t);
 }
 
 rule CreateReferencePropertyDefinition
@@ -123,13 +123,13 @@ rule CreateReferencePropertyDefinitionReference
         t.setId("(asm/" + s.getId() + ")/ReferencePropertyDefinitionReference");
 
         var targetTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eReferenceType, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
-        
-		if (s.eContainer.many) {
-		    t.ref = targetTypeExposedByAnnotation.equivalent("CreateTransferObjectArraySchemaDeclaration").getReference();
-		} else {
-		    t.ref = targetTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDeclaration").getReference();
-		}
-		
+
+        if (s.eContainer.many) {
+            t.ref = targetTypeExposedByAnnotation.equivalent("CreateTransferObjectArraySchemaDeclaration").getReference();
+        } else {
+            t.ref = targetTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDeclaration").getReference();
+        }
+
         s.equivalent("CreateReferencePropertyDefinition").ref = t;
 }
 
@@ -143,8 +143,8 @@ rule CreateDataPropertyDeclarationForCreateAndUpdate
         t.setId("(asm/" + s.getId() + ")/DataPropertyDeclarationForCreateAndUpdate");
         t.name = s.eContainer.name;
 
-	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
-	    transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate").properties.add(t);
+        var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
+        transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate").properties.add(t);
 }
 
 rule CreateDataPropertyDefinitionForCreateAndUpdate
@@ -226,7 +226,7 @@ rule CreateDataPropertyDefinitionForCreateAndUpdate
             transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate").required.add(s.eContainer.name);
         }
 
-	    s.equivalent("CreateDataPropertyDeclarationForCreateAndUpdate").property = t;
+        s.equivalent("CreateDataPropertyDeclarationForCreateAndUpdate").property = t;
 }
 
 rule CreateReferencePropertyDeclarationForCreateAndUpdate
@@ -238,8 +238,8 @@ rule CreateReferencePropertyDeclarationForCreateAndUpdate
             not asmUtils.annotatedAsTrue(s.eContainer, "transient")
         t.setId("(asm/" + s.getId() + ")/ReferencePropertyDeclarationForCreateAndUpdate");
         t.name = s.eContainer.name;
-	    var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
-	    transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate").properties.add(t);
+        var transferObjectTypeExposedByAnnotation = asmUtils.getExtensionAnnotationListByName(s.eContainer.eContainer, "exposedBy").selectOne(a | a.details.get("value") == s.details.get("value"));
+        transferObjectTypeExposedByAnnotation.equivalent("CreateTransferObjectSingleSchemaDefinitionForCreateAndUpdate").properties.add(t);
 }
 
 rule CreateReferencePropertyDefinitionForCreateAndUpdate

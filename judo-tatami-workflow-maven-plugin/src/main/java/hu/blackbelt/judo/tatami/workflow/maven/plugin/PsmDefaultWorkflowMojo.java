@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.workflow.maven.plugin;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Workflow :: Maven :: Plugin
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -30,178 +50,178 @@ import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
 import static com.google.common.base.Strings.isNullOrEmpty;
 
 @Mojo(name = "psm-default-workflow",
-		defaultPhase = LifecyclePhase.COMPILE,
-		requiresDependencyResolution = ResolutionScope.COMPILE)
+        defaultPhase = LifecyclePhase.COMPILE,
+        requiresDependencyResolution = ResolutionScope.COMPILE)
 public class PsmDefaultWorkflowMojo extends AbstractMojo {
 
-	@Parameter(defaultValue = "${project}", readonly = true, required = true)
-	private MavenProject project;
+    @Parameter(defaultValue = "${project}", readonly = true, required = true)
+    private MavenProject project;
 
-	@Component
-	public RepositorySystem repoSystem;
+    @Component
+    public RepositorySystem repoSystem;
 
-	@Parameter(defaultValue = "${repositorySystemSession}", readonly = true, required = true)
-	public RepositorySystemSession repoSession;
+    @Parameter(defaultValue = "${repositorySystemSession}", readonly = true, required = true)
+    public RepositorySystemSession repoSession;
 
-	@Parameter(defaultValue = "${project.remoteProjectRepositories}", readonly = true, required = true)
-	public List<RemoteRepository> repositories;
+    @Parameter(defaultValue = "${project.remoteProjectRepositories}", readonly = true, required = true)
+    public List<RemoteRepository> repositories;
 
-	@Parameter( defaultValue = "${plugin}", readonly = true )
-	private PluginDescriptor pluginDescriptor;
+    @Parameter( defaultValue = "${plugin}", readonly = true )
+    private PluginDescriptor pluginDescriptor;
 
-	@Parameter(property = "psmModelFile")
-	private File psmModelFile;
+    @Parameter(property = "psmModelFile")
+    private File psmModelFile;
 
-	@Parameter(property = "destination")
-	private File destination;
+    @Parameter(property = "destination")
+    private File destination;
 
-	@Parameter(property = "dialectList")
-	private List<String> dialectList;
+    @Parameter(property = "dialectList")
+    private List<String> dialectList;
 
-	@Parameter(property = "runInParallel", defaultValue = "true")
-	private Boolean runInParallel = true;
+    @Parameter(property = "runInParallel", defaultValue = "true")
+    private Boolean runInParallel = true;
 
-	@Parameter(property = "enableMetrics", defaultValue = "true")
-	private Boolean enableMetrics = true;
+    @Parameter(property = "enableMetrics", defaultValue = "true")
+    private Boolean enableMetrics = true;
 
-	@Parameter(property = "ignorePsm2Asm", defaultValue = "false")
-	private Boolean ignorePsm2Asm = false;
+    @Parameter(property = "ignorePsm2Asm", defaultValue = "false")
+    private Boolean ignorePsm2Asm = false;
 
-	@Parameter(property = "ignorePsm2Measure", defaultValue = "false")
-	private Boolean ignorePsm2Measure = false;
+    @Parameter(property = "ignorePsm2Measure", defaultValue = "false")
+    private Boolean ignorePsm2Measure = false;
 
-	@Parameter(property = "ignoreAsm2Openapi", defaultValue = "false")
-	private Boolean ignoreAsm2Openapi = false;
+    @Parameter(property = "ignoreAsm2Openapi", defaultValue = "false")
+    private Boolean ignoreAsm2Openapi = false;
 
-	@Parameter(property = "ignoreAsm2Rdbms", defaultValue = "false")
-	private Boolean ignoreAsm2Rdbms = false;
+    @Parameter(property = "ignoreAsm2Rdbms", defaultValue = "false")
+    private Boolean ignoreAsm2Rdbms = false;
 
-	@Parameter(property = "ignoreAsm2Keycloak", defaultValue = "false")
-	private Boolean ignoreAsm2Keycloak = false;
+    @Parameter(property = "ignoreAsm2Keycloak", defaultValue = "false")
+    private Boolean ignoreAsm2Keycloak = false;
 
-	@Parameter(property = "ignoreRdbms2Liquibase", defaultValue = "false")
-	private Boolean ignoreRdbms2Liquibase = false;
+    @Parameter(property = "ignoreRdbms2Liquibase", defaultValue = "false")
+    private Boolean ignoreRdbms2Liquibase = false;
 
-	@Parameter(property = "ignoreAsm2sdk", defaultValue = "false")
-	private Boolean ignoreAsm2sdk = false;
+    @Parameter(property = "ignoreAsm2sdk", defaultValue = "false")
+    private Boolean ignoreAsm2sdk = false;
 
-	@Parameter(property = "ignoreAsm2jaxrsapi", defaultValue = "false")
-	private Boolean ignoreAsm2jaxrsapi = false;
+    @Parameter(property = "ignoreAsm2jaxrsapi", defaultValue = "false")
+    private Boolean ignoreAsm2jaxrsapi = false;
 
-	@Parameter(property = "ignoreAsm2Expression", defaultValue = "false")
-	private Boolean ignoreAsm2Expression = false;
+    @Parameter(property = "ignoreAsm2Expression", defaultValue = "false")
+    private Boolean ignoreAsm2Expression = false;
 
-	@Parameter(property = "ignoreAsm2Script", defaultValue = "false")
-	private Boolean ignoreAsm2Script = false;
+    @Parameter(property = "ignoreAsm2Script", defaultValue = "false")
+    private Boolean ignoreAsm2Script = false;
 
-	@Parameter(property = "ignoreScript2Operation", defaultValue = "false")
-	private Boolean ignoreScript2Operation = false;
+    @Parameter(property = "ignoreScript2Operation", defaultValue = "false")
+    private Boolean ignoreScript2Operation = false;
 
-	@Parameter(property = "psmGeneratorClassName")
-	private String psmGeneratorClassName;
+    @Parameter(property = "psmGeneratorClassName")
+    private String psmGeneratorClassName;
 
-	@Parameter(property = "psmGeneratorMethodName")
-	private String psmGeneratorMethodName;
+    @Parameter(property = "psmGeneratorMethodName")
+    private String psmGeneratorMethodName;
 
-	@Parameter(property = "validateModels", defaultValue = "false")
-	private Boolean validateModels = false;
+    @Parameter(property = "validateModels", defaultValue = "false")
+    private Boolean validateModels = false;
 
-	Set<URL> classPathUrls = new HashSet<>();
+    Set<URL> classPathUrls = new HashSet<>();
 
-	private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
-		// Project dependencies
-		for (Object mavenCompilePath : project.getCompileClasspathElements()) {
-			String currentPathProcessed = (String) mavenCompilePath;
-			classPathUrls.add(new File(currentPathProcessed).toURI().toURL());
-		}
+    private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
+        // Project dependencies
+        for (Object mavenCompilePath : project.getCompileClasspathElements()) {
+            String currentPathProcessed = (String) mavenCompilePath;
+            classPathUrls.add(new File(currentPathProcessed).toURI().toURL());
+        }
 
-		// Plugin dependencies
-		final ClassRealm classRealm = pluginDescriptor.getClassRealm();
-		for (URL url: classRealm.getURLs()) {
-			classPathUrls.add(url);
-		}
+        // Plugin dependencies
+        final ClassRealm classRealm = pluginDescriptor.getClassRealm();
+        for (URL url: classRealm.getURLs()) {
+            classPathUrls.add(url);
+        }
 
-		URL[] urlsForClassLoader = classPathUrls.toArray(new URL[classPathUrls.size()]);
-		getLog().debug("Set urls for URLClassLoader: " + Arrays.asList(urlsForClassLoader));
+        URL[] urlsForClassLoader = classPathUrls.toArray(new URL[classPathUrls.size()]);
+        getLog().debug("Set urls for URLClassLoader: " + Arrays.asList(urlsForClassLoader));
 
-		// need to define parent classloader which knows all dependencies of the plugin
-		ClassLoader classLoader = new URLClassLoader(urlsForClassLoader, PsmDefaultWorkflowMojo.class.getClassLoader());
-		Thread.currentThread().setContextClassLoader(classLoader);
-	}
+        // need to define parent classloader which knows all dependencies of the plugin
+        ClassLoader classLoader = new URLClassLoader(urlsForClassLoader, PsmDefaultWorkflowMojo.class.getClassLoader());
+        Thread.currentThread().setContextClassLoader(classLoader);
+    }
 
-	@Override
-	public void execute() throws MojoExecutionException, MojoFailureException {
+    @Override
+    public void execute() throws MojoExecutionException, MojoFailureException {
 
-		// -------------------------------------------------- //
-		// Fetching transformation script roots from manifest //
-		// -------------------------------------------------- //
+        // -------------------------------------------------- //
+        // Fetching transformation script roots from manifest //
+        // -------------------------------------------------- //
 
-		// Needed for to access project's dependencies.
-		// Info: http://blog.chalda.cz/2018/02/17/Maven-plugin-and-fight-with-classloading.html
-		try {
-			setContextClassLoader();
-		} catch (Exception e) {
-			throw new MojoExecutionException("Failed to set classloader", e);
-		}
+        // Needed for to access project's dependencies.
+        // Info: http://blog.chalda.cz/2018/02/17/Maven-plugin-and-fight-with-classloading.html
+        try {
+            setContextClassLoader();
+        } catch (Exception e) {
+            throw new MojoExecutionException("Failed to set classloader", e);
+        }
 
-		PsmDefaultWorkflow defaultWorkflow;
-		try {
-			DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
-					DefaultWorkflowSetupParameters
-					.defaultWorkflowSetupParameters()
-						.runInParallel(runInParallel)
-						.enableMetrics(enableMetrics)
-						.ignorePsm2Asm(ignorePsm2Asm)
-						.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
-						.ignoreAsm2Openapi(ignoreAsm2Openapi)
-						.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
-						.ignoreAsm2Keycloak(ignoreAsm2Keycloak)
-						.ignoreAsm2sdk(ignoreAsm2sdk)
-						.ignoreAsm2Expression(ignoreAsm2Expression)
-						.ignoreAsm2Script(ignoreAsm2Script)
-						.ignorePsm2Measure(ignorePsm2Measure)
-						.ignoreScript2Operation(ignoreScript2Operation)
-						.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
-						.validateModels(validateModels)
-						.dialectList(dialectList);
+        PsmDefaultWorkflow defaultWorkflow;
+        try {
+            DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
+                    DefaultWorkflowSetupParameters
+                    .defaultWorkflowSetupParameters()
+                        .runInParallel(runInParallel)
+                        .enableMetrics(enableMetrics)
+                        .ignorePsm2Asm(ignorePsm2Asm)
+                        .ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
+                        .ignoreAsm2Openapi(ignoreAsm2Openapi)
+                        .ignoreAsm2Rdbms(ignoreAsm2Rdbms)
+                        .ignoreAsm2Keycloak(ignoreAsm2Keycloak)
+                        .ignoreAsm2sdk(ignoreAsm2sdk)
+                        .ignoreAsm2Expression(ignoreAsm2Expression)
+                        .ignoreAsm2Script(ignoreAsm2Script)
+                        .ignorePsm2Measure(ignorePsm2Measure)
+                        .ignoreScript2Operation(ignoreScript2Operation)
+                        .ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+                        .validateModels(validateModels)
+                        .dialectList(dialectList);
 
-			//DefaultWorkflowSetupParameters.addTransformerCalculatedUris(parameters);
+            //DefaultWorkflowSetupParameters.addTransformerCalculatedUris(parameters);
 
-			if (!isNullOrEmpty(psmGeneratorClassName) && !isNullOrEmpty(psmGeneratorMethodName)) {
-				Class generatorClass = Thread.currentThread().getContextClassLoader().loadClass(psmGeneratorClassName);
-				Method generatorMethod = generatorClass.getMethod(psmGeneratorMethodName);
-				PsmModel psmModel = (PsmModel) generatorMethod.invoke(generatorClass.newInstance());
-				parameters.psmModel(psmModel);
-			} else {
-				parameters.psmModelSourceURI(psmModelFile.toURI());
-			}
-			defaultWorkflow = new PsmDefaultWorkflow(parameters);
-		} catch (ClassNotFoundException | NoSuchMethodException | InstantiationException | IllegalAccessException | InvocationTargetException e) {
-			throw new MojoFailureException("An error occurred during the setup phase of the workflow.", e);
-		}
+            if (!isNullOrEmpty(psmGeneratorClassName) && !isNullOrEmpty(psmGeneratorMethodName)) {
+                Class generatorClass = Thread.currentThread().getContextClassLoader().loadClass(psmGeneratorClassName);
+                Method generatorMethod = generatorClass.getMethod(psmGeneratorMethodName);
+                PsmModel psmModel = (PsmModel) generatorMethod.invoke(generatorClass.newInstance());
+                parameters.psmModel(psmModel);
+            } else {
+                parameters.psmModelSourceURI(psmModelFile.toURI());
+            }
+            defaultWorkflow = new PsmDefaultWorkflow(parameters);
+        } catch (ClassNotFoundException | NoSuchMethodException | InstantiationException | IllegalAccessException | InvocationTargetException e) {
+            throw new MojoFailureException("An error occurred during the setup phase of the workflow.", e);
+        }
 
-		// ------------ //
-		// Run workflow //
-		// ------------ //
-		try {
-			defaultWorkflow.startDefaultWorkflow();
-		} catch (IllegalStateException e) {
-			try {
-				DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
-			} catch (Exception e2) {
-			}
-			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
-		}
+        // ------------ //
+        // Run workflow //
+        // ------------ //
+        try {
+            defaultWorkflow.startDefaultWorkflow();
+        } catch (IllegalStateException e) {
+            try {
+                DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
+            } catch (Exception e2) {
+            }
+            throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
+        }
 
-		// ------------------ //
-		// Save models/traces //
-		// ------------------ //
-		destination.mkdirs();
-		try {
-			DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
-		} catch (Exception e) {
-			throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
-		}
-	}
+        // ------------------ //
+        // Save models/traces //
+        // ------------------ //
+        destination.mkdirs();
+        try {
+            DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
+        } catch (Exception e) {
+            throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
+        }
+    }
 
 }

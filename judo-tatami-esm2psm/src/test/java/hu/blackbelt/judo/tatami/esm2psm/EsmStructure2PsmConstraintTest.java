@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.esm2psm;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Psm
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
@@ -82,7 +102,7 @@ public class EsmStructure2PsmConstraintTest {
     }
 
     private void transform() throws Exception {
-    	assertTrue(esmModel.isValid());
+        assertTrue(esmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -92,7 +112,7 @@ public class EsmStructure2PsmConstraintTest {
                 .esmModel(esmModel)
                 .psmModel(psmModel)
                 .createTrace(true));
-        
+
         assertTrue(psmModel.isValid());
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
@@ -102,13 +122,13 @@ public class EsmStructure2PsmConstraintTest {
     @Test
     void testCreateInvariantConstraint() throws Exception {
         testName = "CreateInvariantConstraint";
-        
+
         InvariantConstraint constraint = newInvariantConstraintBuilder().withName("constraint")
-        		.withExpression("exp").build();
-        
+                .withExpression("exp").build();
+
         EntityType entityType = newEntityTypeBuilder().withName("entityType").withConstraints(constraint).build();
         entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
-       
+
         final Model model = newModelBuilder()
                 .withName("TestModel")
                 .withElements(ImmutableList.of(entityType))
@@ -116,13 +136,13 @@ public class EsmStructure2PsmConstraintTest {
 
         esmModel.addContent(model);
         transform();
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.data.EntityType> psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class).findAny();
         assertTrue(psmEntityType.isPresent());
-        
+
         final Optional<hu.blackbelt.judo.meta.psm.constraint.InvariantConstraint> psmConstraint = allPsm(hu.blackbelt.judo.meta.psm.constraint.InvariantConstraint.class).findAny();
         assertTrue(psmConstraint.isPresent());
-        
+
         assertThat(psmConstraint.get().getName(), IsEqual.equalTo(constraint.getName()));
         assertTrue(psmEntityType.get().getConstraints().contains(psmConstraint.get()));
         assertThat(psmConstraint.get().getExpression().getExpression(), IsEqual.equalTo(constraint.getExpression()));
