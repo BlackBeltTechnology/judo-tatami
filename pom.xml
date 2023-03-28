@@ -74,7 +74,7 @@
         <judo-meta-jcl-version>1.0.2.20230325_040804_e17be66c_develop</judo-meta-jcl-version>
         <judo-meta-script-version>1.0.2.20230325_041338_f737518c_develop</judo-meta-script-version>
         <judo-meta-asm-version>1.1.4.20230310_041340_c5dd0888_develop</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.5.20230325_040808_86e8c41d_develop</judo-meta-expression-version>
+        <judo-meta-expression-version>1.0.5.20230328_193008_a5c01757_feature_JNG_4662_Fix_enum_equality_check_in_ternary</judo-meta-expression-version>
         <judo-meta-expression-asm-version>1.0.5.20230325_041124_40327570_develop</judo-meta-expression-asm-version>
         <judo-meta-expression-esm-version>1.0.2.20230325_041127_128c937a_develop</judo-meta-expression-esm-version>
         <judo-meta-expression-psm-version>1.0.5.20230325_041124_b441146c_develop</judo-meta-expression-psm-version>
