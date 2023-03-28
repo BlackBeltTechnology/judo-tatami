@@ -88,7 +88,7 @@
         <judo-script-codegen-version>1.1.0.20230325_041901_a3c4a515_develop</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.3.20230324_114642_660d83a9_develop</judo-operation-utils-version>
         <structured-map-proxy-version>1.2.0</structured-map-proxy-version>
-        <cxf-jaxrs-application-manager-version>0.7.1.20230309_115951_7f559962_develop</cxf-jaxrs-application-manager-version>
+        <cxf-jaxrs-application-manager-version>0.7.1.20230328_063031_abdbad80_develop</cxf-jaxrs-application-manager-version>
         <osgi-utils-version>1.1.1.20230309_124512_70d0e58d_develop</osgi-utils-version>
         <karaf-features-version>2.0.1</karaf-features-version>
 
