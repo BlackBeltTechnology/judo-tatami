@@ -64,7 +64,7 @@
         <java-embedded-compiler-version>1.0.0</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4.20230313_135716_09605f6a_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20230330_151318_f38d8d2b_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20230330_152252_f9b47d6d_develop</judo-tatami-base-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20230310_041341_56224215_develop</judo-meta-rdbms-version>
@@ -83,11 +83,11 @@
         <judo-meta-openapi-version>1.0.1.20230310_041545_f017c0ac_develop</judo-meta-openapi-version>
         <judo-meta-keycloak-version>1.0.1.20230310_041406_ceadb284_develop</judo-meta-keycloak-version>
         <judo-dao-api-version>1.0.4.20230309_120321_78415dc0_develop</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.4.20230330_040727_2a0929ca_develop</judo-sdk-common-version>
+        <judo-sdk-common-version>1.0.4.20230330_152200_3e9f4c0d_develop</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.2</judo-dispatcher-api-version>
         <judo-script-codegen-version>1.1.0.20230329_172046_5647b9d1_develop</judo-script-codegen-version>
         <judo-operation-utils-version>1.1.3.20230324_114642_660d83a9_develop</judo-operation-utils-version>
-        <structured-map-proxy-version>1.2.1.20230328_135757_68586089_develop</structured-map-proxy-version>
+        <structured-map-proxy-version>1.2.1.20230330_151904_68586089_develop</structured-map-proxy-version>
         <cxf-jaxrs-application-manager-version>0.7.1.20230328_063031_abdbad80_develop</cxf-jaxrs-application-manager-version>
         <osgi-utils-version>1.1.1.20230309_124512_70d0e58d_develop</osgi-utils-version>
         <karaf-features-version>2.0.1</karaf-features-version>
