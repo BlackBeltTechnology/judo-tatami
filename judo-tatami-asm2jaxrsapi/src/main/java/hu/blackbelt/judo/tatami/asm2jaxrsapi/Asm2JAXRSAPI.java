@@ -26,6 +26,7 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
 import hu.blackbelt.java.embedded.compiler.api.CompilerUtil;
 import hu.blackbelt.java.embedded.compiler.api.FullyQualifiedName;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
@@ -35,6 +36,7 @@ import hu.blackbelt.judo.tatami.core.workflow.work.MetricsCollector;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.epsilon.common.util.UriUtil;
+import org.eclipse.epsilon.emc.emf.EmfModel;
 import org.ops4j.pax.tinybundles.core.TinyBundle;
 import org.osgi.framework.Constants;
 
@@ -94,15 +96,17 @@ public class Asm2JAXRSAPI {
         Set<String> javaFileNames;
         Set<String> scrXmlFileNames;
         try {
+            WrappedEmfModelContext asmModelContext = wrappedEmfModelContextBuilder()
+                    .log(log)
+                    .name("ASM")
+                    .resource(parameters.asmModel.getResource())
+                    .build();
+
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
                     .log(log)
                     .modelContexts(ImmutableList.of(
-                                           wrappedEmfModelContextBuilder()
-                                                   .log(log)
-                                                   .name("ASM")
-                                                   .resource(parameters.asmModel.getResourceSet().getResource(parameters.asmModel.getUri(), false))
-                                                   .build()
+                                           asmModelContext
                                    )
                     )
                     .injectContexts(ImmutableMap.of("asmUtils", new AsmUtils((parameters.asmModel.getResourceSet()))))
@@ -110,6 +114,11 @@ public class Asm2JAXRSAPI {
 
             // run the model / metadata loading
             executionContext.load();
+
+            // Use cache
+            ((EmfModel) executionContext.getProjectModelRepository()
+                    .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
+
 
             EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
                     .source(UriUtil.resolve("main.egl", parameters.scriptDir))
