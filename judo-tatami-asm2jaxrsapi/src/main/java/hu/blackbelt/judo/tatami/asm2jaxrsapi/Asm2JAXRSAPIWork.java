@@ -81,6 +81,7 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
         try (final Log logger = new StringBuilderLogger(log)) {
             InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
                     .asmModel(asmModel.get())
+                    .useCache(true)
                     .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new BufferedSlf4jLogger(log)))
                     .scriptDir(transformationScriptRoot).sourceCodeOutputDir(temporaryDirectory)
                     .metricsCollector(metricsCollector));

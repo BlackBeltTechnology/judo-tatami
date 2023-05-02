@@ -46,6 +46,9 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         Boolean createTrace = false;
         @Builder.Default
         Boolean parallel = true;
+
+        @Builder.Default
+        Boolean useCache = false;
     }
 
     final URI transformationScriptRoot;
@@ -82,6 +85,7 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
                             .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
                             .scriptUri(transformationScriptRoot)
                             .createTrace(workParameter.createTrace)
+                            .useCache(workParameter.useCache)
                             .parallel(workParameter.parallel));
 
             getTransformationContext().put(asm2OpenapiTransformationTrace);

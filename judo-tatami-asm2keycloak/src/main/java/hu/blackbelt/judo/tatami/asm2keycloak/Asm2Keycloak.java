@@ -77,6 +77,9 @@ public class Asm2Keycloak {
 
         @Builder.Default
         Boolean parallel = true;
+
+        @Builder.Default
+        boolean useCache = false;
     }
 
     public static Asm2KeycloakTransformationTrace executeAsm2KeycloakTransformation(Asm2KeycloakParameter.Asm2KeycloakParameterBuilder builder) throws Exception {
@@ -120,8 +123,10 @@ public class Asm2Keycloak {
             executionContext.load();
 
             // Use cache
-            ((EmfModel) executionContext.getProjectModelRepository()
-                    .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
+            if (parameter.useCache) {
+                ((EmfModel) executionContext.getProjectModelRepository()
+                        .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
+            }
 
 
             EtlExecutionContext asm2keycloakExecutionContext = etlExecutionContextBuilder()

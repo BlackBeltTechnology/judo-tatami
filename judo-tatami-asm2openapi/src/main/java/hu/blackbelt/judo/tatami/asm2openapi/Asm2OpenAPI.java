@@ -75,6 +75,9 @@ public class Asm2OpenAPI {
 
         @Builder.Default
         Boolean parallel = true;
+
+        @Builder.Default
+        boolean useCache = false;
     }
 
     public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(Asm2OpenAPIParameter.Asm2OpenAPIParameterBuilder builder) throws Exception {
@@ -116,8 +119,10 @@ public class Asm2OpenAPI {
             executionContext.load();
 
             // Use cache
-            ((EmfModel) executionContext.getProjectModelRepository()
-                    .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
+            if (parameter.useCache) {
+                ((EmfModel) executionContext.getProjectModelRepository()
+                        .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
+            }
 
             EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("asmToOpenAPI.etl", parameter.scriptUri))

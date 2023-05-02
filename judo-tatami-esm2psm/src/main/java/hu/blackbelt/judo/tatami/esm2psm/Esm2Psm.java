@@ -74,6 +74,9 @@ public class Esm2Psm {
 
         @Builder.Default
         Boolean parallel = true;
+
+        @Builder.Default
+        boolean useCache = false;
     }
 
 
@@ -91,7 +94,7 @@ public class Esm2Psm {
                                                  });
 
         try {
-            WrappedEmfModelContext esmModelWrapper = wrappedEmfModelContextBuilder()
+            WrappedEmfModelContext esmModelContext = wrappedEmfModelContextBuilder()
                     .log(log)
                     .name("ESM")
                     .resource(parameter.esmModel.getResource())
@@ -101,7 +104,7 @@ public class Esm2Psm {
             ExecutionContext executionContext = executionContextBuilder()
                     .log(log)
                     .modelContexts(ImmutableList.of(
-                                    esmModelWrapper,
+                                    esmModelContext,
                                     wrappedEmfModelContextBuilder()
                                             .log(log)
                                             .name("JUDOPSM")
@@ -119,9 +122,10 @@ public class Esm2Psm {
             executionContext.load();
 
             // Use cache
-            ((EmfModel) executionContext.getProjectModelRepository()
-                    .getModelByName(esmModelWrapper.getName())).setCachingEnabled(true);
-
+            if (parameter.useCache) {
+                ((EmfModel) executionContext.getProjectModelRepository()
+                        .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
+            }
 
             EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("esmToPsm.etl", parameter.scriptUri))

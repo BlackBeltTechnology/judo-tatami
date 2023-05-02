@@ -78,6 +78,9 @@ public class Asm2JAXRSAPI {
 
         MetricsCollector metricsCollector;
 
+        @Builder.Default
+        boolean useCache = false;
+
     }
 
     public static InputStream executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.Asm2JAXRSAPIParametersBuilder builder) throws Exception {
@@ -116,9 +119,10 @@ public class Asm2JAXRSAPI {
             executionContext.load();
 
             // Use cache
-            ((EmfModel) executionContext.getProjectModelRepository()
-                    .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
-
+            if (parameters.useCache) {
+                ((EmfModel) executionContext.getProjectModelRepository()
+                        .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
+            }
 
             EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
                     .source(UriUtil.resolve("main.egl", parameters.scriptDir))
