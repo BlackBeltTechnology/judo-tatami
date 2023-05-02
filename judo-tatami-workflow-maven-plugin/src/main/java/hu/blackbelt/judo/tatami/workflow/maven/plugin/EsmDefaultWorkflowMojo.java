@@ -140,6 +140,9 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "validateModels", defaultValue = "false")
     private Boolean validateModels = false;
 
+    @Parameter(property = "useCache", defaultValue = "false")
+    private Boolean useCache = false;
+
     Set<URL> classPathUrls = new HashSet<>();
 
     private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
@@ -194,6 +197,7 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
                     DefaultWorkflowSetupParameters
                     .defaultWorkflowSetupParameters()
                     .runInParallel(runInParallel)
+                    .useCache(useCache)
                     .enableMetrics(enableMetrics)
                     .ignoreEsm2Psm(ignoreEsm2Psm)
                     .ignorePsm2Asm(ignorePsm2Asm)

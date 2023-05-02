@@ -58,6 +58,8 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         Boolean createTrace = false;
         @Builder.Default
         Boolean parallel = true;
+        @Builder.Default
+        Boolean useCache = false;
     }
 
     final URI transformationScriptRoot;
@@ -91,6 +93,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
                     .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
                     .scriptUri(transformationScriptRoot)
                     .createTrace(workParam.createTrace)
+                    .useCache(workParam.useCache)
                     .parallel(workParam.parallel));
 
             getTransformationContext().put(esm2PsmTransformationTrace);
