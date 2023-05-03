@@ -26,6 +26,7 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
@@ -34,6 +35,7 @@ import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.epsilon.common.util.UriUtil;
+import org.eclipse.epsilon.emc.emf.EmfModel;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -72,6 +74,9 @@ public class Esm2Psm {
 
         @Builder.Default
         Boolean parallel = true;
+
+        @Builder.Default
+        boolean useCache = false;
     }
 
 
@@ -89,15 +94,17 @@ public class Esm2Psm {
                                                  });
 
         try {
+            WrappedEmfModelContext esmModelContext = wrappedEmfModelContextBuilder()
+                    .log(log)
+                    .name("ESM")
+                    .resource(parameter.esmModel.getResource())
+                    .build();
+
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
                     .log(log)
                     .modelContexts(ImmutableList.of(
-                                    wrappedEmfModelContextBuilder()
-                                            .log(log)
-                                            .name("ESM")
-                                            .resource(parameter.esmModel.getResource())
-                                            .build(),
+                                    esmModelContext,
                                     wrappedEmfModelContextBuilder()
                                             .log(log)
                                             .name("JUDOPSM")
@@ -113,6 +120,12 @@ public class Esm2Psm {
 
             // run the model / metadata loading
             executionContext.load();
+
+            // Use cache
+            if (parameter.useCache) {
+                ((EmfModel) executionContext.getProjectModelRepository()
+                        .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
+            }
 
             EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("esmToPsm.etl", parameter.scriptUri))

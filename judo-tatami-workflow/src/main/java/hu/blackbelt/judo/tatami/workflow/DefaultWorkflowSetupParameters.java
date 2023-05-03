@@ -145,4 +145,7 @@ public class DefaultWorkflowSetupParameters {
     @Builder.Default
     private Boolean generateSdkPayloadValidator = false;
 
+    @Builder.Default
+    private Boolean useCache = false;
+
 }
