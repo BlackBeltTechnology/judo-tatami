@@ -46,6 +46,8 @@ public class Asm2KeycloakWork extends AbstractTransformationWork {
         Boolean createTrace = true;
         @Builder.Default
         Boolean parallel = true;
+        @Builder.Default
+        Boolean useCache = false;
     }
 
     final URI transformationScriptRoot;
@@ -83,6 +85,7 @@ public class Asm2KeycloakWork extends AbstractTransformationWork {
                             .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
                             .scriptUri(transformationScriptRoot)
                             .createTrace(workParam.createTrace)
+                            .useCache(workParam.useCache)
                             .parallel(workParam.parallel));
 
             getTransformationContext().put(asm2KeycloakTransformationTrace);

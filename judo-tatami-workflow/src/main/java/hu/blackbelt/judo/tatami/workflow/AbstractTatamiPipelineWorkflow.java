@@ -83,13 +83,38 @@ public abstract class AbstractTatamiPipelineWorkflow {
         TransformationContext.TransformationContextVerifier verifier = transformationContext.transformationContextVerifier;
         WorkflowHelper workflowHelper = new WorkflowHelper(transformationContext, metrics);
 
-        transformationContext.put(esm2PsmWorkParameter().createTrace(!parameters.getIgnoreEsm2PsmTrace()).build());
-        transformationContext.put(psm2AsmWorkParameter().createTrace(!parameters.getIgnorePsm2AsmTrace()).build());
-        transformationContext.put(psm2MeasureWorkParameter().createTrace(!parameters.getIgnorePsm2MeasureTrace()).build());
-        transformationContext.put(asm2OpenAPIWork().createTrace(!parameters.getIgnoreAsm2OpenapiTrace()).build());
-        transformationContext.put(asm2KeycloakWorkParameter().createTrace(!parameters.getIgnoreAsm2KeycloakTrace()).build());
-        transformationContext.put(asm2RdbmsWorkParameter().createTrace(!parameters.getIgnoreAsm2RdbmsTrace()).build());
+        transformationContext.put(esm2PsmWorkParameter()
+                .createTrace(!parameters.getIgnoreEsm2PsmTrace())
+                .useCache(parameters.getUseCache())
+                .parallel(parameters.getRunInParallel())
+                .build());
+        transformationContext.put(psm2AsmWorkParameter()
+                .createTrace(!parameters.getIgnorePsm2AsmTrace())
+                .useCache(parameters.getUseCache())
+                .parallel(parameters.getRunInParallel())
+                .build());
+        transformationContext.put(psm2MeasureWorkParameter()
+                .createTrace(!parameters.getIgnorePsm2MeasureTrace())
+                .useCache(parameters.getUseCache())
+                .parallel(parameters.getRunInParallel())
+                .build());
+        transformationContext.put(asm2OpenAPIWork()
+                .createTrace(!parameters.getIgnoreAsm2OpenapiTrace())
+                .useCache(parameters.getUseCache())
+                .parallel(parameters.getRunInParallel())
+                .build());
+        transformationContext.put(asm2KeycloakWorkParameter()
+                .createTrace(!parameters.getIgnoreAsm2KeycloakTrace())
+                .useCache(parameters.getUseCache())
+                .parallel(parameters.getRunInParallel())
+                .build());
+        transformationContext.put(asm2RdbmsWorkParameter()
+                .createTrace(!parameters.getIgnoreAsm2RdbmsTrace())
+                .useCache(parameters.getUseCache())
+                .parallel(parameters.getRunInParallel())
+                .build());
         transformationContext.put(asm2SDKWorkParameter()
+                .useCache(parameters.getUseCache())
                 .createJar(parameters.getCreateSdkJar())
                 .compile(parameters.getCompileSdk())
                 .outputDirectory(parameters.getSdkOutputDirectory())
