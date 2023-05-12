@@ -83,7 +83,6 @@ public class PsmWorkflowProcess {
         workflowSetupParameters.ignoreAsm2Rdbms(config.ignoreAsm2Rdbms());
         workflowSetupParameters.ignoreAsm2Keycloak(config.ignoreAsm2Keycloak());
         workflowSetupParameters.ignoreAsm2Script(config.ignoreAsm2Script());
-        workflowSetupParameters.ignoreAsm2sdk(config.ignoreAsm2Sdk());
 
         workflowSetupParameters.ignoreRdbms2Liquibase(config.ignoreRdbms2Liquibase());
         workflowSetupParameters.ignoreScript2Operation(config.ignoreScript2Operation());

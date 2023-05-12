@@ -53,10 +53,6 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <asm2KeycloakTrace>${basedir}/target/classes/esm/model-asm2Keycloak.model</asm2KeycloakTrace> <!--12-->
         <openapi>${basedir}/target/classes/esm/model-openapi.model</openapi> <!--13-->
         <jaxrsapi>${basedir}/target/classes/esm/model-jaxrsapi.jar</jaxrsapi> <!--14-->
-        <sdk>${basedir}/target/classes/esm/model-sdk.jar</sdk> <!--15-->
-        <sdkInternal>${basedir}/target/classes/esm/model-sdk-internal.jar</sdkInternal> <!--16-->
-        <sdkGuice>${basedir}/target/classes/esm/model-sdk-guice.jar</sdkGuice> <!--17-->
-        <sdkSpring>${basedir}/target/classes/esm/model-sdk-spring.jar</sdkSpring> <!--18-->
         <operation>${basedir}/target/classes/esm/model-operation.jar</sdkoperation> <!--19-->
         <dialectList>hsqldb,postgresql,oracle</dialectList> <!--20-->
         <dialects> <!--21-->
@@ -79,7 +75,6 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <ignoreAsm2Keycloak>false</ignoreAsm2Keycloak> <!--35-->
         <ignoreAsm2KeycloakTrace>false</ignoreAsm2KeycloakTrace> <!--36-->
         <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <!--37-->
-        <ignoreAsm2sdk>false</ignoreAsm2sdk> <!--38-->
         <ignoreAsm2jaxrsapi>false</ignoreAsm2jaxrsapi> <!--39-->
         <ignoreAsm2Expression>false</ignoreAsm2Expression> <!--40-->
         <ignoreAsm2Script>false</ignoreAsm2Script> <!--41-->
@@ -139,12 +134,6 @@ on that case Asm2Keycloak work is skipped.
 
 <15> SDK bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2Script work will be skipped.
 
-<16> SDK internal bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2Sdk work will be skipped.
-
-<17> SDK Guice bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2Sdk work will be skipped.
-
-<18> SDK Spring bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2Sdk work will be skipped.
-
 <19> Operation bundle URI. (Optional) If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Script2Operation work will be skipped.
 
 <20> Coma separated list of dialects generated. Valid values are:
@@ -189,8 +178,6 @@ on that case Rdbms2Liquibase work is skipped.
 <36> Ignore Asm2Keycloak Trace. (Optional) Default: `false`
 
 <37> Ignore Rdbms2Liquibase work. (Optional) Default: `false`
-
-<38> Ignore Asm2sdk work. (Optional) Default: `false`
 
 <39> Ignore Asm2jaxrsapi work. (Optional) Default: `false`
 
