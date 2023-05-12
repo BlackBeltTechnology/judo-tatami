@@ -35,7 +35,6 @@ import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace;
 import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork;
-import hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
@@ -53,7 +52,6 @@ import java.util.Hashtable;
 import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.getJaxrsStream;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getAsm2RdbmsTrace;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getRdbmsModel;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.getSdkStream;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork.getLiquibaseModel;
 import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.getOperationStream;
 import static hu.blackbelt.judo.tatami.workflow.ThrowingCosumerWrapper.throwingConsumerWrapper;
@@ -158,14 +156,6 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         ungisterInputStream(jaxrsApiBundle);
     }
 
-    public void registerSDK(InputStream sdkBundle) throws IOException, BundleException {
-        registerInputStreamAsBundle(sdkBundle);
-    }
-
-    public void unregisterSDK(InputStream sdkBundle) throws BundleException {
-        ungisterInputStream(sdkBundle);
-    }
-
     public void registerOperation(InputStream operationBundle) throws IOException, BundleException {
         registerInputStreamAsBundle(operationBundle);
     }
@@ -195,7 +185,6 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         transformationContext.getByClass(KeycloakModel.class).ifPresent(m -> registerKeycloakModel(m));
 
         getJaxrsStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> registerJaxrsApi(m)));
-        getSdkStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> registerSDK(m)));
         getOperationStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> registerOperation(m)));
 
         transformationContext.getByClass(Esm2PsmTransformationTrace.class).ifPresent(t -> registerTrace(t));
@@ -224,7 +213,6 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         transformationContext.getByClass(KeycloakModel.class).ifPresent(m -> unregisterKeycloakModel(m));
 
         getJaxrsStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> unregisterJaxrsApi(m)));
-        getSdkStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> unregisterSDK(m)));
         getOperationStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> unregisterOperation(m)));
 
         transformationContext.getByClass(Esm2PsmTransformationTrace.class).ifPresent(t -> unregisterTrace(t));

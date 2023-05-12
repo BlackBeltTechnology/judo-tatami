@@ -58,8 +58,6 @@ public @interface PsmWorkflowProcessConfiguration {
     @AttributeDefinition
     boolean ignoreAsm2Script() default false;
 
-    @AttributeDefinition
-    boolean ignoreAsm2Sdk() default false;
 
     @AttributeDefinition
     boolean ignoreRdbms2Liquibase() default false;
