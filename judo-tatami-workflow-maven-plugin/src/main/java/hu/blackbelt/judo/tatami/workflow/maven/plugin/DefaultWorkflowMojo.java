@@ -124,18 +124,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "jaxrsapi")
     private String jaxrsapi;
 
-    @Parameter(property = "sdk")
-    private String sdk;
-
-    @Parameter(property = "sdkInternal")
-    private String sdkInternal;
-
-    @Parameter(property = "sdkGuice")
-    private String sdkGuice;
-
-    @Parameter(property = "sdkSpring")
-    private String sdkSpring;
-
     @Parameter(property = "operation")
     private String operation;
 
@@ -150,36 +138,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
     @Parameter(property = "dialectList")
     private List<String> dialectList;
-
-    @Parameter(property = "createSdkJar", defaultValue = "true")
-    private Boolean createSdkJar = true;
-
-    @Parameter(property = "compileSdk", defaultValue = "true")
-    private Boolean compileSdk = true;
-
-    @Parameter(property = "sdkOutputDirectory")
-    private File sdkOutputDirectory = null;
-
-    @Parameter(property = "sdkPackagePrefix")
-    private String sdkPackagePrefix = null;
-
-    @Parameter(property = "sdkAddSourceToJar", defaultValue = "true")
-    private Boolean sdkAddSourceToJar = true;
-
-    @Parameter(property = "generateSdk", defaultValue = "true")
-    private Boolean generateSdk = true;
-
-    @Parameter(property = "generateSdkInternal", defaultValue = "true")
-    private Boolean generateSdkInternal = true;
-
-    @Parameter(property = "generateSdkGuice", defaultValue = "false")
-    private Boolean generateSdkGuice = false;
-
-    @Parameter(property = "generateSdkSpring", defaultValue = "false")
-    private Boolean generateSdkSpring = false;
-
-    @Parameter(property = "generateSdkDaoPayloadValidator", defaultValue = "false")
-    private Boolean generateSdkDaoPayloadValidator = false;
 
     @Parameter(property = "runInParallel", defaultValue = "true")
     private Boolean runInParallel = true;
@@ -225,9 +183,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
     @Parameter(property = "ignoreRdbms2Liquibase", defaultValue = "false")
     private Boolean ignoreRdbms2Liquibase = false;
-
-    @Parameter(property = "ignoreAsm2sdk", defaultValue = "false")
-    private Boolean ignoreAsm2sdk = false;
 
     @Parameter(property = "ignoreAsm2jaxrsapi", defaultValue = "false")
     private Boolean ignoreAsm2jaxrsapi = false;
@@ -481,15 +436,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                     null, getArtifact(asm2KeycloakTrace).toURI());
         }
 
-        if (sdk != null && sdkInternal != null) {
-            workflowHelper.loadSdk(
-                    null, getArtifact(sdk).toURI(),
-                    null, getArtifact(sdkInternal).toURI(),
-                    null, getArtifact(sdkGuice).toURI(),
-                    null, getArtifact(sdkSpring).toURI()
-                    );
-        }
-
         if (jaxrsapi != null) {
             workflowHelper.loadJaxrsAPI(null, getArtifact(jaxrsapi).toURI());
         }
@@ -526,7 +472,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .ignoreAsm2Openapi(ignoreAsm2Openapi)
                         .ignoreAsm2Rdbms(ignoreAsm2Rdbms)
                         .ignoreAsm2Keycloak(ignoreAsm2Keycloak)
-                        .ignoreAsm2sdk(ignoreAsm2sdk)
                         .ignoreAsm2Expression(ignoreAsm2Expression)
                         .ignoreAsm2Script(ignoreAsm2Script)
                         .ignorePsm2Measure(ignorePsm2Measure)
@@ -539,17 +484,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
                         .ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
                         .validateModels(validateModels)
-                        .dialectList(dialectList)
-                        .createSdkJar(createSdkJar)
-                        .compileSdk(compileSdk)
-                        .sdkOutputDirectory(sdkOutputDirectory)
-                        .sdkPackagePrefix(sdkPackagePrefix)
-                        .sdkAddSourceToJar(sdkAddSourceToJar)
-                        .generateSdk(generateSdk)
-                        .generateSdkInternal(generateSdkInternal)
-                        .generateSdkGuice(generateSdkGuice)
-                        .generateSdkSpring(generateSdkSpring)
-                        .generateSdkPayloadValidator(generateSdkDaoPayloadValidator);
+                        .dialectList(dialectList);
 
         defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);
         Exception error = null;
