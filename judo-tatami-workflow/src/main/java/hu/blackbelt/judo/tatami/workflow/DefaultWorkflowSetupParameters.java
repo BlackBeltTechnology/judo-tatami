@@ -125,9 +125,6 @@ public class DefaultWorkflowSetupParameters {
     private Boolean ignoreRdbms2Liquibase = false;
 
     @Builder.Default
-    private Boolean ignoreAsm2sdk = false;
-
-    @Builder.Default
     private Boolean ignoreAsm2jaxrsapi = false;
 
     @Builder.Default
