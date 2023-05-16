@@ -153,7 +153,6 @@
                             <ignorePsm2Measure>false</ignorePsm2Measure>
                             <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms>
                             <ignoreAsm2Openapi>false</ignoreAsm2Openapi>
-                            <ignoreAsm2sdk>false</ignoreAsm2sdk>
                             <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase>
                             <ignoreAsm2Expression>false</ignoreAsm2Expression>
                             <ignoreAsm2Script>false</ignoreAsm2Script>
@@ -175,7 +174,6 @@
                             <ignorePsm2Measure>false</ignorePsm2Measure>
                             <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms>
                             <ignoreAsm2Openapi>false</ignoreAsm2Openapi>
-                            <ignoreAsm2sdk>false</ignoreAsm2sdk>
                             <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase>
                             <ignoreAsm2Expression>false</ignoreAsm2Expression>
                             <ignoreAsm2Script>false</ignoreAsm2Script>

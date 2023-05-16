@@ -117,7 +117,6 @@
                                         <feature>judo-tatami-asm2keycloak</feature>
                                         <feature>judo-tatami-asm2expression</feature>
                                         <feature>judo-tatami-asm2script</feature>
-                                        <feature>judo-tatami-asm2sdk</feature>
                                         <feature>judo-tatami-script2operation</feature>
                                         <feature>judo-tatami-rdbms2liquibase</feature>
                                         <feature>judo-tatami-validation-asm</feature>
@@ -382,11 +381,6 @@
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-asm2script</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-asm2sdk</artifactId>
         </dependency>
 
         <dependency>

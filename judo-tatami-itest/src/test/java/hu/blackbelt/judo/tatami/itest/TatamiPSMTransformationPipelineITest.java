@@ -164,9 +164,6 @@ public abstract class TatamiPSMTransformationPipelineITest {
                 newConfiguration("hu.blackbelt.judo.tatami.asm2rdbms.osgi.Asm2RdbmsTransformationAsmModelTracker")
                         .put("placeholder", "true").asOption(),
 
-                newConfiguration("hu.blackbelt.judo.tatami.asm2sdk.osgi.AsmModelServiceTracker")
-                        .put("placeholder", "true").asOption(),
-
                 newConfiguration("hu.blackbelt.judo.tatami.esm2psm.osgi.Esm2PsmTransformationEsmModelTracker")
                         .put("placeholder", "true").asOption(),
 
