@@ -61,7 +61,6 @@ public class PsmDefaultWorkflowTest {
     private File psm2measureTransformationTrace;
     private List<File> asm2rdbmsTransformationTraces = new ArrayList<>();
     private File asm2openapiTransformationTrace;
-    private File asm2sdkBundle;
     private File asm2jaxrsapiBundle;
 
 
@@ -90,8 +89,6 @@ public class PsmDefaultWorkflowTest {
         asm2rdbmsTransformationTraces.forEach(asm2rdbmsTransformationTrace -> asm2rdbmsTransformationTrace.delete());
         asm2openapiTransformationTrace = new File(TARGET_CLASSES, MODEL_NAME + "-asm2openapi.model");
         asm2openapiTransformationTrace.delete();
-        asm2sdkBundle = new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk.jar");
-        asm2sdkBundle.delete();
         asm2jaxrsapiBundle = new File(TARGET_CLASSES, MODEL_NAME + "-asm2jaxrsapi.jar");
         asm2jaxrsapiBundle.delete();
 
@@ -120,7 +117,6 @@ public class PsmDefaultWorkflowTest {
                 .forEach(asm2rdbmsTransformationTrace -> assertTrue(asm2rdbmsTransformationTrace.exists()));
         assertTrue(asm2openapiTransformationTrace.exists());
 
-        assertTrue(asm2sdkBundle.exists());
         assertTrue(asm2jaxrsapiBundle.exists());
     }
 }
