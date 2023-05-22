@@ -66,7 +66,6 @@ public class EsmDefaultWorkflowTest {
     private File psm2measureTransformationTrace;
     private List<File> asm2rdbmsTransformationTraces = new ArrayList<>();
     private File asm2openapiTransformationTrace;
-    private File asm2sdkBundle;
     private File asm2jaxrsapiBundle;
 
 
@@ -97,8 +96,6 @@ public class EsmDefaultWorkflowTest {
         asm2rdbmsTransformationTraces.forEach(asm2rdbmsTransformationTrace -> asm2rdbmsTransformationTrace.delete());
         asm2openapiTransformationTrace = new File(TARGET_CLASSES, MODEL_NAME + "-asm2openapi.model");
         asm2openapiTransformationTrace.delete();
-        asm2sdkBundle = new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk.jar");
-        asm2sdkBundle.delete();
         asm2jaxrsapiBundle = new File(TARGET_CLASSES, MODEL_NAME + "-asm2jaxrsapi.jar");
         asm2jaxrsapiBundle.delete();
 
@@ -130,7 +127,6 @@ public class EsmDefaultWorkflowTest {
                 .forEach(asm2rdbmsTransformationTrace -> assertTrue(asm2rdbmsTransformationTrace.exists()));
         assertTrue(asm2openapiTransformationTrace.exists());
 
-        assertTrue(asm2sdkBundle.exists());
         assertTrue(asm2jaxrsapiBundle.exists());
     }
 
@@ -161,10 +157,6 @@ public class EsmDefaultWorkflowTest {
 
         workflowHelper.loadKeycloakModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-keycloak.model").toURI(), null,
                 new File(TARGET_CLASSES, MODEL_NAME + "-asm2keycloak.model").toURI());
-
-        workflowHelper.loadSdk(null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk.jar").toURI(),
-                null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2sdk-internal.jar").toURI(),
-                null, null, null, null);
 
         workflowHelper.loadScriptOperation(null, new File(TARGET_CLASSES, MODEL_NAME + "-script2operation.jar").toURI());
 

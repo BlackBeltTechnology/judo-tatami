@@ -45,7 +45,6 @@ import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakWork;
 import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPIWork;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork;
 import hu.blackbelt.judo.tatami.asm2script.Asm2ScriptWork;
-import hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
@@ -85,7 +84,6 @@ import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesMo
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.LoadArguments.scriptLoadArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.putJaxrsStream;
 import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.verifyJaxrsStream;
-import static hu.blackbelt.judo.tatami.asm2sdk.Asm2SDKWork.*;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
 import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.putOperationStream;
@@ -406,51 +404,6 @@ public class WorkflowHelper {
                         .toURL().openStream())));
     }
 
-    public void loadSdk(final InputStream sdk,
-                        final URI sdkSourceURI,
-                        final InputStream sdkInternal,
-                        final URI sdkInternalSourceURI,
-                        final InputStream sdkGuice,
-                        final URI sdkGuiceSourceURI,
-                        final InputStream sdkSpring,
-                        final URI sdkSpringSourceURI
-
-    ) {
-
-        if (sdk == null && sdkSourceURI == null || sdkInternal == null && sdkInternalSourceURI == null ) {
-            return;
-        }
-        Asm2SDKWorkParameter params =
-                transformationContext.getByClass(Asm2SDKWorkParameter.class)
-                        .orElseGet(() -> Asm2SDKWorkParameter.asm2SDKWorkParameter().build());
-
-        putSdkStream(transformationContext, ofNullable(sdk).orElseGet(
-                ThrowingSupplier.sneaky(() -> of(sdkSourceURI).orElseThrow(() ->
-                        new IllegalArgumentException("sdk or sdkSourceURI have to be defined"))
-                        .toURL().openStream())));
-
-        putSdkInternalStream(transformationContext, ofNullable(sdkInternal).orElseGet(
-                ThrowingSupplier.sneaky(() -> of(sdkInternalSourceURI).orElseThrow(() ->
-                        new IllegalArgumentException("sdkInternal or sdkInternalSourceURI have to be defined"))
-                        .toURL().openStream())));
-
-        if (params.getGenerateGuice()) {
-            putSdkGuiceStream(transformationContext, ofNullable(sdkGuice).orElseGet(
-                    ThrowingSupplier.sneaky(() -> of(sdkGuiceSourceURI).orElseThrow(() ->
-                                    new IllegalArgumentException("sdkGuice or sdkGuiceSourceURI have to be defined"))
-                            .toURL().openStream())));
-
-        }
-
-        if (params.getGenerateSpring()) {
-            putSdkSpringStream(transformationContext, ofNullable(sdkSpring).orElseGet(
-                    ThrowingSupplier.sneaky(() -> of(sdkSpringSourceURI).orElseThrow(() ->
-                                    new IllegalArgumentException("sdkGuice or sdkGuiceSourceURI have to be defined"))
-                            .toURL().openStream())));
-
-        }
-
-    }
 
     public Work createEsmValidateWork() {
         return aNewConditionalFlow()
@@ -650,28 +603,6 @@ public class WorkflowHelper {
                                 .execute(
                                         new Asm2JAXRSAPIWork(transformationContext).withMetricsCollector(workflowMetrics),
                                         new CheckWork(asm2JAXRSAPIOutputPredicate(), "Verify ASM2JAXRSAPI output is presented")
-                                )
-                                .build()
-                )
-                .otherwise(new NoOpWork())
-                .build();
-    }
-
-    public Supplier<Boolean> asm2SDKPredicate() {
-        return () -> verifySdkStream(transformationContext) && verifySdkInternalStream(transformationContext);
-    }
-
-    public Work createAsm2SDKWork() {
-        return     aNewConditionalFlow()
-                .named("Conditional when Asm model exists then Execute Asm2SDK")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
-                .when(WorkReportPredicate.COMPLETED)
-                .then(
-                        aNewSequentialFlow()
-                                .named("Execute Asm2SDK")
-                                .execute(
-                                        new Asm2SDKWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2SDKPredicate(), "Verify ASM2SDK output is presented")
                                 )
                                 .build()
                 )
