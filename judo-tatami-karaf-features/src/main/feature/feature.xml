@@ -201,7 +201,7 @@
     <feature name="judo-tatami-java-compiler" version="${project.version}" description="JUDO Tatami Java Compiler" install="false">
         <feature>guava-27</feature>
         <feature>scr</feature>
-        <bundle>mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_1</bundle>
+        <bundle>mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_2</bundle>
         <bundle>mvn:hu.blackbelt/java-embedded-compiler/${java-embedded-compiler-version}</bundle>
         <bundle>mvn:hu.blackbelt/java-embedded-compiler-ecj/${java-embedded-compiler-version}</bundle>
         <bundle>mvn:hu.blackbelt/java-embedded-compiler-jdt/${java-embedded-compiler-version}</bundle>
