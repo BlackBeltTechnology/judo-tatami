@@ -29,7 +29,7 @@
 
     <properties>
         <revision>1.1.0-SNAPSHOT</revision>
-        <maven>3.8.3</maven>
+        <maven>3.9.4</maven>
 
         <project-shortname>judo-tatami</project-shortname>
         <project-repositoryId>BlackBeltTechnology/judo-tatami</project-repositoryId>
