@@ -27,21 +27,21 @@
     <feature name="judo-tatami-meta-asm" version="${project.version}" description="JUDO Tatami, Architecture Specific Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.asm.osgi/${judo-meta-asm-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-esm" version="${project.version}" description="JUDO Tatami, Editor Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.esm.osgi/${judo-meta-esm-version}</bundle>
     </feature>
 
    <feature name="judo-tatami-meta-psm" version="${project.version}" description="JUDO Tatami, Platform Specific Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.psm.osgi/${judo-meta-psm-version}</bundle>
    </feature>
 
@@ -50,14 +50,14 @@
         <feature>eclipse-xtext</feature>
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.jql.osgi/${judo-meta-jql-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-expression" version="${project.version}" description="JUDO Tatami, Expression Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.osgi/${judo-meta-expression-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.measure/${judo-meta-expression-version}</bundle>
     </feature>
@@ -66,7 +66,7 @@
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-meta-expression</feature>
         <feature>judo-tatami-meta-measure</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.asm/${judo-meta-expression-asm-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.builder.jql/${judo-meta-expression-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.builder.jql.asm/${judo-meta-expression-asm-version}</bundle>
@@ -75,21 +75,21 @@
     <feature name="judo-tatami-meta-expression-psm" version="${project.version}" description="JUDO Tatami, Expression Model for PSM" install="false">
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-meta-expression</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.psm/${judo-meta-expression-psm-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-measure" version="${project.version}" description="JUDO Tatami, Measure Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.measure.osgi/${judo-meta-measure-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-openapi" version="${project.version}" description="JUDO Tatami, OpenAPI Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <feature>cxf-rs-description-swagger2</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.openapi.osgi/${judo-meta-openapi-version}</bundle>
     </feature>
@@ -97,7 +97,7 @@
     <feature name="judo-tatami-meta-rdbms" version="${project.version}" description="JUDO Tatami, RDBMS Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.rdbms.osgi/${judo-meta-rdbms-version}</bundle>
     </feature>
 
@@ -105,14 +105,14 @@
         <feature>cxf-jackson</feature>
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.keycloak.osgi/${judo-meta-keycloak-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-liquibase" version="${project.version}" description="JUDO Tatami, Liquibase Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.liquibase.osgi/${judo-meta-liquibase-version}</bundle>
     </feature>
 
@@ -129,7 +129,7 @@
         <feature>judo-tatami-meta-expression</feature>
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.script.osgi/${judo-meta-script-version}</bundle>
     </feature>
 
@@ -159,7 +159,7 @@
 
     <feature name="judo-tatami-core" version="${project.version}" description="JUDO Tatami, Core" install="false">
         <feature>guava</feature>
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <feature>eclipse-emf</feature>
         <feature>epsilon-runtime</feature>
         <feature>gson</feature>
@@ -199,7 +199,7 @@
     </feature>
 
     <feature name="judo-tatami-java-compiler" version="${project.version}" description="JUDO Tatami Java Compiler" install="false">
-        <feature>guava-27</feature>
+        <feature>guava-30</feature>
         <feature>scr</feature>
         <bundle>mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_2</bundle>
         <bundle>mvn:hu.blackbelt/java-embedded-compiler/${java-embedded-compiler-version}</bundle>
