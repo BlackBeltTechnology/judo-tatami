@@ -21,8 +21,8 @@ package hu.blackbelt.judo.tatami.asm2jaxrsapi.osgi;
  */
 
 import com.google.common.collect.Maps;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.LogLevel;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPI;
@@ -75,7 +75,7 @@ public class Asm2JAXRSAPITransformationService {
     }
 
     public void install(AsmModel asmModel, BundleContext bundleContext) throws Exception {
-        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        StringBuilderLogger logger = new StringBuilderLogger(LogLevel.determinateLogLevel(log));
         try {
 
             java.net.URI scriptUri =

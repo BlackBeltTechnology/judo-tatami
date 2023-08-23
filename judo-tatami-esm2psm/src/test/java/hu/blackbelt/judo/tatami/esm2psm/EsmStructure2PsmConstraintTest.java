@@ -21,7 +21,7 @@ package hu.blackbelt.judo.tatami.esm2psm;
  */
 
 import com.google.common.collect.ImmutableList;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -103,7 +103,7 @@ public class EsmStructure2PsmConstraintTest {
 
     private void transform() throws Exception {
         assertTrue(esmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
 
@@ -114,7 +114,7 @@ public class EsmStructure2PsmConstraintTest {
                 .createTrace(true));
 
         assertTrue(psmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
         }
     }

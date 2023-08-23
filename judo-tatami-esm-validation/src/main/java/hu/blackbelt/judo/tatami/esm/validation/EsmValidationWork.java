@@ -20,9 +20,8 @@ package hu.blackbelt.judo.tatami.esm.validation;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -44,7 +43,7 @@ public class EsmValidationWork extends AbstractTransformationWork {
         Optional<EsmModel> esmModel = getTransformationContext().getByClass(EsmModel.class);
         esmModel.orElseThrow(() -> new IllegalArgumentException("ESM Model does not found in transformation context"));
 
-        try (final Log logger = new StringBuilderLogger(log)) {
+        try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
             EsmEpsilonValidator.validateEsm(logger, esmModel.get(), EsmEpsilonValidator.calculateEsmValidationScriptURI());
         }
     }
