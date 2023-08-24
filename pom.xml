@@ -38,7 +38,7 @@
         <osgi-default-import>
             org.osgi.framework;version="[1.8,2.0)",
             !lombok,
-            org.slf4j;version="[1.6,2)",
+            org.slf4j;version="(1.6,3]",
             javax.annotation;version="[1.0,2)"
         </osgi-default-import>
 
@@ -54,7 +54,7 @@
 
         <karaf-version>4.4.3</karaf-version>
         <pax-exam-version>4.13.4</pax-exam-version>
-        <slf4j-version>1.7.36</slf4j-version>
+        <slf4j-version>2.0.7</slf4j-version>
 
         <surefire-version>3.0.0</surefire-version>
 
