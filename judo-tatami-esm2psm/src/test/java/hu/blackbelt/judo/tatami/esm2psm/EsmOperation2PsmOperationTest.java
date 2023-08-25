@@ -20,7 +20,7 @@ package hu.blackbelt.judo.tatami.esm2psm;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
@@ -111,7 +111,7 @@ public class EsmOperation2PsmOperationTest {
 
     private void transform() throws Exception {
         assertTrue(esmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
 
@@ -122,7 +122,7 @@ public class EsmOperation2PsmOperationTest {
                 .createTrace(true));
 
         assertTrue(psmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
         }
     }

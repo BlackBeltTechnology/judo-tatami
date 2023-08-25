@@ -20,7 +20,7 @@ package hu.blackbelt.judo.tatami.asm2script.osgi;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.LogLevel;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
@@ -43,7 +43,7 @@ public class Asm2ScriptTranformationSerivce {
                 .version(asmModel.getVersion())
                 .build();
 
-        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
+        StringBuilderLogger logger = new StringBuilderLogger(LogLevel.determinateLogLevel(log));
 
         try {
             executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
