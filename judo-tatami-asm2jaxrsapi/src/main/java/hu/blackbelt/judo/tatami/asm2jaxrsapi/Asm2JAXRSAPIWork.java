@@ -28,9 +28,8 @@ import java.io.InputStream;
 import java.net.URI;
 import java.util.Optional;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -78,11 +77,11 @@ public class Asm2JAXRSAPIWork extends AbstractTransformationWork {
         temporaryDirectory.deleteOnExit();
         temporaryDirectory.mkdir();
 
-        try (final Log logger = new StringBuilderLogger(log)) {
+        try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
             InputStream asm2JAXRSBundle = executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters.asm2JAXRSAPIParameter()
                     .asmModel(asmModel.get())
                     .useCache(true)
-                    .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> new BufferedSlf4jLogger(log)))
+                    .log(getTransformationContext().getByClass(Logger.class).orElseGet(() -> new BufferedSlf4jLogger(log)))
                     .scriptDir(transformationScriptRoot).sourceCodeOutputDir(temporaryDirectory)
                     .metricsCollector(metricsCollector));
 
