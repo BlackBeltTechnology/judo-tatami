@@ -59,34 +59,34 @@
         <surefire-version>3.0.0</surefire-version>
 
         <liquibase-version>4.4.3</liquibase-version>
-        <epsilon-runtime-version>1.5.1.20230826_185131_a85b1c29_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1.20230826_194510_c3f1e0d5_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
 
         <java-embedded-compiler-version>1.1.0.20230817_234405_3bddd111_develop</java-embedded-compiler-version>
 
-        <judo-tatami-core-version>1.1.4.20230826_191156_8e2ddfcb_feature_JNG_5144_ReplaceLogger</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20230826_192302_6f133426_feature_JNG_5144_ReplaceLogger</judo-tatami-base-version>
+        <judo-tatami-core-version>1.1.4.20230826_202348_f54ba8e7_feature_JNG_5144_ReplaceLogger</judo-tatami-core-version>
+        <judo-tatami-base-version>1.1.6.20230826_204945_ed9fa967_feature_JNG_5144_ReplaceLogger</judo-tatami-base-version>
         
         <!-- Model versions -->
-        <judo-meta-rdbms-version>1.0.2.20230826_191510_35247be5_feature_JNG_5144_ReplaceLogger</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.2.0.20230826_191620_4684bb70_feature_JNG_5144_ReplaceLogger</judo-meta-esm-version>
-        <judo-meta-psm-version>1.3.0.20230826_191553_da806925_feature_JNG_5144_ReplaceLogger</judo-meta-psm-version>
-        <judo-meta-jql-version>1.0.4.20230826_184322_8fd39501_feature_JNG_5144_ReplaceLogger</judo-meta-jql-version>
-        <judo-meta-jcl-version>1.0.2.20230826_191201_10961384_feature_JNG_5144_ReplaceLogger</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.2.20230826_192431_cb617f48_feature_JNG_5144_ReplaceLogger</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.4.20230826_191521_e951376f_feature_JNG_5144_ReplaceLogger</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.5.20230826_191752_e2e22111_feature_JNG_5144_ReplaceLogger</judo-meta-expression-version>
-        <judo-meta-expression-asm-version>1.0.5.20230826_192013_40694bed_feature_JNG_5144_ReplaceLogger</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.2.20230826_192259_e614773e_feature_JNG_5144_ReplaceLogger</judo-meta-expression-esm-version>
-        <judo-meta-expression-psm-version>1.0.5.20230826_192129_14ec33cd_feature_JNG_5144_ReplaceLogger</judo-meta-expression-psm-version>
-        <judo-meta-measure-version>1.0.2.20230826_191548_1a2584b1_feature_JNG_5144_ReplaceLogger</judo-meta-measure-version>
-        <judo-meta-liquibase-version>1.0.2.20230826_191551_c6de3b76_feature_JNG_5144_ReplaceLogger</judo-meta-liquibase-version>
-        <judo-meta-openapi-version>1.0.1.20230826_191537_96087c1d_feature_JNG_5144_ReplaceLogger</judo-meta-openapi-version>
-        <judo-meta-keycloak-version>1.0.1.20230826_191532_52cce450_feature_JNG_5144_ReplaceLogger</judo-meta-keycloak-version>
+        <judo-meta-rdbms-version>1.0.2.20230826_204150_b375cc72_feature_JNG_5144_ReplaceLogger</judo-meta-rdbms-version>
+        <judo-meta-esm-version>1.2.0.20230826_204147_6df0bb78_feature_JNG_5144_ReplaceLogger</judo-meta-esm-version>
+        <judo-meta-psm-version>1.3.0.20230826_204140_0b871a9f_feature_JNG_5144_ReplaceLogger</judo-meta-psm-version>
+        <judo-meta-jql-version>1.0.4.20230826_200425_1b4fabf3_feature_JNG_5144_ReplaceLogger</judo-meta-jql-version>
+        <judo-meta-jcl-version>1.0.2.20230826_203825_c86d97de_feature_JNG_5144_ReplaceLogger</judo-meta-jcl-version>
+        <judo-meta-script-version>1.0.2.20230826_205045_2e60baac_feature_JNG_5144_ReplaceLogger</judo-meta-script-version>
+        <judo-meta-asm-version>1.1.4.20230826_204154_9f5f6948_feature_JNG_5144_ReplaceLogger</judo-meta-asm-version>
+        <judo-meta-expression-version>1.0.5.20230826_204333_9d93f318_feature_JNG_5144_ReplaceLogger</judo-meta-expression-version>
+        <judo-meta-expression-asm-version>1.0.5.20230826_204549_e5f6325e_feature_JNG_5144_ReplaceLogger</judo-meta-expression-asm-version>
+        <judo-meta-expression-esm-version>1.0.2.20230826_204907_458d3ed1_feature_JNG_5144_ReplaceLogger</judo-meta-expression-esm-version>
+        <judo-meta-expression-psm-version>1.0.5.20230826_204808_b0a588de_feature_JNG_5144_ReplaceLogger</judo-meta-expression-psm-version>
+        <judo-meta-measure-version>1.0.2.20230826_204132_4d6b784d_feature_JNG_5144_ReplaceLogger</judo-meta-measure-version>
+        <judo-meta-liquibase-version>1.0.2.20230826_204127_0b3fbcbb_feature_JNG_5144_ReplaceLogger</judo-meta-liquibase-version>
+        <judo-meta-openapi-version>1.0.1.20230826_204124_907e30bd_feature_JNG_5144_ReplaceLogger</judo-meta-openapi-version>
+        <judo-meta-keycloak-version>1.0.1.20230826_204201_ad9d914d_feature_JNG_5144_ReplaceLogger</judo-meta-keycloak-version>
         <judo-dao-api-version>1.0.4.20230826_184451_d7a0146d_feature_JNG_5144_ReplaceLogger</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.4.20230826_191732_fcda4023_feature_JNG_5144_ReplaceLogger</judo-sdk-common-version>
+        <judo-sdk-common-version>1.0.4.20230826_204350_d380cbf6_feature_JNG_5144_ReplaceLogger</judo-sdk-common-version>
         <judo-dispatcher-api-version>1.0.3.20230826_184529_a399ebee_feature_JNG_5144_ReplaceLogger</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20230826_192826_f3e64668_feature_JNG_5144_ReplaceLogger</judo-script-codegen-version>
-        <judo-operation-utils-version>1.1.3.20230826_191722_b7373db5_feature_JNG_5144_ReplaceLogger</judo-operation-utils-version>
+        <judo-script-codegen-version>1.1.0.20230826_205439_854fae76_feature_JNG_5144_ReplaceLogger</judo-script-codegen-version>
+        <judo-operation-utils-version>1.1.3.20230826_204354_aaff15c3_feature_JNG_5144_ReplaceLogger</judo-operation-utils-version>
         <structured-map-proxy-version>2.0.0.20230826_185100_0c8c889f_feature_JNG_5144_ReplaceLogger</structured-map-proxy-version>
         <cxf-jaxrs-application-manager-version>0.7.1.20230816_142333_30f36dd7_develop</cxf-jaxrs-application-manager-version>
         <osgi-utils-version>1.1.1.20230817_040746_d3c48117_develop</osgi-utils-version>
