@@ -23,7 +23,7 @@ package hu.blackbelt.judo.tatami.asm2jaxrsapi;
 import com.google.common.base.Joiner;
 import com.google.common.collect.*;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EglExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
@@ -68,7 +68,7 @@ public class Asm2JAXRSAPI {
         @NonNull
         AsmModel asmModel;
 
-        Log log;
+        Logger log;
 
         @Builder.Default
         URI scriptDir = calculateAsm2JaxrsapiTemplateScriptURI();
@@ -90,7 +90,7 @@ public class Asm2JAXRSAPI {
     public static InputStream executeAsm2JAXRSAPIGeneration(Asm2JAXRSAPI.Asm2JAXRSAPIParameters parameters) throws Exception {
 
         final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
-        Log log = Objects.requireNonNullElseGet(parameters.log,
+        Logger log = Objects.requireNonNullElseGet(parameters.log,
                                                 () -> {
                                                     loggerToBeClosed.set(true);
                                                     return new BufferedSlf4jLogger(Asm2JAXRSAPI.log);
@@ -145,7 +145,14 @@ public class Asm2JAXRSAPI {
             executionContext.close();
         } finally {
             if (loggerToBeClosed.get()) {
-                log.close();
+                try {
+                    if (log instanceof Closeable) {
+                        ((Closeable) log).close();
+                    }
+                } catch (Exception e) {
+                    //noinspection ThrowFromFinallyBlock
+                    throw new RuntimeException(e);
+                }
             }
         }
 
