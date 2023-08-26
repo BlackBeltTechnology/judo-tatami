@@ -20,9 +20,8 @@ package hu.blackbelt.judo.tatami.asm2openapi;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
@@ -76,13 +75,13 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         Asm2OpenAPIWorkParameter workParameter = getTransformationContext().getByClass(Asm2OpenAPIWorkParameter.class)
                 .orElseGet(() -> Asm2OpenAPIWork.Asm2OpenAPIWorkParameter.asm2OpenAPIWork().build());
 
-        try (final Log logger = new StringBuilderLogger(log)) {
+        try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
 
             Asm2OpenAPITransformationTrace asm2OpenapiTransformationTrace = executeAsm2OpenAPITransformation(
                     Asm2OpenAPI.Asm2OpenAPIParameter.asm2OpenAPIParameter()
                             .asmModel(asmModel.get())
                             .openAPIModel(openapiModel)
-                            .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
+                            .log(getTransformationContext().getByClass(Logger.class).orElseGet(() -> logger))
                             .scriptUri(transformationScriptRoot)
                             .createTrace(workParameter.createTrace)
                             .useCache(workParameter.useCache)
