@@ -26,9 +26,8 @@ import static hu.blackbelt.judo.tatami.asm2keycloak.Asm2Keycloak.executeAsm2Keyc
 import java.net.URI;
 import java.util.Optional;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
@@ -77,12 +76,12 @@ public class Asm2KeycloakWork extends AbstractTransformationWork {
         Asm2KeycloakWorkParameter workParam = getTransformationContext().getByClass(Asm2KeycloakWorkParameter.class)
                 .orElseGet(() -> Asm2KeycloakWork.Asm2KeycloakWorkParameter.asm2KeycloakWorkParameter().build());
 
-        try (final Log logger = new StringBuilderLogger(log)) {
+        try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
             Asm2KeycloakTransformationTrace asm2KeycloakTransformationTrace = executeAsm2KeycloakTransformation(
                     Asm2Keycloak.Asm2KeycloakParameter.asm2KeycloakParameter()
                             .asmModel(asmModel.get())
                             .keycloakModel(keycloakModel)
-                            .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
+                            .log(getTransformationContext().getByClass(Logger.class).orElseGet(() -> logger))
                             .scriptUri(transformationScriptRoot)
                             .createTrace(workParam.createTrace)
                             .useCache(workParam.useCache)

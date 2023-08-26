@@ -32,7 +32,7 @@ import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
@@ -90,7 +90,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
             Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
                     .esmModel(esmModel.get())
                     .psmModel(psmModel)
-                    .log(getTransformationContext().getByClass(Log.class).orElseGet(() -> logger))
+                    .log(getTransformationContext().getByClass(Logger.class).orElseGet(() -> logger))
                     .scriptUri(transformationScriptRoot)
                     .createTrace(workParam.createTrace)
                     .useCache(workParam.useCache)
@@ -121,7 +121,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
                 esmLoadArgumentsBuilder().file(esmModelFile));
 
         if (validate) {
-            try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
                 EsmEpsilonValidator.validateEsm(bufferedLog, esmModel, EsmEpsilonValidator.calculateEsmValidationScriptURI());
             }
         }
