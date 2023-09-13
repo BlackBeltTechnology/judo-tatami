@@ -95,8 +95,8 @@
 
         <xtext-version>2.28.0</xtext-version>
 
-        <cxf-version>3.6.1</cxf-version>
-        <jackson-version>2.15.2</jackson-version>
+        <cxf-version>3.5.6</cxf-version>
+        <jackson-version>2.14.2</jackson-version>
 
         <surefire-version>3.0.0</surefire-version>
 
