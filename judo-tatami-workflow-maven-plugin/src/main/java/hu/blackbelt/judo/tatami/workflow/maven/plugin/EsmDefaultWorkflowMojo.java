@@ -140,6 +140,9 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "useCache", defaultValue = "false")
     private Boolean useCache = false;
 
+    @Parameter(property = "stringMaxLength", defaultValue = "65536")
+    private Integer stringMaxLength = 65536;
+
     Set<URL> classPathUrls = new HashSet<>();
 
     private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
@@ -208,7 +211,9 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
                     .ignoreScript2Operation(ignoreScript2Operation)
                     .ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
                     .validateModels(validateModels)
-                    .dialectList(dialectList);
+                    .dialectList(dialectList)
+                    .stringMaxLength(stringMaxLength);
+
             //DefaultWorkflowSetupParameters.addTransformerCalculatedUris(parameters);
 
             if (!isNullOrEmpty(esmGeneratorClassName) && !isNullOrEmpty(esmGeneratorMethodName)) {
