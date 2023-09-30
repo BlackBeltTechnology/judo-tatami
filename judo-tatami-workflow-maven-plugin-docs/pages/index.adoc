@@ -93,6 +93,7 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <generateSdkGuice>false</generateSdkGuice> <!--54-->
         <generateSdkSpring>false</generateSdkSpring> <!--55-->
         <generateSdkDaoPayloadValidator>false</generateSdkDaoPayloadValidator> <!--56-->
+        <stringMaxLength>65536</stringMaxLength> <!--57-->
     </configuration>
 </execution>
 ----
@@ -240,3 +241,7 @@ the generated package. (Optional)
 
 <56> Generate SDK payload validation in DAO calls. (Optional)
 (Default: `false`)
+
+<57> Maximum string length for technical fields (Optional)
+(Default: `65536`)
+

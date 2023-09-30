@@ -48,6 +48,8 @@ public class DefaultWorkflowSetupParameters {
 
     private URI esmModelSourceURI;
 
+    @Builder.Default
+    private Integer stringMaxLength = 65536;
 
     @NonNull
     private List<String> dialectList;

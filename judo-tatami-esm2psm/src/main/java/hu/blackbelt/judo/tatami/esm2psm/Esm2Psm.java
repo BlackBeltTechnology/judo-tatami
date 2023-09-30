@@ -65,6 +65,9 @@ public class Esm2Psm {
         @NonNull
         PsmModel psmModel;
 
+        @Builder.Default
+        Integer stringMaxLength = 65536;
+
         Logger log;
 
         @Builder.Default
@@ -114,6 +117,7 @@ public class Esm2Psm {
                             )
                     )
                     .injectContexts(ImmutableMap.of(
+                            "stringMaxLength", parameter.stringMaxLength,
                             "esmUtils", new EsmUtils(),
                             "psmUtils", new PsmUtils(parameter.psmModel.getResourceSet())
                     ))

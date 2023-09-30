@@ -205,6 +205,9 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "useCache", defaultValue = "false")
     private Boolean useCache = false;
 
+    @Parameter(property = "stringMaxLength", defaultValue = "65536")
+    private Integer stringMaxLength = 65536;
+
     Set<URL> classPathUrls = new HashSet<>();
 
     private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
@@ -484,6 +487,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
                         .ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
                         .validateModels(validateModels)
+                        .stringMaxLength(stringMaxLength)
                         .dialectList(dialectList);
 
         defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);

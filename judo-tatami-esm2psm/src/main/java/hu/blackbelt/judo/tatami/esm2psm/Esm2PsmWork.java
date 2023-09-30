@@ -55,6 +55,8 @@ public class Esm2PsmWork extends AbstractTransformationWork {
     @Builder(builderMethodName = "esm2PsmWorkParameter")
     public static final class Esm2PsmWorkParameter {
         @Builder.Default
+        Integer stringMaxLength = 65536;
+        @Builder.Default
         Boolean createTrace = false;
         @Builder.Default
         Boolean parallel = true;
@@ -90,6 +92,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
             Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
                     .esmModel(esmModel.get())
                     .psmModel(psmModel)
+                    .stringMaxLength(workParam.stringMaxLength)
                     .log(getTransformationContext().getByClass(Logger.class).orElseGet(() -> logger))
                     .scriptUri(transformationScriptRoot)
                     .createTrace(workParam.createTrace)

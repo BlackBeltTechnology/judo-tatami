@@ -126,6 +126,9 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "useCache", defaultValue = "false")
     private Boolean useCache = false;
 
+    @Parameter(property = "stringMaxLength", defaultValue = "65536")
+    private Integer stringMaxLength = 65536;
+
     Set<URL> classPathUrls = new HashSet<>();
 
     private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
@@ -182,6 +185,7 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
                         .ignorePsm2Measure(ignorePsm2Measure)
                         .ignoreScript2Operation(ignoreScript2Operation)
                         .ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+                        .stringMaxLength(stringMaxLength)
                         .validateModels(validateModels)
                         .dialectList(dialectList);
 
