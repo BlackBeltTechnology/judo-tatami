@@ -84,6 +84,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
 
         transformationContext.put(esm2PsmWorkParameter()
                 .createTrace(!parameters.getIgnoreEsm2PsmTrace())
+                .stringMaxLength(parameters.getStringMaxLength())
                 .useCache(parameters.getUseCache())
                 .parallel(parameters.getRunInParallel())
                 .build());

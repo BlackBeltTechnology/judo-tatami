@@ -75,6 +75,9 @@ public @interface PsmWorkflowProcessConfiguration {
     boolean saveFailedModels() default false;
 
     @AttributeDefinition
+    int stringMaxLength() default 65536;
+
+    @AttributeDefinition
     String outputDirectory() default "";
 
 }

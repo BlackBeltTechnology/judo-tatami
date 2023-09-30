@@ -86,6 +86,7 @@ public class PsmWorkflowProcess {
 
         workflowSetupParameters.ignoreRdbms2Liquibase(config.ignoreRdbms2Liquibase());
         workflowSetupParameters.ignoreScript2Operation(config.ignoreScript2Operation());
+        workflowSetupParameters.stringMaxLength(config.stringMaxLength());
 
         File outputDirectory;
         if (config.outputDirectory() == null || config.outputDirectory().equals("")) {
