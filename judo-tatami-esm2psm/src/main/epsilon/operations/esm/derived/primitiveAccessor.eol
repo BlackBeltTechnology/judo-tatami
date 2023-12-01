@@ -1,3 +1,4 @@
+@cached
 operation ESM!DataMember getPSMDefaultEquivalent(): JUDOPSM!PrimitiveAccessor {
       if (self.eContainer().isMapped()) {
             return self.equivalent("CreateDataPropertyForTransferAttributeDefaultValue");
@@ -15,3 +16,9 @@ operation ESM!DataMember isNotDerived() : Boolean {
 operation ESM!DataMember isDefaultExpressionSupported() : Boolean {
     return self.isNotDerived() and self.defaultExpression.isDefined() and self.defaultExpression.trim().length() > 0;
 }
+
+@cached
+operation ESM!DataMember isGetUploadTokenSupported() : Boolean {
+    return esmUtils.isGetUploadTokenSupported(self);
+}
+

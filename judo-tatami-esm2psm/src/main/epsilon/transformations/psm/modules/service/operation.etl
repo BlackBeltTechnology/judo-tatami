@@ -233,11 +233,11 @@ rule CreateGetPrincipalOperationOutputParameterForActorType
 rule CreateListOperationForRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isListSupported(s)
+        guard: s.isListSupported()
 
         t.setId("(esm/" + s.getId() + ")/ListOperationForRelation");
 
-        t.name = "_list" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
+        t.name = "_list" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -265,7 +265,7 @@ rule CreateListOperationForRelation
 rule CreateListTransferOperationForRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isListSupported(s)
+        guard: s.isListSupported()
 
         t.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation");
 
@@ -304,7 +304,7 @@ rule CreateListTransferOperationForRelation
 rule CreateListUnboundOperation
     transform s : ESM!Access
     to t : JUDOPSM!UnboundOperation {
-        guard: esmUtils.isListSupported(s)
+        guard: s.isListSupported()
 
         t.setId("(esm/" + s.getId() + ")/ListUnboundOperation");
 
@@ -346,7 +346,7 @@ rule CreateCreateOperationForRelationFeature
 
         t.setId("(esm/" + s.getId() + ")/CreateOperationForRelationFeature");
 
-        t.name = "_createInstance" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
+        t.name = "_createInstance" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -374,7 +374,7 @@ rule CreateCreateOperationForRelationFeature
 rule CreateCreateTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isCreateSupported(s)
+        guard: s.isCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature");
 
@@ -415,7 +415,7 @@ rule CreateCreateTransferOperationForRelationFeature
 rule CreateCreateUnboundOperationForAccess
     transform s : ESM!Access
     to t : JUDOPSM!UnboundOperation {
-        guard: esmUtils.isCreateSupported(s)
+        guard: s.isCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess");
 
@@ -452,11 +452,11 @@ rule CreateCreateUnboundOperationForAccess
 rule CreateValidateCreateOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isValidateCreateSupported(s)
+        guard: s.isValidateCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateCreateOperationForRelationFeature");
 
-        t.name = "_validateCreateInstance" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
+        t.name = "_validateCreateInstance" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -484,7 +484,7 @@ rule CreateValidateCreateOperationForRelationFeature
 rule CreateValidateCreateTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isValidateCreateSupported(s)
+        guard: s.isValidateCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature");
 
@@ -521,7 +521,7 @@ rule CreateValidateCreateTransferOperationForRelationFeature
 rule CreateValidateCreateUnboundOperationForAccess
     transform s : ESM!Access
     to t : JUDOPSM!UnboundOperation {
-        guard: esmUtils.isValidateCreateSupported(s)
+        guard: s.isValidateCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess");
 
@@ -556,11 +556,11 @@ rule CreateValidateCreateUnboundOperationForAccess
 rule CreateRefreshOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isRefreshSupported(s)
+        guard: s.isRefreshSupported()
 
         t.setId("(esm/" + s.getId() + ")/RefreshOperationForTransferObjectType");
 
-        t.name = "_refreshInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_refreshInstance" + "For" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -588,11 +588,11 @@ rule CreateRefreshOperationForTransferObjectType
 rule CreateRefreshTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isRefreshSupported(s)
+        guard: s.isRefreshSupported()
 
         t.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType");
 
-        t.name = "_refreshInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_refreshInstance" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#REFRESH;
@@ -625,11 +625,11 @@ rule CreateRefreshTransferOperationForTransferObjectType
 rule CreateUpdateOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isUpdateSupported(s)
+        guard: s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/UpdateOperationForTransferObjectType");
 
-        t.name = "_updateInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_updateInstance" + "For" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -657,11 +657,11 @@ rule CreateUpdateOperationForTransferObjectType
 rule CreateUpdateTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isUpdateSupported(s)
+        guard: s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType");
 
-        t.name = "_updateInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_updateInstance" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType/Behaviour");
 
@@ -695,11 +695,11 @@ rule CreateUpdateTransferOperationForTransferObjectType
 rule CreateValidateUpdateOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isUpdateSupported(s)
+        guard: s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateUpdateOperationForTransferObjectType");
 
-        t.name = "_validateUpdateInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_validateUpdateInstance" + "For" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -727,11 +727,11 @@ rule CreateValidateUpdateOperationForTransferObjectType
 rule CreateValidateUpdateTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isUpdateSupported(s)
+        guard: s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType");
 
-        t.name = "_validateUpdateInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_validateUpdateInstance" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#VALIDATE_UPDATE;
@@ -764,11 +764,11 @@ rule CreateValidateUpdateTransferOperationForTransferObjectType
 rule CreateDeleteOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isDeleteSupported(s)
+        guard: s.isDeleteSupported()
 
         t.setId("(esm/" + s.getId() + ")/DeleteOperationForTransferObjectType");
 
-        t.name = "_deleteInstance" + "For" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_deleteInstance" + "For" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.getPSMTransferObjectTypeEquivalent();
 
         s.mapping.target.equivalent("CreateEntityType").operations.add(t);
@@ -778,11 +778,11 @@ rule CreateDeleteOperationForTransferObjectType
 rule CreateDeleteTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isDeleteSupported(s)
+        guard: s.isDeleteSupported()
 
         t.setId("(esm/" + s.getId() + ")/DeleteTransferOperationForTransferObjectType");
 
-        t.name = "_deleteInstance" + esmUtils.getNamespaceElementFQName(s).replace("::", "_").firstToUpperCase();
+        t.name = "_deleteInstance" + s.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.behaviour = new JUDOPSM!TransferOperationBehaviour;
         t.behaviour.setId("(esm/" + s.getId() + ")/DeleteTransferOperationForTransferObjectType/Behaviour");
         t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#DELETE_INSTANCE;
@@ -797,11 +797,11 @@ rule CreateDeleteTransferOperationForTransferObjectType
 rule CreateSetReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isSetReferenceSupported(s)
+        guard: s.isSetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/SetReferenceOperationForRelationFeature");
 
-        t.name = "_setReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
+        t.name = "_setReference" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -826,7 +826,7 @@ rule CreateSetReferenceOperationForRelationFeature
 rule CreateGetUploadTokenOperation
     transform s : ESM!DataMember
     to t : JUDOPSM!UnboundOperation {
-        guard: esmUtils.isGetUploadTokenSupported(s)
+        guard: s.isGetUploadTokenSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetUploadTokenTransferOperation");
 
@@ -852,7 +852,7 @@ rule CreateGetUploadTokenOperation
 rule CreateSetReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isSetReferenceSupported(s)
+        guard: s.isSetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/SetReferenceTransferOperationForRelationFeature");
 
@@ -885,11 +885,11 @@ rule CreateSetReferenceTransferOperationForRelationFeature
 rule CreateUnsetReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isUnsetReferenceSupported(s)
+        guard: s.isUnsetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/UnsetReferenceOperationForRelationFeature");
 
-        t.name = "_unsetReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
+        t.name = "_unsetReference" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         s.eContainer.mapping.target.equivalent("CreateEntityType").operations.add(t);
@@ -899,7 +899,7 @@ rule CreateUnsetReferenceOperationForRelationFeature
 rule CreateUnsetReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isUnsetReferenceSupported(s)
+        guard: s.isUnsetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/UnsetReferenceTransferOperationForRelationFeature");
 
@@ -918,11 +918,11 @@ rule CreateUnsetReferenceTransferOperationForRelationFeature
 rule CreateAddReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isAddReferenceSupported(s)
+        guard: s.isAddReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/AddReferenceOperationForRelationFeature");
 
-        t.name = "_addReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
+        t.name = "_addReference" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -941,7 +941,7 @@ rule CreateAddReferenceOperationForRelationFeature
 rule CreateAddReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isAddReferenceSupported(s)
+        guard: s.isAddReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/AddReferenceTransferOperationForRelationFeature");
 
@@ -969,11 +969,11 @@ rule CreateAddReferenceTransferOperationForRelationFeature
 rule CreateRemoveReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isRemoveReferenceSupported(s)
+        guard: s.isRemoveReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/RemoveReferenceOperationForRelationFeature");
 
-        t.name = "_removeReference" + s.name.firstToUpperCase() + "For" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::", "_").firstToUpperCase();
+        t.name = "_removeReference" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
         t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
 
         t.input = new JUDOPSM!Parameter;
@@ -992,7 +992,7 @@ rule CreateRemoveReferenceOperationForRelationFeature
 rule CreateRemoveReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: esmUtils.isRemoveReferenceSupported(s)
+        guard: s.isRemoveReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/RemoveReferenceTransferOperationForRelationFeature");
 
@@ -1020,7 +1020,7 @@ rule CreateRemoveReferenceTransferOperationForRelationFeature
 rule CreateGetRangeReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!UnboundOperation {
-        guard: esmUtils.isGetRangeSupported(s)
+        guard: s.isGetRangeSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature");
 
@@ -1056,7 +1056,7 @@ rule CreateGetRangeReferenceTransferOperationForRelationFeature
 rule CreateGetRangeReferenceTransferOperationForInputParameter
     transform s : ESM!Parameter
     to t : JUDOPSM!UnboundOperation {
-        guard: esmUtils.isGetRangeSupported(s)
+        guard: s.isGetRangeSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForInputParameter");
 
@@ -1092,7 +1092,7 @@ rule CreateGetRangeReferenceTransferOperationForInputParameter
 rule CreateGetTemplateTransferOperation
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!UnboundOperation {
-        guard: esmUtils.isGetTemplateSupported(s)
+        guard: s.isGetTemplateSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation");
 

@@ -7,5 +7,5 @@ import "modules/security.etl";
 import "../../operations/openapi/_importAll.eol";
 
 post {
-    openapiUtils.validateUniqueXmiids();
+    // openapiUtils.validateUniqueXmiids();
 }

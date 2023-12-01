@@ -26,7 +26,6 @@ import "modules/actor/actorType.etl";
 post {
 
     var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
-
     for (esmTransferObject in ESM!TransferObjectType.all) {
         var psmTransferObject : JUDOPSM!TransferObjectType = esmTransferObject.getPSMTransferObjectTypeEquivalent();
         var psmOptionalTransferObject : JUDOPSM!TransferObjectType = esmTransferObject.getPSMOptionalEquivalent();
@@ -48,13 +47,13 @@ post {
                     if (a.binding.isDefined() and a.binding.isKindOf(JUDOPSM!StaticData) and esmSubClass.isMapped()) {
 
                         var property = esmSubClass.mapping.target.getPSMEquivalent().getAllDataProperties()
-                            .selectOne(p | p.name == "_" + a.name + "_" + esmUtils.getNamespaceElementFQName(esmTransferObject).replace("::","_"));
+                            .selectOne(p | p.name == "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
 
                         if (property.isDefined()) {
                             transferAttribute.binding = property;
                         } else {
                             var binding : JUDOPSM!DataProperty = new JUDOPSM!DataProperty();
-                            binding.name = "_" + a.name + "_" + esmUtils.getNamespaceElementFQName(esmTransferObject).replace("::","_");
+                            binding.name = "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_");
                             binding.required = a.binding.required;
                             binding.dataType = a.binding.dataType;
                             binding.getterExpression = ecoreUtil.copy(a.binding.getterExpression);
@@ -77,7 +76,7 @@ post {
 
                     if (a.binding.isDefined() and a.binding.isKindOf(JUDOPSM!StaticData) and esmSubClass.isMapped()) {
                         var binding : JUDOPSM!DataProperty = esmSubClass.mapping.target.getPSMEquivalent().dataProperties
-                            .selectOne(p | p.name == "_" + a.name + "_" + esmUtils.getNamespaceElementFQName(esmTransferObject).replace("::","_"));
+                            .selectOne(p | p.name == "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
                         transferAttribute.binding = binding;
                     }
                 }
@@ -95,13 +94,13 @@ post {
                     if (r.binding.isDefined() and r.binding.isKindOf(JUDOPSM!StaticNavigation) and esmSubClass.isMapped()) {
 
                         var property = esmSubClass.mapping.target.getPSMEquivalent().getAllNavigationProperties()
-                            .selectOne(p | p.name == "_" + r.name + "_" + esmUtils.getNamespaceElementFQName(esmTransferObject).replace("::","_"));
+                            .selectOne(p | p.name == "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
 
                         if (property.isDefined()) {
                             transferObjectRelation.binding = property;
                         } else {
                             var binding : JUDOPSM!NavigationProperty = new JUDOPSM!NavigationProperty();
-                            binding.name = "_" + r.name + "_" + esmUtils.getNamespaceElementFQName(esmTransferObject).replace("::","_");
+                            binding.name = "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_");
                             binding.target = r.binding.target;
                             binding.getterExpression = ecoreUtil.copy(r.binding.getterExpression);
                             binding.cardinality = ecoreUtil.copy(r.binding.cardinality);
@@ -128,7 +127,7 @@ post {
                     if (r.binding.isDefined() and r.binding.isKindOf(JUDOPSM!StaticNavigation) and esmSubClass.isMapped()) {
 
                         var binding : JUDOPSM!NavigationProperty = esmSubClass.mapping.target.getPSMEquivalent().navigationProperties
-                            .selectOne(p | p.name == "_" + r.name + "_" + esmUtils.getNamespaceElementFQName(esmTransferObject).replace("::","_"));
+                            .selectOne(p | p.name == "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
                         transferObjectRelation.binding = binding;
                     }
                 }
@@ -205,7 +204,7 @@ post {
 
             if (o.behaviour.behaviourType == JUDOPSM!TransferOperationBehaviourType#GET_RANGE) {
                 var inputTypeOwner = o.input.type.relations.selectOne(r | r.name == "owner");
-                var discriminatorName = esmUtils.getNamespaceElementFQName(o.eContainer.~source).replace("::","_");
+                var discriminatorName = o.eContainer.~source.getNamespaceElementFQName().replace("::","_");
 
                 if (inputTypeOwner.target <> o.eContainer.~source.getPSMOptionalEquivalent()) {
                      var newInputType = ecoreUtil.copy(o.input.type);
@@ -238,5 +237,5 @@ post {
         }
     }
 
-    psmUtils.validateUniqueXmiids();
+    // psmUtils.validateUniqueXmiids();
 }

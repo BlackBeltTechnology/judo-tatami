@@ -1,47 +1,59 @@
+@cached
 operation ESM!XMLType getPSMEquivalent(): JUDOPSM!XMLType {
     return self.equivalent("CreateXMLType");
 }
 
+@cached
 operation ESM!CustomType getPSMEquivalent(): JUDOPSM!CustomType {
     return self.equivalent("CreateCustomType");
 }
 
+@cached
 operation ESM!PasswordType getPSMEquivalent(): JUDOPSM!PasswordType {
     return self.equivalent("CreatePasswordType");
 }
 
+@cached
 operation ESM!StringType getPSMEquivalent(): JUDOPSM!StringType {
     return self.equivalent("CreateStringType");
 }
 
+@cached
 operation ESM!NumericType getPSMEquivalent(): JUDOPSM!NumericType {
     return self.equivalent("CreateNumericType");
 }
 
+@cached
 operation ESM!BooleanType getPSMEquivalent(): JUDOPSM!BooleanType {
     return self.equivalent("CreateBooleanType");
 }
 
+@cached
 operation ESM!DateType getPSMEquivalent(): JUDOPSM!DateType {
     return self.equivalent("CreateDateType");
 }
 
+@cached
 operation ESM!TimestampType getPSMEquivalent(): JUDOPSM!TimestampType {
     return self.equivalent("CreateTimestampType");
 }
 
+@cached
 operation ESM!TimeType getPSMEquivalent(): JUDOPSM!TimeType {
     return self.equivalent("CreateTimeType");
 }
 
+@cached
 operation ESM!EnumerationType getPSMEquivalent(): JUDOPSM!EnumerationType {
     return self.equivalent("CreateEnumerationType");
 }
 
+@cached
 operation ESM!MeasuredType getPSMEquivalent(): JUDOPSM!MeasuredType {
     return self.equivalent("CreateMeasuredType");
 }
 
+@cached
 operation ESM!BinaryType getPSMEquivalent(): JUDOPSM!BinaryType {
     return self.equivalent("CreateBinaryType");
 }

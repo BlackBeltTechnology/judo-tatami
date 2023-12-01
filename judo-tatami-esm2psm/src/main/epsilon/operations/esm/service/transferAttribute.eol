@@ -1,3 +1,4 @@
+@cached
 operation ESM!DataMember getPSMTransferAttributeEquivalent() : JUDOPSM!TransferAttribute {
     if (self.eContainer.isKindOf(ESM!EntityType)) {
         if (self.memberType == ESM!MemberType#STORED) {
@@ -18,6 +19,7 @@ operation ESM!DataMember getPSMTransferAttributeEquivalent() : JUDOPSM!TransferA
     }
 }
 
+@cached
 operation ESM!DataMember isSortable() : Boolean {
     return (self.memberType <> ESM!MemberType#TRANSIENT) and
            (self.memberType == ESM!MemberType#MAPPED implies (self.binding.isDefined() and self.binding.memberType <> ESM!MemberType#TRANSIENT)) and
