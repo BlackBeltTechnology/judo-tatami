@@ -1,3 +1,4 @@
+@cached
 operation ESM!Parameter getPSMRangeEquivalent(): JUDOPSM!ReferenceAccessor {
       if (self.eContainer().eContainer().isMapped()) {
           return self.equivalent("CreateNavigationPropertyForInputParameterRange");

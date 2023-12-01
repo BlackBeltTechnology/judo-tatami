@@ -37,7 +37,7 @@ rule CreateActorTypeClaim
         } else if (s.attribute.eContainer.isTypeOf(ESM!TransferObjectType) and s.attribute.memberType == ESM!MemberType#DERIVED) {
             t.binding = s.attribute.equivalent("CreateDataPropertyForTransferAttributeBinding");
         } else if (s.attribute.memberType <> ESM!MemberType#TRANSIENT) {
-            log.error("Unsupported claim attribute: " + esmUtils.getNamespaceElementFQName(s.attribute.eContainer) + "." + s.attribute.name);
+            log.error("Unsupported claim attribute: " + s.attribute.eContainer.getNamespaceElementFQName() + "." + s.attribute.name);
         }
 
         s.eContainer.getPSMEquivalent().attributes.add(t);

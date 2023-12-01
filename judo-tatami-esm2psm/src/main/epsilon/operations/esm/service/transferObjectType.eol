@@ -1,3 +1,4 @@
+@cached
 operation ESM!TransferObjectType getPSMEquivalent() : JUDOPSM!TransferObjectType {
     if(self.mapping.isDefined()) {
         return self.equivalent("CreateMappedTransferObjectType");
@@ -6,6 +7,7 @@ operation ESM!TransferObjectType getPSMEquivalent() : JUDOPSM!TransferObjectType
     }
 }
 
+@cached
 operation ESM!TransferObjectType getPSMTransferObjectTypeEquivalent() : JUDOPSM!TransferObjectType {
     if (self.isKindOf(ESM!TransferObjectType) and not self.isTypeOf(ESM!EntityType)) {
         return self.getPSMEquivalent();
@@ -14,14 +16,31 @@ operation ESM!TransferObjectType getPSMTransferObjectTypeEquivalent() : JUDOPSM!
     }
 }
 
+@cache
 operation ESM!Class getAllRelations() : Set {
     return esmUtils.getAllSuperTypes(self).including(self).collect(c | c.relations).flatten().asSet();
 }
 
+@cached
 operation ESM!TransferObjectType getPSMOptionalEquivalent() : JUDOPSM!TransferObjectType {
     if(self.isMapped()) {
         return self.equivalent("CreateOptionalMappedTransferObjectType");
     } else {
         return self.equivalent("CreateOptionalUnmappedTransferObjectType");
     }
+}
+
+@cached
+operation ESM!TransferObjectType isRefreshSupported() : Boolean {
+    return esmUtils.isRefreshSupported(self);
+}
+
+@cached
+operation ESM!TransferObjectType isUpdateSupported() : Boolean {
+    return esmUtils.isUpdateSupported(self);
+}
+
+@cached
+operation ESM!TransferObjectType isDeleteSupported() : Boolean {
+    return esmUtils.isDeleteSupported(self);
 }
