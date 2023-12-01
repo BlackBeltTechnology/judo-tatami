@@ -22,7 +22,7 @@ rule CreateTransferObjectRelation
       if (s.isDeleteAllowed()) {
           t.embeddedDelete = true;
       }
-      if (esmUtils.isGetRangeSupported(s)) {
+      if (s.isGetRangeSupported()) {
         t.range = s.getPSMRangeEquivalent();
       }
       if (s.isDefaultExpressionSupported()) {
@@ -40,7 +40,7 @@ rule CreateTransferObjectRelation
 rule CreateRangeTransferObjectRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!TransferObjectRelation {
-        guard: s.eContainer.isKindOf(ESM!TransferObjectType) and esmUtils.isGetRangeSupported(s)
+        guard: s.eContainer.isKindOf(ESM!TransferObjectType) and s.isGetRangeSupported()
 
         t.setId("(esm/" + s.getId() + ")/RangeTransferObjectRelation");
 
@@ -59,7 +59,7 @@ rule CreateRangeTransferObjectRelation
 rule CreateRangeTransferObjectRelationForInputParameter
     transform s : ESM!Parameter
     to t : JUDOPSM!TransferObjectRelation {
-        guard: s.eContainer.isKindOf(ESM!Operation) and s.eContainer.eContainer.isKindOf(ESM!TransferObjectType) and esmUtils.isGetRangeSupported(s)
+        guard: s.eContainer.isKindOf(ESM!Operation) and s.eContainer.eContainer.isKindOf(ESM!TransferObjectType) and s.isGetRangeSupported()
 
         t.setId("(esm/" + s.getId() + ")/RangeTransferObjectRelationForInput");
 
@@ -192,7 +192,7 @@ rule CreateTransferObjectRelationForDefaultTransferObjectType
       if (s.isDeleteAllowed()) {
           t.embeddedDelete = true;
       }
-      if (esmUtils.isGetRangeSupported(s)) {
+      if (s.isGetRangeSupported()) {
           t.range = s.getPSMRangeEquivalent();
       }
       if (s.isDefaultExpressionSupported()) {

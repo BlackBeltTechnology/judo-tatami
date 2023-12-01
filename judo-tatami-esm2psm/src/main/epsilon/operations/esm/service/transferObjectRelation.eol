@@ -1,3 +1,4 @@
+@cached
 operation ESM!OneWayRelationMember getPSMTransferObjectRelationEquivalent() : JUDOPSM!TransferObjectRelation {
 
     if (self.eContainer.isKindOf(ESM!EntityType)) {
@@ -29,6 +30,54 @@ operation ESM!OneWayRelationMember getPSMTransferObjectRelationEquivalent() : JU
     }
 }
 
+@cached
 operation ESM!TwoWayRelationMember getPSMTransferObjectRelationEquivalent() : JUDOPSM!TransferObjectRelation {
     return self.equivalent("CreateTransferObjectRelationForDefaultTransferObjectTypeFromTwoWayRelationMember");
 }
+
+@cached
+operation ESM!ReferenceTypedElement isGetRangeSupported() : Boolean {
+    return esmUtils.isGetRangeSupported(self);
+}
+
+@cached
+operation ESM!ReferenceTypedElement isListSupported() : Boolean {
+    return esmUtils.isListSupported(self);
+}
+
+@cached
+operation ESM!ReferenceTypedElement isCreateSupported() : Boolean {
+    return esmUtils.isCreateSupported(self);
+}
+
+@cached
+operation ESM!ReferenceTypedElement isValidateCreateSupported() : Boolean {
+    return esmUtils.isValidateCreateSupported(self);
+}
+
+@cached
+operation ESM!ReferenceTypedElement isSetReferenceSupported() : Boolean {
+    return esmUtils.isSetReferenceSupported(self);
+}
+
+@cached
+operation ESM!ReferenceTypedElement isUnsetReferenceSupported() : Boolean {
+    return esmUtils.isUnsetReferenceSupported(self);
+}
+
+@cached
+operation ESM!ReferenceTypedElement isAddReferenceSupported() : Boolean {
+    return esmUtils.isAddReferenceSupported(self);
+}
+
+@cached
+operation ESM!ReferenceTypedElement isRemoveReferenceSupported() : Boolean {
+    return esmUtils.isRemoveReferenceSupported(self);
+}
+
+@cached
+operation ESM!TransferObjectType isGetTemplateSupported() : Boolean {
+    return esmUtils.isGetTemplateSupported(self);
+}
+
+
