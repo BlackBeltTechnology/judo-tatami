@@ -93,7 +93,7 @@ rule CreateGetterExpressionForTransferObjectRelationAnyRange
     transform s : ESM!RelationFeature
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForTransferObjectRelationAnyRange");
-        t.expression = esmUtils.getNamespaceElementFQName(s.target.mapping.target);
+        t.expression = s.target.mapping.target.getNamespaceElementFQName();
         log.debug("Created Reference Expression Type for Transfer Object Relation Range: " + s.name);
 }
 
@@ -113,7 +113,7 @@ rule CreateGetterExpressionForInputParameterAnyRange
     transform s : ESM!Parameter
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForInputParameterAnyRange");
-        t.expression = esmUtils.getNamespaceElementFQName(s.target.mapping.target);
+        t.expression = s.target.mapping.target.getNamespaceElementFQName();
         log.debug("Created Reference Expression Type for Input Parameter Range: " + s.name);
 }
 

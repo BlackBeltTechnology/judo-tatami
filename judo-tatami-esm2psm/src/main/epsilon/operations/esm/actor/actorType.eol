@@ -1,3 +1,4 @@
+@cached
 operation ESM!ActorType getPSMEquivalent(): JUDOPSM!TransferObjectType {
     if (self.principal.isDefined() and not self.principal.isMapped()) {
         return self.equivalent("CreateActorType");
@@ -8,6 +9,7 @@ operation ESM!ActorType getPSMEquivalent(): JUDOPSM!TransferObjectType {
     }
 }
 
+@cached
 operation ESM!Access getPSMTransferObjectRelationEquivalent() : JUDOPSM!TransferObjectRelation {
     if (self.accessType == ESM!AccessType#DERIVED) {
         return self.equivalent("CreateAccessTransferObjectRelationWithBinding");
@@ -16,6 +18,7 @@ operation ESM!Access getPSMTransferObjectRelationEquivalent() : JUDOPSM!Transfer
     }
 }
 
+@cached
 operation ESM!Access getPSMTransferObjectRelationBindingEquivalent() : JUDOPSM!ReferenceTypedElement {
     if (self.eContainer.principal.isDefined() and self.eContainer.principal.isMapped()) {
         return self.equivalent("CreateNavigationPropertyForAccessTransferObjectRelationWithBinding");

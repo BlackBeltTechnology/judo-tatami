@@ -1,3 +1,4 @@
+@cached
 operation ESM!Measure getPSMEquivalent(): JUDOPSM!Measure {
     if(not self.terms.isEmpty()) {
           return self.equivalent("CreateDerivedMeasure");
@@ -6,10 +7,12 @@ operation ESM!Measure getPSMEquivalent(): JUDOPSM!Measure {
     }
 }
 
+@cached
 operation ESM!Unit getPSMEquivalent() : JUDOPSM!Unit {
     return self.equivalent("CreateUnit");
 }
 
+@cached
 operation ESM!DurationUnit getPSMEquivalent() : JUDOPSM!DurationUnit {
     return self.equivalent("CreateDurationUnit");
 }

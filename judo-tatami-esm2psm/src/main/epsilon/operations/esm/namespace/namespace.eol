@@ -1,31 +1,44 @@
+@cached
 operation ESM!Model getPSMEquivalent(): JUDOPSM!Model {
         return self.equivalent("CreateModel");
 }
 
+@cached
 operation ESM!Package getPSMEquivalent(): JUDOPSM!Package {
         return self.equivalent("CreatePackage");
 }
 
+@cached
 operation ESM!Model getPSMGeneratedDefaultTransferObjectNamespaceEquivalent(): JUDOPSM!Package {
     return self.equivalent("CreateGeneratedDefaultTransferObjectTypeRootPackage");
 }
 
+@cached
 operation ESM!Package getPSMGeneratedDefaultTransferObjectNamespaceEquivalent(): JUDOPSM!Package {
     return self.equivalent("CreateGeneratedDefaultTransferObjectTypePackage");
 }
 
+@cached
 operation ESM!Model getPSMExtensionNamespaceEquivalent(): JUDOPSM!Package {
     return self.equivalent("CreateExtensionRootPackage");
 }
 
+@cached
 operation ESM!Package getPSMExtensionNamespaceEquivalent(): JUDOPSM!Package {
     return self.equivalent("CreateExtensionPackage");
 }
 
+@cached
 operation ESM!Model getPSMGeneratedOptionalTransferObjectNamespaceEquivalent(): JUDOPSM!Package {
     return self.equivalent("CreateGeneratedOptionalTransferObjectTypeRootPackage");
 }
 
+@cached
 operation ESM!Package getPSMGeneratedOptionalTransferObjectNamespaceEquivalent(): JUDOPSM!Package {
     return self.equivalent("CreateGeneratedOptionalTransferObjectTypePackage");
+}
+
+@cached
+operation ESM!NamespaceElement getNamespaceElementFQName(): String {
+    return esmUtils.getNamespaceElementFQName(self);
 }

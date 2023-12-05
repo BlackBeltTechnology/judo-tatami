@@ -82,7 +82,7 @@ rule CreateNavigationPropertyForTransferObjectRelationBinding
         t.target = s.target.mapping.target.getPSMEquivalent();
         t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationBinding");
         t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationBinding");
-        t.name = "_" + s.name + "_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
+        t.name = "_" + s.name + "_" + s.eContainer.getNamespaceElementFQName().replace("::","_");
         s.eContainer.mapping.target.getPSMEquivalent().navigationProperties.add(t);
 
         log.debug("Created Navigation Property for transfer object relation binding: " + t.name);
@@ -120,7 +120,7 @@ rule CreateNavigationPropertyForTransferObjectRelationDefaultValue
             t.target = s.target.mapping.target.getPSMEquivalent();
             t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationDefault");
             t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationDefault");
-            t.name = "_" + s.name + "_default_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
+            t.name = "_" + s.name + "_default_" + s.eContainer.getNamespaceElementFQName().replace("::","_");
             s.eContainer.mapping.target.getPSMEquivalent().navigationProperties.add(t);
 
             log.debug("Created Navigation Property for transfer object relation default value: " + t.name);
@@ -132,13 +132,13 @@ rule CreateNavigationPropertyForTransferObjectRelationRange
     transform s : ESM!RelationFeature
     to t : JUDOPSM!NavigationProperty
     extends CreateNamedElement {
-        guard: esmUtils.isGetRangeSupported(s) and s.eContainer.isMapped()
+        guard: s.isGetRangeSupported() and s.eContainer.isMapped()
 
         t.setId("(esm/" + s.getId() + ")/NavigationPropertyForTransferObjectRelationRange");
 
         t.target = s.target.mapping.target.getPSMEquivalent();
         t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
-        t.name = "_" + s.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
+        t.name = "_" + s.name + "_range_" + s.eContainer.getNamespaceElementFQName().replace("::","_");
 
         if (s.rangeType == ESM!RangeType#ANY) {
             t.getterExpression = s.equivalent("CreateGetterExpressionForTransferObjectRelationAnyRange");
@@ -155,13 +155,13 @@ rule CreateStaticNavigationForTransferObjectRelationRange
     transform s: ESM!RelationFeature
     to t : JUDOPSM!StaticNavigation
     extends CreateNamedElement {
-      guard: esmUtils.isGetRangeSupported(s) and not s.eContainer.isMapped()
+      guard: s.isGetRangeSupported() and not s.eContainer.isMapped()
 
       t.setId("(esm/" + s.getId() + ")/StaticNavigationForTransferObjectRelationRange");
 
       var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
       ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
-      t.name = "_" + s.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
+      t.name = "_" + s.name + "_range_" + s.eContainer.getNamespaceElementFQName().replace("::","_");
       t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
 
       if (s.rangeType == ESM!RangeType#ANY) {
@@ -179,13 +179,13 @@ rule CreateNavigationPropertyForInputParameterRange
     transform s : ESM!Parameter
     to t : JUDOPSM!NavigationProperty
     extends CreateNamedElement {
-        guard: esmUtils.isGetRangeSupported(s) and s.eContainer.eContainer.isMapped()
+        guard: s.isGetRangeSupported() and s.eContainer.eContainer.isMapped()
 
         t.setId("(esm/" + s.getId() + ")/NavigationPropertyForInputParameterRange");
 
         t.target = s.target.mapping.target.getPSMEquivalent();
         t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
-        t.name = "_" + s.eContainer.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer.eContainer).replace("::","_");
+        t.name = "_" + s.eContainer.name + "_range_" + s.eContainer.eContainer.getNamespaceElementFQName().replace("::","_");
 
         if (s.rangeType == ESM!RangeType#ANY) {
             t.getterExpression = s.equivalent("CreateGetterExpressionForInputParameterAnyRange");
@@ -202,13 +202,13 @@ rule CreateStaticNavigationForInputParameterRange
     transform s: ESM!Parameter
     to t : JUDOPSM!StaticNavigation
     extends CreateNamedElement {
-      guard: esmUtils.isGetRangeSupported(s) and not s.eContainer.eContainer.isMapped()
+      guard: s.isGetRangeSupported() and not s.eContainer.eContainer.isMapped()
 
       t.setId("(esm/" + s.getId() + ")/StaticNavigationForInputParameterRange");
 
       var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
       ecoreUtil.getRootContainer(s).equivalent("CreateGeneratedNavigationRootPackage").elements.add(t);
-      t.name = "_" + s.eContainer.name + "_range_" + esmUtils.getNamespaceElementFQName(s.eContainer.eContainer).replace("::","_");
+      t.name = "_" + s.eContainer.name + "_range_" + s.eContainer.eContainer.getNamespaceElementFQName().replace("::","_");
       t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationRange");
 
       if (s.rangeType == ESM!RangeType#ANY) {
@@ -261,7 +261,7 @@ rule CreateNavigationPropertyForAccessTransferObjectRelationWithBinding
         t.target = s.target.mapping.target.getPSMEquivalent();
         t.cardinality = s.equivalent("CreateCardinalityForTransferObjectRelationBinding");
         t.getterExpression = s.equivalent("CreateGetterExpressionForAccessTransferObjectRelationWithBinding");
-        t.name = "_" + s.name + "_" + esmUtils.getNamespaceElementFQName(s.eContainer).replace("::","_");
+        t.name = "_" + s.name + "_" + s.eContainer.getNamespaceElementFQName().replace("::","_");
         s.eContainer.principal.mapping.target.getPSMEquivalent().navigationProperties.add(t);
 
         log.debug("Created Navigation Property for access transfer object relation binding: " + t.name);
