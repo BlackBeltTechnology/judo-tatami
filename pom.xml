@@ -68,22 +68,22 @@
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20231107_041230_4167c814_develop</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.2.0.20231220_172300_03232454_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.2.0.20240112_192826_27c4cf8b_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20231107_041329_29cfda41_develop</judo-meta-psm-version>
         <judo-meta-jql-version>1.0.4.20231107_041307_10280029_develop</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.2.20231107_042123_8b9a773f_develop</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.2.20231221_040853_28128bc0_develop</judo-meta-script-version>
+        <judo-meta-script-version>1.0.2.20240113_041004_a571ac93_develop</judo-meta-script-version>
         <judo-meta-asm-version>1.1.4.20231107_041242_3043885c_develop</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.5.20231107_042129_0d5eab73_develop</judo-meta-expression-version>
         <judo-meta-expression-asm-version>1.0.5.20231107_042449_3447ad51_develop</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.2.20231221_040603_6dd203ab_develop</judo-meta-expression-esm-version>
+        <judo-meta-expression-esm-version>1.0.2.20240113_040656_a2c05786_develop</judo-meta-expression-esm-version>
         <judo-meta-expression-psm-version>1.0.5.20231107_042445_97e78096_develop</judo-meta-expression-psm-version>
         <judo-meta-measure-version>1.0.2.20231107_041238_36e3764d_develop</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.2.20231107_041254_36f06e98_develop</judo-meta-liquibase-version>
         <judo-meta-openapi-version>1.0.1.20231107_041300_62843eb3_develop</judo-meta-openapi-version>
         <judo-meta-keycloak-version>1.0.1.20231107_041549_6c01dfae_develop</judo-meta-keycloak-version>
         <judo-dispatcher-api-version>1.0.3.20230826_230134_1ce94d88_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20231221_041433_e52e9d52_develop</judo-script-codegen-version>
+        <judo-script-codegen-version>1.1.0.20240113_041523_80490d7e_develop</judo-script-codegen-version>
         <judo-dao-api-version>1.0.4.20231116_201621_0bd3620b_develop</judo-dao-api-version>
         <judo-sdk-common-version>1.0.4.20231123_040623_bd1b65d6_develop</judo-sdk-common-version>
         <judo-operation-utils-version>1.1.3.20231117_040612_4e414fae_develop</judo-operation-utils-version>
