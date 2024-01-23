@@ -64,7 +64,7 @@
         <java-embedded-compiler-version>1.1.0.20230914_114958_72d2baad_develop</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4.20231107_041032_332be90a_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20240116_082147_ef997bb3_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20240123_201058_41035436_feature_JNG_5248_AddExportBehaviour</judo-tatami-base-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20231107_041230_4167c814_develop</judo-meta-rdbms-version>
@@ -73,7 +73,7 @@
         <judo-meta-jql-version>1.0.4.20231107_041307_10280029_develop</judo-meta-jql-version>
         <judo-meta-jcl-version>1.0.2.20231107_042123_8b9a773f_develop</judo-meta-jcl-version>
         <judo-meta-script-version>1.0.2.20240113_041004_a571ac93_develop</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.4.20231107_041242_3043885c_develop</judo-meta-asm-version>
+        <judo-meta-asm-version>1.1.4.20240123_195302_b5351bc4_feature_JNG_5250_create_excel_export_service</judo-meta-asm-version>
         <judo-meta-expression-version>1.0.5.20231107_042129_0d5eab73_develop</judo-meta-expression-version>
         <judo-meta-expression-asm-version>1.0.5.20231107_042449_3447ad51_develop</judo-meta-expression-asm-version>
         <judo-meta-expression-esm-version>1.0.2.20240113_040656_a2c05786_develop</judo-meta-expression-esm-version>
