@@ -140,7 +140,7 @@ rule CreateCardinalityForParameter
       t.setId("(esm/" + s.getId() + ")/CardinalityForParameter");
 
       t.upper = s.upper;
-        t.lower = s.lower;
+      t.lower = s.lower;
 }
 
 rule CreateParameter
