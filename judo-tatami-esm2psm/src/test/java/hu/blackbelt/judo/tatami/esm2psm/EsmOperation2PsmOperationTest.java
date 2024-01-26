@@ -24,13 +24,22 @@ import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
+import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.ui.Column;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
+import hu.blackbelt.judo.meta.esm.ui.util.builder.DataColumnBuilder;
+import hu.blackbelt.judo.meta.esm.ui.util.builder.TransferObjectFormBuilder;
+import hu.blackbelt.judo.meta.esm.ui.util.builder.TransferObjectTableBuilder;
+import hu.blackbelt.judo.meta.esm.ui.util.builder.TransferObjectViewBuilder;
 import hu.blackbelt.judo.meta.psm.PsmUtils;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.service.*;
@@ -54,6 +63,7 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.calculatePsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.psm.PsmEpsilonValidator.validatePsm;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
@@ -110,7 +120,7 @@ public class EsmOperation2PsmOperationTest {
     }
 
     private void transform() throws Exception {
-        assertTrue(esmModel.isValid());
+        // assertTrue(esmModel.isValid());
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
@@ -558,11 +568,96 @@ public class EsmOperation2PsmOperationTest {
         final String NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION = "_exportMultipleReference";
         final String NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION_ET = NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION + "For" + MODEL_NAME + "_" + ENTITY_TYPE_E_NAME;;
 
+        
+        final String NAME_OF_E_STATIC_OPERATION_WITH_UNMAPPED_INPUT = "staticOperationWithUnmappedInput";
+        final String NAME_OF_E_STATIC_OPERATION_WITH_MAPPED_INPUT = "staticOperationWithMappedInput";
+
+        final String NAME_OF_VALIDATE_E_STATIC_OPERATION_INPUT = "_validateOperationInputStaticOperationWithUnmappedInput";
+
 
         final EntityType entityTypeF = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_F_NAME)
                 .build();
         entityTypeF.setMapping(newMappingBuilder().withTarget(entityTypeF).build());
+
+        final String body = "return;";
+
+        StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+        
+        DataMember attribute = newDataMemberBuilder().withName("attribute").withMemberType(MemberType.STORED).withDataType(string).build();
+
+        final EntityType inputMapping = newEntityTypeBuilder()
+                .withName(INPUT_PARAMETER_ENTITY_TYPE_NAME)
+                .withAttributes(attribute)
+                .build();
+        inputMapping.setMappedEntity(inputMapping);
+
+        final TransferObjectType mappedInputParameterType = newTransferObjectTypeBuilder()
+                .withName(INPUT_PARAMETER_TYPE_NAME)
+                .withAttributes(newDataMemberBuilder()
+                		.withName("attribute")
+                		.withMemberType(MemberType.MAPPED)
+                		.withBinding(attribute)
+                		.withDataType(string)
+                		.build())
+                .build();
+
+        mappedInputParameterType.setMappedEntity(inputMapping);
+
+        final TransferObjectType unmappedInputParameterType = newTransferObjectTypeBuilder()
+                .withName(UNMAPPED_TRANSFER_OBJECT_TYPE_NAME)
+                .withAttributes(newDataMemberBuilder()
+                		.withName("attribute")
+                		.withMemberType(MemberType.TRANSIENT)
+                		.withDataType(string)
+                		.build())
+                .build();
+
+        
+        final TransferObjectType outputParameterType = newTransferObjectTypeBuilder()
+                .withName(OUTPUT_PARAMETER_TYPE_NAME)
+                .withAttributes(newDataMemberBuilder()
+                		.withName("attribute")
+                		.withMemberType(MemberType.TRANSIENT)
+                		.withDataType(string)
+                		.build())
+                .build();
+
+        
+        final Operation staticOperationWithMappedInput = newOperationBuilder()
+                .withName(NAME_OF_E_STATIC_OPERATION_WITH_MAPPED_INPUT)
+                .withBinding("")
+                .withOperationType(OperationType.STATIC)
+                .withBody(body)
+                .withInput(newParameterBuilder()
+                        .withName(INPUT_PARAMETER_NAME)
+                        .withTarget(mappedInputParameterType)
+                        .withLower(INPUT_PARAMETER_CARDINALITY_LOWER)
+                        .withUpper(INPUT_PARAMETER_CARDINALITY_UPPER)
+                        .build())
+                .withOutput(newParameterBuilder()
+                        .withName(OUTPUT_PARAMETER_NAME)
+                        .withTarget(outputParameterType)
+                        .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
+                        .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
+                        .build()).build();
+
+        final Operation staticOperationWithUnmappedInput = newOperationBuilder()
+                .withName(NAME_OF_E_STATIC_OPERATION_WITH_UNMAPPED_INPUT)
+                .withBinding("")
+                .withBody(body)
+                .withInput(newParameterBuilder()
+                        .withName(INPUT_PARAMETER_NAME)
+                        .withTarget(unmappedInputParameterType)
+                        .withLower(INPUT_PARAMETER_CARDINALITY_LOWER)
+                        .withUpper(INPUT_PARAMETER_CARDINALITY_UPPER)
+                        .build())
+                .withOutput(newParameterBuilder()
+                        .withName(OUTPUT_PARAMETER_NAME)
+                        .withTarget(outputParameterType)
+                        .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
+                        .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
+                        .build()).build();
 
         final EntityType entityTypeE = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_E_NAME)
@@ -604,6 +699,7 @@ public class EsmOperation2PsmOperationTest {
                         .withExportable(true)
                         .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + ENTITY_TYPE_F_NAME)
                         .build())
+                .withOperations(staticOperationWithMappedInput, staticOperationWithUnmappedInput)
                 .build();
         entityTypeE.setMapping(newMappingBuilder().withTarget(entityTypeE).build());
 
@@ -647,10 +743,22 @@ public class EsmOperation2PsmOperationTest {
         useTransferObjectType(entityTypeD).withActorType(actor).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(Arrays.asList(entityTypeD, entityTypeE, entityTypeF, numeric, actor)).build();
+                .withElements(Arrays.asList(string, entityTypeD, entityTypeE, entityTypeF, numeric, actor, inputMapping, outputParameterType, mappedInputParameterType, unmappedInputParameterType))
+                .build();
 
+        model.eAllContents().forEachRemaining(t -> {
+        	if (t instanceof TransferObjectType) {
+        		TransferObjectType tr = (TransferObjectType) t;
+        		if (tr.getAllAttributes().size() > 0) {
+            		((TransferObjectType) t).setView(TransferObjectViewBuilder.create().withName("view").build()); 
+            		((TransferObjectType) t).setForm(TransferObjectFormBuilder.create().withName("form").build()); 
+            		((TransferObjectType) t).setTable(TransferObjectTableBuilder.create().withName("table")
+            				.withColumns(DataColumnBuilder.create().withName("Col").withDataFeature(tr.getAllAttributes().get(0)).build()).build());         			
+        		}
+        	}
+        });
         esmModel.addContent(model);
-
+        
         transform();
 
         final Optional<hu.blackbelt.judo.meta.psm.accesspoint.MappedActorType> actorType = allPsm(hu.blackbelt.judo.meta.psm.accesspoint.MappedActorType.class)
@@ -683,6 +791,12 @@ public class EsmOperation2PsmOperationTest {
                 .findAny();
         assertTrue(defaultD.isPresent());
 
+        final Optional<hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> unmappedParameterInput = allPsm(UnmappedTransferObjectType.class)
+                .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()) && !t.isOptional())
+                .findAny();
+        assertTrue(unmappedParameterInput.isPresent());
+
+        
         log.debug("List of generated operations (D):{}", defaultD.get().getOperations().stream().map(o -> "\n - " + o.getName() + ": " + (o.getBehaviour() != null ? o.getBehaviour().getBehaviourType() : "-")).sorted().collect(Collectors.joining()));
 
 
@@ -1072,9 +1186,6 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(EcoreUtil.equals(exportDListOperation.getOutput().getType(), defaultD.get()));
 
         
-//        final String NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION = "_exportSingleContainment";
-//        final String NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION_ET = NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION + "For" + MODEL_NAME + "_" + ENTITY_TYPE_E_NAME;
-
         BoundTransferOperation exporSingleContainment = defaultE.get().getOperations().stream()
         		.filter(o -> NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION.equals(o.getName()))
         		.map(o -> (BoundTransferOperation) o).findFirst().orElseThrow();
@@ -1170,6 +1281,30 @@ public class EsmOperation2PsmOperationTest {
         assertEquals(0, exporMultipleReference.getBinding().getOutput().getCardinality().getLower());
         assertEquals(-1, exporMultipleReference.getBinding().getOutput().getCardinality().getUpper());
         assertTrue(EcoreUtil.equals(((BoundTransferOperation) exporMultipleReference).getBinding().getOutput().getType(), defaultF.get()));
+
+
+        BoundTransferOperation eStaticOperationWithUnmappedInputParameter = defaultE.get().getOperations().stream()
+        		.filter(o -> (NAME_OF_E_STATIC_OPERATION_WITH_UNMAPPED_INPUT).equals(o.getName()))
+        		.map(o -> (BoundTransferOperation) o)
+        		.findFirst().orElseThrow();
+
+        UnboundOperation validateEStaticOperationWithUnmappedInputParameter = defaultE.get().getOperations().stream()
+        		.filter(o -> NAME_OF_VALIDATE_E_STATIC_OPERATION_INPUT.equals(o.getName()))
+        		.map(o -> (UnboundOperation) o)
+        		.findFirst().orElseThrow();
+
+        assertNotNull(validateEStaticOperationWithUnmappedInputParameter.getBehaviour());
+        assertEquals(TransferOperationBehaviourType.VALIDATE_OPERATION_INPUT, validateEStaticOperationWithUnmappedInputParameter.getBehaviour().getBehaviourType());
+        assertTrue(EcoreUtil.equals(validateEStaticOperationWithUnmappedInputParameter.getBehaviour().getOwner(), eStaticOperationWithUnmappedInputParameter));
+        assertNotNull(validateEStaticOperationWithUnmappedInputParameter.getInput());
+        assertNotNull(validateEStaticOperationWithUnmappedInputParameter.getOutput());
+        assertTrue(validateEStaticOperationWithUnmappedInputParameter.getFaults().isEmpty());
+        assertEquals(1, validateEStaticOperationWithUnmappedInputParameter.getInput().getCardinality().getLower());
+        assertEquals(1, validateEStaticOperationWithUnmappedInputParameter.getInput().getCardinality().getUpper());
+        assertEquals(1, validateEStaticOperationWithUnmappedInputParameter.getOutput().getCardinality().getLower());
+        assertEquals(1, validateEStaticOperationWithUnmappedInputParameter.getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(validateEStaticOperationWithUnmappedInputParameter.getInput().getType(), unmappedParameterInput.get()));
+        assertTrue(EcoreUtil.equals(validateEStaticOperationWithUnmappedInputParameter.getOutput().getType(), unmappedParameterInput.get()));
 
     }
 

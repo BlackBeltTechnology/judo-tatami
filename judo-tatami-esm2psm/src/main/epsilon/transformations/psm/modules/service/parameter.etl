@@ -5,7 +5,7 @@ import "../../../../operations/_importAll.eol";
 rule CreateValidateUnboundOperationForOperationInputParameter
     transform s : ESM!Parameter
     to t : JUDOPSM!UnboundOperation {
-      guard: s.eContainer.input == s and s.target.isMapped()
+      guard: s.eContainer.input == s and not s.target.isMapped()
 
         t.setId("(esm/" + s.getId() + ")/ValidateUnboundOperationForOperationInputParameter");
 
