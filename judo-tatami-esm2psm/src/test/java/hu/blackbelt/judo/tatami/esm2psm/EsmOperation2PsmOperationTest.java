@@ -543,6 +543,22 @@ public class EsmOperation2PsmOperationTest {
         final String NAME_OF_GET_RANGE_E_OPERATION = "_getRangeReferenceE";
         final String NAME_OF_GET_TEMPLATE_D_OPERATION = "_getTemplateD";
 
+        final String RELATION_NAME_FROM_ACTOR_TO_DLIST = "dList";
+
+        
+        final String NAME_OF_EXPORT_E_OPERATION = "_exportE";
+        final String NAME_OF_EXPORT_E_OPERATION_ET = "_exportEFor" + MODEL_NAME + "_" + ENTITY_TYPE_D_NAME;
+        final String NAME_OF_EXPORT_DLIST_OPERATION = "_exportDList";
+        final String NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION = "_exportSingleContainment";
+        final String NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION_ET = NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION + "For" + MODEL_NAME + "_" + ENTITY_TYPE_E_NAME;
+        final String NAME_OF_EXPORT_MULTIPLE_CONTAINMENT_OPERATION = "_exportMultipleContainment";
+        final String NAME_OF_EXPORT_MULTIPLE_CONTAINMENT_OPERATION_ET = NAME_OF_EXPORT_MULTIPLE_CONTAINMENT_OPERATION + "For" + MODEL_NAME + "_" + ENTITY_TYPE_E_NAME;;
+        final String NAME_OF_EXPORT_SINGLE_REFERENCE_OPERATION = "_exportSingleReference";
+        final String NAME_OF_EXPORT_SINGLE_REFERENCE_OPERATION_ET = NAME_OF_EXPORT_SINGLE_REFERENCE_OPERATION + "For" + MODEL_NAME + "_" + ENTITY_TYPE_E_NAME;;
+        final String NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION = "_exportMultipleReference";
+        final String NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION_ET = NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION + "For" + MODEL_NAME + "_" + ENTITY_TYPE_E_NAME;;
+
+
         final EntityType entityTypeF = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_F_NAME)
                 .build();
@@ -556,6 +572,7 @@ public class EsmOperation2PsmOperationTest {
                         .withTarget(entityTypeF)
                         .withRelationKind(RelationKind.COMPOSITION)
                         .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                        .withExportable(true)
                         .withLower(0).withUpper(1)
                         .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + ENTITY_TYPE_F_NAME)
                         .build())
@@ -565,6 +582,7 @@ public class EsmOperation2PsmOperationTest {
                         .withTarget(entityTypeF)
                         .withRelationKind(RelationKind.ASSOCIATION)
                         .withLower(0).withUpper(1)
+                        .withExportable(true)
                         .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + ENTITY_TYPE_F_NAME)
                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
@@ -573,6 +591,7 @@ public class EsmOperation2PsmOperationTest {
                         .withTarget(entityTypeF)
                         .withRelationKind(RelationKind.COMPOSITION)
                         .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                        .withExportable(true)
                         .withLower(0).withUpper(-1)
                         .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + ENTITY_TYPE_F_NAME)
                         .build())
@@ -582,6 +601,7 @@ public class EsmOperation2PsmOperationTest {
                         .withTarget(entityTypeF)
                         .withRelationKind(RelationKind.ASSOCIATION)
                         .withLower(0).withUpper(-1)
+                        .withExportable(true)
                         .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + ENTITY_TYPE_F_NAME)
                         .build())
                 .build();
@@ -596,6 +616,7 @@ public class EsmOperation2PsmOperationTest {
                         .withUpper(UPPER)
                         .withRelationKind(RelationKind.AGGREGATION)
                         .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                        .withExportable(true)
                         .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + ENTITY_TYPE_E_NAME)
                         .build())
                 .build();
@@ -613,12 +634,13 @@ public class EsmOperation2PsmOperationTest {
                 .withPrincipal(entityTypeD)
                 .withManaged(false)
                 .withAccesses(newAccessBuilder()
-                        .withName("dList")
+                        .withName(RELATION_NAME_FROM_ACTOR_TO_DLIST)
                         .withTarget(entityTypeD)
                         .withLower(0).withUpper(-1)
                         .withCreateable(true)
                         .withUpdateable(true)
                         .withDeleteable(true)
+                        .withExportable(true)
                         .withTargetDefinedCRUD(false)
                         .build())
                 .build();
@@ -631,6 +653,11 @@ public class EsmOperation2PsmOperationTest {
 
         transform();
 
+        final Optional<hu.blackbelt.judo.meta.psm.accesspoint.MappedActorType> actorType = allPsm(hu.blackbelt.judo.meta.psm.accesspoint.MappedActorType.class)
+                .findAny();
+        assertTrue(actorType.isPresent());
+
+        
         final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> ap = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
                 .filter(t -> t.isAccessPoint())
                 .findAny();
@@ -646,6 +673,11 @@ public class EsmOperation2PsmOperationTest {
                 .findAny();
         assertTrue(e.isPresent());
 
+        final Optional<hu.blackbelt.judo.meta.psm.data.EntityType> f = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
+                .filter(t -> ENTITY_TYPE_F_NAME.equals(t.getName()))
+                .findAny();
+        assertTrue(f.isPresent());
+
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultD = allPsm(MappedTransferObjectType.class)
                 .filter(t -> ENTITY_TYPE_D_NAME.equals(t.getName()) && !t.isOptional())
                 .findAny();
@@ -653,15 +685,21 @@ public class EsmOperation2PsmOperationTest {
 
         log.debug("List of generated operations (D):{}", defaultD.get().getOperations().stream().map(o -> "\n - " + o.getName() + ": " + (o.getBehaviour() != null ? o.getBehaviour().getBehaviourType() : "-")).sorted().collect(Collectors.joining()));
 
+
+        final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> optionalD = allPsm(MappedTransferObjectType.class)
+                .filter(t -> ENTITY_TYPE_D_NAME.equals(t.getName()) && t.isOptional())
+                .findAny();
+        assertTrue(defaultD.isPresent());
+
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultE = allPsm(MappedTransferObjectType.class)
                 .filter(t -> ENTITY_TYPE_E_NAME.equals(t.getName()) && !t.isOptional())
                 .findAny();
         assertTrue(defaultE.isPresent());
 
-        final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> optionalD = allPsm(MappedTransferObjectType.class)
-                .filter(t -> ENTITY_TYPE_D_NAME.equals(t.getName()) && t.isOptional())
+        final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultF = allPsm(MappedTransferObjectType.class)
+                .filter(t -> ENTITY_TYPE_F_NAME.equals(t.getName()) && !t.isOptional())
                 .findAny();
-        assertTrue(defaultE.isPresent());
+        assertTrue(defaultF.isPresent());
 
         final Optional<UnmappedTransferObjectType> getRangeInputType = allPsm(UnmappedTransferObjectType.class)
                 .filter(t -> t.getName().equals("_GetRangeInputDE"))
@@ -672,14 +710,13 @@ public class EsmOperation2PsmOperationTest {
                 .filter(r -> r.getTarget().equals(optionalD.get())).findAny();
         assertTrue(getRangeInputOwner.isPresent());
 
-        final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultF = allPsm(MappedTransferObjectType.class)
-                .filter(t -> ENTITY_TYPE_F_NAME.equals(t.getName()))
-                .findAny();
-        assertTrue(defaultF.isPresent());
-
         final Optional<TransferObjectRelation> dToE = defaultD.get().getRelations().stream().filter(r -> RELATION_NAME_FROM_D_TO_E.equals(r.getName())).findAny();
         assertTrue(dToE.isPresent());
 
+        final Optional<TransferObjectRelation> actorToDList = actorType.get().getRelations().stream().filter(r -> RELATION_NAME_FROM_ACTOR_TO_DLIST.equals(r.getName())).findAny();
+        assertTrue(dToE.isPresent());
+
+        
         final Optional<TransferObjectRelation> defaultSingleContainment = defaultE.get().getRelations().stream().filter(r -> SINGLE_CONTAINMENT_RELATION_NAME.equals(r.getName())).findAny();
         final Optional<TransferObjectRelation> defaultMultipleContainment = defaultE.get().getRelations().stream().filter(r -> MULTIPLE_CONTAINMENT_RELATION_NAME.equals(r.getName())).findAny();
         final Optional<TransferObjectRelation> defaultSingleReference = defaultE.get().getRelations().stream().filter(r -> SINGLE_REFERENCE_RELATION_NAME.equals(r.getName())).findAny();
@@ -855,7 +892,7 @@ public class EsmOperation2PsmOperationTest {
                 EcoreUtil.equals(o.getOutput().getType(), optionalD.get())
         ));
 
-        assertEquals(10L, defaultD.get().getOperations().stream().filter(o -> o instanceof BoundTransferOperation).count());
+        assertEquals(11L, defaultD.get().getOperations().stream().filter(o -> o instanceof BoundTransferOperation).count());
         assertEquals(2L, defaultD.get().getOperations().stream().filter(o -> o instanceof UnboundOperation).count());
 
         assertTrue(defaultD.get().getOperations().stream().anyMatch(o -> NAME_OF_DELETE_INSTANCE_D_OPERATION.equals(o.getName()) && (o instanceof BoundTransferOperation) &&
@@ -990,6 +1027,150 @@ public class EsmOperation2PsmOperationTest {
         assertFalse(defaultE.get().getOperations().stream().anyMatch(o -> NAME_OF_UNSET_REFERENCE_MULTIPLE_CONTAINMENT_OPERATION.equals(o.getName())));
         assertFalse(defaultE.get().getOperations().stream().anyMatch(o -> NAME_OF_ADD_REFERENCE_MULTIPLE_CONTAINMENT_OPERATION.equals(o.getName())));
         assertFalse(defaultE.get().getOperations().stream().anyMatch(o -> NAME_OF_REMOVE_REFERENCE_MULTIPLE_CONTAINMENT_OPERATION.equals(o.getName())));
+        
+        
+        
+        BoundTransferOperation exportEOperation = defaultD.get().getOperations().stream()
+        		.filter(o -> NAME_OF_EXPORT_E_OPERATION.equals(o.getName()))
+        		.map(o -> (BoundTransferOperation) o).findFirst().orElseThrow();
+        
+        assertTrue(EcoreUtil.equals(exportEOperation.getBinding().getInstanceRepresentation().getEntityType(), d.get()));
+        assertNotNull(exportEOperation.getBehaviour());
+        assertEquals(TransferOperationBehaviourType.EXPORT, exportEOperation.getBehaviour().getBehaviourType());
+        assertTrue(EcoreUtil.equals(exportEOperation.getBehaviour().getOwner(), dToE.get()));
+        assertNotNull(exportEOperation.getInput());
+        assertNotNull(exportEOperation.getOutput());
+        assertTrue(exportEOperation.getFaults().isEmpty());
+        assertEquals(0, exportEOperation.getInput().getCardinality().getLower());
+        assertEquals(1, exportEOperation.getInput().getCardinality().getUpper());
+        assertEquals(LOWER, exportEOperation.getOutput().getCardinality().getLower());
+        assertEquals(UPPER, exportEOperation.getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(exportEOperation.getOutput().getType(), defaultE.get()));
+        assertEquals(NAME_OF_EXPORT_E_OPERATION_ET, exportEOperation.getBinding().getName());
+        assertNotNull(exportEOperation.getBinding().getInput());
+        assertNotNull(exportEOperation.getBinding().getOutput());
+        assertTrue(exportEOperation.getBinding().getFaults().isEmpty());
+        assertEquals(LOWER, exportEOperation.getBinding().getOutput().getCardinality().getLower());
+        assertEquals(UPPER, exportEOperation.getBinding().getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(((BoundTransferOperation) exportEOperation).getBinding().getOutput().getType(), defaultE.get()));
+
+        UnboundOperation exportDListOperation = actorType.get().getOperations().stream()
+        		.filter(o -> NAME_OF_EXPORT_DLIST_OPERATION.equals(o.getName()))
+        		.map(o -> (UnboundOperation) o)
+        		.findFirst().orElseThrow();
+        
+        assertNotNull(exportDListOperation.getBehaviour());
+        assertEquals(TransferOperationBehaviourType.EXPORT, exportDListOperation.getBehaviour().getBehaviourType());
+        assertTrue(EcoreUtil.equals(exportDListOperation.getBehaviour().getOwner(), actorToDList.get()));
+        assertNotNull(exportDListOperation.getInput());
+        assertNotNull(exportDListOperation.getOutput());
+        assertTrue(exportDListOperation.getFaults().isEmpty());
+        assertEquals(0, exportDListOperation.getInput().getCardinality().getLower());
+        assertEquals(1, exportDListOperation.getInput().getCardinality().getUpper());
+        assertEquals(0, exportDListOperation.getOutput().getCardinality().getLower());
+        assertEquals(-1, exportDListOperation.getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(exportDListOperation.getOutput().getType(), defaultD.get()));
+
+        
+//        final String NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION = "_exportSingleContainment";
+//        final String NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION_ET = NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION + "For" + MODEL_NAME + "_" + ENTITY_TYPE_E_NAME;
+
+        BoundTransferOperation exporSingleContainment = defaultE.get().getOperations().stream()
+        		.filter(o -> NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION.equals(o.getName()))
+        		.map(o -> (BoundTransferOperation) o).findFirst().orElseThrow();
+        
+        assertTrue(EcoreUtil.equals(exporSingleContainment.getBinding().getInstanceRepresentation().getEntityType(), e.get()));
+        assertNotNull(exporSingleContainment.getBehaviour());
+        assertEquals(TransferOperationBehaviourType.EXPORT, exporSingleContainment.getBehaviour().getBehaviourType());
+        assertTrue(EcoreUtil.equals(exporSingleContainment.getBehaviour().getOwner(), defaultSingleContainment.get()));
+        assertNotNull(exporSingleContainment.getInput());
+        assertNotNull(exporSingleContainment.getOutput());
+        assertTrue(exporSingleContainment.getFaults().isEmpty());
+        assertEquals(0, exporSingleContainment.getInput().getCardinality().getLower());
+        assertEquals(1, exporSingleContainment.getInput().getCardinality().getUpper());
+        assertEquals(0, exporSingleContainment.getOutput().getCardinality().getLower());
+        assertEquals(1, exporSingleContainment.getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(exporSingleContainment.getOutput().getType(), defaultF.get()));
+        assertEquals(NAME_OF_EXPORT_SINGLE_CONTAINMENT_OPERATION_ET, exporSingleContainment.getBinding().getName());
+        assertNotNull(exporSingleContainment.getBinding().getInput());
+        assertNotNull(exporSingleContainment.getBinding().getOutput());
+        assertTrue(exporSingleContainment.getBinding().getFaults().isEmpty());
+        assertEquals(0, exporSingleContainment.getBinding().getOutput().getCardinality().getLower());
+        assertEquals(1, exporSingleContainment.getBinding().getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(((BoundTransferOperation) exporSingleContainment).getBinding().getOutput().getType(), defaultF.get()));
+        
+        BoundTransferOperation exporMultipleContainment = defaultE.get().getOperations().stream()
+        		.filter(o -> NAME_OF_EXPORT_MULTIPLE_CONTAINMENT_OPERATION.equals(o.getName()))
+        		.map(o -> (BoundTransferOperation) o).findFirst().orElseThrow();
+        
+        assertTrue(EcoreUtil.equals(exporMultipleContainment.getBinding().getInstanceRepresentation().getEntityType(), e.get()));
+        assertNotNull(exporMultipleContainment.getBehaviour());
+        assertEquals(TransferOperationBehaviourType.EXPORT, exporMultipleContainment.getBehaviour().getBehaviourType());
+        assertTrue(EcoreUtil.equals(exporMultipleContainment.getBehaviour().getOwner(), defaultMultipleContainment.get()));
+        assertNotNull(exporMultipleContainment.getInput());
+        assertNotNull(exporMultipleContainment.getOutput());
+        assertTrue(exporMultipleContainment.getFaults().isEmpty());
+        assertEquals(0, exporMultipleContainment.getInput().getCardinality().getLower());
+        assertEquals(1, exporMultipleContainment.getInput().getCardinality().getUpper());
+        assertEquals(0, exporMultipleContainment.getOutput().getCardinality().getLower());
+        assertEquals(-1, exporMultipleContainment.getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(exporMultipleContainment.getOutput().getType(), defaultF.get()));
+        assertEquals(NAME_OF_EXPORT_MULTIPLE_CONTAINMENT_OPERATION_ET, exporMultipleContainment.getBinding().getName());
+        assertNotNull(exporMultipleContainment.getBinding().getInput());
+        assertNotNull(exporMultipleContainment.getBinding().getOutput());
+        assertTrue(exporMultipleContainment.getBinding().getFaults().isEmpty());
+        assertEquals(0, exporMultipleContainment.getBinding().getOutput().getCardinality().getLower());
+        assertEquals(-1, exporMultipleContainment.getBinding().getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(((BoundTransferOperation) exporMultipleContainment).getBinding().getOutput().getType(), defaultF.get()));
+        
+        BoundTransferOperation exporSingleReference = defaultE.get().getOperations().stream()
+        		.filter(o -> NAME_OF_EXPORT_SINGLE_REFERENCE_OPERATION.equals(o.getName()))
+        		.map(o -> (BoundTransferOperation) o).findFirst().orElseThrow();
+        
+        assertTrue(EcoreUtil.equals(exporSingleReference.getBinding().getInstanceRepresentation().getEntityType(), e.get()));
+        assertNotNull(exporSingleReference.getBehaviour());
+        assertEquals(TransferOperationBehaviourType.EXPORT, exporSingleReference.getBehaviour().getBehaviourType());
+        assertTrue(EcoreUtil.equals(exporSingleReference.getBehaviour().getOwner(), defaultSingleReference.get()));
+        assertNotNull(exporSingleReference.getInput());
+        assertNotNull(exporSingleReference.getOutput());
+        assertTrue(exporSingleReference.getFaults().isEmpty());
+        assertEquals(0, exporSingleReference.getInput().getCardinality().getLower());
+        assertEquals(1, exporSingleReference.getInput().getCardinality().getUpper());
+        assertEquals(0, exporSingleReference.getOutput().getCardinality().getLower());
+        assertEquals(1, exporSingleReference.getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(exporSingleReference.getOutput().getType(), defaultF.get()));
+        assertEquals(NAME_OF_EXPORT_SINGLE_REFERENCE_OPERATION_ET, exporSingleReference.getBinding().getName());
+        assertNotNull(exporSingleReference.getBinding().getInput());
+        assertNotNull(exporSingleReference.getBinding().getOutput());
+        assertTrue(exporSingleReference.getBinding().getFaults().isEmpty());
+        assertEquals(0, exporSingleReference.getBinding().getOutput().getCardinality().getLower());
+        assertEquals(1, exporSingleReference.getBinding().getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(((BoundTransferOperation) exporSingleReference).getBinding().getOutput().getType(), defaultF.get()));
+        
+        BoundTransferOperation exporMultipleReference = defaultE.get().getOperations().stream()
+        		.filter(o -> NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION.equals(o.getName()))
+        		.map(o -> (BoundTransferOperation) o).findFirst().orElseThrow();
+        
+        assertTrue(EcoreUtil.equals(exporMultipleReference.getBinding().getInstanceRepresentation().getEntityType(), e.get()));
+        assertNotNull(exporMultipleReference.getBehaviour());
+        assertEquals(TransferOperationBehaviourType.EXPORT, exporMultipleReference.getBehaviour().getBehaviourType());
+        assertTrue(EcoreUtil.equals(exporMultipleReference.getBehaviour().getOwner(), defaultMultipleReference.get()));
+        assertNotNull(exporMultipleReference.getInput());
+        assertNotNull(exporMultipleReference.getOutput());
+        assertTrue(exporMultipleReference.getFaults().isEmpty());
+        assertEquals(0, exporMultipleReference.getInput().getCardinality().getLower());
+        assertEquals(1, exporMultipleReference.getInput().getCardinality().getUpper());
+        assertEquals(0, exporMultipleReference.getOutput().getCardinality().getLower());
+        assertEquals(-1, exporMultipleReference.getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(exporMultipleReference.getOutput().getType(), defaultF.get()));
+        assertEquals(NAME_OF_EXPORT_MULTIPLE_REFERENCE_OPERATION_ET, exporMultipleReference.getBinding().getName());
+        assertNotNull(exporMultipleReference.getBinding().getInput());
+        assertNotNull(exporMultipleReference.getBinding().getOutput());
+        assertTrue(exporMultipleReference.getBinding().getFaults().isEmpty());
+        assertEquals(0, exporMultipleReference.getBinding().getOutput().getCardinality().getLower());
+        assertEquals(-1, exporMultipleReference.getBinding().getOutput().getCardinality().getUpper());
+        assertTrue(EcoreUtil.equals(((BoundTransferOperation) exporMultipleReference).getBinding().getOutput().getType(), defaultF.get()));
+
     }
 
     @Test

@@ -80,4 +80,8 @@ operation ESM!TransferObjectType isGetTemplateSupported() : Boolean {
     return esmUtils.isGetTemplateSupported(self);
 }
 
+@cached
+operation ESM!ReferenceTypedElement isExportSupported() : Boolean {
+    return esmUtils.isExportSupported(self);
+}
 
