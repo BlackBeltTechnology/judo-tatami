@@ -120,7 +120,7 @@ public class EsmOperation2PsmOperationTest {
     }
 
     private void transform() throws Exception {
-        // assertTrue(esmModel.isValid());
+        assertTrue(esmModel.isValid());
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
