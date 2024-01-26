@@ -1114,3 +1114,113 @@ rule CreateGetTemplateTransferOperation
 
         s.getPSMTransferObjectTypeEquivalent().operations.add(t);
 }
+
+@greedy
+rule CreateExportOperationForRelation
+    transform s : ESM!RelationFeature
+    to t : JUDOPSM!BoundOperation {
+        guard: s.isExportSupported()
+
+        t.setId("(esm/" + s.getId() + ")/ExportOperationForRelation");
+
+        t.name = "_export" + s.name.firstToUpperCase() + "For" + s.eContainer.getNamespaceElementFQName().replace("::", "_").firstToUpperCase();
+        t.instanceRepresentation = s.eContainer.getPSMTransferObjectTypeEquivalent();
+
+        t.input = new JUDOPSM!Parameter;
+        t.input.setId("(esm/" + s.getId() + ")/ExportOperationForRelation/Input");
+        t.input.name = "input";
+        t.input.type = s.target.equivalent("CreateQueryCustomizerType");
+        t.input.cardinality = new JUDOPSM!Cardinality;
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ExportOperationForRelation/Input/Cardinality");
+        t.input.cardinality.lower = 0;
+        t.input.cardinality.upper = 1;
+
+        t.output = new JUDOPSM!Parameter;
+        t.output.setId("(esm/" + s.getId() + ")/ExportOperationForRelation/Output");
+        t.output.name = "output";
+        t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
+        t.output.cardinality = new JUDOPSM!Cardinality;
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ExportOperationForRelation/Output/Cardinality");
+        t.output.cardinality.lower = s.lower;
+        t.output.cardinality.upper = s.upper;
+
+        s.eContainer.mapping.target.equivalent("CreateEntityType").operations.add(t);
+}
+
+@greedy
+rule CreateExportTransferOperationForRelation
+    transform s : ESM!RelationFeature
+    to t : JUDOPSM!BoundTransferOperation {
+        guard: s.isExportSupported()
+
+        t.setId("(esm/" + s.getId() + ")/ExportTransferOperationForRelation");
+
+        t.name = "_export" + s.name.firstToUpperCase();
+        t.behaviour = new JUDOPSM!TransferOperationBehaviour;
+        t.behaviour.setId("(esm/" + s.getId() + ")/ExportTransferOperationForRelation/Behaviour");
+        t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#EXPORT;
+        t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
+        t.updateOnResult = false;
+        t.deleteOnResult = false;
+
+        t.input = new JUDOPSM!Parameter;
+        t.input.setId("(esm/" + s.getId() + ")/ExportTransferOperationForRelation/Input");
+        t.input.name = "input";
+        t.input.type = s.target.equivalent("CreateQueryCustomizerType");
+        t.input.cardinality = new JUDOPSM!Cardinality;
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ExportTransferOperationForRelation/Input/Cardinality");
+        t.input.cardinality.lower = 0;
+        t.input.cardinality.upper = 1;
+
+        t.output = new JUDOPSM!Parameter;
+        t.output.setId("(esm/" + s.getId() + ")/ExportTransferOperationForRelation/Output");
+        t.output.name = "output";
+        t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
+        t.output.cardinality = new JUDOPSM!Cardinality;
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ExportTransferOperationForRelation/Output/Cardinality");
+        t.output.cardinality.lower = s.lower;
+        t.output.cardinality.upper = s.upper;
+
+        t.binding = s.equivalent("CreateExportOperationForRelation");
+
+        s.eContainer.getPSMTransferObjectTypeEquivalent().operations.add(t);
+}
+
+@greedy
+rule CreateExportUnboundOperation
+    transform s : ESM!Access
+    to t : JUDOPSM!UnboundOperation {
+        guard: s.isExportSupported()
+
+        t.setId("(esm/" + s.getId() + ")/ExportUnboundOperation");
+
+        t.name = "_export" + s.name.firstToUpperCase();
+        t.behaviour = new JUDOPSM!TransferOperationBehaviour;
+        t.behaviour.setId("(esm/" + s.getId() + ")/ExportUnboundOperation/Behaviour");
+        t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#EXPORT;
+
+        t.behaviour.owner = s.getPSMTransferObjectRelationEquivalent();
+        t.updateOnResult = false;
+        t.deleteOnResult = false;
+
+        t.input = new JUDOPSM!Parameter;
+        t.input.setId("(esm/" + s.getId() + ")/ExportUnboundOperation/Input");
+        t.input.name = "input";
+        t.input.type = s.target.equivalent("CreateQueryCustomizerType");
+        t.input.cardinality = new JUDOPSM!Cardinality;
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/ExportUnboundOperation/Input/Cardinality");
+        t.input.cardinality.lower = 0;
+        t.input.cardinality.upper = 1;
+
+        t.output = new JUDOPSM!Parameter;
+        t.output.setId("(esm/" + s.getId() + ")/ExportUnboundOperation/Output");
+        t.output.name = "output";
+        t.output.type = s.target.getPSMTransferObjectTypeEquivalent();
+        t.output.cardinality = new JUDOPSM!Cardinality;
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/ExportUnboundOperation/Output/Cardinality");
+        t.output.cardinality.lower = s.lower;
+        t.output.cardinality.upper = s.upper;
+
+        s.eContainer.getPSMEquivalent().operations.add(t);
+}
+
