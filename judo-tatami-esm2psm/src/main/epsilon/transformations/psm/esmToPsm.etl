@@ -20,7 +20,6 @@ import "modules/service/transferAttribute.etl";
 import "modules/service/transferObjectRelation.etl";
 
 import "modules/service/operation.etl";
-import "modules/service/parameter.etl";
 
 import "modules/actor/actorType.etl";
 
@@ -225,6 +224,9 @@ post {
 
                 }
             }
+        } else if (o.behaviour.behaviourType == JUDOPSM!TransferOperationBehaviourType#VALIDATE_OPERATION_INPUT) {
+            var newOwner : JUDOPSM!OperationDeclaration = o.eContainer.operations.select(r | r.name.equals(o.behaviour.owner.name)).first();
+            o.behaviour.owner = newOwner;
         }
     }
 
