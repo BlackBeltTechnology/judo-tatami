@@ -1224,3 +1224,40 @@ rule CreateExportUnboundOperation
         s.eContainer.getPSMEquivalent().operations.add(t);
 }
 
+@greedy
+rule CreateValidateUnboundOperationForOperation
+    transform s : ESM!Operation
+    to t : JUDOPSM!UnboundOperation {
+        guard: s.input.isDefined() and not s.input.target.isMapped()
+
+        t.setId("(esm/" + s.getId() + ")/CreateValidateUnboundOperationForOperation");
+
+        t.name = "_validateOperationInputFor" + s.name.firstToUpperCase();
+        t.behaviour = new JUDOPSM!TransferOperationBehaviour;
+        t.behaviour.setId("(esm/" + s.getId() + ")/CreateValidateUnboundOperationForOperation/Behaviour");
+        t.behaviour.behaviourType = JUDOPSM!TransferOperationBehaviourType#VALIDATE_OPERATION_INPUT;
+        t.behaviour.owner = s.getPSMTransferOperationEquivalent();
+
+        t.input = new JUDOPSM!Parameter;
+        t.input.setId("(esm/" + s.getId() + ")/CreateValidateUnboundOperationForOperation/Input");
+        t.input.name = "input";
+        t.input.type = s.input.target.getPSMTransferObjectTypeEquivalent();
+        t.input.cardinality = new JUDOPSM!Cardinality;
+        t.input.cardinality.setId("(esm/" + s.getId() + ")/CreateValidateUnboundOperationForOperation/Input/Cardinality");
+        t.input.cardinality.lower = 1;
+        t.input.cardinality.upper = 1;
+
+        t.output = new JUDOPSM!Parameter;
+        t.output.setId("(esm/" + s.getId() + ")/CreateValidateUnboundOperationForOperation/Output");
+        t.output.name = "output";
+        t.output.type = s.input.target.getPSMTransferObjectTypeEquivalent();
+        t.output.cardinality = new JUDOPSM!Cardinality;
+        t.output.cardinality.setId("(esm/" + s.getId() + ")/CreateValidateUnboundOperationForOperation/Output/Cardinality");
+        t.output.cardinality.lower = 1;
+        t.output.cardinality.upper = 1;
+
+        s.eContainer.getPSMTransferObjectTypeEquivalent().operations.add(t);
+}
+
+
+
