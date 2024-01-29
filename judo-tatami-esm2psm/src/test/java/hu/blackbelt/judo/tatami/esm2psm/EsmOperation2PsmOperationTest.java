@@ -572,7 +572,7 @@ public class EsmOperation2PsmOperationTest {
         final String NAME_OF_E_STATIC_OPERATION_WITH_UNMAPPED_INPUT = "staticOperationWithUnmappedInput";
         final String NAME_OF_E_STATIC_OPERATION_WITH_MAPPED_INPUT = "staticOperationWithMappedInput";
 
-        final String NAME_OF_VALIDATE_E_STATIC_OPERATION_INPUT = "_validateOperationInputStaticOperationWithUnmappedInput";
+        final String NAME_OF_VALIDATE_E_STATIC_OPERATION_INPUT = "_validateOperationInputForStaticOperationWithUnmappedInput";
 
 
         final EntityType entityTypeF = newEntityTypeBuilder()
