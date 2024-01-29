@@ -30,6 +30,7 @@ operation ESM!DataMember isSortable() : Boolean {
                self.dataType.isKindOf(ESM!DateType) or
                self.dataType.isKindOf(ESM!TimestampType) or
                self.dataType.isKindOf(ESM!TimeType) or
-               self.dataType.isKindOf(ESM!BooleanType)
+               self.dataType.isKindOf(ESM!BooleanType) or
+               self.dataType.isKindOf(ESM!EnumerationType)
            );
 }
