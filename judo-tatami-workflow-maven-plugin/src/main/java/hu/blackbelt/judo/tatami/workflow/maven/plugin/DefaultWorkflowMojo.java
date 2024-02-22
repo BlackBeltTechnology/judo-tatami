@@ -219,19 +219,19 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     private Integer rdbmsShortNameSize = -1;
 
     @Parameter(property = "rdbmsTablePrefix", defaultValue = "T_")
-    private String rdbmsTablePrefix = "T_";
+    private String rdbmsTablePrefix;
 
     @Parameter(property = "rdbmsColumnPrefix", defaultValue = "C_")
-    private String rdbmsColumnPrefix = "C_";
+    private String rdbmsColumnPrefix;
 
     @Parameter(property = "rdbmsForeignKeyPrefix", defaultValue = "FK_")
-    private String rdbmsForeignKeyPrefix = "FK_";
+    private String rdbmsForeignKeyPrefix;
 
     @Parameter(property = "rdbmsInverseForeignKeyPrefix", defaultValue = "FK_INV_")
-    private String rdbmsInverseForeignKeyPrefix = "FK_INV_";
+    private String rdbmsInverseForeignKeyPrefix;
 
     @Parameter(property = "rdbmsJunctionTablePrefix", defaultValue = "J_")
-    private String rdbmsJunctionTablePrefix = "J_";
+    private String rdbmsJunctionTablePrefix;
 
     Set<URL> classPathUrls = new HashSet<>();
 
@@ -516,11 +516,11 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .rdbmsNameSize(rdbmsNameSize)
                         .rdbmsShortNameSize(rdbmsShortNameSize)
                         .rdbmsCreateSimpleName(rdbmsCreateSimpleName)
-                        .rdbmsTablePrefix(rdbmsTablePrefix)
-                        .rdbmsColumnPrefix(rdbmsTablePrefix)
-                        .rdbmsForeignKeyPrefix(rdbmsForeignKeyPrefix)
-                        .rdbmsInverseForeignKeyPrefix(rdbmsInverseForeignKeyPrefix)
-                        .rdbmsJunctionTablePrefix(rdbmsJunctionTablePrefix)
+                        .rdbmsTablePrefix(rdbmsTablePrefix.trim().replace("-", ""))
+                        .rdbmsColumnPrefix(rdbmsColumnPrefix.trim().replace("-", ""))
+                        .rdbmsForeignKeyPrefix(rdbmsForeignKeyPrefix.trim().replace("-", ""))
+                        .rdbmsInverseForeignKeyPrefix(rdbmsInverseForeignKeyPrefix.trim().replace("-", ""))
+                        .rdbmsJunctionTablePrefix(rdbmsJunctionTablePrefix.trim().replace("-", ""))
                         .dialectList(dialectList);
 
         defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);

@@ -258,18 +258,18 @@ database specific default.
 When -1 is used it uses database specific default.
 (Default: `-1`)
 
-<47> Table prefix used for table names.
+<47> Table prefix used for table names. When `-` is used no prefix is used.
 (Default: `T_`)
 
-<48> Column prefix used for column names.
+<48> Column prefix used for column names. When `-` is used no prefix is used.
 (Default: `C_`)
 
-<49> Foreign key prefix used for foreign key names.
+<49> Foreign key prefix used for foreign key names. When `-` is used no prefix is used.
 (Default: `FK_`)
 
-<50> Inverse Foreign key prefix used for foreign key names.
+<50> Inverse Foreign key prefix used for foreign key names. When `-` is used no prefix is used.
 (Default: `FK_INV_`)
 
-<51> Junction table prefix used for table names.
+<51> Junction table prefix used for table names. When `-` is used no prefix is used.
 (Default: `J_`)
 
