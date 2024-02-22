@@ -147,4 +147,28 @@ public class DefaultWorkflowSetupParameters {
     @Builder.Default
     private Boolean useCache = false;
 
+    @Builder.Default
+    private Boolean rdbmsCreateSimpleName = false;
+
+    @Builder.Default
+    private Integer rdbmsNameSize = -1;
+
+    @Builder.Default
+    private Integer rdbmsShortNameSize = -1;
+
+    @Builder.Default
+    private String rdbmsTablePrefix = "T_";
+
+    @Builder.Default
+    private String rdbmsColumnPrefix = "C_";
+
+    @Builder.Default
+    private String rdbmsForeignKeyPrefix = "FK_";
+
+    @Builder.Default
+    private String rdbmsInverseForeignKeyPrefix = "FK_INV_";
+
+    @Builder.Default
+    private String rdbmsJunctionTablePrefix = "J_";
+
 }

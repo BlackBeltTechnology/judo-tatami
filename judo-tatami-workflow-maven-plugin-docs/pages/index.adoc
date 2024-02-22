@@ -94,6 +94,14 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <generateSdkSpring>false</generateSdkSpring> <!--55-->
         <generateSdkDaoPayloadValidator>false</generateSdkDaoPayloadValidator> <!--56-->
         <stringMaxLength>65536</stringMaxLength> <!--57-->
+        <rdbmsCreateSimpleName>false</rdbmsCreateSimpleName> <!--58-->
+        <rdbmsNameSize>-1</rdbmsNameSize> <!--59-->
+        <rdbmsShortNameSize>-1</rdbmsShortNameSize> <!--60-->
+        <rdbmsTablePrefix>T_</rdbmsTablePrefix> <!--61-->
+        <rdbmsColumnPrefix>C_</rdbmsColumnPrefix> <!--62-->
+        <rdbmsForeignKeyPrefix>FK_</rdbmsForeignKeyPrefix> <!--63-->
+        <rdbmsInverseForeignKeyPrefix>FK_INV_</rdbmsInverseForeignKeyPrefix> <!--64-->
+        <rdbmsJunctionTablePrefix>J_</rdbmsJunctionTablePrefix> <!--65-->
     </configuration>
 </execution>
 ----
@@ -244,4 +252,31 @@ the generated package. (Optional)
 
 <57> Maximum string length for technical fields (Optional)
 (Default: `65536`)
+
+<58> Create simple name. (Optional)
+Using the model name as SQL name. It does not check namespace collosion.
+(Default: `false`)
+
+<59> Full size of SQL name without abbreviation algorithm. When -1 is used it uses
+database specific default.
+(Default: `-1`)
+
+<60> Short size of SQL name without abbreviation algorithm. This size is used as namespace fragment size.
+When -1 is used it uses database specific default.
+(Default: `-1`)
+
+<61> Table prefix used for table names.
+(Default: `T_`)
+
+<62> Column prefix used for column names.
+(Default: `C_`)
+
+<63> Foreign key prefix used for foreign key names.
+(Default: `FK_`)
+
+<64> Inverse Foreign key prefix used for foreign key names.
+(Default: `FK_INV_`)
+
+<65> Junction table prefix used for table names.
+(Default: `J_`)
 
