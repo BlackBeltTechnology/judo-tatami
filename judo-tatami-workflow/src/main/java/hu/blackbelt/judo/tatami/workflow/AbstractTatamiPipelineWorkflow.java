@@ -112,6 +112,14 @@ public abstract class AbstractTatamiPipelineWorkflow {
                 .createTrace(!parameters.getIgnoreAsm2RdbmsTrace())
                 .useCache(parameters.getUseCache())
                 .parallel(parameters.getRunInParallel())
+                .createSimpleName(parameters.getRdbmsCreateSimpleName())
+                .nameSize(parameters.getRdbmsNameSize())
+                .shortNameSize(parameters.getRdbmsShortNameSize())
+                .tablePrefix(parameters.getRdbmsTablePrefix())
+                .columnPrefix(parameters.getRdbmsColumnPrefix())
+                .foreignKeyPrefix(parameters.getRdbmsForeignKeyPrefix())
+                .inverseForeignKeyPrefix(parameters.getRdbmsInverseForeignKeyPrefix())
+                .junctionTablePrefix(parameters.getRdbmsJunctionTablePrefix())
                 .build());
 
         if (!verifier.verifyClassPresent(EsmModel.class) && !verifier.verifyClassPresent(PsmModel.class)) {
