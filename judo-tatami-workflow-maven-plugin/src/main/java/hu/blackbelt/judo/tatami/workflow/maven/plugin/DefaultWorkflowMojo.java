@@ -25,8 +25,6 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
-import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.workflow.*;
 import lombok.SneakyThrows;
@@ -207,6 +205,30 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
     @Parameter(property = "stringMaxLength", defaultValue = "65536")
     private Integer stringMaxLength = 65536;
+
+    @Parameter(property = "rdbmsCreateSimpleName", defaultValue = "false")
+    private boolean rdbmsCreateSimpleName = false;
+
+    @Parameter(property = "rdbmsNameSize", defaultValue = "-1")
+    private Integer rdbmsNameSize = -1;
+
+    @Parameter(property = "rdbmsShortNameSize", defaultValue = "-1")
+    private Integer rdbmsShortNameSize = -1;
+
+    @Parameter(property = "rdbmsTablePrefix", defaultValue = "T_")
+    private String rdbmsTablePrefix;
+
+    @Parameter(property = "rdbmsColumnPrefix", defaultValue = "C_")
+    private String rdbmsColumnPrefix;
+
+    @Parameter(property = "rdbmsForeignKeyPrefix", defaultValue = "FK_")
+    private String rdbmsForeignKeyPrefix;
+
+    @Parameter(property = "rdbmsInverseForeignKeyPrefix", defaultValue = "FK_INV_")
+    private String rdbmsInverseForeignKeyPrefix;
+
+    @Parameter(property = "rdbmsJunctionTablePrefix", defaultValue = "J_")
+    private String rdbmsJunctionTablePrefix;
 
     Set<URL> classPathUrls = new HashSet<>();
 
@@ -488,6 +510,14 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
                         .validateModels(validateModels)
                         .stringMaxLength(stringMaxLength)
+                        .rdbmsNameSize(rdbmsNameSize)
+                        .rdbmsShortNameSize(rdbmsShortNameSize)
+                        .rdbmsCreateSimpleName(rdbmsCreateSimpleName)
+                        .rdbmsTablePrefix(rdbmsTablePrefix.trim().replace("-", ""))
+                        .rdbmsColumnPrefix(rdbmsColumnPrefix.trim().replace("-", ""))
+                        .rdbmsForeignKeyPrefix(rdbmsForeignKeyPrefix.trim().replace("-", ""))
+                        .rdbmsInverseForeignKeyPrefix(rdbmsInverseForeignKeyPrefix.trim().replace("-", ""))
+                        .rdbmsJunctionTablePrefix(rdbmsJunctionTablePrefix.trim().replace("-", ""))
                         .dialectList(dialectList);
 
         defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);
