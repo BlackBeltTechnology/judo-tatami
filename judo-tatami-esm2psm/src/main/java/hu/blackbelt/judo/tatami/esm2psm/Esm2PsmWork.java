@@ -62,6 +62,18 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         Boolean parallel = true;
         @Builder.Default
         Boolean useCache = false;
+        @Builder.Default
+        boolean generateActors = true;
+        @Builder.Default
+        boolean generateOperations = true;
+        @Builder.Default
+        boolean generateBehaviours = true;
+        @Builder.Default
+        boolean generateTransferObjectTypes = true;
+        @Builder.Default
+        boolean generateDefaultTransferObjectTypes = true;
+        @Builder.Default
+        boolean generateOptionalTransferObjectTypes = true;
     }
 
     final URI transformationScriptRoot;
@@ -97,7 +109,14 @@ public class Esm2PsmWork extends AbstractTransformationWork {
                     .scriptUri(transformationScriptRoot)
                     .createTrace(workParam.createTrace)
                     .useCache(workParam.useCache)
-                    .parallel(workParam.parallel));
+                    .parallel(workParam.parallel)
+                    .generateActors(workParam.generateActors)
+                    .generateOperations(workParam.generateOperations)
+                    .generateBehaviours(workParam.generateBehaviours)
+                    .generateTransferObjectTypes(workParam.generateTransferObjectTypes)
+                    .generateDefaultTransferObjectTypes(workParam.generateDefaultTransferObjectTypes)
+                    .generateOptionalTransferObjectTypes(workParam.generateOptionalTransferObjectTypes)
+            );
 
             getTransformationContext().put(esm2PsmTransformationTrace);
         }

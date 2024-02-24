@@ -7,10 +7,10 @@ import "../../../../operations/_importAll.eol";
 rule CreateCardinalityForTransferObjectRelationBinding
     transform s: ESM!ReferenceTypedElement
     to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationBinding");
+        t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationBinding");
 
-      t.upper = s.upper;
-      t.lower = s.lower;
+        t.upper = s.upper;
+        t.lower = s.lower;
 }
 
 @lazy
@@ -18,10 +18,10 @@ rule CreateCardinalityForTransferObjectRelationBinding
 rule CreateCardinalityForTransferObjectRelationDefault
     transform s: ESM!ReferenceTypedElement
     to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationDefault");
+        t.setId("(esm/" + s.getId() + ")/CardinalityForTransferObjectRelationDefault");
 
-      t.upper = s.upper;
-      t.lower = 0;
+        t.upper = s.upper;
+        t.lower = 0;
 }
 
 @lazy
@@ -39,17 +39,17 @@ rule CreateNavigationProperty
     transform s : ESM!OneWayRelationMember
     to t : JUDOPSM!NavigationProperty
     extends CreateNamedElement {
-      guard: s.eContainer.isKindOf(ESM!EntityType)
+        guard: s.eContainer.isKindOf(ESM!EntityType)
             and s.memberType == ESM!MemberType#DERIVED
 
-       t.setId("(esm/" + s.getId() + ")/NavigationProperty");
+        t.setId("(esm/" + s.getId() + ")/NavigationProperty");
 
-       t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
-       s.eContainer.getPSMEquivalent().navigationProperties.add(t);
-       t.getterExpression = s.equivalent("CreateGetterExpressionForNavigationProperty");
-       t.target = s.target.getPSMEquivalent();
+        t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
+        s.eContainer.getPSMEquivalent().navigationProperties.add(t);
+        t.getterExpression = s.equivalent("CreateGetterExpressionForNavigationProperty");
+        t.target = s.target.getPSMEquivalent();
 
-       log.debug("Created Navigation Property: " + t.name);
+        log.debug("Created Navigation Property: " + t.name);
 }
 
 rule CreateStaticNavigation
@@ -235,7 +235,7 @@ rule CreateStaticNavigationForExposedGraph
     transform s : ESM!OneWayRelationMember
     to t : JUDOPSM!StaticNavigation
     extends CreateNamedElement {
-      guard: not s.eContainer.isMapped() and s.target.mapping.isDefined() and s.getterExpression.isDefined() and s.getterExpression.trim() <> ''
+      guard: generateActors and not s.eContainer.isMapped() and s.target.mapping.isDefined() and s.getterExpression.isDefined() and s.getterExpression.trim() <> ''
 
       t.setId("(esm/" + s.getId() + ")/StaticNavigationForExposedGraph");
 
@@ -253,7 +253,7 @@ rule CreateNavigationPropertyForAccessTransferObjectRelationWithBinding
     transform s : ESM!Access
     to t : JUDOPSM!NavigationProperty
     extends CreateNamedElement {
-        guard: s.eContainer.principal.isDefined() and s.eContainer.principal.isMapped()
+        guard: generateActors and s.eContainer.principal.isDefined() and s.eContainer.principal.isMapped()
             and s.accessType == ESM!AccessType#DERIVED
 
         t.setId("(esm/" + s.getId() + ")/NavigationPropertyForAccessTransferObjectRelationWithBinding");
@@ -271,7 +271,7 @@ rule CreateStaticNavigationForAccessTransferObjectRelationWithBinding
     transform s : ESM!Access
     to t : JUDOPSM!StaticNavigation
     extends CreateNamedElement {
-        guard: (not s.eContainer.principal.isDefined() or
+        guard: generateActors and (not s.eContainer.principal.isDefined() or
             (s.eContainer.principal.isDefined() and not s.eContainer.principal.isMapped()))
             and s.accessType == ESM!AccessType#DERIVED
 

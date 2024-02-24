@@ -27,155 +27,175 @@ post {
 
     var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
     for (esmTransferObject in ESM!TransferObjectType.all) {
-        var psmTransferObject : JUDOPSM!TransferObjectType = esmTransferObject.getPSMTransferObjectTypeEquivalent();
-        var psmOptionalTransferObject : JUDOPSM!TransferObjectType = esmTransferObject.getPSMOptionalEquivalent();
-        var psmQueryCustomizerTransferObject : JUDOPSM!TransferObjectType = esmTransferObject.equivalent("CreateQueryCustomizerType");
-        var psmQueryOrderingEnumTransferObject : JUDOPSM!EnumerationType = esmTransferObject.equivalent("CreateQueryOrderingEnumeration");
+        var psmTransferObject : JUDOPSM!TransferObjectType = null;
+
+        if (generateDefaultTransferObjectTypes) {
+            psmTransferObject = esmTransferObject.getPSMTransferObjectTypeEquivalent();
+        }
+        var psmOptionalTransferObject : JUDOPSM!TransferObjectType = null;
+        if (generateOptionalTransferObjectTypes) {
+            psmOptionalTransferObject = esmTransferObject.getPSMOptionalEquivalent();
+        }
+        var psmQueryCustomizerTransferObject : JUDOPSM!TransferObjectType = null;
+        var psmQueryOrderingEnumTransferObject : JUDOPSM!EnumerationType  = null;
+        if (generateBehaviours) {
+            psmQueryCustomizerTransferObject = esmTransferObject.equivalent("CreateQueryCustomizerType");
+            psmQueryOrderingEnumTransferObject = esmTransferObject.equivalent("CreateQueryOrderingEnumeration");
+        }
 
         for (esmSubClass in esmUtils.getAllDescendantsOfTransferObjectType(esmTransferObject)) {
             var psmSubClass : JUDOPSM!TransferObjectType = esmSubClass.getPSMTransferObjectTypeEquivalent();
             var psmOptionalSubClass : JUDOPSM!TransferObjectType = esmSubClass.getPSMOptionalEquivalent();
 
-            for (a in psmTransferObject.attributes) {
-                if (not psmSubClass.attributes.exists(attr | attr.name.equals(a.name))) {
+            if (psmTransferObject.isDefined()) {
+                for (a in psmTransferObject.attributes) {
+                    if (psmSubClass.isDefined() and not psmSubClass.attributes.exists(attr | attr.name.equals(a.name))) {
 
-                    var transferAttribute : JUDOPSM!TransferAttribute = ecoreUtil.copy(a);
-                    psmSubClass.attributes.add(transferAttribute);
-                    transferAttribute.setId("(" + a.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    log.debug("Added attribute: [" + a.name + "] to subclass [" + psmSubClass.name + "] from [" + psmTransferObject.name + "]");
+                        var transferAttribute : JUDOPSM!TransferAttribute = ecoreUtil.copy(a);
+                        psmSubClass.attributes.add(transferAttribute);
+                        transferAttribute.setId("(" + a.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        log.debug("Added attribute: [" + a.name + "] to subclass [" + psmSubClass.name + "] from [" + psmTransferObject.name + "]");
 
-                    if (a.binding.isDefined() and a.binding.isKindOf(JUDOPSM!StaticData) and esmSubClass.isMapped()) {
+                        if (a.binding.isDefined() and a.binding.isKindOf(JUDOPSM!StaticData) and esmSubClass.isMapped()) {
 
-                        var property = esmSubClass.mapping.target.getPSMEquivalent().getAllDataProperties()
-                            .selectOne(p | p.name == "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
+                            var property = esmSubClass.mapping.target.getPSMEquivalent().getAllDataProperties()
+                                .selectOne(p | p.name == "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
 
-                        if (property.isDefined()) {
-                            transferAttribute.binding = property;
-                        } else {
-                            var binding : JUDOPSM!DataProperty = new JUDOPSM!DataProperty();
-                            binding.name = "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_");
-                            binding.required = a.binding.required;
-                            binding.dataType = a.binding.dataType;
-                            binding.getterExpression = ecoreUtil.copy(a.binding.getterExpression);
-                            esmSubClass.mapping.target.getPSMEquivalent().dataProperties.add(binding);
-                            binding.setId("(" + transferAttribute.getId() +  ")_(" + psmSubClass.getId() + ")/Binding");
-                            binding.getterExpression.setId("(" + a.binding.getterExpression.getId() +  ")_(" + psmSubClass.getId() + ")");
+                            if (property.isDefined()) {
+                                transferAttribute.binding = property;
+                            } else {
+                                var binding : JUDOPSM!DataProperty = new JUDOPSM!DataProperty();
+                                binding.name = "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_");
+                                binding.required = a.binding.required;
+                                binding.dataType = a.binding.dataType;
+                                binding.getterExpression = ecoreUtil.copy(a.binding.getterExpression);
+                                esmSubClass.mapping.target.getPSMEquivalent().dataProperties.add(binding);
+                                binding.setId("(" + transferAttribute.getId() +  ")_(" + psmSubClass.getId() + ")/Binding");
+                                binding.getterExpression.setId("(" + a.binding.getterExpression.getId() +  ")_(" + psmSubClass.getId() + ")");
+                                transferAttribute.binding = binding;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (psmOptionalTransferObject.isDefined()) {
+                for (a in psmOptionalTransferObject.attributes) {
+                    if (psmOptionalSubClass.isDefined() and not psmOptionalSubClass.attributes.exists(attr | attr.name.equals(a.name))) {
+
+                        var transferAttribute : JUDOPSM!TransferAttribute = ecoreUtil.copy(a);
+                        psmOptionalSubClass.attributes.add(transferAttribute);
+                        transferAttribute.setId("(" + a.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
+                        log.debug("Added attribute: [" + a.name + "] to optional subclass [" + psmOptionalSubClass.name + "] from [" + psmTransferObject.name + "]");
+
+                        if (a.binding.isDefined() and a.binding.isKindOf(JUDOPSM!StaticData) and esmSubClass.isMapped()) {
+                            var binding : JUDOPSM!DataProperty = esmSubClass.mapping.target.getPSMEquivalent().dataProperties
+                                .selectOne(p | p.name == "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
                             transferAttribute.binding = binding;
                         }
                     }
                 }
             }
 
-            for (a in psmOptionalTransferObject.attributes) {
-                if (not psmOptionalSubClass.attributes.exists(attr | attr.name.equals(a.name))) {
+            if (psmTransferObject.isDefined()) {
+                for (r in psmTransferObject.relations) {
+                    if (not psmSubClass.relations.exists(rel | rel.name.equals(r.name))) {
 
-                    var transferAttribute : JUDOPSM!TransferAttribute = ecoreUtil.copy(a);
-                    psmOptionalSubClass.attributes.add(transferAttribute);
-                    transferAttribute.setId("(" + a.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
-                    log.debug("Added attribute: [" + a.name + "] to optional subclass [" + psmOptionalSubClass.name + "] from [" + psmTransferObject.name + "]");
+                        var transferObjectRelation : JUDOPSM!TransferObjectRelation = ecoreUtil.copy(r);
+                        psmSubClass.relations.add(transferObjectRelation);
+                        transferObjectRelation.setId("(" + r.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        transferObjectRelation.cardinality.setId("(" + r.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        log.debug("Added relation: [" + r.name + "] to subclass [" + psmSubClass.name + "] from [" + psmTransferObject.name + "]");
 
-                    if (a.binding.isDefined() and a.binding.isKindOf(JUDOPSM!StaticData) and esmSubClass.isMapped()) {
-                        var binding : JUDOPSM!DataProperty = esmSubClass.mapping.target.getPSMEquivalent().dataProperties
-                            .selectOne(p | p.name == "_" + a.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
-                        transferAttribute.binding = binding;
-                    }
-                }
-            }
+                        if (r.binding.isDefined() and r.binding.isKindOf(JUDOPSM!StaticNavigation) and esmSubClass.isMapped()) {
 
-            for (r in psmTransferObject.relations) {
-                if (not psmSubClass.relations.exists(rel | rel.name.equals(r.name))) {
+                            var property = esmSubClass.mapping.target.getPSMEquivalent().getAllNavigationProperties()
+                                .selectOne(p | p.name == "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
 
-                    var transferObjectRelation : JUDOPSM!TransferObjectRelation = ecoreUtil.copy(r);
-                    psmSubClass.relations.add(transferObjectRelation);
-                    transferObjectRelation.setId("(" + r.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    transferObjectRelation.cardinality.setId("(" + r.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    log.debug("Added relation: [" + r.name + "] to subclass [" + psmSubClass.name + "] from [" + psmTransferObject.name + "]");
+                            if (property.isDefined()) {
+                                transferObjectRelation.binding = property;
+                            } else {
+                                var binding : JUDOPSM!NavigationProperty = new JUDOPSM!NavigationProperty();
+                                binding.name = "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_");
+                                binding.target = r.binding.target;
+                                binding.getterExpression = ecoreUtil.copy(r.binding.getterExpression);
+                                binding.cardinality = ecoreUtil.copy(r.binding.cardinality);
+                                esmSubClass.mapping.target.getPSMEquivalent().navigationProperties.add(binding);
+                                binding.setId("(" + r.binding.getId() + ")_(" + psmSubClass.getId() + ")");
+                                binding.cardinality.setId("(" + r.binding.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
+                                binding.getterExpression.setId("(" + r.binding.getterExpression.getId() +  ")_(" + psmSubClass.getId() + ")");
 
-                    if (r.binding.isDefined() and r.binding.isKindOf(JUDOPSM!StaticNavigation) and esmSubClass.isMapped()) {
-
-                        var property = esmSubClass.mapping.target.getPSMEquivalent().getAllNavigationProperties()
-                            .selectOne(p | p.name == "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
-
-                        if (property.isDefined()) {
-                            transferObjectRelation.binding = property;
-                        } else {
-                            var binding : JUDOPSM!NavigationProperty = new JUDOPSM!NavigationProperty();
-                            binding.name = "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_");
-                            binding.target = r.binding.target;
-                            binding.getterExpression = ecoreUtil.copy(r.binding.getterExpression);
-                            binding.cardinality = ecoreUtil.copy(r.binding.cardinality);
-                            esmSubClass.mapping.target.getPSMEquivalent().navigationProperties.add(binding);
-                            binding.setId("(" + r.binding.getId() + ")_(" + psmSubClass.getId() + ")");
-                            binding.cardinality.setId("(" + r.binding.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
-                            binding.getterExpression.setId("(" + r.binding.getterExpression.getId() +  ")_(" + psmSubClass.getId() + ")");
-
-                            transferObjectRelation.binding = binding;
+                                transferObjectRelation.binding = binding;
+                            }
                         }
                     }
                 }
             }
 
-            for (r in psmOptionalTransferObject.relations) {
-                if (not psmOptionalSubClass.relations.exists(rel | rel.name.equals(r.name))) {
+            if (psmTransferObject.isDefined()) {
+                if (psmOptionalTransferObject.isDefined()) {
+                    for (r in psmOptionalTransferObject.relations) {
+                        if (psmOptionalSubClass.isDefined() and not psmOptionalSubClass.relations.exists(rel | rel.name.equals(r.name))) {
 
-                    var transferObjectRelation : JUDOPSM!TransferObjectRelation = ecoreUtil.copy(r);
-                    psmOptionalSubClass.relations.add(transferObjectRelation);
-                    transferObjectRelation.setId("(" + r.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
-                    transferObjectRelation.cardinality.setId("(" + r.cardinality.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
-                    log.debug("Added relation: [" + r.name + "] to optional subclass [" + psmOptionalSubClass.name + "] from [" + psmTransferObject.name + "]");
+                            var transferObjectRelation : JUDOPSM!TransferObjectRelation = ecoreUtil.copy(r);
+                            psmOptionalSubClass.relations.add(transferObjectRelation);
+                            transferObjectRelation.setId("(" + r.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
+                            transferObjectRelation.cardinality.setId("(" + r.cardinality.getId() +  ")_(" + psmOptionalSubClass.getId() + ")");
+                            log.debug("Added relation: [" + r.name + "] to optional subclass [" + psmOptionalSubClass.name + "] from [" + psmTransferObject.name + "]");
 
-                    if (r.binding.isDefined() and r.binding.isKindOf(JUDOPSM!StaticNavigation) and esmSubClass.isMapped()) {
+                            if (r.binding.isDefined() and r.binding.isKindOf(JUDOPSM!StaticNavigation) and esmSubClass.isMapped()) {
 
-                        var binding : JUDOPSM!NavigationProperty = esmSubClass.mapping.target.getPSMEquivalent().navigationProperties
-                            .selectOne(p | p.name == "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
-                        transferObjectRelation.binding = binding;
+                                var binding : JUDOPSM!NavigationProperty = esmSubClass.mapping.target.getPSMEquivalent().navigationProperties
+                                    .selectOne(p | p.name == "_" + r.name + "_" + esmTransferObject.getNamespaceElementFQName().replace("::","_"));
+                                transferObjectRelation.binding = binding;
+                            }
+                        }
+                    }
+                }
+
+                var cloneableOperations = psmTransferObject.operations
+                                                    .select(o | o.behaviour.isUndefined() or
+                                                        (o.behaviour.isDefined() and
+                                                            o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#REFRESH
+                                                            and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#UPDATE_INSTANCE
+                                                            and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#VALIDATE_UPDATE
+                                                            and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#DELETE_INSTANCE
+                                                            and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#GET_PRINCIPAL
+                                                            and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#GET_METADATA
+                                                            and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#GET_TEMPLATE
+                                                        )
+                                                    );
+
+                for (o in cloneableOperations) {
+                    if (psmSubClass.isDefined() and not psmSubClass.operations.exists(op | op.name.equals(o.name))) {
+                        var clone = ecoreUtil.copy(o);
+                        if (o.isKindOf(JUDOPSM!UnboundOperation) and o.initializer) {
+                            clone.initializer = false;
+                        }
+                        psmSubClass.operations.add(clone);
+                        clone.setId("(" + o.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        if (o.input.isDefined()) {
+                            clone.input.setId("(" + o.input.getId() +  ")_(" + psmSubClass.getId() + ")");
+                            clone.input.cardinality.setId("(" + o.input.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        }
+                        if (o.output.isDefined()) {
+                            clone.output.setId("(" + o.output.getId() +  ")_(" + psmSubClass.getId() + ")");
+                            clone.output.cardinality.setId("(" + o.output.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        }
+                        if (o.implementation.isDefined()) {
+                            clone.implementation.setId("(" + o.implementation.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        }
+                        if (o.behaviour.isDefined()) {
+                            clone.behaviour.setId("(" + o.behaviour.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        }
+                        log.debug("Added operation: [" + o.name + "] to subclass [" + psmSubClass.name + "] from [" + psmTransferObject.name + "]");
                     }
                 }
             }
-
-            var cloneableOperations = psmTransferObject.operations
-                                                .select(o | o.behaviour.isUndefined() or
-                                                    (o.behaviour.isDefined() and
-                                                        o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#REFRESH
-                                                        and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#UPDATE_INSTANCE
-                                                        and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#VALIDATE_UPDATE
-                                                        and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#DELETE_INSTANCE
-                                                        and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#GET_PRINCIPAL
-                                                        and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#GET_METADATA
-                                                        and o.behaviour.behaviourType <> JUDOPSM!TransferOperationBehaviourType#GET_TEMPLATE
-                                                    )
-                                                );
-
-            for (o in cloneableOperations) {
-                if (not psmSubClass.operations.exists(op | op.name.equals(o.name))) {
-                    var clone = ecoreUtil.copy(o);
-                    if (o.isKindOf(JUDOPSM!UnboundOperation) and o.initializer) {
-                         clone.initializer = false;
-                    }
-                    psmSubClass.operations.add(clone);
-                    clone.setId("(" + o.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    if (o.input.isDefined()) {
-                        clone.input.setId("(" + o.input.getId() +  ")_(" + psmSubClass.getId() + ")");
-                        clone.input.cardinality.setId("(" + o.input.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    }
-                    if (o.output.isDefined()) {
-                        clone.output.setId("(" + o.output.getId() +  ")_(" + psmSubClass.getId() + ")");
-                        clone.output.cardinality.setId("(" + o.output.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    }
-                    if (o.implementation.isDefined()) {
-                        clone.implementation.setId("(" + o.implementation.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    }
-                    if (o.behaviour.isDefined()) {
-                        clone.behaviour.setId("(" + o.behaviour.getId() +  ")_(" + psmSubClass.getId() + ")");
-                    }
-                    log.debug("Added operation: [" + o.name + "] to subclass [" + psmSubClass.name + "] from [" + psmTransferObject.name + "]");
-                }
-            }
-
             var psmQueryOrderingEnumSubClass : JUDOPSM!EnumerationType = esmSubClass.equivalent("CreateQueryOrderingEnumeration");
             var psmQueryCustomizerSubClass : JUDOPSM!TransferObjectType = esmSubClass.equivalent("CreateQueryCustomizerType");
 
-            if (psmQueryCustomizerSubClass.isDefined() and psmQueryOrderingEnumSubClass.isDefined() and
+            if (psmQueryCustomizerTransferObject.isDefined() and psmQueryCustomizerSubClass.isDefined() and psmQueryOrderingEnumSubClass.isDefined() and
                 psmQueryCustomizerTransferObject.isDefined() and psmQueryOrderingEnumTransferObject.isDefined()) {
                 for (member in psmQueryOrderingEnumTransferObject.members) {
                     if (not psmQueryOrderingEnumSubClass.members.exists(m | m.name == member.name)) {
@@ -207,21 +227,20 @@ post {
                 var discriminatorName = o.eContainer.~source.getNamespaceElementFQName().replace("::","_");
 
                 if (inputTypeOwner.target <> o.eContainer.~source.getPSMOptionalEquivalent()) {
-                     var newInputType = ecoreUtil.copy(o.input.type);
-                     newInputType.name = "_GetRangeInput" + o.eContainer.~source.name.firstToUpperCase() + o.behaviour.owner.name.firstToUpperCase();
-                     var newInputTypeOwner = newInputType.relations.selectOne(r | r.name == "owner");
-                     newInputTypeOwner.target = o.eContainer.~source.getPSMOptionalEquivalent();
-                     o.input.type.eContainer.elements.add(newInputType);
+                    var newInputType = ecoreUtil.copy(o.input.type);
+                    newInputType.name = "_GetRangeInput" + o.eContainer.~source.name.firstToUpperCase() + o.behaviour.owner.name.firstToUpperCase();
+                    var newInputTypeOwner = newInputType.relations.selectOne(r | r.name == "owner");
+                    newInputTypeOwner.target = o.eContainer.~source.getPSMOptionalEquivalent();
+                    o.input.type.eContainer.elements.add(newInputType);
 
-                     newInputType.setId("(" + o.input.type.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
-                     for (relation in newInputType.relations) {
-                         var orig = o.input.type.relations.selectOne(p | p.name == relation.name);
-                         relation.setId("(" + orig.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
-                         relation.cardinality.setId("(" + orig.cardinality.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
-                     }
+                    newInputType.setId("(" + o.input.type.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
+                    for (relation in newInputType.relations) {
+                        var orig = o.input.type.relations.selectOne(p | p.name == relation.name);
+                        relation.setId("(" + orig.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
+                        relation.cardinality.setId("(" + orig.cardinality.getId() +  ")_(" + inputTypeOwner.getId() + ")_" + discriminatorName);
+                    }
 
-                     o.input.type = newInputType;
-
+                    o.input.type = newInputType;
                 }
             }
         } else if (o.behaviour.behaviourType == JUDOPSM!TransferOperationBehaviourType#VALIDATE_OPERATION_INPUT) {
