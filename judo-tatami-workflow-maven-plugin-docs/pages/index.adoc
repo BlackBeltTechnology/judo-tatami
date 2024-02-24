@@ -93,6 +93,12 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <rdbmsForeignKeyPrefix>FK_</rdbmsForeignKeyPrefix> <!--49-->
         <rdbmsInverseForeignKeyPrefix>FK_INV_</rdbmsInverseForeignKeyPrefix> <!--50-->
         <rdbmsJunctionTablePrefix>J_</rdbmsJunctionTablePrefix> <!--51-->
+        <generateActors>true</generateActors> <!--52-->
+        <generateOperations>true</generateOperations> <!--53-->
+        <generateBehaviours>true</generateBehaviours> <!--54-->
+        <generateTransferObjectTypes>true</generateTransferObjectTypes> <!--55-->
+        <generateDefaultTransferObjectTypes>true</generateDefaultTransferObjectTypes> <!--56-->
+        <generateOptionalTransferObjectTypes>true</generateOptionalTransferObjectTypes> <!--57-->
     </configuration>
 </execution>
 ----
@@ -273,3 +279,20 @@ When -1 is used it uses database specific default.
 <51> Junction table prefix used for table names. When `-` is used no prefix is used.
 (Default: `J_`)
 
+<52> Generate actors and related elements from ESM
+(Default: `true`)
+
+<53> Generate operations and related elements from ESM
+(Default: `true`)
+
+<54> Generate default behaviours and related elements from ESM
+(Default: `true`)
+
+<55> Generate transfer object types and related elements from ESM
+(Default: `true`)
+
+<56> Generate default transfer object types and related elements from ESM
+(Default: `true`)
+
+<57> Generate optional transfer object types and related elements from ESM
+(Default: `true`)

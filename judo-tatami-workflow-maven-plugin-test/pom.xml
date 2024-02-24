@@ -108,6 +108,24 @@
 						</configuration>
 					</execution>
 
+					<execution>
+						<id>execute-strip-test-model-from-file</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>default-workflow</goal>
+						</goals>
+						<configuration>
+							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
+							<destination>${basedir}/target/classes/esm/strip</destination>
+							<dialectList>hsqldb,postgresql</dialectList>
+							<generateActors>false</generateActors>
+							<generateOperations>false</generateOperations>
+							<generateBehaviours>false</generateBehaviours>
+							<generateTransferObjectTypes>false</generateTransferObjectTypes>
+							<generateDefaultTransferObjectTypes>false</generateDefaultTransferObjectTypes>
+							<generateOptionalTransferObjectTypes>false</generateOptionalTransferObjectTypes>
+						</configuration>
+					</execution>
 				</executions>
 
 				<dependencies>

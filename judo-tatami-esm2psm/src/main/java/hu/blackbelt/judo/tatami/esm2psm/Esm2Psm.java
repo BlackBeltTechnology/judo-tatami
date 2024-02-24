@@ -81,6 +81,25 @@ public class Esm2Psm {
 
         @Builder.Default
         boolean useCache = false;
+
+        @Builder.Default
+        boolean generateActors = true;
+
+        @Builder.Default
+        boolean generateOperations = true;
+
+        @Builder.Default
+        boolean generateBehaviours = true;
+
+        @Builder.Default
+        boolean generateTransferObjectTypes = true;
+
+        @Builder.Default
+        boolean generateDefaultTransferObjectTypes = true;
+
+        @Builder.Default
+        boolean generateOptionalTransferObjectTypes = true;
+
     }
 
 
@@ -116,12 +135,18 @@ public class Esm2Psm {
                                             .build()
                             )
                     )
-                    .injectContexts(ImmutableMap.of(
-                            "stringMaxLength", parameter.stringMaxLength,
-                            "esmUtils", new EsmUtils(),
-                            "psmUtils", new PsmUtils(parameter.psmModel.getResourceSet())
-                    ))
-                    .build();
+                    .injectContexts(ImmutableMap.<String, Object>builder()
+                                    .put("stringMaxLength", parameter.stringMaxLength)
+                                    .put("esmUtils", new EsmUtils())
+                                    .put("psmUtils", new PsmUtils(parameter.psmModel.getResourceSet()))
+                                    .put("generateActors", parameter.generateActors)
+                                    .put("generateOperations", parameter.generateOperations)
+                                    .put("generateBehaviours", parameter.generateBehaviours)
+                                    .put("generateTransferObjectTypes", parameter.generateTransferObjectTypes)
+                                    .put("generateDefaultTransferObjectTypes", parameter.generateDefaultTransferObjectTypes)
+                                    .put("generateOptionalTransferObjectTypes", parameter.generateOptionalTransferObjectTypes)
+                            .build()
+                    ).build();
 
             // run the model / metadata loading
             executionContext.load();

@@ -6,38 +6,38 @@ import "../../../../operations/_importAll.eol";
 rule CreateCardinalityForReferenceTypedElement
     transform s: ESM!ReferenceTypedElement
     to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() + ")/CardinalityForReferenceTypedElement");
-      t.upper = s.upper;
-      t.lower = s.lower;
+        t.setId("(esm/" + s.getId() + ")/CardinalityForReferenceTypedElement");
+        t.upper = s.upper;
+        t.lower = s.lower;
 }
 
 rule CreateContainment
     transform s: ESM!OneWayRelationMember
     to t: JUDOPSM!Containment
     extends CreateNamedElement {
-      guard: s.memberType == ESM!MemberType#STORED
-           and s.isComposition()
-      t.setId("(esm/" + s.getId() + ")/Containment");
-      t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
-      s.eContainer.getPSMEquivalent().getRelations().add(t);
-      t.target = s.target.getPSMEquivalent();
+        guard: s.memberType == ESM!MemberType#STORED
+            and s.isComposition()
+        t.setId("(esm/" + s.getId() + ")/Containment");
+        t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
+        s.eContainer.getPSMEquivalent().getRelations().add(t);
+        t.target = s.target.getPSMEquivalent();
 
-      log.debug("Created Containment: " + t.name);
+        log.debug("Created Containment: " + t.name);
 }
 
 rule CreateAssociationEndWithoutPartner
     transform s: ESM!OneWayRelationMember
     to t: JUDOPSM!AssociationEnd
     extends CreateNamedElement {
-      guard: s.memberType == ESM!MemberType#STORED
-           and not s.isComposition()
-      t.setId("(esm/" + s.getId() + ")/AssociationEndWithoutPartner");
-      t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
-      t.reverseCascadeDelete = s.reverseCascadeDelete;
-      s.eContainer.getPSMEquivalent().relations.add(t);
-      t.target = s.target.getPSMEquivalent();
+        guard: s.memberType == ESM!MemberType#STORED
+            and not s.isComposition()
+        t.setId("(esm/" + s.getId() + ")/AssociationEndWithoutPartner");
+        t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
+        t.reverseCascadeDelete = s.reverseCascadeDelete;
+        s.eContainer.getPSMEquivalent().relations.add(t);
+        t.target = s.target.getPSMEquivalent();
 
-      log.debug("Created AssociationEnd: " + t.name);
+        log.debug("Created AssociationEnd: " + t.name);
 }
 
 rule CreateAssociationEndWithPartner
@@ -45,12 +45,12 @@ rule CreateAssociationEndWithPartner
     to t: JUDOPSM!AssociationEnd
     extends CreateNamedElement {
 
-      t.setId("(esm/" + s.getId() + ")/AssociationEndWithPartner");
-      t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
-      t.reverseCascadeDelete = s.reverseCascadeDelete;
-      t.partner = s.partner.getPSMEquivalent();
-      s.eContainer.getPSMEquivalent().relations.add(t);
-      t.target = s.target.getPSMEquivalent();
+        t.setId("(esm/" + s.getId() + ")/AssociationEndWithPartner");
+        t.cardinality = s.equivalent("CreateCardinalityForReferenceTypedElement");
+        t.reverseCascadeDelete = s.reverseCascadeDelete;
+        t.partner = s.partner.getPSMEquivalent();
+        s.eContainer.getPSMEquivalent().relations.add(t);
+        t.target = s.target.getPSMEquivalent();
 
-      log.debug("Created AssociationEnd: " + t.name);
+        log.debug("Created AssociationEnd: " + t.name);
 }
