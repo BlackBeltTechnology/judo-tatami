@@ -27,6 +27,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.workflow.*;
+import lombok.Builder;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.ArchiveInputStream;
@@ -229,6 +230,24 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
     @Parameter(property = "rdbmsJunctionTablePrefix", defaultValue = "J_")
     private String rdbmsJunctionTablePrefix;
+
+    @Parameter(property = "generateActors", defaultValue = "true")
+    Boolean generateActors = true;
+
+    @Parameter(property = "generateOperations", defaultValue = "true")
+    Boolean generateOperations = true;
+
+    @Parameter(property = "generateBehaviours", defaultValue = "true")
+    Boolean generateBehaviours = true;
+
+    @Parameter(property = "generateTransferObjectTypes", defaultValue = "true")
+    Boolean generateTransferObjectTypes = true;
+
+    @Parameter(property = "generateDefaultTransferObjectTypes", defaultValue = "true")
+    Boolean generateDefaultTransferObjectTypes = true;
+
+    @Parameter(property = "generateOptionalTransferObjectTypes", defaultValue = "true")
+    Boolean generateOptionalTransferObjectTypes = true;
 
     Set<URL> classPathUrls = new HashSet<>();
 
@@ -518,6 +537,12 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .rdbmsForeignKeyPrefix(rdbmsForeignKeyPrefix.trim().replace("-", ""))
                         .rdbmsInverseForeignKeyPrefix(rdbmsInverseForeignKeyPrefix.trim().replace("-", ""))
                         .rdbmsJunctionTablePrefix(rdbmsJunctionTablePrefix.trim().replace("-", ""))
+                        .generateActors(generateActors)
+                        .generateOperations(generateOperations)
+                        .generateBehaviours(generateBehaviours)
+                        .generateTransferObjectTypes(generateTransferObjectTypes)
+                        .generateDefaultTransferObjectTypes(generateDefaultTransferObjectTypes)
+                        .generateOptionalTransferObjectTypes(generateOptionalTransferObjectTypes)
                         .dialectList(dialectList);
 
         defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);

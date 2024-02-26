@@ -17,7 +17,7 @@ rule CreateBoundOperation
     transform s: ESM!Operation
     to t: JUDOPSM!BoundOperation
     extends CreateNamedElement {
-      guard: s.operationType <> ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
+      guard: generateOperations and s.operationType <> ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
 
       t.setId("(esm/" + s.getId() + ")/BoundOperation");
 
@@ -35,7 +35,7 @@ rule CreateBoundTransferOperationInDefaultTransferObjectType
     transform s: ESM!Operation
     to t: JUDOPSM!BoundTransferOperation
     extends CreateNamedElement {
-      guard: s.operationType <> ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
+      guard: generateOperations and s.operationType <> ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
 
       t.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType");
 
@@ -87,7 +87,7 @@ rule CreateBoundTransferOperation
     transform s: ESM!Operation
     to t: JUDOPSM!BoundTransferOperation
     extends CreateNamedElement {
-      guard: s.operationType == ESM!OperationType#MAPPED
+      guard: generateOperations and s.operationType == ESM!OperationType#MAPPED
 
       t.setId("(esm/" + s.getId() + ")/BoundTransferOperation");
 
@@ -104,7 +104,7 @@ rule CreateUnboundTransferOperationInDefaultTransferObjectType
     transform s: ESM!Operation
     to t: JUDOPSM!UnboundOperation
     extends CreateNamedElement {
-      guard: s.operationType == ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
+      guard: generateOperations and s.operationType == ESM!OperationType#STATIC and s.eContainer.isKindOf(ESM!EntityType)
 
       t.setId("(esm/" + s.getId() + ")/UnboundTransferOperationInDefaultTransferObjectType");
 
@@ -120,7 +120,7 @@ rule CreateInPlaceUnboundOperation
     transform s: ESM!Operation
     to t: JUDOPSM!UnboundOperation
     extends CreateNamedElement {
-      guard: s.operationType == ESM!OperationType#STATIC and not s.eContainer.isKindOf(ESM!EntityType)
+      guard: generateOperations and s.operationType == ESM!OperationType#STATIC and not s.eContainer.isKindOf(ESM!EntityType)
 
       t.setId("(esm/" + s.getId() + ")/InPlaceUnboundOperation");
 
@@ -137,36 +137,39 @@ rule CreateInPlaceUnboundOperation
 rule CreateCardinalityForParameter
     transform s: ESM!Parameter
     to t: JUDOPSM!Cardinality {
-      t.setId("(esm/" + s.getId() + ")/CardinalityForParameter");
+        guard: generateOperations
+        t.setId("(esm/" + s.getId() + ")/CardinalityForParameter");
 
-      t.upper = s.upper;
-      t.lower = s.lower;
+        t.upper = s.upper;
+        t.lower = s.lower;
 }
 
 rule CreateParameter
     transform s : ESM!Parameter
     to t : JUDOPSM!Parameter
     extends CreateNamedElement {
-      t.setId("(esm/" + s.getId() + ")/Parameter");
+        guard: generateOperations
+        t.setId("(esm/" + s.getId() + ")/Parameter");
 
-      t.cardinality = s.equivalent("CreateCardinalityForParameter");
+        t.cardinality = s.equivalent("CreateCardinalityForParameter");
 
-      t.type = s.target.getPSMTransferObjectTypeEquivalent();
+        t.type = s.target.getPSMTransferObjectTypeEquivalent();
 
-      if (s.eContainer.input == s) {
-          s.eContainer.getPSMEquivalent().input = t;
-          s.eContainer.getPSMTransferOperationEquivalent().inputRange = s.equivalent("CreateRangeTransferObjectRelationForInputParameter");
-      } else if (s.eContainer.output == s) {
-          s.eContainer.getPSMEquivalent().output = t;
-      } else if (s.eContainer.faults.contains(s)) {
-          s.eContainer.getPSMEquivalent().faults.add(t);
-      }
+        if (s.eContainer.input == s) {
+            s.eContainer.getPSMEquivalent().input = t;
+            s.eContainer.getPSMTransferOperationEquivalent().inputRange = s.equivalent("CreateRangeTransferObjectRelationForInputParameter");
+        } else if (s.eContainer.output == s) {
+            s.eContainer.getPSMEquivalent().output = t;
+        } else if (s.eContainer.faults.contains(s)) {
+            s.eContainer.getPSMEquivalent().faults.add(t);
+        }
 }
 
 @greedy
 rule CreateGetMetadataOperationForActorType
     transform s : ESM!ActorType
     to t : JUDOPSM!UnboundOperation {
+        guard: generateBehaviours
         t.setId("(esm/" + s.getId() + ")/GetMetadataOperationForActorType");
 
         t.name = "_metadata";
@@ -182,6 +185,7 @@ rule CreateGetMetadataOperationForActorType
 rule CreateGetMetadataOperationOutputParameterForActorType
     transform s : ESM!ActorType
     to t : JUDOPSM!Parameter {
+        guard: generateBehaviours
         t.setId("(esm/" + s.getId() + ")/GetMetadataOperationOutputParameterForActorType");
 
         t.name = "output";
@@ -198,7 +202,7 @@ rule CreateGetMetadataOperationOutputParameterForActorType
 rule CreateGetPrincipalOperationForActorType
     transform s : ESM!ActorType
     to t : JUDOPSM!UnboundOperation {
-        guard: s.principal.isDefined()
+        guard: generateBehaviours and s.principal.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/GetPrincipalOperationForActorType");
 
@@ -215,7 +219,7 @@ rule CreateGetPrincipalOperationForActorType
 rule CreateGetPrincipalOperationOutputParameterForActorType
     transform s : ESM!ActorType
     to t : JUDOPSM!Parameter {
-        guard: s.principal.isDefined()
+        guard: generateBehaviours and s.principal.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/GetPrincipalOperationOutputParameterForActorType");
 
@@ -233,7 +237,7 @@ rule CreateGetPrincipalOperationOutputParameterForActorType
 rule CreateListOperationForRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: s.isListSupported()
+        guard: generateBehaviours and s.isListSupported()
 
         t.setId("(esm/" + s.getId() + ")/ListOperationForRelation");
 
@@ -265,7 +269,7 @@ rule CreateListOperationForRelation
 rule CreateListTransferOperationForRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isListSupported()
+        guard: generateBehaviours and s.isListSupported()
 
         t.setId("(esm/" + s.getId() + ")/ListTransferOperationForRelation");
 
@@ -304,7 +308,7 @@ rule CreateListTransferOperationForRelation
 rule CreateListUnboundOperation
     transform s : ESM!Access
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isListSupported()
+        guard: generateBehaviours and s.isListSupported()
 
         t.setId("(esm/" + s.getId() + ")/ListUnboundOperation");
 
@@ -342,7 +346,7 @@ rule CreateListUnboundOperation
 rule CreateCreateOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: esmUtils.isCreateSupported(s)
+        guard: generateBehaviours and esmUtils.isCreateSupported(s)
 
         t.setId("(esm/" + s.getId() + ")/CreateOperationForRelationFeature");
 
@@ -374,7 +378,7 @@ rule CreateCreateOperationForRelationFeature
 rule CreateCreateTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isCreateSupported()
+        guard: generateBehaviours and s.isCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/CreateTransferOperationForRelationFeature");
 
@@ -415,7 +419,7 @@ rule CreateCreateTransferOperationForRelationFeature
 rule CreateCreateUnboundOperationForAccess
     transform s : ESM!Access
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isCreateSupported()
+        guard: generateBehaviours and s.isCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/CreateUnboundOperationForAccess");
 
@@ -452,7 +456,7 @@ rule CreateCreateUnboundOperationForAccess
 rule CreateValidateCreateOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: s.isValidateCreateSupported()
+        guard: generateBehaviours and s.isValidateCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateCreateOperationForRelationFeature");
 
@@ -484,7 +488,7 @@ rule CreateValidateCreateOperationForRelationFeature
 rule CreateValidateCreateTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isValidateCreateSupported()
+        guard: generateBehaviours and s.isValidateCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateCreateTransferOperationForRelationFeature");
 
@@ -521,7 +525,7 @@ rule CreateValidateCreateTransferOperationForRelationFeature
 rule CreateValidateCreateUnboundOperationForAccess
     transform s : ESM!Access
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isValidateCreateSupported()
+        guard: generateBehaviours and s.isValidateCreateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateCreateUnboundOperationForAccess");
 
@@ -556,7 +560,7 @@ rule CreateValidateCreateUnboundOperationForAccess
 rule CreateRefreshOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: s.isRefreshSupported()
+        guard: generateBehaviours and s.isRefreshSupported()
 
         t.setId("(esm/" + s.getId() + ")/RefreshOperationForTransferObjectType");
 
@@ -588,7 +592,7 @@ rule CreateRefreshOperationForTransferObjectType
 rule CreateRefreshTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isRefreshSupported()
+        guard: generateBehaviours and s.isRefreshSupported()
 
         t.setId("(esm/" + s.getId() + ")/RefreshTransferOperationForTransferObjectType");
 
@@ -625,7 +629,7 @@ rule CreateRefreshTransferOperationForTransferObjectType
 rule CreateUpdateOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: s.isUpdateSupported()
+        guard: generateBehaviours and s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/UpdateOperationForTransferObjectType");
 
@@ -657,7 +661,7 @@ rule CreateUpdateOperationForTransferObjectType
 rule CreateUpdateTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isUpdateSupported()
+        guard: generateBehaviours and s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/UpdateTransferOperationForTransferObjectType");
 
@@ -695,7 +699,7 @@ rule CreateUpdateTransferOperationForTransferObjectType
 rule CreateValidateUpdateOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: s.isUpdateSupported()
+        guard: generateBehaviours and s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateUpdateOperationForTransferObjectType");
 
@@ -727,7 +731,7 @@ rule CreateValidateUpdateOperationForTransferObjectType
 rule CreateValidateUpdateTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isUpdateSupported()
+        guard: generateBehaviours and s.isUpdateSupported()
 
         t.setId("(esm/" + s.getId() + ")/ValidateUpdateTransferOperationForTransferObjectType");
 
@@ -764,7 +768,7 @@ rule CreateValidateUpdateTransferOperationForTransferObjectType
 rule CreateDeleteOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundOperation {
-        guard: s.isDeleteSupported()
+        guard: generateBehaviours and s.isDeleteSupported()
 
         t.setId("(esm/" + s.getId() + ")/DeleteOperationForTransferObjectType");
 
@@ -778,7 +782,7 @@ rule CreateDeleteOperationForTransferObjectType
 rule CreateDeleteTransferOperationForTransferObjectType
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isDeleteSupported()
+        guard: generateBehaviours and s.isDeleteSupported()
 
         t.setId("(esm/" + s.getId() + ")/DeleteTransferOperationForTransferObjectType");
 
@@ -797,7 +801,7 @@ rule CreateDeleteTransferOperationForTransferObjectType
 rule CreateSetReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: s.isSetReferenceSupported()
+        guard: generateBehaviours and s.isSetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/SetReferenceOperationForRelationFeature");
 
@@ -826,7 +830,7 @@ rule CreateSetReferenceOperationForRelationFeature
 rule CreateGetUploadTokenOperation
     transform s : ESM!DataMember
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isGetUploadTokenSupported()
+        guard: generateBehaviours and s.isGetUploadTokenSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetUploadTokenTransferOperation");
 
@@ -852,7 +856,7 @@ rule CreateGetUploadTokenOperation
 rule CreateSetReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isSetReferenceSupported()
+        guard: generateBehaviours and s.isSetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/SetReferenceTransferOperationForRelationFeature");
 
@@ -885,7 +889,7 @@ rule CreateSetReferenceTransferOperationForRelationFeature
 rule CreateUnsetReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: s.isUnsetReferenceSupported()
+        guard: generateBehaviours and s.isUnsetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/UnsetReferenceOperationForRelationFeature");
 
@@ -899,7 +903,7 @@ rule CreateUnsetReferenceOperationForRelationFeature
 rule CreateUnsetReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isUnsetReferenceSupported()
+        guard: generateBehaviours and s.isUnsetReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/UnsetReferenceTransferOperationForRelationFeature");
 
@@ -918,7 +922,7 @@ rule CreateUnsetReferenceTransferOperationForRelationFeature
 rule CreateAddReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: s.isAddReferenceSupported()
+        guard: generateBehaviours and s.isAddReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/AddReferenceOperationForRelationFeature");
 
@@ -941,7 +945,7 @@ rule CreateAddReferenceOperationForRelationFeature
 rule CreateAddReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isAddReferenceSupported()
+        guard: generateBehaviours and s.isAddReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/AddReferenceTransferOperationForRelationFeature");
 
@@ -969,7 +973,7 @@ rule CreateAddReferenceTransferOperationForRelationFeature
 rule CreateRemoveReferenceOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: s.isRemoveReferenceSupported()
+        guard: generateBehaviours and s.isRemoveReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/RemoveReferenceOperationForRelationFeature");
 
@@ -992,7 +996,7 @@ rule CreateRemoveReferenceOperationForRelationFeature
 rule CreateRemoveReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isRemoveReferenceSupported()
+        guard: generateBehaviours and s.isRemoveReferenceSupported()
 
         t.setId("(esm/" + s.getId() + ")/RemoveReferenceTransferOperationForRelationFeature");
 
@@ -1020,7 +1024,7 @@ rule CreateRemoveReferenceTransferOperationForRelationFeature
 rule CreateGetRangeReferenceTransferOperationForRelationFeature
     transform s : ESM!RelationFeature
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isGetRangeSupported()
+        guard: generateBehaviours and s.isGetRangeSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForRelationFeature");
 
@@ -1056,7 +1060,7 @@ rule CreateGetRangeReferenceTransferOperationForRelationFeature
 rule CreateGetRangeReferenceTransferOperationForInputParameter
     transform s : ESM!Parameter
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isGetRangeSupported()
+        guard: generateBehaviours and s.isGetRangeSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetRangeReferenceTransferOperationForInputParameter");
 
@@ -1092,7 +1096,7 @@ rule CreateGetRangeReferenceTransferOperationForInputParameter
 rule CreateGetTemplateTransferOperation
     transform s : ESM!TransferObjectType
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isGetTemplateSupported()
+        guard: generateBehaviours and s.isGetTemplateSupported()
 
         t.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation");
 
@@ -1106,7 +1110,11 @@ rule CreateGetTemplateTransferOperation
         t.output = new JUDOPSM!Parameter;
         t.output.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation/Output");
         t.output.name = "output";
-        t.output.type = s.getPSMOptionalEquivalent();
+        if (generateOptionalTransferObjectTypes) {
+            t.output.type = s.getPSMOptionalEquivalent();
+        } else {
+            t.output.type = s.getPSMEquivalent();
+        }
         t.output.cardinality = new JUDOPSM!Cardinality;
         t.output.cardinality.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation/Output/Cardinality");
         t.output.cardinality.lower = 0;
@@ -1119,7 +1127,7 @@ rule CreateGetTemplateTransferOperation
 rule CreateExportOperationForRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundOperation {
-        guard: s.isExportSupported()
+        guard: generateBehaviours and s.isExportSupported()
 
         t.setId("(esm/" + s.getId() + ")/ExportOperationForRelation");
 
@@ -1151,7 +1159,7 @@ rule CreateExportOperationForRelation
 rule CreateExportTransferOperationForRelation
     transform s : ESM!RelationFeature
     to t : JUDOPSM!BoundTransferOperation {
-        guard: s.isExportSupported()
+        guard: generateBehaviours and s.isExportSupported()
 
         t.setId("(esm/" + s.getId() + ")/ExportTransferOperationForRelation");
 
@@ -1190,7 +1198,7 @@ rule CreateExportTransferOperationForRelation
 rule CreateExportUnboundOperation
     transform s : ESM!Access
     to t : JUDOPSM!UnboundOperation {
-        guard: s.isExportSupported()
+        guard: generateBehaviours and s.isExportSupported()
 
         t.setId("(esm/" + s.getId() + ")/ExportUnboundOperation");
 
@@ -1228,7 +1236,7 @@ rule CreateExportUnboundOperation
 rule CreateValidateUnboundOperationForOperation
     transform s : ESM!Operation
     to t : JUDOPSM!UnboundOperation {
-        guard: s.input.isDefined() and not s.input.target.isMapped()
+        guard: generateBehaviours and s.input.isDefined() and not s.input.target.isMapped()
 
         t.setId("(esm/" + s.getId() + ")/CreateValidateUnboundOperationForOperation");
 

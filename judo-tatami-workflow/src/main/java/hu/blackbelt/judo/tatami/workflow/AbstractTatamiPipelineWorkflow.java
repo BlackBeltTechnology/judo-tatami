@@ -28,6 +28,7 @@ import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -87,6 +88,12 @@ public abstract class AbstractTatamiPipelineWorkflow {
                 .stringMaxLength(parameters.getStringMaxLength())
                 .useCache(parameters.getUseCache())
                 .parallel(parameters.getRunInParallel())
+                .generateActors(parameters.generateActors)
+                .generateOperations(parameters.generateOperations)
+                .generateBehaviours(parameters.generateBehaviours)
+                .generateTransferObjectTypes(parameters.generateTransferObjectTypes)
+                .generateDefaultTransferObjectTypes(parameters.generateDefaultTransferObjectTypes)
+                .generateOptionalTransferObjectTypes(parameters.generateOptionalTransferObjectTypes)
                 .build());
         transformationContext.put(psm2AsmWorkParameter()
                 .createTrace(!parameters.getIgnorePsm2AsmTrace())

@@ -25,23 +25,23 @@ rule CreateGetterExpressionForDataProperty
 rule CreateGetterExpressionForStaticData
     transform s : ESM!StaticData
     to t : JUDOPSM!DataExpressionType {
-     guard: s.getterExpression.isDefined()
+        guard: s.getterExpression.isDefined()
             and s.getterExpression.trim().length() > 0
-         t.setId("(esm/" + s.getId() + ")/GetterExpressionForStaticData");
-         t.expression = s.getterExpression;
-         if (s.input.isDefined()) {
-             t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
-         }
-         log.debug("Created Data Expression Type for Static Data: " + s.name);
+        t.setId("(esm/" + s.getId() + ")/GetterExpressionForStaticData");
+        t.expression = s.getterExpression;
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
+        }
+        log.debug("Created Data Expression Type for Static Data: " + s.name);
 }
 
 @lazy
 rule CreateGetterExpressionForTransferAttributeDefaultValue
     transform s : ESM!DataMember
-       to t: JUDOPSM!DataExpressionType {
-     t.setId("(esm/" + s.getId() + ")/GetterExpressionForTransferAttributeDefaultValue");
-     t.expression = s.defaultExpression;
-     log.debug("Created Data Expression Type for Static Data for Transfer Attribute Default: " + s.name);
+        to t: JUDOPSM!DataExpressionType {
+        t.setId("(esm/" + s.getId() + ")/GetterExpressionForTransferAttributeDefaultValue");
+        t.expression = s.defaultExpression;
+        log.debug("Created Data Expression Type for Static Data for Transfer Attribute Default: " + s.name);
 }
 
 @lazy
@@ -157,20 +157,20 @@ rule CreateGetterExpressionForExposedGraphSelector
 @lazy
 rule CreateGetterExpressionForStaticDataAsTransferAttributeBinding
     transform s : ESM!DataMember
-       to t: JUDOPSM!DataExpressionType {
-     t.setId("(esm/" + s.getId() + ")/GetterExpressionForStaticDataAsTransferAttributeBinding");
-     t.expression = s.getterExpression;
-     if (s.input.isDefined()) {
-         t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
-     }
-     log.debug("Created Data Expression Type for Static Data for Transfer Attribute Binding: " + s.name);
+    to t: JUDOPSM!DataExpressionType {
+        t.setId("(esm/" + s.getId() + ")/GetterExpressionForStaticDataAsTransferAttributeBinding");
+        t.expression = s.getterExpression;
+        if (s.input.isDefined()) {
+            t.parameterType = s.input.getPSMTransferObjectTypeEquivalent();
+        }
+        log.debug("Created Data Expression Type for Static Data for Transfer Attribute Binding: " + s.name);
 }
 
 @lazy
 rule CreateFilterExpressionForMappedActorType
     transform s : ESM!ActorType
-       to t: JUDOPSM!LogicalExpressionType {
-     t.setId("(esm/" + s.getId() + ")/FilterExpressionForMappedActorType");
-     t.expression = s.isActiveExpression;
-     log.debug("Created Logical Expression Type for Mapped Actor Type filter: " + s.name);
+    to t: JUDOPSM!LogicalExpressionType {
+        t.setId("(esm/" + s.getId() + ")/FilterExpressionForMappedActorType");
+        t.expression = s.isActiveExpression;
+        log.debug("Created Logical Expression Type for Mapped Actor Type filter: " + s.name);
 }

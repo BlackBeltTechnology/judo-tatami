@@ -171,4 +171,22 @@ public class DefaultWorkflowSetupParameters {
     @Builder.Default
     private String rdbmsJunctionTablePrefix = "J_";
 
+    @Builder.Default
+    boolean generateActors = true;
+
+    @Builder.Default
+    boolean generateOperations = true;
+
+    @Builder.Default
+    boolean generateBehaviours = true;
+
+    @Builder.Default
+    boolean generateTransferObjectTypes = true;
+
+    @Builder.Default
+    boolean generateDefaultTransferObjectTypes = true;
+
+    @Builder.Default
+    boolean generateOptionalTransferObjectTypes = true;
+
 }

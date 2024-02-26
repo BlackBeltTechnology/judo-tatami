@@ -6,17 +6,17 @@ rule CreatePrimitiveTypedElement
     transform s: ESM!PrimitiveTypedElement
     to t: JUDOPSM!PrimitiveTypedElement
     extends CreateNamedElement {
-      t.required = s.required;
-      t.dataType = s.dataType.getPSMEquivalent();
+        t.required = s.required;
+        t.dataType = s.dataType.getPSMEquivalent();
 }
 
 rule CreateAttribute
     transform s: ESM!DataMember
     to t: JUDOPSM!Attribute
     extends CreatePrimitiveTypedElement {
-      guard: s.memberType == ESM!MemberType#STORED
-      t.setId("(esm/" + s.getId() + ")/Attribute");
-      t.identifier = s.identifier;
-      s.eContainer.getPSMEquivalent().attributes.add(t);
-      log.debug("Created Attribute: " + t.name);
+        guard: s.memberType == ESM!MemberType#STORED
+        t.setId("(esm/" + s.getId() + ")/Attribute");
+        t.identifier = s.identifier;
+        s.eContainer.getPSMEquivalent().attributes.add(t);
+        log.debug("Created Attribute: " + t.name);
 }
