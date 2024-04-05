@@ -64,7 +64,7 @@
         <java-embedded-compiler-version>1.1.0.20230914_114958_72d2baad_develop</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4.20231107_041032_332be90a_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20240322_040811_cf4e9ac2_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20240404_235900_6dbace3a_JNG_5667_FixRdbmsLongNames</judo-tatami-base-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20231107_041230_4167c814_develop</judo-meta-rdbms-version>
