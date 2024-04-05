@@ -157,6 +157,12 @@ public class DefaultWorkflowSetupParameters {
     private Integer rdbmsShortNameSize = -1;
 
     @Builder.Default
+    private Integer rdbmsTableNameMaxSize = -1;
+
+    @Builder.Default
+    private Integer rdbmsColumnMaxNameSize = -1;
+
+    @Builder.Default
     private String rdbmsTablePrefix = "T_";
 
     @Builder.Default
