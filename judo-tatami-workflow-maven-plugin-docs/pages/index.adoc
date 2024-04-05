@@ -99,6 +99,8 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <generateTransferObjectTypes>true</generateTransferObjectTypes> <!--55-->
         <generateDefaultTransferObjectTypes>true</generateDefaultTransferObjectTypes> <!--56-->
         <generateOptionalTransferObjectTypes>true</generateOptionalTransferObjectTypes> <!--57-->
+        <rdbmsTableNameMaxSize>-1</rdbmsTableNameMaxSize> <!--58-->
+        <rdbmsColumnNameMaxSize>-1</rdbmsColumnNameMaxSize> <!--59-->
     </configuration>
 </execution>
 ----
@@ -296,3 +298,11 @@ When -1 is used it uses database specific default.
 
 <57> Generate optional transfer object types and related elements from ESM
 (Default: `true`)
+
+<58> Maximum table name size of SQL name. This size is used as table name maximum size.
+When -1 is used it uses database specific default.
+(Default: `-1`)
+
+<59> Maximum column name size of SQL name. This size is used as column name maximum size.
+When -1 is used it uses database specific default.
+(Default: `-1`)
