@@ -718,7 +718,7 @@ public class EsmOperation2PsmOperationTest {
                 .build();
         entityTypeD.setMapping(newMappingBuilder().withTarget(entityTypeD).build());
 
-        NumericType numeric = newNumericTypeBuilder().withName("numeric").withPrecision(2).withScale(1).build();
+        NumericType numeric = newNumericTypeBuilder().withName("numeric").withPrecision(2).withScale(0).build();
         DataMember id = newDataMemberBuilder().withName("id").withDataType(numeric).withMemberType(MemberType.STORED).withRequired(true).withIdentifier(true).build();
         id.setBinding(id);
         entityTypeD.getAttributes().add(id);
