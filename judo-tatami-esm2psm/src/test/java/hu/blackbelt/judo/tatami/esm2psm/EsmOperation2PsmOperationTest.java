@@ -406,20 +406,6 @@ public class EsmOperation2PsmOperationTest {
                                         .withDeleteable(true)
                                         .withUpdateable(false)
                                         .build()).build())
-//                .withOperations(newOperationBuilder()
-//                        .withName("BoundOperation2")
-//                        .withOperationType(OperationType.MAPPED)
-//                        .withBinding("BoundOperation2")
-//                        .withBody("")
-//                        .withOutput(newParameterBuilder()
-//                                .withName(OUTPUT_PARAMETER_NAME)
-//                                .withTarget(outputParameterTypeD)
-//                                .withLower(OUTPUT_PARAMETER_CARDINALITY_LOWER)
-//                                .withUpper(OUTPUT_PARAMETER_CARDINALITY_UPPER)
-//                                .withTargetDefinedCRUD(true)
-//                                .withDeleteable(true)
-//                                .withUpdateable(true)
-//                                .build()).build())
                 .build();
 
         final TransferObjectType unmappedTransferObjectType = newTransferObjectTypeBuilder().withName(UNMAPPED_TRANSFER_OBJECT_TYPE_NAME)
@@ -460,11 +446,6 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(psmBoundOperation1.isPresent());
         assertTrue(psmBoundOperation1.get().isDeleteOnResult());
         assertFalse(psmBoundOperation1.get().isUpdateOnResult());
-
-//        final Optional<TransferOperation> psmBoundOperation2 = m.get().getOperations().stream().filter(o -> o.getName().equals("BoundOperation2")).findAny();
-//        assertTrue(psmBoundOperation2.isPresent());
-//        assertTrue(psmBoundOperation2.get().isDeleteOnResult());
-//        assertFalse(psmBoundOperation2.get().isUpdateOnResult());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> u = allPsm(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class)
                 .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
