@@ -605,7 +605,7 @@ public class EsmStrucutre2PsmDerivedTest {
                 .build();
 
         ActorType actor = newActorTypeBuilder().withName("Actor").withAccesses(
-                newAccessBuilder().withName("entityTypes").withTarget(entityWithOperation).withUpper(-1).withTargetDefinedCRUD(false).withCreateable(true).build()
+                newAccessBuilder().withName("entityTypes").withTarget(entityWithOperation).withUpper(-1).withCreateable(true).build()
         ).build();
 
         final Model model = newModelBuilder()
@@ -657,7 +657,7 @@ public class EsmStrucutre2PsmDerivedTest {
         entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
 
         ActorType actor = newActorTypeBuilder().withName("Actor").withAccesses(
-                newAccessBuilder().withName("entityTypes").withTarget(entityType).withUpper(-1).withTargetDefinedCRUD(false).withCreateable(true).build()
+                newAccessBuilder().withName("entityTypes").withTarget(entityType).withUpper(-1).withCreateable(true).build()
         ).build();
 
         final Model model = newModelBuilder()
@@ -714,8 +714,8 @@ public class EsmStrucutre2PsmDerivedTest {
         associationEnd2.setPartner(associationEnd1);
 
         ActorType actor = newActorTypeBuilder().withName("Actor").withAccesses(
-                newAccessBuilder().withName("entityTypes").withTarget(entityType).withUpper(-1).withTargetDefinedCRUD(false).withCreateable(true).build(),
-                newAccessBuilder().withName("targets").withTarget(target).withUpper(-1).withTargetDefinedCRUD(false).withCreateable(true).build()
+                newAccessBuilder().withName("entityTypes").withTarget(entityType).withUpper(-1).withCreateable(true).build(),
+                newAccessBuilder().withName("targets").withTarget(target).withUpper(-1).withCreateable(true).build()
         ).build();
 
         final Model model = newModelBuilder()
