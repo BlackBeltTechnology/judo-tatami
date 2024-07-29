@@ -252,8 +252,8 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "generateDefaultTransferObjectTypes", defaultValue = "true")
     Boolean generateDefaultTransferObjectTypes = true;
 
-    @Parameter(property = "generateOptionalTransferObjectTypes", defaultValue = "true")
-    Boolean generateOptionalTransferObjectTypes = true;
+    @Parameter(property = "generateOptionalTransferObjectTypes", defaultValue = "false")
+    Boolean generateOptionalTransferObjectTypes = false;
 
     Set<URL> classPathUrls = new HashSet<>();
 

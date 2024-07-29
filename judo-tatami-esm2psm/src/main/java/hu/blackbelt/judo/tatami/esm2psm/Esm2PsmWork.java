@@ -73,7 +73,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         @Builder.Default
         boolean generateDefaultTransferObjectTypes = true;
         @Builder.Default
-        boolean generateOptionalTransferObjectTypes = true;
+        boolean generateOptionalTransferObjectTypes = false;
     }
 
     final URI transformationScriptRoot;

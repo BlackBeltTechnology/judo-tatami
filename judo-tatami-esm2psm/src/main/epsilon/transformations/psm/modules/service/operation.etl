@@ -1113,7 +1113,7 @@ rule CreateGetTemplateTransferOperation
         if (generateOptionalTransferObjectTypes) {
             t.output.type = s.getPSMOptionalEquivalent();
         } else {
-            t.output.type = s.getPSMEquivalent();
+            t.output.type = s.getPSMTransferObjectTypeEquivalent();
         }
         t.output.cardinality = new JUDOPSM!Cardinality;
         t.output.cardinality.setId("(esm/" + s.getId() + ")/GetTemplateTransferOperation/Output/Cardinality");

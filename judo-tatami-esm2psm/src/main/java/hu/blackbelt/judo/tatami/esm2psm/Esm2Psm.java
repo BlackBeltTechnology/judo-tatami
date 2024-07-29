@@ -98,7 +98,7 @@ public class Esm2Psm {
         boolean generateDefaultTransferObjectTypes = true;
 
         @Builder.Default
-        boolean generateOptionalTransferObjectTypes = true;
+        boolean generateOptionalTransferObjectTypes = false;
 
     }
 

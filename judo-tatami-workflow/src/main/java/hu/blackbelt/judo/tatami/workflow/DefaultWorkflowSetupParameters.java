@@ -193,6 +193,6 @@ public class DefaultWorkflowSetupParameters {
     boolean generateDefaultTransferObjectTypes = true;
 
     @Builder.Default
-    boolean generateOptionalTransferObjectTypes = true;
+    boolean generateOptionalTransferObjectTypes = false;
 
 }

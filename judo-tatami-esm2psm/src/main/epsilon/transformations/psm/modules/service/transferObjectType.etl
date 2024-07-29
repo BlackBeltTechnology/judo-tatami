@@ -454,7 +454,7 @@ rule CreateQuerySeekingType
         if (generateOptionalTransferObjectTypes) {
             lastItemTarget = s.getPSMOptionalEquivalent();
         } else {
-            lastItemTarget = s.getPSMEquivalent();
+            lastItemTarget = s.getPSMTransferObjectTypeEquivalent();
         }
         var lastItem = new JUDOPSM!TransferObjectRelation;
         lastItem.setId("(esm/" + s.getId() + ")/QuerySeekingType/LastItem");
@@ -471,7 +471,7 @@ rule CreateQuerySeekingType
         log.debug("Query seeking type created: " + t.name);
 }
 
-@greedy
+@lazy
 rule CreateOptionalMappedTransferObjectType
     transform s: ESM!TransferObjectType
     to t: JUDOPSM!MappedTransferObjectType {
@@ -488,7 +488,7 @@ rule CreateOptionalMappedTransferObjectType
         log.debug("Created Optional MappedTransferObjectType: " + t.name);
 }
 
-@greedy
+@lazy
 rule CreateOptionalUnmappedTransferObjectType
     transform s: ESM!TransferObjectType
     to t: JUDOPSM!UnmappedTransferObjectType {
@@ -519,7 +519,7 @@ rule CreateGetRangeInputType
         if (generateOptionalTransferObjectTypes) {
             owner.target = s.eContainer.getPSMOptionalEquivalent();
         } else {
-            owner.target = s.getPSMEquivalent();
+            owner.target = s.eContainer.getPSMTransferObjectTypeEquivalent();
         }
         owner.embedded = true;
         owner.cardinality = new JUDOPSM!Cardinality;
@@ -562,7 +562,7 @@ rule CreateGetRangeInputTypeForInputParameter
         if (generateOptionalTransferObjectTypes) {
             owner.target = s.eContainer.eContainer.getPSMOptionalEquivalent();
         } else {
-            owner.target = s.eContainer.eContainer.getPSMEquivalent();
+            owner.target = s.eContainer.eContainer.getPSMTransferObjectTypeEquivalent();
         }
         owner.embedded = true;
         owner.cardinality = new JUDOPSM!Cardinality;
