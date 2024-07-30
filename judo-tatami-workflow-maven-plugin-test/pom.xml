@@ -123,7 +123,6 @@
 							<generateBehaviours>false</generateBehaviours>
 							<generateTransferObjectTypes>false</generateTransferObjectTypes>
 							<generateDefaultTransferObjectTypes>false</generateDefaultTransferObjectTypes>
-							<generateOptionalTransferObjectTypes>false</generateOptionalTransferObjectTypes>
 						</configuration>
 					</execution>
 				</executions>
