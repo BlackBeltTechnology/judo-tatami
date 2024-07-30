@@ -252,9 +252,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "generateDefaultTransferObjectTypes", defaultValue = "true")
     Boolean generateDefaultTransferObjectTypes = true;
 
-    @Parameter(property = "generateOptionalTransferObjectTypes", defaultValue = "false")
-    Boolean generateOptionalTransferObjectTypes = false;
-
     Set<URL> classPathUrls = new HashSet<>();
 
     private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
@@ -550,7 +547,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .generateBehaviours(generateBehaviours)
                         .generateTransferObjectTypes(generateTransferObjectTypes)
                         .generateDefaultTransferObjectTypes(generateDefaultTransferObjectTypes)
-                        .generateOptionalTransferObjectTypes(generateOptionalTransferObjectTypes)
                         .dialectList(dialectList);
 
         defaultWorkflow = new DefaultWorkflow(parameters.build(), transformationContext, metricsCollector);
