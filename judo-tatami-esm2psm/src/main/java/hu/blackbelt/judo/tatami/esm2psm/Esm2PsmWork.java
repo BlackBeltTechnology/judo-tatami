@@ -72,8 +72,6 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         boolean generateTransferObjectTypes = true;
         @Builder.Default
         boolean generateDefaultTransferObjectTypes = true;
-        @Builder.Default
-        boolean generateOptionalTransferObjectTypes = true;
     }
 
     final URI transformationScriptRoot;
@@ -115,7 +113,6 @@ public class Esm2PsmWork extends AbstractTransformationWork {
                     .generateBehaviours(workParam.generateBehaviours)
                     .generateTransferObjectTypes(workParam.generateTransferObjectTypes)
                     .generateDefaultTransferObjectTypes(workParam.generateDefaultTransferObjectTypes)
-                    .generateOptionalTransferObjectTypes(workParam.generateOptionalTransferObjectTypes)
             );
 
             getTransformationContext().put(esm2PsmTransformationTrace);

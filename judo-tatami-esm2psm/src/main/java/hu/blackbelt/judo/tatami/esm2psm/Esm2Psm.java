@@ -97,9 +97,6 @@ public class Esm2Psm {
         @Builder.Default
         boolean generateDefaultTransferObjectTypes = true;
 
-        @Builder.Default
-        boolean generateOptionalTransferObjectTypes = true;
-
     }
 
 
@@ -144,7 +141,6 @@ public class Esm2Psm {
                                     .put("generateBehaviours", parameter.generateBehaviours)
                                     .put("generateTransferObjectTypes", parameter.generateTransferObjectTypes)
                                     .put("generateDefaultTransferObjectTypes", parameter.generateDefaultTransferObjectTypes)
-                                    .put("generateOptionalTransferObjectTypes", parameter.generateOptionalTransferObjectTypes)
                             .build()
                     ).build();
 

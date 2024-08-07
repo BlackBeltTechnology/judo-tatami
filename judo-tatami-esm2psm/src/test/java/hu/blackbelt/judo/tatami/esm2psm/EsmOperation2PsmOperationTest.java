@@ -776,10 +776,6 @@ public class EsmOperation2PsmOperationTest {
         log.debug("List of generated operations (D):{}", defaultD.get().getOperations().stream().map(o -> "\n - " + o.getName() + ": " + (o.getBehaviour() != null ? o.getBehaviour().getBehaviourType() : "-")).sorted().collect(Collectors.joining()));
 
 
-        final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> optionalD = allPsm(MappedTransferObjectType.class)
-                .filter(t -> ENTITY_TYPE_D_NAME.equals(t.getName()) && t.isOptional())
-                .findAny();
-        assertTrue(defaultD.isPresent());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultE = allPsm(MappedTransferObjectType.class)
                 .filter(t -> ENTITY_TYPE_E_NAME.equals(t.getName()) && !t.isOptional())
@@ -795,10 +791,6 @@ public class EsmOperation2PsmOperationTest {
                 .filter(t -> t.getName().equals("_GetRangeInputDE"))
                 .findAny();
         assertTrue(getRangeInputType.isPresent());
-
-        final Optional<TransferObjectRelation> getRangeInputOwner = getRangeInputType.get().getRelations().stream()
-                .filter(r -> r.getTarget().equals(optionalD.get())).findAny();
-        assertTrue(getRangeInputOwner.isPresent());
 
         final Optional<TransferObjectRelation> dToE = defaultD.get().getRelations().stream().filter(r -> RELATION_NAME_FROM_D_TO_E.equals(r.getName())).findAny();
         assertTrue(dToE.isPresent());
@@ -972,14 +964,6 @@ public class EsmOperation2PsmOperationTest {
                 EcoreUtil.equals(o.getInput().getType(), getRangeInputType.get()) &&
                 o.getOutput().getCardinality().getLower() == 0 && o.getOutput().getCardinality().getUpper() == -1 &&
                 EcoreUtil.equals(o.getOutput().getType(), defaultE.get())
-        ));
-
-        assertTrue(defaultD.get().getOperations().stream().anyMatch(o -> NAME_OF_GET_TEMPLATE_D_OPERATION.equals(o.getName()) && (o instanceof UnboundOperation) &&
-                o.getBehaviour() != null && o.getBehaviour().getBehaviourType() == TransferOperationBehaviourType.GET_TEMPLATE &&
-                EcoreUtil.equals(o.getBehaviour().getOwner(), defaultD.get()) &&
-                o.getInput() == null && o.getOutput() != null && o.getFaults().isEmpty() &&
-                o.getOutput().getCardinality().getLower() == 0 && o.getOutput().getCardinality().getUpper() == 1 &&
-                EcoreUtil.equals(o.getOutput().getType(), optionalD.get())
         ));
 
         assertEquals(11L, defaultD.get().getOperations().stream().filter(o -> o instanceof BoundTransferOperation).count());

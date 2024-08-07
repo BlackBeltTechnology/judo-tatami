@@ -29,16 +29,6 @@ operation ESM!Package getPSMExtensionNamespaceEquivalent(): JUDOPSM!Package {
 }
 
 @cached
-operation ESM!Model getPSMGeneratedOptionalTransferObjectNamespaceEquivalent(): JUDOPSM!Package {
-    return self.equivalent("CreateGeneratedOptionalTransferObjectTypeRootPackage");
-}
-
-@cached
-operation ESM!Package getPSMGeneratedOptionalTransferObjectNamespaceEquivalent(): JUDOPSM!Package {
-    return self.equivalent("CreateGeneratedOptionalTransferObjectTypePackage");
-}
-
-@cached
 operation ESM!NamespaceElement getNamespaceElementFQName(): String {
     return esmUtils.getNamespaceElementFQName(self);
 }

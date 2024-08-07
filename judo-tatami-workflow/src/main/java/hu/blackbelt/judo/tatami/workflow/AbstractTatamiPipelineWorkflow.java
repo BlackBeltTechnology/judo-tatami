@@ -93,7 +93,6 @@ public abstract class AbstractTatamiPipelineWorkflow {
                 .generateBehaviours(parameters.generateBehaviours)
                 .generateTransferObjectTypes(parameters.generateTransferObjectTypes)
                 .generateDefaultTransferObjectTypes(parameters.generateDefaultTransferObjectTypes)
-                .generateOptionalTransferObjectTypes(parameters.generateOptionalTransferObjectTypes)
                 .build());
         transformationContext.put(psm2AsmWorkParameter()
                 .createTrace(!parameters.getIgnorePsm2AsmTrace())
