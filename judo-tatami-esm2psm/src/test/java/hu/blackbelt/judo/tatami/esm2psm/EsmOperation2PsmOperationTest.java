@@ -339,7 +339,7 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(u.get().getOperations().stream().anyMatch(o -> STATIC_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
 
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> detaultE = allPsm(hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType.class)
-                .filter(t -> ENTITY_TYPE_NAME.equals(t.getName()) && !t.isOptional())
+                .filter(t -> ENTITY_TYPE_NAME.equals(t.getName()))
                 .findAny();
         assertTrue(detaultE.isPresent());
         assertTrue(detaultE.get().getOperations().stream().anyMatch(o -> BOUND_OPERATION_NAME.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
@@ -763,12 +763,12 @@ public class EsmOperation2PsmOperationTest {
         assertTrue(f.isPresent());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultD = allPsm(MappedTransferObjectType.class)
-                .filter(t -> ENTITY_TYPE_D_NAME.equals(t.getName()) && !t.isOptional())
+                .filter(t -> ENTITY_TYPE_D_NAME.equals(t.getName()))
                 .findAny();
         assertTrue(defaultD.isPresent());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> unmappedParameterInput = allPsm(UnmappedTransferObjectType.class)
-                .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()) && !t.isOptional())
+                .filter(t -> UNMAPPED_TRANSFER_OBJECT_TYPE_NAME.equals(t.getName()))
                 .findAny();
         assertTrue(unmappedParameterInput.isPresent());
 
@@ -778,12 +778,12 @@ public class EsmOperation2PsmOperationTest {
 
 
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultE = allPsm(MappedTransferObjectType.class)
-                .filter(t -> ENTITY_TYPE_E_NAME.equals(t.getName()) && !t.isOptional())
+                .filter(t -> ENTITY_TYPE_E_NAME.equals(t.getName()))
                 .findAny();
         assertTrue(defaultE.isPresent());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType> defaultF = allPsm(MappedTransferObjectType.class)
-                .filter(t -> ENTITY_TYPE_F_NAME.equals(t.getName()) && !t.isOptional())
+                .filter(t -> ENTITY_TYPE_F_NAME.equals(t.getName()))
                 .findAny();
         assertTrue(defaultF.isPresent());
 
