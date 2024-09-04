@@ -263,7 +263,7 @@
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-meta-keycloak</feature>
-        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2keycloak/${project.version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2keycloak/${judo-tatami-base-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-rdbms2liquibase" version="${project.version}" description="JUDO Tatami, RDBMS to Liquibase" install="false">
