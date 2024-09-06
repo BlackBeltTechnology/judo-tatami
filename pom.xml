@@ -64,7 +64,7 @@
         <java-embedded-compiler-version>1.1.0.20240410_084923_98db74a1_develop</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4.20240414_042056_ec303c5b_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20240817_040850_300a4f59_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20240904_210744_b5f72b8f_feature_JNG_5885_UI_and_transfer_separation_in_JSL</judo-tatami-base-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20240612_080018_05e004e9_develop</judo-meta-rdbms-version>
@@ -550,7 +550,7 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2keycloak</artifactId>
-                <version>${project.version}</version>
+                <version>${judo-tatami-base-version}</version>
             </dependency>
 
             <dependency>
@@ -1091,7 +1091,6 @@
             </activation>
             <modules>
                 <module>judo-tatami-esm2psm</module>
-                <module>judo-tatami-asm2keycloak</module>
                 <module>judo-tatami-asm2openapi</module>
                 <module>judo-tatami-asm2jaxrsapi</module>
                 <module>judo-tatami-asm2script</module>
