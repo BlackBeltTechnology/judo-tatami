@@ -752,6 +752,76 @@ public class EsmStrucutre2PsmDerivedTest {
     }
 
     @Test
+    void testCreateNavigationPropertyFromTwoWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationDefaultAssociationEndWithPartner() throws Exception {
+        testName = "CreateNavigationPropertyFromTwoWayRelationMemberForEntityTypeDefaultTransferObjectTypeTransferObjectRelationDefault";
+
+        EntityType target = newEntityTypeBuilder().withName("target").build();
+        target.setMapping(newMappingBuilder().withTarget(target).build());
+        EntityType entityType = newEntityTypeBuilder().withName("entityType").build();
+        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
+
+        TwoWayRelationMember associationEnd1 = newTwoWayRelationMemberBuilder().withName("associationEnd1")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(target)
+                .withDefaultExpression("defaultExpression")
+                .withRangeType(RangeType.DERIVED)
+                .withRangeExpression("rangeExpression")
+                .build();
+
+        TwoWayRelationMember associationEnd2 = newTwoWayRelationMemberBuilder().withName("associationEnd2")
+                .withLower(0)
+                .withUpper(1)
+                .withTarget(entityType)
+                .withRangeType(RangeType.DERIVED)
+                .withRangeExpression("rangeExpression")
+                .withDefaultExpression("defaultExpression")
+                .build();
+
+        entityType.getRelations().add(associationEnd1);
+        target.getRelations().add(associationEnd2);
+        associationEnd1.setPartner(associationEnd2);
+        associationEnd2.setPartner(associationEnd1);
+
+        ActorType actor = newActorTypeBuilder().withName("Actor").withAccesses(
+                newAccessBuilder().withName("entityTypes").withTarget(entityType).withUpper(-1).withCreateable(true).build(),
+                newAccessBuilder().withName("targets").withTarget(target).withUpper(-1).withCreateable(true).build()
+        ).build();
+
+        final Model model = newModelBuilder()
+                .withName("TestModel")
+                .withElements(ImmutableList.of(entityType, target, actor))
+                .build();
+
+        esmModel.addContent(model);
+        transform();
+
+        final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
+                .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
+        final hu.blackbelt.judo.meta.psm.data.EntityType psmTarget = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
+                .filter(e -> e.getName().equals(target.getName())).findAny().get();
+        assertTrue(psmEntityType.getRelations().size() == 1);
+        assertTrue(psmTarget.getRelations().size() == 1);
+        assertTrue(psmEntityType.getNavigationProperties().size() == 2);
+        assertTrue(psmTarget.getNavigationProperties().size() == 2);
+
+        final NavigationProperty psmNavigationProperty1 = psmEntityType.getNavigationProperties().stream().filter(p -> p.getName().contains("default")).findAny().orElseThrow();
+        final NavigationProperty psmNavigationProperty2 = psmTarget.getNavigationProperties().stream().filter(p -> p.getName().contains("default")).findAny().orElseThrow();
+
+        String psmNavigationPropertyName1 = "_" + associationEnd1.getName() + "_default_TestModel_entityType";
+
+        assertTrue(psmNavigationProperty1.getName().equals(psmNavigationPropertyName1));
+        assertThat(psmNavigationProperty1.getGetterExpression().getExpression(), IsEqual.equalTo(associationEnd1.getDefaultExpression()));
+        assertNull(psmNavigationProperty1.getSetterExpression());
+
+        String psmNavigationPropertyName2 = "_" + associationEnd2.getName() + "_default_TestModel_target";
+
+        assertTrue(psmNavigationProperty2.getName().equals(psmNavigationPropertyName2));
+        assertThat(psmNavigationProperty2.getGetterExpression().getExpression(), IsEqual.equalTo(associationEnd2.getDefaultExpression()));
+        assertNull(psmNavigationProperty2.getSetterExpression());
+    }
+
+    @Test
     void testCreateTransferAttributeAndRelationsFromDerived() throws Exception {
 
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
