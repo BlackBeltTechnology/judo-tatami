@@ -68,9 +68,11 @@ rule CreateGetterExpressionForStaticNavigation
         log.debug("Created Reference Expression Type for Static Navigation: " + s.name);
 }
 
+
 @lazy
+@greedy
 rule CreateGetterExpressionForTransferObjectRelationDefault
-    transform s : ESM!OneWayRelationMember
+    transform s : ESM!RelationFeature
     to t : JUDOPSM!ReferenceExpressionType {
         t.setId("(esm/" + s.getId() + ")/GetterExpressionForTransferObjectRelationDefault");
         t.expression = s.defaultExpression;
