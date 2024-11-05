@@ -102,6 +102,7 @@ public class Asm2JAXRSAPI {
             WrappedEmfModelContext asmModelContext = wrappedEmfModelContextBuilder()
                     .log(log)
                     .name("ASM")
+                    .useCache(parameters.useCache)
                     .resource(parameters.asmModel.getResource())
                     .build();
 
@@ -117,12 +118,6 @@ public class Asm2JAXRSAPI {
 
             // run the model / metadata loading
             executionContext.load();
-
-            // Use cache
-            if (parameters.useCache) {
-                ((EmfModel) executionContext.getProjectModelRepository()
-                        .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
-            }
 
             EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
                     .source(UriUtil.resolve("main.egl", parameters.scriptDir))

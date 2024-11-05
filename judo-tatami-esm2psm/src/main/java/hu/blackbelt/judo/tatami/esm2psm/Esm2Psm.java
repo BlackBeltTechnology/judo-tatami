@@ -118,6 +118,8 @@ public class Esm2Psm {
                     .log(log)
                     .name("ESM")
                     .resource(parameter.esmModel.getResource())
+                    .useCache(parameter.useCache)
+                    .validateModel(false)
                     .build();
 
             // Execution context
@@ -128,6 +130,7 @@ public class Esm2Psm {
                                     wrappedEmfModelContextBuilder()
                                             .log(log)
                                             .name("JUDOPSM")
+                                            .validateModel(false)
                                             .resource(parameter.psmModel.getResource())
                                             .build()
                             )
@@ -146,12 +149,6 @@ public class Esm2Psm {
 
             // run the model / metadata loading
             executionContext.load();
-
-            // Use cache
-            if (parameter.useCache) {
-                ((EmfModel) executionContext.getProjectModelRepository()
-                        .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
-            }
 
             EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("esmToPsm.etl", parameter.scriptUri))

@@ -97,6 +97,8 @@ public class Asm2OpenAPI {
             WrappedEmfModelContext asmModelContext = wrappedEmfModelContextBuilder()
                     .log(log)
                     .name("ASM")
+                    .useCache(parameter.useCache)
+                    .validateModel(false)
                     .resource(parameter.asmModel.getResource())
                     .build();
 
@@ -108,6 +110,7 @@ public class Asm2OpenAPI {
                                     wrappedEmfModelContextBuilder()
                                             .log(log)
                                             .name("OPENAPI")
+                                            .validateModel(false)
                                             .resource(parameter.openAPIModel.getResource())
                                             .build()
                             )
@@ -118,12 +121,6 @@ public class Asm2OpenAPI {
 
             // run the model / metadata loading
             executionContext.load();
-
-            // Use cache
-            if (parameter.useCache) {
-                ((EmfModel) executionContext.getProjectModelRepository()
-                        .getModelByName(asmModelContext.getName())).setCachingEnabled(true);
-            }
 
             EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("asmToOpenAPI.etl", parameter.scriptUri))
