@@ -5,18 +5,9 @@ import "../data/referenceTypedElement.etl";
 import "../derived/expressionType.etl";
 import "../../../../operations/_importAll.eol";
 
-@abstract
-rule CreateTransferObjectType
-    transform s: ESM!TransferObjectType
-    to t: JUDOPSM!TransferObjectType
-    extends CreateNamespaceElement {
-    t.~source = s;
-}
-
 rule CreateMappedTransferObjectType
     transform s: ESM!TransferObjectType
-    to t: JUDOPSM!MappedTransferObjectType
-    extends CreateTransferObjectType {
+    to t: JUDOPSM!MappedTransferObjectType {
         guard: generateTransferObjectTypes and s.isKindOf(ESM!TransferObjectType) and not s.isKindOf(ESM!EntityType) and s.mapping.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/MappedTransferObjectType");
