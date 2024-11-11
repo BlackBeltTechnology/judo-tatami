@@ -23,6 +23,7 @@ package hu.blackbelt.judo.tatami.esm2psm;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.model.emf.EmfModelContext;
 import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
@@ -122,6 +123,14 @@ public class Esm2Psm {
                     .validateModel(false)
                     .build();
 
+//            EmfModelContext psmModelContext = EmfModelContext.emfModelContextBuilder()
+//                    .name("PSM")
+//                    .validateModel(false)
+//                    .cached(false)
+//                    .log(log)
+//                    .build();
+//            psmModelContext.
+
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
                     .log(log)
@@ -131,6 +140,8 @@ public class Esm2Psm {
                                             .log(log)
                                             .name("JUDOPSM")
                                             .validateModel(false)
+                                            .useCache(false)
+                                            .cloned(true)
                                             .resource(parameter.psmModel.getResource())
                                             .build()
                             )

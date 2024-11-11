@@ -32,8 +32,7 @@ rule CreateFilterExpressionForMappedTransferObjectType
 
 rule CreateUnmappedTransferObjectType
     transform s: ESM!TransferObjectType
-    to t: JUDOPSM!UnmappedTransferObjectType
-    extends CreateTransferObjectType {
+    to t: JUDOPSM!UnmappedTransferObjectType {
         guard: generateTransferObjectTypes and s.isKindOf(ESM!TransferObjectType)  and not s.isKindOf(ESM!EntityType) and not s.mapping.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/UnmappedTransferObjectType");
@@ -48,7 +47,6 @@ rule CreateDefaultMappedTransferObjectTypeForEntity
 
         t.setId("(esm/" + s.getId() + ")/DefaultMappedTransferObjectTypeForEntity");
 
-        t.~source = s;
         t.name = s.name;
 
         s.eContainer.getPSMGeneratedDefaultTransferObjectNamespaceEquivalent().elements.add(t);
