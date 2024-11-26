@@ -5,18 +5,10 @@ import "../data/referenceTypedElement.etl";
 import "../derived/expressionType.etl";
 import "../../../../operations/_importAll.eol";
 
-@abstract
-rule CreateTransferObjectType
-    transform s: ESM!TransferObjectType
-    to t: JUDOPSM!TransferObjectType
-    extends CreateNamespaceElement {
-    t.~source = s;
-}
-
 rule CreateMappedTransferObjectType
     transform s: ESM!TransferObjectType
     to t: JUDOPSM!MappedTransferObjectType
-    extends CreateTransferObjectType {
+    extends CreateNamespaceElement {
         guard: generateTransferObjectTypes and s.isKindOf(ESM!TransferObjectType) and not s.isKindOf(ESM!EntityType) and s.mapping.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/MappedTransferObjectType");
@@ -42,7 +34,7 @@ rule CreateFilterExpressionForMappedTransferObjectType
 rule CreateUnmappedTransferObjectType
     transform s: ESM!TransferObjectType
     to t: JUDOPSM!UnmappedTransferObjectType
-    extends CreateTransferObjectType {
+    extends CreateNamespaceElement {
         guard: generateTransferObjectTypes and s.isKindOf(ESM!TransferObjectType)  and not s.isKindOf(ESM!EntityType) and not s.mapping.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/UnmappedTransferObjectType");
@@ -57,7 +49,6 @@ rule CreateDefaultMappedTransferObjectTypeForEntity
 
         t.setId("(esm/" + s.getId() + ")/DefaultMappedTransferObjectTypeForEntity");
 
-        t.~source = s;
         t.name = s.name;
 
         s.eContainer.getPSMGeneratedDefaultTransferObjectNamespaceEquivalent().elements.add(t);

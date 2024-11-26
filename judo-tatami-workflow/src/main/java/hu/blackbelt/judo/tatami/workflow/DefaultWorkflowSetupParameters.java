@@ -145,7 +145,7 @@ public class DefaultWorkflowSetupParameters {
     private Boolean generateSdkPayloadValidator = false;
 
     @Builder.Default
-    private Boolean useCache = false;
+    private Boolean useCache = true;
 
     @Builder.Default
     private Boolean rdbmsCreateSimpleName = false;

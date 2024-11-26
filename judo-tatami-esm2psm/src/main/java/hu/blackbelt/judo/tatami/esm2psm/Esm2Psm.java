@@ -23,6 +23,7 @@ package hu.blackbelt.judo.tatami.esm2psm;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.model.emf.EmfModelContext;
 import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
@@ -80,7 +81,7 @@ public class Esm2Psm {
         Boolean parallel = true;
 
         @Builder.Default
-        boolean useCache = false;
+        boolean useCache = true;
 
         @Builder.Default
         boolean generateActors = true;
@@ -118,18 +119,25 @@ public class Esm2Psm {
                     .log(log)
                     .name("ESM")
                     .resource(parameter.esmModel.getResource())
+                    .useCache(parameter.useCache)
+                    .validateModel(false)
                     .build();
+
+            WrappedEmfModelContext psmModelContext = wrappedEmfModelContextBuilder()
+                    .log(log)
+                    .name("JUDOPSM")
+                    .resource(parameter.psmModel.getResource())
+                    .useCache(parameter.useCache)
+                    .validateModel(false)
+                    .build();
+
 
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
                     .log(log)
                     .modelContexts(ImmutableList.of(
                                     esmModelContext,
-                                    wrappedEmfModelContextBuilder()
-                                            .log(log)
-                                            .name("JUDOPSM")
-                                            .resource(parameter.psmModel.getResource())
-                                            .build()
+                                    psmModelContext
                             )
                     )
                     .injectContexts(ImmutableMap.<String, Object>builder()
@@ -146,12 +154,6 @@ public class Esm2Psm {
 
             // run the model / metadata loading
             executionContext.load();
-
-            // Use cache
-            if (parameter.useCache) {
-                ((EmfModel) executionContext.getProjectModelRepository()
-                        .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
-            }
 
             EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("esmToPsm.etl", parameter.scriptUri))
