@@ -81,7 +81,7 @@ public class Esm2Psm {
         Boolean parallel = true;
 
         @Builder.Default
-        boolean useCache = false;
+        boolean useCache = true;
 
         @Builder.Default
         boolean generateActors = true;
@@ -123,27 +123,21 @@ public class Esm2Psm {
                     .validateModel(false)
                     .build();
 
-//            EmfModelContext psmModelContext = EmfModelContext.emfModelContextBuilder()
-//                    .name("PSM")
-//                    .validateModel(false)
-//                    .cached(false)
-//                    .log(log)
-//                    .build();
-//            psmModelContext.
+            WrappedEmfModelContext psmModelContext = wrappedEmfModelContextBuilder()
+                    .log(log)
+                    .name("JUDOPSM")
+                    .resource(parameter.psmModel.getResource())
+                    .useCache(parameter.useCache)
+                    .validateModel(false)
+                    .build();
+
 
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
                     .log(log)
                     .modelContexts(ImmutableList.of(
                                     esmModelContext,
-                                    wrappedEmfModelContextBuilder()
-                                            .log(log)
-                                            .name("JUDOPSM")
-                                            .validateModel(false)
-                                            .useCache(false)
-                                            .cloned(true)
-                                            .resource(parameter.psmModel.getResource())
-                                            .build()
+                                    psmModelContext
                             )
                     )
                     .injectContexts(ImmutableMap.<String, Object>builder()

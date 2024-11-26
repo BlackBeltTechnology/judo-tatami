@@ -79,7 +79,7 @@ public class Asm2JAXRSAPI {
         MetricsCollector metricsCollector;
 
         @Builder.Default
-        boolean useCache = false;
+        boolean useCache = true;
 
     }
 

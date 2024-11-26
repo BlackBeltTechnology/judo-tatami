@@ -130,8 +130,8 @@ public class EsmStrucutre2PsmDerivedTest {
                 .psmModel(psmModel)
                 .createTrace(true));
 
-        //log.info(psmModel.getDiagnosticsAsString());
-        //assertTrue(psmModel.isValid());
+        log.info(psmModel.getDiagnosticsAsString());
+        assertTrue(psmModel.isValid());
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validatePsm(bufferedLog, psmModel, calculatePsmValidationScriptURI());
         }

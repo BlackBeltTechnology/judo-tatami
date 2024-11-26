@@ -7,7 +7,8 @@ import "../../../../operations/_importAll.eol";
 
 rule CreateMappedTransferObjectType
     transform s: ESM!TransferObjectType
-    to t: JUDOPSM!MappedTransferObjectType {
+    to t: JUDOPSM!MappedTransferObjectType
+    extends CreateNamespaceElement {
         guard: generateTransferObjectTypes and s.isKindOf(ESM!TransferObjectType) and not s.isKindOf(ESM!EntityType) and s.mapping.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/MappedTransferObjectType");
@@ -32,7 +33,8 @@ rule CreateFilterExpressionForMappedTransferObjectType
 
 rule CreateUnmappedTransferObjectType
     transform s: ESM!TransferObjectType
-    to t: JUDOPSM!UnmappedTransferObjectType {
+    to t: JUDOPSM!UnmappedTransferObjectType
+    extends CreateNamespaceElement {
         guard: generateTransferObjectTypes and s.isKindOf(ESM!TransferObjectType)  and not s.isKindOf(ESM!EntityType) and not s.mapping.isDefined()
 
         t.setId("(esm/" + s.getId() + ")/UnmappedTransferObjectType");

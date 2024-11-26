@@ -78,7 +78,7 @@ public class Asm2OpenAPI {
         Boolean parallel = true;
 
         @Builder.Default
-        boolean useCache = false;
+        boolean useCache = true;
     }
 
     public static Asm2OpenAPITransformationTrace executeAsm2OpenAPITransformation(Asm2OpenAPIParameter.Asm2OpenAPIParameterBuilder builder) throws Exception {
