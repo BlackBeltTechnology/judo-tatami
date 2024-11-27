@@ -61,7 +61,7 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         @Builder.Default
         Boolean parallel = true;
         @Builder.Default
-        Boolean useCache = false;
+        Boolean useCache = true;
         @Builder.Default
         boolean generateActors = true;
         @Builder.Default

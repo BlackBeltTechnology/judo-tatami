@@ -47,7 +47,7 @@ public class Asm2OpenAPIWork extends AbstractTransformationWork {
         Boolean parallel = true;
 
         @Builder.Default
-        Boolean useCache = false;
+        Boolean useCache = true;
     }
 
     final URI transformationScriptRoot;

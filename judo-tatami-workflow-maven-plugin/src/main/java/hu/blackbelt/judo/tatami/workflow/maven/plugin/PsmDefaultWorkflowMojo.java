@@ -124,7 +124,7 @@ public class PsmDefaultWorkflowMojo extends AbstractMojo {
     private Boolean validateModels = false;
 
     @Parameter(property = "useCache", defaultValue = "false")
-    private Boolean useCache = false;
+    private Boolean useCache = true;
 
     @Parameter(property = "stringMaxLength", defaultValue = "65536")
     private Integer stringMaxLength = 65536;
