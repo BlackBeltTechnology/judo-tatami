@@ -61,38 +61,38 @@
         <surefire-version>3.5.1</surefire-version>
 
         <liquibase-version>4.4.3</liquibase-version>
-        <epsilon-runtime-version>1.5.1.20241126_215218_2124427f_feature_JNG_5995_UpdateEclipse</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1.20241127_192631_5caf9f35_develop</epsilon-runtime-version>
 
-        <java-embedded-compiler-version>1.1.0.20241126_214410_5c4978d4_feature_JNG_5995_UpdateEclipse</java-embedded-compiler-version>
+        <java-embedded-compiler-version>1.1.0.20241127_155258_d7d48758_develop</java-embedded-compiler-version>
 
-        <judo-tatami-core-version>1.1.4.20241126_215435_9b076a14_feature_JNG_5995_UpdateEclipse</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20241126_220921_4f571662_feature_JNG_5995_UpdateEclipse</judo-tatami-base-version>
+        <judo-tatami-core-version>1.1.4.20241127_233858_244af0ee_develop</judo-tatami-core-version>
+        <judo-tatami-base-version>1.1.6.20241127_235612_dd71cd5f_develop</judo-tatami-base-version>
         
         <!-- Model versions -->
-        <judo-meta-rdbms-version>1.0.2.20241126_215959_0cfbe0c8_feature_JNG_5995_UpdateEclipse</judo-meta-rdbms-version>
-        <judo-meta-esm-version>1.2.0.20241126_220015_07de83d2_feature_JNG_5995_UpdateEclipse</judo-meta-esm-version>
-        <judo-meta-psm-version>1.3.0.20241126_220012_534c1d82_feature_JNG_5995_UpdateEclipse</judo-meta-psm-version>
-        <judo-meta-jql-version>1.0.4.20241126_215231_4a7cf136_feature_JNG_5995_UpdateEclipse</judo-meta-jql-version>
-        <judo-meta-jcl-version>1.0.2.20241126_215536_95f00e14_feature_JNG_5995_UpdateEclipse</judo-meta-jcl-version>
-        <judo-meta-script-version>1.0.2.20241126_220920_1ff1abd2_feature_JNG_5995_UpdateEclipse</judo-meta-script-version>
-        <judo-meta-asm-version>1.1.4.20241126_220023_bc4126f5_feature_JNG_5995_UpdateEclipse</judo-meta-asm-version>
-        <judo-meta-expression-version>1.0.5.20241126_220238_13274e01_feature_JNG_5995_UpdateEclipse</judo-meta-expression-version>
-        <judo-meta-expression-asm-version>1.0.5.20241126_220547_a9d7a946_feature_JNG_5995_UpdateEclipse</judo-meta-expression-asm-version>
-        <judo-meta-expression-esm-version>1.0.2.20241126_220534_40c34ec7_feature_JNG_5995_UpdateEclipse</judo-meta-expression-esm-version>
-        <judo-meta-expression-psm-version>1.0.5.20241126_220728_b579484c_feature_JNG_5995_UpdateEclipse</judo-meta-expression-psm-version>
-        <judo-meta-measure-version>1.0.2.20241126_215945_a8cc232f_feature_JNG_5995_UpdateEclipse</judo-meta-measure-version>
-        <judo-meta-liquibase-version>1.0.2.20241126_220108_a8ae4cdc_feature_JNG_5995_UpdateEclipse</judo-meta-liquibase-version>
-        <judo-meta-openapi-version>1.0.1.20241126_215950_58fe5239_feature_JNG_5995_UpdateEclipse</judo-meta-openapi-version>
-        <judo-meta-keycloak-version>1.0.1.20241126_220009_bd29aea2_feature_JNG_5995_UpdateEclipse</judo-meta-keycloak-version>
-        <judo-dispatcher-api-version>1.0.3.20241023_175321_d8df730b_develop</judo-dispatcher-api-version>
-        <judo-script-codegen-version>1.1.0.20241126_221414_adc5102e_feature_JNG_5995_UpdateEclipse</judo-script-codegen-version>
-        <judo-dao-api-version>1.0.4.20240411_140837_58d4ecbd_develop</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.4.20241126_220530_7df395a2_feature_JNG_5995_UpdateEclipse</judo-sdk-common-version>
-        <judo-operation-utils-version>1.1.3.20241126_220538_defd1bad_feature_JNG_5995_UpdateEclipse</judo-operation-utils-version>
+        <judo-meta-rdbms-version>1.0.2.20241127_234700_592adaa3_develop</judo-meta-rdbms-version>
+        <judo-meta-esm-version>1.2.0.20241127_234404_bc8a1e56_develop</judo-meta-esm-version>
+        <judo-meta-psm-version>1.3.0.20241127_234351_6b0a10b0_develop</judo-meta-psm-version>
+        <judo-meta-jql-version>1.0.4.20241127_233906_fda2e24e_develop</judo-meta-jql-version>
+        <judo-meta-jcl-version>1.0.2.20241127_234306_6fa42690_develop</judo-meta-jcl-version>
+        <judo-meta-script-version>1.0.2.20241127_235656_22c13d4f_develop</judo-meta-script-version>
+        <judo-meta-asm-version>1.1.4.20241127_234407_af39043d_develop</judo-meta-asm-version>
+        <judo-meta-expression-version>1.0.5.20241127_234909_039f1236_develop</judo-meta-expression-version>
+        <judo-meta-expression-asm-version>1.0.5.20241127_235203_0846e3b6_develop</judo-meta-expression-asm-version>
+        <judo-meta-expression-esm-version>1.0.2.20241127_235322_0194c52c_develop</judo-meta-expression-esm-version>
+        <judo-meta-expression-psm-version>1.0.5.20241127_235151_93712d1a_develop</judo-meta-expression-psm-version>
+        <judo-meta-measure-version>1.0.2.20241127_234350_56495610_develop</judo-meta-measure-version>
+        <judo-meta-liquibase-version>1.0.2.20241127_234343_bd0841ea_develop</judo-meta-liquibase-version>
+        <judo-meta-openapi-version>1.0.1.20241127_234430_eeb3a998_develop</judo-meta-openapi-version>
+        <judo-meta-keycloak-version>1.0.1.20241127_234349_a372eded_develop</judo-meta-keycloak-version>
+        <judo-dispatcher-api-version>1.0.3.20241127_150146_84f2988d_develop</judo-dispatcher-api-version>
+        <judo-script-codegen-version>1.1.0.20241128_000157_d9e4f36d_develop</judo-script-codegen-version>
+        <judo-dao-api-version>1.0.4.20241127_150110_f05e3ff8_develop</judo-dao-api-version>
+        <judo-sdk-common-version>1.0.4.20241127_235005_5342cd16_develop</judo-sdk-common-version>
+        <judo-operation-utils-version>1.1.3.20241127_235004_b2c1451d_develop</judo-operation-utils-version>
 
-        <cxf-jaxrs-application-manager-version>0.7.1.20240706_154534_41f95313_develop</cxf-jaxrs-application-manager-version>
-        <osgi-utils-version>1.1.1.20241126_214402_3d785a59_feature_JNG_5995_UpdateEclipse</osgi-utils-version>
-        <karaf-features-version>2.0.2.20241126_153048_85d3e09c_feature_JNG_5995_UpdateEclipse</karaf-features-version>
+        <cxf-jaxrs-application-manager-version>0.7.1.20241127_150022_cee8b541_develop</cxf-jaxrs-application-manager-version>
+        <osgi-utils-version>1.1.1.20241127_155253_2ba3661d_develop</osgi-utils-version>
+        <karaf-features-version>2.0.2.20241127_150036_5c40ade0_develop</karaf-features-version>
 
         <xtext-version>2.28.0</xtext-version>
 
