@@ -61,7 +61,7 @@
         <surefire-version>3.5.1</surefire-version>
 
         <liquibase-version>4.4.3</liquibase-version>
-        <epsilon-runtime-version>1.5.1.20241127_192631_5caf9f35_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1.20241128_010912_afbf6694_develop</epsilon-runtime-version>
 
         <java-embedded-compiler-version>1.1.0.20241127_155258_d7d48758_develop</java-embedded-compiler-version>
 

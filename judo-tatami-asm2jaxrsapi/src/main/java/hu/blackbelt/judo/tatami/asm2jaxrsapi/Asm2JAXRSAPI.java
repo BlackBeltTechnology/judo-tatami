@@ -122,6 +122,7 @@ public class Asm2JAXRSAPI {
             EglExecutionContext eglExecutionContext = eglExecutionContextBuilder()
                     .source(UriUtil.resolve("main.egl", parameters.scriptDir))
                     .outputRoot(parameters.sourceCodeOutputDir.getAbsolutePath())
+                    .parallel(true)
                     .parameters(ImmutableList.of(
                             programParameterBuilder().name("modelVersion").value(parameters.asmModel.getVersion()).build(),
                             programParameterBuilder().name("extendedMetadataURI")
