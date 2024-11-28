@@ -95,9 +95,6 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "ignoreEsm2Psm", defaultValue = "false")
     private Boolean ignoreEsm2Psm = false;
 
-    @Parameter(property = "ignoreEsm2Ui", defaultValue = "false")
-    private Boolean ignoreEsm2Ui = false;
-
     @Parameter(property = "ignorePsm2Asm", defaultValue = "false")
     private Boolean ignorePsm2Asm = false;
 
@@ -137,7 +134,7 @@ public class EsmDefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "validateModels", defaultValue = "false")
     private Boolean validateModels = false;
 
-    @Parameter(property = "useCache", defaultValue = "false")
+    @Parameter(property = "useCache", defaultValue = "true")
     private Boolean useCache = true;
 
     @Parameter(property = "stringMaxLength", defaultValue = "65536")
