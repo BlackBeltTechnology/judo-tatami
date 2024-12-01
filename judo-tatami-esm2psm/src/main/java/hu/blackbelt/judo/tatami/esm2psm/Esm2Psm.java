@@ -120,6 +120,7 @@ public class Esm2Psm {
                     .name("ESM")
                     .resource(parameter.esmModel.getResource())
                     .useCache(parameter.useCache)
+                    .parallel(parameter.useCache)
                     .validateModel(false)
                     .build();
 
@@ -128,6 +129,7 @@ public class Esm2Psm {
                     .name("JUDOPSM")
                     .resource(parameter.psmModel.getResource())
                     .useCache(parameter.useCache)
+                    .parallel(parameter.useCache)
                     .validateModel(false)
                     .build();
 
