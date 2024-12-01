@@ -98,6 +98,7 @@ public class Asm2OpenAPI {
                     .log(log)
                     .name("ASM")
                     .useCache(parameter.useCache)
+                    .parallel(parameter.parallel)
                     .validateModel(false)
                     .resource(parameter.asmModel.getResource())
                     .build();
@@ -110,6 +111,8 @@ public class Asm2OpenAPI {
                                     wrappedEmfModelContextBuilder()
                                             .log(log)
                                             .name("OPENAPI")
+                                            .useCache(parameter.useCache)
+                                            .parallel(parameter.parallel)
                                             .validateModel(false)
                                             .resource(parameter.openAPIModel.getResource())
                                             .build()
