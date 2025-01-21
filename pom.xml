@@ -66,7 +66,7 @@
         <java-embedded-compiler-version>1.1.0.20241127_155258_d7d48758_develop</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4.20241202_041508_e3484451_develop</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20250119_215947_bd60b955_feature_JNG_6082_Refactor_required_validation_and_default_value_processing</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20250121_041418_7f44e8b5_develop</judo-tatami-base-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20241202_042200_e7bf5d81_develop</judo-meta-rdbms-version>
@@ -86,9 +86,9 @@
         <judo-meta-keycloak-version>1.0.1.20241202_042226_cdd8af59_develop</judo-meta-keycloak-version>
         <judo-dispatcher-api-version>1.0.3.20241127_150146_84f2988d_develop</judo-dispatcher-api-version>
         <judo-script-codegen-version>1.1.0.20250114_042520_de1e886f_develop</judo-script-codegen-version>
-        <judo-dao-api-version>1.0.4.20250119_185426_46563767_feature_JNG_6082_Refactor_required_validation_and_default_value_processing</judo-dao-api-version>
-        <judo-sdk-common-version>1.0.4.20250119_215903_575a8dad_feature_JNG_6082_Refactor_required_validation_and_default_value_processing</judo-sdk-common-version>
-        <judo-operation-utils-version>1.1.3.20250119_215906_ba8080a3_feature_JNG_6082_Refactor_required_validation_and_default_value_processing</judo-operation-utils-version>
+        <judo-dao-api-version>1.0.4.20250120_142441_62642c3f_develop</judo-dao-api-version>
+        <judo-sdk-common-version>1.0.4.20250121_041245_93ed2d58_develop</judo-sdk-common-version>
+        <judo-operation-utils-version>1.1.3.20250121_041245_91c9b87a_develop</judo-operation-utils-version>
 
         <cxf-jaxrs-application-manager-version>0.7.1.20241127_150022_cee8b541_develop</cxf-jaxrs-application-manager-version>
         <osgi-utils-version>1.1.1.20241127_155253_2ba3661d_develop</osgi-utils-version>
