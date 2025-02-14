@@ -132,47 +132,42 @@ rule CreateInstanceTransferOperation
       t.setId("(esm/" + s.getId() + ")/InstanceTransferOperation");
       t.binding = s.equivalent("CreateInstanceOperation");
       
-      // s.eContainer.mapping.target.equivalent("CreateInstanceOperation");
       if (s.input.isDefined()) {
-          t.input = new JUDOPSM!Parameter;
-          t.input.setId("(esm/" + s.getId() + ")/InstanceTransferOperation/Input");
-
-          t.input.name = s.input.equivalent("CreateParameter").name;
-          t.input.type = s.input.equivalent("CreateParameter").type;
-          t.input.cardinality = new JUDOPSM!Cardinality;
-          t.input.cardinality.setId("(esm/" + s.getId() + ")/InstanceTransferOperation/Input/Cardinality");
-          t.input.cardinality.lower = s.input.lower;
-          t.input.cardinality.upper = s.input.upper;
+          t.input = s.input.equivalentDiscriminated("CreateInstanceTransferOperationParameter", s.input.getId());
       }
 
       if (s.output.isDefined()) {
-          t.output = new JUDOPSM!Parameter;
-          t.output.setId("(esm/" + s.getId() + ")/InstanceTransferOperation/Output");
-
-          t.output.name = s.output.equivalent("CreateParameter").name;
-          t.output.type = s.output.equivalent("CreateParameter").type;
-          t.output.cardinality = new JUDOPSM!Cardinality;
-          t.output.cardinality.setId("(esm/" + s.getId() + ")/InstanceTransferOperation/Output/Cardinality");
-          t.output.cardinality.lower = s.output.lower;
-          t.output.cardinality.upper = s.output.upper;
+          t.output = s.output.equivalentDiscriminated("CreateInstanceTransferOperationParameter",  s.output.getId());
       }
 
       for (f in s.faults) {
-          var fault = new JUDOPSM!Parameter;
-          fault.setId("(esm/" + s.getId() + ")/InstanceTransferOperation/Fault/" + f.name);
-
-          fault.name = f.equivalent("CreateParameter").name;
-          fault.type = f.equivalent("CreateParameter").type;
-          fault.cardinality = new JUDOPSM!Cardinality;
-          fault.cardinality.setId("(esm/" + s.getId() + ")/InstanceTransferOperation/Fault/" + f.name + "/Cardinality");
-          fault.cardinality.lower = 1;
-          fault.cardinality.upper = 1;
+          var fault = f.equivalentDiscriminated("CreateInstanceTransferOperationParameter",  s.output.getId());
           t.faults.add(fault);
       }
 
       t.updateOnResult = s.isUpdateAllowed();
       t.deleteOnResult = s.isDeleteAllowed();
       s.eContainer.getPSMEquivalent().operations.add(t);
+}
+
+@lazy
+rule CreateInstanceTransferOperationParameter    
+    transform s: ESM!Parameter
+    to t: JUDOPSM!Parameter
+    extends CreateNamedElement {
+          t.setId("(esm/" + s.getId() + ")/CreateInstanceTransferOperationInput");
+          t.name = s.name;
+          t.type = s.target.getPSMTransferObjectTypeEquivalent();
+          t.cardinality = s.equivalent("CreateInstanceTransferOperationCardinality", s.getId() + "/Cardinality");
+}
+
+@lazy
+rule CreateInstanceTransferOperationCardinality    
+    transform s: ESM!Parameter
+    to t: JUDOPSM!Cardinality {
+          t.setId("(esm/" + s.getId() + ")/InstanceTransferOperationCardinality");
+          t.lower = s.lower;
+          t.upper = s.upper;
 }
 
 rule CreateUnboundTransferOperationInDefaultTransferObjectType
