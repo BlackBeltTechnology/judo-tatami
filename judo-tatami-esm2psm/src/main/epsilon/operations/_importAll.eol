@@ -1,2 +1,3 @@
 import "id.eol";
+import "equivalentDiscriminated.eol";
 import "esm/_importAll.eol";

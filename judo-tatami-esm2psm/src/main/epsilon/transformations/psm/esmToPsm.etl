@@ -23,8 +23,12 @@ import "modules/service/operation.etl";
 
 import "modules/actor/actorType.etl";
 
-post {
+pre {
+    var __cacheMap = new ConcurrentMap();
+    var __originalMap = new ConcurrentMap();
+}
 
+post {
     var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
     for (esmTransferObject in ESM!TransferObjectType.all) {
         var psmTransferObject : JUDOPSM!TransferObjectType = null;
