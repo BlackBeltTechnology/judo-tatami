@@ -5,6 +5,8 @@ import "transferObjectType.eol";
 operation ESM!Operation getPSMEquivalent() : JUDOPSM!OperationDeclaration {
     if (self.operationType <> ESM!OperationType#STATIC and self.eContainer.isKindOf(ESM!EntityType)) {
         return self.equivalent("CreateBoundOperation");
+    } else if (self.operationType == ESM!OperationType#INSTANCE and not self.eContainer.isKindOf(ESM!EntityType)) {
+        return self.equivalent("CreateInstanceOperation");
     } else if (self.operationType == ESM!OperationType#MAPPED) {
         return self.equivalent("CreateBoundTransferOperation");
     } else if (self.operationType == ESM!OperationType#STATIC and self.eContainer.isKindOf(ESM!EntityType)) {
@@ -20,6 +22,8 @@ operation ESM!Operation getPSMEquivalent() : JUDOPSM!OperationDeclaration {
 operation ESM!Operation getPSMTransferOperationEquivalent() : JUDOPSM!OperationDeclaration {
     if (self.operationType <> ESM!OperationType#STATIC and self.eContainer.isKindOf(ESM!EntityType)) {
         return self.equivalent("CreateBoundTransferOperationInDefaultTransferObjectType");
+    } else if (self.operationType == ESM!OperationType#INSTANCE and not self.eContainer.isKindOf(ESM!EntityType)) {
+        return self.equivalent("CreateInstanceTransferOperation");
     } else if (self.operationType == ESM!OperationType#MAPPED) {
         return self.equivalent("CreateBoundTransferOperation");
     } else if (self.operationType == ESM!OperationType#STATIC and self.eContainer.isKindOf(ESM!EntityType)) {
