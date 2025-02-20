@@ -143,11 +143,14 @@ public class EsmOperation2PsmOperationTest {
     private static final String MAPPED_TRANSFER_OBJECT_TYPE_NAME = "M";
     private static final String UNMAPPED_TRANSFER_OBJECT_TYPE_NAME = "U";
 
+    private static final String INSTANCE_OPERATION_NAME_IN_ENTITY_TYPE = "_instanceOperationInstanceOperationForModel_M";
     private static final String BOUND_OPERATION_NAME = "boundOperation";
     private static final String ABSTRACT_OPERATION_NAME_WITH_BODY = "abstractOperation1";
     private static final String ABSTRACT_OPERATION_NAME_WITH_CUSTOMIMPLEMENTATION = "abstractOperation2";
     private static final String STATIC_OPERATION_NAME = "staticOperation";
     private static final String BOUND_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE = "boundOperation2";
+    private static final String INSTANCE_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE = "instanceOperation";
+
     private static final String STATIC_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE = "staticOperation2";
     private static final String STATIC_REFERENCING_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE = "staticOperation3";
     private static final String STATIC_OPERATION_NAME_IN_UNMAPPED_TRANSFER_OBJECT_TYPE = "staticOperation4";
@@ -270,12 +273,25 @@ public class EsmOperation2PsmOperationTest {
 
         final TransferObjectType mappedTransferObjectType = newTransferObjectTypeBuilder().withName(MAPPED_TRANSFER_OBJECT_TYPE_NAME)
                 .withMapping(newMappingBuilder().withTarget(entityType).build())
-                .withOperations(parameterDecorator(newOperationBuilder()
-                                .withName(BOUND_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE)
-                                .withOperationType(OperationType.MAPPED)
-                                .withBinding(BOUND_OPERATION_NAME)
-                                .withBody(""),
-                        inputParameterType, outputParameterType, fault1Type, fault2Type).build())
+                .withOperations(
+                        parameterDecorator(newOperationBuilder()
+                                        .withName(BOUND_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE)
+                                        .withOperationType(OperationType.MAPPED)
+                                        .withBinding(BOUND_OPERATION_NAME)
+                                        .withBody(""),
+                                inputParameterType,
+                                outputParameterType,
+                                fault1Type,
+                                fault2Type).build(),
+                        parameterDecorator(newOperationBuilder()
+                                        .withName(INSTANCE_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE)
+                                        .withOperationType(OperationType.INSTANCE)
+                                        .withBinding("")
+                                        .withBody(""),
+                                inputParameterType,
+                                outputParameterType,
+                                fault1Type,
+                                fault2Type).build())
                 .build();
 
         final TransferObjectType unmappedTransferObjectType = newTransferObjectTypeBuilder().withName(UNMAPPED_TRANSFER_OBJECT_TYPE_NAME)
@@ -313,6 +329,7 @@ public class EsmOperation2PsmOperationTest {
                 .findAny();
         assertTrue(e.isPresent());
         assertTrue(e.get().getOperations().stream().anyMatch(o -> BOUND_OPERATION_NAME.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
+        assertTrue(e.get().getOperations().stream().anyMatch(o -> INSTANCE_OPERATION_NAME_IN_ENTITY_TYPE.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
 
         final Optional<hu.blackbelt.judo.meta.psm.data.EntityType> a = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(et -> ABSTRACT_ENTITY_TYPE_NAME.equals(et.getName()))
@@ -326,6 +343,8 @@ public class EsmOperation2PsmOperationTest {
                 .findAny();
         assertTrue(m.isPresent());
         assertTrue(m.get().getOperations().stream().anyMatch(o -> BOUND_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
+        assertTrue(m.get().getOperations().stream().anyMatch(o -> INSTANCE_OPERATION_NAME_IN_MAPPED_TRANSFER_OBJECT_TYPE.equals(o.getName()) && EXPECTED_INPUT_AND_OUTPUT_PARAMETERS.test(o)));
+
         Optional<TransferOperation> getInputRangeOperation = m.get().getOperations().stream().filter(o -> o.getBehaviour() != null && TransferOperationBehaviourType.GET_RANGE.equals(o.getBehaviour().getBehaviourType())).findAny();
 
         assertTrue(getInputRangeOperation.isPresent());

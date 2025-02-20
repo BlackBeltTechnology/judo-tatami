@@ -24,6 +24,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.model.emf.EmfModelContext;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
@@ -151,6 +152,7 @@ public class Esm2Psm {
                                     .put("generateBehaviours", parameter.generateBehaviours)
                                     .put("generateTransferObjectTypes", parameter.generateTransferObjectTypes)
                                     .put("generateDefaultTransferObjectTypes", parameter.generateDefaultTransferObjectTypes)
+                                    .put("ecoreUtil", new EcoreUtil())
                             .build()
                     ).build();
 
