@@ -141,7 +141,7 @@ rule CreateInstanceTransferOperation
       }
 
       for (f in s.faults) {
-          var fault = f.equivalentDiscriminated("CreateInstanceTransferOperationParameter",  s.output.getId());
+          var fault = f.equivalentDiscriminated("CreateInstanceTransferOperationParameter",  f.getId());
           t.faults.add(fault);
       }
 
