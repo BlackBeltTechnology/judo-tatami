@@ -51,7 +51,7 @@ rule CreateBoundTransferOperationInDefaultTransferObjectType
           t.input.cardinality.setId("(esm/" + s.getId() + ")/BoundTransferOperationInDefaultTransferObjectType/Input/Cardinality");
           t.input.cardinality.lower = s.input.lower;
           t.input.cardinality.upper = s.input.upper;
-          if (s.input.target.isMapped()) {
+          if (not s.input.target.isMapped()) {
 	          t.input.wrapAsOptional = s.input.wrapAsOptional;
           } else {
               t.input.wrapAsOptional = false;
@@ -141,7 +141,7 @@ rule CreateInstanceTransferOperation
       
       if (s.input.isDefined()) {
           t.input = s.input.equivalentDiscriminated("CreateInstanceTransferOperationParameter", s.input.getId());
-          if (s.input.target.isMapped()) {
+          if (not s.input.target.isMapped()) {
 	          t.input.wrapAsOptional = s.input.wrapAsOptional;
           } else {
               t.input.wrapAsOptional = false;
