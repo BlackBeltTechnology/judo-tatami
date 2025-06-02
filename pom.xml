@@ -66,7 +66,7 @@
         <java-embedded-compiler-version>1.1.0.20250601_204908_c2ff1bde_feature_JNG_6310_UpdateEpsilon</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4.20250601_205245_92329438_feature_JNG_6310_UpdateEpsilon</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6.20250522_041901_3e0e2992_develop</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20250602_113350_f8965406_feature_JNG_6310_UpdateEpsilon</judo-tatami-base-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20250602_090735_ecef9ef1_feature_JNG_6310_UpdateEpsilon</judo-meta-rdbms-version>
