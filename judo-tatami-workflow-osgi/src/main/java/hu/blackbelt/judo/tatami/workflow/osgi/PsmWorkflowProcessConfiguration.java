@@ -44,12 +44,6 @@ public @interface PsmWorkflowProcessConfiguration {
     boolean ignoreAsm2Expression() default false;
 
     @AttributeDefinition
-    boolean ignoreAsm2jaxrsapi() default false;
-
-    @AttributeDefinition
-    boolean ignoreAsm2Openapi() default false;
-
-    @AttributeDefinition
     boolean ignoreAsm2Rdbms() default false;
 
     @AttributeDefinition

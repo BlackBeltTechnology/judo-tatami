@@ -51,8 +51,6 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <script>${basedir}/target/classes/esm/model-script.model</script> <!--10-->
         <keycloak>${basedir}/target/classes/esm/model-keycloak.model</keycloak> <!--11-->
         <asm2KeycloakTrace>${basedir}/target/classes/esm/model-asm2Keycloak.model</asm2KeycloakTrace> <!--12-->
-        <openapi>${basedir}/target/classes/esm/model-openapi.model</openapi> <!--13-->
-        <jaxrsapi>${basedir}/target/classes/esm/model-jaxrsapi.jar</jaxrsapi> <!--14-->
         <operation>${basedir}/target/classes/esm/model-operation.jar</sdkoperation> <!--15-->
         <dialectList>hsqldb,postgresql,oracle</dialectList> <!--16-->
         <dialects> <!--17-->
@@ -68,14 +66,11 @@ Include the plugin as a dependency in your Maven project. Change `LATEST_VERSION
         <ignorePsm2AsmTrace>false</ignorePsm2AsmTrace> <!--24-->
         <ignorePsm2Measure>false</ignorePsm2Measure> <!--25-->
         <ignorePsm2MeasureTrace>false</ignorePsm2MeasureTrace> <!--26-->
-        <ignoreAsm2Openapi>false</ignoreAsm2Openapi> <!--27-->
-        <ignoreAsm2OpenapiTrace>false</ignoreAsm2OpenapiTrace> <!--28-->
         <ignoreAsm2Rdbms>false</ignoreAsm2Rdbms> <!--29-->
         <ignoreAsm2RdbmsTrace>false</ignoreAsm2RdbmsTrace> <!--30-->
         <ignoreAsm2Keycloak>false</ignoreAsm2Keycloak> <!--31-->
         <ignoreAsm2KeycloakTrace>false</ignoreAsm2KeycloakTrace> <!--32-->
         <ignoreRdbms2Liquibase>false</ignoreRdbms2Liquibase> <!--33-->
-        <ignoreAsm2jaxrsapi>false</ignoreAsm2jaxrsapi> <!--34-->
         <ignoreAsm2Expression>false</ignoreAsm2Expression> <!--35-->
         <ignoreAsm2Script>false</ignoreAsm2Script> <!--36-->
         <ignoreScript2Operation>false</ignoreScript2Operation> <!--37-->
@@ -138,10 +133,6 @@ on that case Psm2Measure work is skipped.
 <12> (Optional) Asm2Keycloak model trace URI. If it is defined it tries to load, so earlier generated model can be reused,
 on that case Asm2Keycloak work is skipped.
 
-<13> (Optional) OpenAPI model URI. If this parameter is defined, the ASM model will be loaded, so an earlier generated model can be reused, and Asm2Openapi work will be skipped.
-
-<14> (Optional) JAXRS API bundle URI. If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Asm2JaxrsAPI work will be skipped.
-
 <15> (Optional) Operation bundle URI. If this parameter is defined, the bundle will be loaded, so an earlier generated model can be reused, and Script2Operation work will be skipped.
 
 <16> Coma separated list of dialects generated. Valid values are:
@@ -186,14 +177,6 @@ Default: `false`
 +
 Default: `true`
 
-<27> (Optional) Ignore Asm2OpenAPI work.
-+
-Default: `false`
-
-<28> (Optional) Ignore Asm2OpenAPI Trace.
-+
-Default: `true`
-
 <29> (Optional) Ignore Asm2Rdbms work.
 +
 Default: `false`
@@ -211,10 +194,6 @@ Default: `false`
 Default: `false`
 
 <33> (Optional) Ignore Rdbms2Liquibase work.
-+
-Default: `false`
-
-<34> (Optional) Ignore Asm2jaxrsapi work.
 +
 Default: `false`
 

@@ -54,15 +54,11 @@ public class PsmDefaultWorkflowTest {
     private File asmModel;
     private File measureModel;
     private List<File> rdbmsModels = new ArrayList<>();
-    private File openapiModel;
     private File keycloakModel;
     private List<File> liquibaseModels = new ArrayList<>();
     private File psm2asmTransformationTrace;
     private File psm2measureTransformationTrace;
     private List<File> asm2rdbmsTransformationTraces = new ArrayList<>();
-    private File asm2openapiTransformationTrace;
-    private File asm2jaxrsapiBundle;
-
 
         @BeforeEach
     void setUp() throws IOException, PsmValidationException {
@@ -75,8 +71,6 @@ public class PsmDefaultWorkflowTest {
         measureModel.delete();
         DIALECT_LIST.forEach(dialect -> rdbmsModels.add(new File(TARGET_CLASSES, MODEL_NAME + "-rdbms_" + dialect + ".model")));
         rdbmsModels.forEach(rdbmsModel -> rdbmsModel.delete());
-        openapiModel = new File(TARGET_CLASSES, MODEL_NAME + "-openapi.model");
-        openapiModel.delete();
         keycloakModel = new File(TARGET_CLASSES, MODEL_NAME + "-keycloak.model");
         keycloakModel.delete();
         DIALECT_LIST.forEach(dialect -> liquibaseModels.add(new File(TARGET_CLASSES, MODEL_NAME + "-liquibase_" + dialect + ".changelog.xml")));
@@ -87,10 +81,6 @@ public class PsmDefaultWorkflowTest {
         psm2measureTransformationTrace.delete();
         DIALECT_LIST.forEach(dialect -> asm2rdbmsTransformationTraces.add(new File(TARGET_CLASSES, MODEL_NAME + "-asm2rdbms_" + dialect + ".model")));
         asm2rdbmsTransformationTraces.forEach(asm2rdbmsTransformationTrace -> asm2rdbmsTransformationTrace.delete());
-        asm2openapiTransformationTrace = new File(TARGET_CLASSES, MODEL_NAME + "-asm2openapi.model");
-        asm2openapiTransformationTrace.delete();
-        asm2jaxrsapiBundle = new File(TARGET_CLASSES, MODEL_NAME + "-asm2jaxrsapi.jar");
-        asm2jaxrsapiBundle.delete();
 
         defaultWorkflow = new PsmDefaultWorkflow(DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                 .psmModelSourceURI(new File(FILE_LOCATION).toURI())
@@ -107,7 +97,6 @@ public class PsmDefaultWorkflowTest {
         assertTrue(asmModel.exists());
         assertTrue(measureModel.exists());
         rdbmsModels.forEach(rdbmsModel -> assertTrue(rdbmsModel.exists()));
-        assertTrue(openapiModel.exists());
         assertTrue(keycloakModel.exists());
         liquibaseModels.forEach(liquibaseModel -> assertTrue(liquibaseModel.exists()));
 
@@ -115,8 +104,5 @@ public class PsmDefaultWorkflowTest {
         assertTrue(psm2measureTransformationTrace.exists());
         asm2rdbmsTransformationTraces
                 .forEach(asm2rdbmsTransformationTrace -> assertTrue(asm2rdbmsTransformationTrace.exists()));
-        assertTrue(asm2openapiTransformationTrace.exists());
-
-        assertTrue(asm2jaxrsapiBundle.exists());
     }
 }

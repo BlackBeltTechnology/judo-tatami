@@ -29,7 +29,6 @@ import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
-import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.rdbms.support.RdbmsModelResourceSupport;
@@ -40,9 +39,7 @@ import hu.blackbelt.judo.tatami.core.workflow.work.WorkReportPredicate;
 import hu.blackbelt.judo.tatami.psm.validation.PsmValidationWork;
 import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmWork;
 import hu.blackbelt.judo.tatami.asm2expression.Asm2ExpressionWork;
-import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork;
 import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakWork;
-import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPIWork;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork;
 import hu.blackbelt.judo.tatami.asm2script.Asm2ScriptWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
@@ -75,15 +72,12 @@ import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.LoadArgu
 import static hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel.LoadArguments.keycloakLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.LoadArguments.liquibaseLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.LoadArguments.measureLoadArgumentsBuilder;
-import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.LoadArguments.openapiLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.LoadArguments.psmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.LoadArguments.rdbmsLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbmsDataTypes.support.RdbmsDataTypesModelResourceSupport.registerRdbmsDataTypesMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsNameMapping.support.RdbmsNameMappingModelResourceSupport.registerRdbmsNameMappingMetamodel;
 import static hu.blackbelt.judo.meta.rdbmsRules.support.RdbmsTableMappingRulesModelResourceSupport.registerRdbmsTableMappingRulesMetamodel;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.LoadArguments.scriptLoadArgumentsBuilder;
-import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.putJaxrsStream;
-import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.verifyJaxrsStream;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
 import static hu.blackbelt.judo.tatami.script2operation.Script2OperationWork.putOperationStream;
@@ -308,22 +302,6 @@ public class WorkflowHelper {
                                 .toURL().openStream()))));
     }
 
-    public void loadOpenAPIModel(final String modelName,
-                                 final OpenapiModel openapiModel,
-                                 final URI openapiModelSourceURI) {
-
-        if (openapiModel == null && openapiModelSourceURI == null) {
-            return;
-        }
-        transformationContext.put(ofNullable(openapiModel).orElseGet(
-                ThrowingSupplier.sneaky(() -> OpenapiModel.loadOpenapiModel(openapiLoadArgumentsBuilder()
-                        .inputStream(
-                                of(openapiModelSourceURI).orElseThrow(() ->
-                                        new IllegalArgumentException("openapiModel or openapiModelSourceURI have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName)))));
-    }
-
     public void loadRdbmsModel(final String modelName,
                                final String dialect,
                                final RdbmsModel rdbmsModel,
@@ -377,18 +355,6 @@ public class WorkflowHelper {
                                         new IllegalArgumentException("liquibaseModel or liquibaseModelSourceURI have to be defined"))
                                         .toURL().openStream())
                         .name(modelName)))));
-    }
-
-    public void loadJaxrsAPI(final InputStream jaxrsAPI,
-                             final URI jaxrsAPISourceURI) {
-
-        if (jaxrsAPI == null && jaxrsAPISourceURI == null) {
-            return;
-        }
-        putJaxrsStream(transformationContext, ofNullable(jaxrsAPI).orElseGet(
-                ThrowingSupplier.sneaky(() -> of(jaxrsAPISourceURI).orElseThrow(() ->
-                                        new IllegalArgumentException("jaxrsAPI or jaxrsAPISourceURI have to be defined"))
-                                        .toURL().openStream())));
     }
 
     public void loadScriptOperation(final InputStream scriptOperation,
@@ -559,50 +525,6 @@ public class WorkflowHelper {
                                 .execute(
                                         new Asm2KeycloakWork(transformationContext).withMetricsCollector(workflowMetrics),
                                         new CheckWork(asm2KeycloakOutputPredicate(), "Verify ASM2Keycloak output is presented")
-                                )
-                                .build()
-                )
-                .otherwise(new NoOpWork())
-                .build();
-    }
-
-    public Supplier<Boolean> asm2OpenAPIOutputPredicate() {
-        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(OpenapiModel.class);
-    }
-
-    public Work createAsm2OpenAPIWork() {
-        return     aNewConditionalFlow()
-                .named("Conditional when Asm model exists then Execute Asm2OpenAPI")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
-                .when(WorkReportPredicate.COMPLETED)
-                .then(
-                        aNewSequentialFlow()
-                                .named("Execute Asm2OpenAPI")
-                                .execute(
-                                        new Asm2OpenAPIWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2OpenAPIOutputPredicate(), "Verify ASM2Openapi output is presented")
-                                )
-                                .build()
-                )
-                .otherwise(new NoOpWork())
-                .build();
-    }
-
-    public Supplier<Boolean> asm2JAXRSAPIOutputPredicate() {
-        return () -> verifyJaxrsStream(transformationContext);
-    }
-
-    public Work createAsm2JAXRSAPIWork() {
-        return     aNewConditionalFlow()
-                .named("Conditional when Asm model exists then Execute Asm2JAXRSAPIWork")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(AsmModel.class), "Verify ASM model is presented"))
-                .when(WorkReportPredicate.COMPLETED)
-                .then(
-                        aNewSequentialFlow()
-                                .named("Execute Asm2JAXRSAPIWork")
-                                .execute(
-                                        new Asm2JAXRSAPIWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(asm2JAXRSAPIOutputPredicate(), "Verify ASM2JAXRSAPI output is presented")
                                 )
                                 .build()
                 )

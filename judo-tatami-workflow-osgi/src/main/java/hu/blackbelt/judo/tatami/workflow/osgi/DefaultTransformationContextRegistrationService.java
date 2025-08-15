@@ -26,21 +26,14 @@ import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
-import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
-import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork;
 import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace;
-import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace;
-import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
-import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureTransformationTrace;
-import hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork;
-import hu.blackbelt.judo.tatami.script2operation.Script2OperationWork;
 import org.osgi.framework.BundleException;
 import org.osgi.service.component.annotations.Component;
 
@@ -49,7 +42,6 @@ import java.io.InputStream;
 import java.util.Dictionary;
 import java.util.Hashtable;
 
-import static hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork.getJaxrsStream;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getAsm2RdbmsTrace;
 import static hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsWork.getRdbmsModel;
 import static hu.blackbelt.judo.tatami.rdbms2liquibase.Rdbms2LiquibaseWork.getLiquibaseModel;
@@ -132,14 +124,6 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         unregisterModel(liquibaseModel);
     }
 
-    public void registerOpenapiModel(OpenapiModel openapiModel) {
-        registerModel(openapiModel, openapiModel.toDictionary());
-    }
-
-    public void unregisterOpenapiModel(OpenapiModel openapiModel) {
-        unregisterModel(openapiModel);
-    }
-
     public void registerKeycloakModel(KeycloakModel keycloakModel) {
         registerModel(keycloakModel, keycloakModel.toDictionary());
     }
@@ -148,13 +132,6 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         unregisterModel(keycloakModel);
     }
 
-    public void registerJaxrsApi(InputStream jaxrsApiBundle) throws IOException, BundleException {
-        registerInputStreamAsBundle(jaxrsApiBundle);
-    }
-
-    public void unregisterJaxrsApi(InputStream jaxrsApiBundle) throws BundleException {
-        ungisterInputStream(jaxrsApiBundle);
-    }
 
     public void registerOperation(InputStream operationBundle) throws IOException, BundleException {
         registerInputStreamAsBundle(operationBundle);
@@ -179,12 +156,10 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         transformationContext.getByClass(ScriptModel.class).ifPresent(m -> registerScriptModel(m));
 
         getRdbmsModel(transformationContext, sqlDialect).ifPresent(m -> registerRdbmsModel(m));
-        transformationContext.getByClass(OpenapiModel.class).ifPresent(m -> registerOpenapiModel(m));
         getLiquibaseModel(transformationContext, sqlDialect).ifPresent(m -> registerLiquibaseModel(m));
 
         transformationContext.getByClass(KeycloakModel.class).ifPresent(m -> registerKeycloakModel(m));
 
-        getJaxrsStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> registerJaxrsApi(m)));
         getOperationStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> registerOperation(m)));
 
         transformationContext.getByClass(Esm2PsmTransformationTrace.class).ifPresent(t -> registerTrace(t));
@@ -193,7 +168,6 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         getRdbmsModel(transformationContext, sqlDialect).ifPresent(m -> registerRdbmsModel(m));
 
         getAsm2RdbmsTrace(transformationContext, sqlDialect).ifPresent(t -> registerTrace(t));
-        transformationContext.getByClass(Asm2OpenAPITransformationTrace.class).ifPresent(t -> registerTrace(t));
         transformationContext.getByClass(Asm2KeycloakTransformationTrace.class).ifPresent(t -> registerTrace(t));
         registerTransformationContext(transformationContext);
 
@@ -208,18 +182,15 @@ public class DefaultTransformationContextRegistrationService extends AbstractTra
         transformationContext.getByClass(ExpressionModel.class).ifPresent(m -> unregisterExpressionModel(m));
         transformationContext.getByClass(ScriptModel.class).ifPresent(m -> unregisterScriptModel(m));
         getRdbmsModel(transformationContext, sqlDialect).ifPresent(m -> unregisterRdbmsModel(m));
-        transformationContext.getByClass(OpenapiModel.class).ifPresent(m -> unregisterOpenapiModel(m));
         transformationContext.get(LiquibaseModel.class, "liquibase:" + sqlDialect).ifPresent(m -> unregisterLiquibaseModel(m));
         transformationContext.getByClass(KeycloakModel.class).ifPresent(m -> unregisterKeycloakModel(m));
 
-        getJaxrsStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> unregisterJaxrsApi(m)));
         getOperationStream(transformationContext).ifPresent(throwingConsumerWrapper(m -> unregisterOperation(m)));
 
         transformationContext.getByClass(Esm2PsmTransformationTrace.class).ifPresent(t -> unregisterTrace(t));
         transformationContext.getByClass(Psm2AsmTransformationTrace.class).ifPresent(t -> unregisterTrace(t));
         transformationContext.getByClass(Psm2MeasureTransformationTrace.class).ifPresent(t -> unregisterTrace(t));
         getAsm2RdbmsTrace(transformationContext, sqlDialect).ifPresent(t -> unregisterTrace(t));
-        transformationContext.getByClass(Asm2OpenAPITransformationTrace.class).ifPresent(t -> unregisterTrace(t));
         transformationContext.getByClass(Asm2KeycloakTransformationTrace.class).ifPresent(t -> unregisterTrace(t));
     }
 }
