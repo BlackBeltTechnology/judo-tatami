@@ -80,7 +80,6 @@
                                         <descriptor>mvn:hu.blackbelt.karaf.features/eclipse-emf-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/eclipse-epsilon-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/eclipse-xtext-features/${karaf-features-version}/xml/features</descriptor>
-<!--                                        <descriptor>mvn:hu.blackbelt.karaf.features/openapi-generator-features/${karaf-features-version}/xml/features</descriptor> -->
                                         <descriptor>mvn:hu.blackbelt.osgi.utils/features/${osgi-utils-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.epsilon/features/${epsilon-runtime-version}/xml/features</descriptor>
 
@@ -102,7 +101,6 @@
                                         <feature>judo-tatami-meta-script</feature>
                                         <feature>judo-tatami-meta-expression</feature>
                                         <feature>judo-tatami-meta-measure</feature>
-                                        <feature>judo-tatami-meta-openapi</feature>
                                         <feature>judo-tatami-meta-rdbms</feature>
                                         <feature>judo-tatami-meta-keycloak</feature>
                                         <feature>judo-tatami-meta-liquibase</feature>
@@ -111,8 +109,6 @@
                                         <feature>judo-tatami-esm2psm</feature>
                                         <feature>judo-tatami-psm2asm</feature>
                                         <feature>judo-tatami-psm2measure</feature>
-                                        <feature>judo-tatami-asm2jaxrsapi</feature>
-                                        <feature>judo-tatami-asm2openapi</feature>
                                         <feature>judo-tatami-asm2rdbms</feature>
                                         <feature>judo-tatami-asm2keycloak</feature>
                                         <feature>judo-tatami-asm2expression</feature>
@@ -258,17 +254,6 @@
                     <scope>provided</scope>
                 </dependency>
 
-                <!--
-                <dependency>
-                    <groupId>hu.blackbelt.karaf.features</groupId>
-                    <artifactId>openapi-generator-features</artifactId>
-                    <version>${karaf-features-version}</version>
-                    <classifier>features</classifier>
-                    <type>xml</type>
-                    <scope>provided</scope>
-                </dependency>
-                -->
-
                 <dependency>
                     <groupId>hu.blackbelt.epsilon</groupId>
                     <artifactId>features</artifactId>
@@ -329,11 +314,6 @@
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
-            <artifactId>hu.blackbelt.judo.meta.openapi.osgi</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.rdbms.osgi</artifactId>
         </dependency>
 
@@ -360,17 +340,7 @@
 
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-asm2jaxrsapi</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-asm2keycloak</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-asm2openapi</artifactId>
         </dependency>
 
         <dependency>

@@ -14,7 +14,6 @@ feature:repo-add mvn:hu.blackbelt.karaf.features/tinybundles-features/3.0.0_1/xm
 feature:repo-add mvn:hu.blackbelt.karaf.features/antlr-features/1.0.1/xml/features
 feature:repo-add mvn:hu.blackbelt.epsilon/features/1.2.0.develop_93/xml/features
 feature:repo-add mvn:hu.blackbelt.judo.tatami/features/1.1.0-SNAPSHOT/xml/features
-feature:install -v http cxf-jaxrs cxf-jackson guava
 bundle:install -s mvn:hu.blackbelt.judo.framework/compiler-api/2.0.0_develop_128
 bundle:install -s mvn:hu.blackbelt.cxf/cxf-jaxrs-application-manager/0.4.0
 feature:install -v judo-tatami-meta-asm judo-tatami-meta-psm judo-tatami-meta-jql judo-tatami-meta-jql-extract judo-tatami-meta-expression judo-tatami-meta-measure judo-tatami-meta-openapi judo-tatami-meta-rdbms judo-tatami-meta-liquibase judo-tatami-core judo-tatami-psm2asm judo-tatami-psm2jql judo-tatami-psm2measure  judo-tatami-asm2jaxrsapi judo-tatami-asm2openapi judo-tatami-asm2rdbms judo-tatami-jql2expression judo-tatami-rdbms2liquibase

@@ -106,12 +106,6 @@ public class DefaultWorkflowSetupParameters {
     private Boolean ignorePsm2MeasureTrace = false;
 
     @Builder.Default
-    private Boolean ignoreAsm2Openapi = false;
-
-    @Builder.Default
-    private Boolean ignoreAsm2OpenapiTrace = false;
-
-    @Builder.Default
     private Boolean ignoreAsm2Rdbms = false;
 
     @Builder.Default
@@ -125,9 +119,6 @@ public class DefaultWorkflowSetupParameters {
 
     @Builder.Default
     private Boolean ignoreRdbms2Liquibase = false;
-
-    @Builder.Default
-    private Boolean ignoreAsm2jaxrsapi = false;
 
     @Builder.Default
     private Boolean ignoreAsm2Expression = false;

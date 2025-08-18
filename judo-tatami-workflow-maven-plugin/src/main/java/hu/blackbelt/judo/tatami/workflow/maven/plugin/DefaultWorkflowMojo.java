@@ -117,12 +117,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "asm2KeycloakTrace")
     private String asm2KeycloakTrace;
 
-    @Parameter(property = "openapi")
-    private String openapi;
-
-    @Parameter(property = "jaxrsapi")
-    private String jaxrsapi;
-
     @Parameter(property = "operation")
     private String operation;
 
@@ -162,12 +156,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "ignorePsm2MeasureTrace", defaultValue = "true")
     private Boolean ignorePsm2MeasureTrace = true;
 
-    @Parameter(property = "ignoreAsm2Openapi", defaultValue = "false")
-    private Boolean ignoreAsm2Openapi = false;
-
-    @Parameter(property = "ignoreAsm2OpenapiTrace", defaultValue = "true")
-    private Boolean ignoreAsm2OpenapiTrace = true;
-
     @Parameter(property = "ignoreAsm2Rdbms", defaultValue = "false")
     private Boolean ignoreAsm2Rdbms = false;
 
@@ -182,9 +170,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
     @Parameter(property = "ignoreRdbms2Liquibase", defaultValue = "false")
     private Boolean ignoreRdbms2Liquibase = false;
-
-    @Parameter(property = "ignoreAsm2jaxrsapi", defaultValue = "false")
-    private Boolean ignoreAsm2jaxrsapi = false;
 
     @Parameter(property = "ignoreAsm2Expression", defaultValue = "false")
     private Boolean ignoreAsm2Expression = false;
@@ -470,10 +455,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
             workflowHelper.loadScriptModel(modelName, null, getArtifact(script).toURI());
         }
 
-        if (openapi != null) {
-            workflowHelper.loadOpenAPIModel(modelName, null, getArtifact(openapi).toURI());
-        }
-
         if (expression != null) {
             workflowHelper.loadExpressionModel(modelName, null, getArtifact(expression).toURI());
         }
@@ -481,10 +462,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
         if (keycloak != null && (ignoreAsm2KeycloakTrace || asm2KeycloakTrace != null)) {
             workflowHelper.loadKeycloakModel(modelName, null, getArtifact(keycloak).toURI(),
                     null, getArtifact(asm2KeycloakTrace).toURI());
-        }
-
-        if (jaxrsapi != null) {
-            workflowHelper.loadJaxrsAPI(null, getArtifact(jaxrsapi).toURI());
         }
 
         if (operation != null) {
@@ -515,8 +492,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .enableMetrics(enableMetrics)
                         .ignoreEsm2Psm(ignoreEsm2Psm)
                         .ignorePsm2Asm(ignorePsm2Asm)
-                        .ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
-                        .ignoreAsm2Openapi(ignoreAsm2Openapi)
                         .ignoreAsm2Rdbms(ignoreAsm2Rdbms)
                         .ignoreAsm2Keycloak(ignoreAsm2Keycloak)
                         .ignoreAsm2Expression(ignoreAsm2Expression)
@@ -527,7 +502,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .ignoreEsm2PsmTrace(ignoreEsm2PsmTrace)
                         .ignorePsm2AsmTrace(ignorePsm2AsmTrace)
                         .ignorePsm2MeasureTrace(ignorePsm2MeasureTrace)
-                        .ignoreAsm2OpenapiTrace(ignoreAsm2OpenapiTrace)
                         .ignoreAsm2KeycloakTrace(ignoreAsm2KeycloakTrace)
                         .ignoreAsm2RdbmsTrace(ignoreAsm2RdbmsTrace)
                         .validateModels(validateModels)
