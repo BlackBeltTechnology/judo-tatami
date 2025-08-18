@@ -86,14 +86,6 @@
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.measure.osgi/${judo-meta-measure-version}</bundle>
     </feature>
 
-    <feature name="judo-tatami-meta-openapi" version="${project.version}" description="JUDO Tatami, OpenAPI Model " install="false">
-        <feature>epsilon-runtime</feature>
-        <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
-        <feature>cxf-rs-description-swagger2</feature>
-        <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.openapi.osgi/${judo-meta-openapi-version}</bundle>
-    </feature>
-
     <feature name="judo-tatami-meta-rdbms" version="${project.version}" description="JUDO Tatami, RDBMS Model " install="false">
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
@@ -147,7 +139,6 @@
         <feature>judo-tatami-meta-jql</feature>
         <feature>judo-tatami-meta-expression</feature>
         <feature>judo-tatami-meta-measure</feature>
-        <feature>judo-tatami-meta-openapi</feature>
         <feature>judo-tatami-meta-rdbms</feature>
         <feature>judo-tatami-meta-keycloak</feature>
         <feature>judo-tatami-meta-liquibase</feature>
@@ -173,11 +164,17 @@
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-core/${judo-tatami-core-version}</bundle>
     </feature>
 
+    <feature name="judo-tatami-util" version="${project.version}" description="JUDO Tatami, Util" install="false">
+        <feature>judo-tatami-core</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-util/${judo-tatami-util-version}</bundle>
+    </feature>
+
     <feature name="judo-tatami-esm2psm" version="${project.version}" description="JUDO Tatami, ESM to PSM Transformation" install="false">
         <capability>osgi.service;effective:=active;objectClass=hu.blackbelt.judo.meta.psm.runtime.PsmModel</capability>
         <feature>judo-tatami-meta-esm</feature>
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
+        <feature>judo-tatami-util</feature>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-esm2psm/${project.version}</bundle>
     </feature>
 
@@ -186,6 +183,7 @@
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
+        <feature>judo-tatami-util</feature>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2asm/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -194,6 +192,7 @@
         <feature>judo-tatami-meta-measure</feature>
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
+        <feature>judo-tatami-util</feature>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2measure/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -205,15 +204,6 @@
         <bundle>mvn:hu.blackbelt/java-embedded-compiler-ecj/${java-embedded-compiler-version}</bundle>
         <bundle>mvn:hu.blackbelt/java-embedded-compiler-jdt/${java-embedded-compiler-version}</bundle>
         <!--<bundle>mvn:hu.blackbelt/java-embedded-compiler-osgi/${java-embedded-compiler-version}</bundle>-->
-    </feature>
-
-    <feature name="judo-tatami-asm2jaxrsapi" version="${project.version}" description="JUDO Tatami, ASM to JAXRS API" install="false">
-        <feature>judo-tatami-meta-asm</feature>
-        <feature>judo-tatami-core</feature>
-        <feature>tinybundles</feature>
-        <feature>cxf-jackson</feature>
-        <feature>judo-tatami-java-compiler</feature>
-        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2jaxrsapi/${project.version}</bundle>
     </feature>
 
     <feature name="judo-tatami-asm2expression" version="${project.version}" description="JUDO Tatami, ASM to Expression" install="false">
@@ -242,19 +232,12 @@
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2script/${project.version}</bundle>
     </feature>
 
-    <feature name="judo-tatami-asm2openapi" version="${project.version}" description="JUDO Tatami, ASM to OpenAPI 2 (Swagger)" install="false">
-        <capability>osgi.service;effective:=active;objectClass=hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel</capability>
-        <feature>judo-tatami-meta-asm</feature>
-        <feature>judo-tatami-meta-openapi</feature>
-        <feature>judo-tatami-core</feature>
-        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2openapi/${project.version}</bundle>
-    </feature>
-
     <feature name="judo-tatami-asm2rdbms" version="${project.version}" description="JUDO Tatami, ASM to RDBMS" install="false">
         <capability>osgi.service;effective:=active;objectClass=hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel</capability>
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-meta-rdbms</feature>
         <feature>judo-tatami-core</feature>
+        <feature>judo-tatami-util</feature>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2rdbms/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -263,6 +246,7 @@
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-meta-keycloak</feature>
+        <feature>judo-tatami-util</feature>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2keycloak/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -342,10 +326,8 @@
         <feature>judo-tatami-esm2psm</feature>
         <feature>judo-tatami-psm2asm</feature>
         <feature>judo-tatami-psm2measure</feature>
-        <feature>judo-tatami-asm2jaxrsapi</feature>
         <feature>judo-tatami-asm2expression</feature>
         <feature>judo-tatami-asm2script</feature>
-        <feature>judo-tatami-asm2openapi</feature>
         <feature>judo-tatami-asm2rdbms</feature>
         <feature>judo-tatami-rdbms2liquibase</feature>
         <feature>judo-tatami-asm2keycloak</feature>

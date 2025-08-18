@@ -160,11 +160,6 @@
 					</dependency>
 					<dependency>
 						<groupId>hu.blackbelt.judo.meta</groupId>
-						<artifactId>hu.blackbelt.judo.meta.openapi.model</artifactId>
-						<version>${judo-meta-openapi-version}</version>
-					</dependency>
-					<dependency>
-						<groupId>hu.blackbelt.judo.meta</groupId>
 						<artifactId>hu.blackbelt.judo.meta.measure.model</artifactId>
 						<version>${judo-meta-measure-version}</version>
 					</dependency>
@@ -213,11 +208,6 @@
 			<groupId>hu.blackbelt.judo.tatami</groupId>
 			<artifactId>judo-tatami-core</artifactId>
 			<version>${judo-tatami-core-version}</version>
-		</dependency>
-		<dependency>
-			<groupId>javax.ws.rs</groupId>
-			<artifactId>javax.ws.rs-api</artifactId>
-			<version>2.1</version>
 		</dependency>
 	</dependencies>
 
