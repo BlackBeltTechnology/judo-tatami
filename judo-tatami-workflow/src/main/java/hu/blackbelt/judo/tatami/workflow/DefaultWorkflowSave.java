@@ -29,14 +29,9 @@ import hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel;
 import hu.blackbelt.judo.meta.keycloak.runtime.exporter.KeycloakConfigurationExporter;
 import hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
-import hu.blackbelt.judo.meta.openapi.API;
-import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
-import hu.blackbelt.judo.meta.openapi.runtime.exporter.OpenAPIExporter;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
-import hu.blackbelt.judo.tatami.asm2jaxrsapi.Asm2JAXRSAPIWork;
 import hu.blackbelt.judo.tatami.asm2keycloak.Asm2KeycloakTransformationTrace;
-import hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPITransformationTrace;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace;
 import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmTransformationTrace;
@@ -55,8 +50,6 @@ import static hu.blackbelt.judo.meta.keycloak.runtime.KeycloakModel.SaveArgument
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseModel.SaveArguments.liquibaseSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.liquibase.runtime.LiquibaseNamespaceFixUriHandler.fixUriOutputStream;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.SaveArguments.measureSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel.SaveArguments.openapiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.openapi.runtime.exporter.OpenAPIExporter.convertModelToFile;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel.SaveArguments.rdbmsSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.SaveArguments.scriptSaveArgumentsBuilder;
@@ -116,28 +109,10 @@ public class DefaultWorkflowSave {
                         .validateModel(VALIDATE_MODELS_ON_SAVE)
                         .file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-script.model"))))));
 
-        transformationContext.getByClass(OpenapiModel.class).ifPresent(executeWrapper(catchError, (m) ->
-            m.saveOpenapiModel(openapiSaveArgumentsBuilder()
-                    .validateModel(VALIDATE_MODELS_ON_SAVE)
-                    .file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-openapi.model"))))));
-
         transformationContext.getByClass(KeycloakModel.class).ifPresent(executeWrapper(catchError, (m) ->
                 m.saveKeycloakModel(keycloakSaveArgumentsBuilder()
                         .validateModel(VALIDATE_MODELS_ON_SAVE)
                         .file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-keycloak.model"))))));
-
-        transformationContext.getByClass(OpenapiModel.class)
-                .ifPresent(executeWrapper(catchError, (m) -> m.getResourceSet().getResource(m.getUri(), false).getContents()
-                        .forEach(api -> {
-                            convertModelToFile((API) api,
-                                    deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-"
-                                            + ((API) api).getInfo().getTitle() + "-openapi.yaml")).getAbsolutePath(),
-                                    OpenAPIExporter.Format.YAML);
-                            convertModelToFile((API) api,
-                                    deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-"
-                                            + ((API) api).getInfo().getTitle() + "-openapi.json")).getAbsolutePath(),
-                                    OpenAPIExporter.Format.JSON);
-        })));
 
         transformationContext.getByClass(KeycloakModel.class)
                 .ifPresent(executeWrapper(catchError, (m) -> m.getResourceSet().getResource(m.getUri(), false).getContents().stream()
@@ -162,20 +137,11 @@ public class DefaultWorkflowSave {
         dialectList.forEach(dialect -> getAsm2RdbmsTrace(transformationContext, dialect)
                 .ifPresent(executeWrapper(catchError, (m) -> m.save(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2rdbms_" + dialect + ".model"))))));
 
-
-        transformationContext.getByClass(Asm2OpenAPITransformationTrace.class).ifPresent(executeWrapper(catchError, (m) ->
-            m.save(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2openapi.model")))));
-
         transformationContext.getByClass(Asm2KeycloakTransformationTrace.class).ifPresent(executeWrapper(catchError, (m) ->
                 m.save(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2keycloak.model")))));
 
         Script2OperationWork.getOperationStream(transformationContext).ifPresent(executeWrapper(catchError, (m) -> {
             Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "script2operation.jar")).toPath());
-            m.close();
-        }));
-
-        Asm2JAXRSAPIWork.getJaxrsStream(transformationContext).ifPresent(executeWrapper(catchError, (m)-> {
-            Files.copy(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + "asm2jaxrsapi.jar")).toPath());
             m.close();
         }));
     }

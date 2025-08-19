@@ -21,7 +21,7 @@ package hu.blackbelt.judo.tatami.workflow;
  */
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.openapi.runtime.OpenapiModel;
+import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
@@ -59,15 +59,11 @@ public class EsmDefaultWorkflowTest {
     private File asmModel;
     private File measureModel;
     private List<File> rdbmsModels = new ArrayList<>();
-    private File openapiModel;
     private File keycloakModel;
     private List<File> liquibaseModels = new ArrayList<>();
     private File psm2asmTransformationTrace;
     private File psm2measureTransformationTrace;
     private List<File> asm2rdbmsTransformationTraces = new ArrayList<>();
-    private File asm2openapiTransformationTrace;
-    private File asm2jaxrsapiBundle;
-
 
     @BeforeEach
     void setUp() throws IOException, EsmModel.EsmValidationException {
@@ -82,8 +78,6 @@ public class EsmDefaultWorkflowTest {
         measureModel.delete();
         DIALECT_LIST.forEach(dialect -> rdbmsModels.add(new File(TARGET_CLASSES, MODEL_NAME + "-rdbms_" + dialect + ".model")));
         rdbmsModels.forEach(rdbmsModel -> rdbmsModel.delete());
-        openapiModel = new File(TARGET_CLASSES, MODEL_NAME + "-openapi.model");
-        openapiModel.delete();
         keycloakModel = new File(TARGET_CLASSES, MODEL_NAME + "-keycloak.model");
         keycloakModel.delete();
         DIALECT_LIST.forEach(dialect -> liquibaseModels.add(new File(TARGET_CLASSES, MODEL_NAME + "-liquibase_" + dialect + ".changelog.xml")));
@@ -94,10 +88,6 @@ public class EsmDefaultWorkflowTest {
         psm2measureTransformationTrace.delete();
         DIALECT_LIST.forEach(dialect -> asm2rdbmsTransformationTraces.add(new File(TARGET_CLASSES, MODEL_NAME + "-asm2rdbms_" + dialect + ".model")));
         asm2rdbmsTransformationTraces.forEach(asm2rdbmsTransformationTrace -> asm2rdbmsTransformationTrace.delete());
-        asm2openapiTransformationTrace = new File(TARGET_CLASSES, MODEL_NAME + "-asm2openapi.model");
-        asm2openapiTransformationTrace.delete();
-        asm2jaxrsapiBundle = new File(TARGET_CLASSES, MODEL_NAME + "-asm2jaxrsapi.jar");
-        asm2jaxrsapiBundle.delete();
 
         defaultWorkflow = new EsmDefaultWorkflow(DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                 .esmModelSourceURI(new File(FILE_LOCATION).toURI())
@@ -117,7 +107,6 @@ public class EsmDefaultWorkflowTest {
         assertTrue(asmModel.exists());
         assertTrue(measureModel.exists());
         rdbmsModels.forEach(rdbmsModel -> assertTrue(rdbmsModel.exists()));
-        assertTrue(openapiModel.exists());
         assertTrue(keycloakModel.exists());
         liquibaseModels.forEach(liquibaseModel -> assertTrue(liquibaseModel.exists()));
 
@@ -125,9 +114,6 @@ public class EsmDefaultWorkflowTest {
         assertTrue(psm2measureTransformationTrace.exists());
         asm2rdbmsTransformationTraces
                 .forEach(asm2rdbmsTransformationTrace -> assertTrue(asm2rdbmsTransformationTrace.exists()));
-        assertTrue(asm2openapiTransformationTrace.exists());
-
-        assertTrue(asm2jaxrsapiBundle.exists());
     }
 
     @Test
@@ -153,14 +139,10 @@ public class EsmDefaultWorkflowTest {
 
         workflowHelper.loadScriptModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-script.model").toURI());
 
-        workflowHelper.loadOpenAPIModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-openapi.model").toURI());
-
         workflowHelper.loadKeycloakModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-keycloak.model").toURI(), null,
                 new File(TARGET_CLASSES, MODEL_NAME + "-asm2keycloak.model").toURI());
 
         workflowHelper.loadScriptOperation(null, new File(TARGET_CLASSES, MODEL_NAME + "-script2operation.jar").toURI());
-
-        workflowHelper.loadJaxrsAPI(null, new File(TARGET_CLASSES, MODEL_NAME + "-asm2jaxrsapi.jar").toURI());
 
         DIALECT_LIST.forEach(dialect ->
                 workflowHelper.loadRdbmsModel(MODEL_NAME, dialect, null, new File(TARGET_CLASSES, MODEL_NAME + "-rdbms_" + dialect + ".model").toURI(),
@@ -186,18 +168,15 @@ public class EsmDefaultWorkflowTest {
 
         workflowHelper.loadPsmModel(null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), "1.0.0");
 
-        workflowHelper.loadMeasureModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-psm.model").toURI(), null,
-                new File(TARGET_CLASSES, MODEL_NAME + "-psm2measure.model").toURI());
-
         workflowHelper.loadAsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + "-asm.model").toURI(), null,
                 new File(TARGET_CLASSES, MODEL_NAME + "-psm2asm.model").toURI());
 
 
-        assertFalse(defaultWorkflow.getTransformationContext().getByClass(OpenapiModel.class).isPresent());
+        assertFalse(defaultWorkflow.getTransformationContext().getByClass(MeasureModel.class).isPresent());
 
         workReport = defaultWorkflow.startDefaultWorkflow();
 
-        assertTrue(defaultWorkflow.getTransformationContext().getByClass(OpenapiModel.class).isPresent());
+        assertTrue(defaultWorkflow.getTransformationContext().getByClass(MeasureModel.class).isPresent());
 
     }
 }

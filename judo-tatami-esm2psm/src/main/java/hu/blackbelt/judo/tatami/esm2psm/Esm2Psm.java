@@ -49,7 +49,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
-import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
+import static hu.blackbelt.judo.tatami.util.TransformationTraceExtractor.getTransformationTraceFromEtlExecutionContext;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace.ESM_2_PSM_URI_POSTFIX;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace.resolveEsm2PsmTrace;
 
@@ -121,7 +121,7 @@ public class Esm2Psm {
                     .name("ESM")
                     .resource(parameter.esmModel.getResource())
                     .useCache(parameter.useCache)
-                    .parallel(parameter.useCache)
+                    .parallel(parameter.parallel)
                     .validateModel(false)
                     .build();
 
@@ -130,7 +130,7 @@ public class Esm2Psm {
                     .name("JUDOPSM")
                     .resource(parameter.psmModel.getResource())
                     .useCache(parameter.useCache)
-                    .parallel(parameter.useCache)
+                    .parallel(parameter.parallel)
                     .validateModel(false)
                     .build();
 

@@ -28,14 +28,10 @@ import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import java.text.SimpleDateFormat;
 import java.util.Comparator;
-import java.util.Date;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -48,7 +44,6 @@ import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2PsmWork.Esm2PsmWorkParameter.esm2PsmWorkParameter;
 import static hu.blackbelt.judo.tatami.psm2asm.Psm2AsmWork.Psm2AsmWorkParameter.psm2AsmWorkParameter;
 import static hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork.Psm2MeasureWorkParameter.psm2MeasureWorkParameter;
-import static hu.blackbelt.judo.tatami.asm2openapi.Asm2OpenAPIWork.Asm2OpenAPIWorkParameter.asm2OpenAPIWork;
 
 @Slf4j
 public abstract class AbstractTatamiPipelineWorkflow {
@@ -101,11 +96,6 @@ public abstract class AbstractTatamiPipelineWorkflow {
                 .build());
         transformationContext.put(psm2MeasureWorkParameter()
                 .createTrace(!parameters.getIgnorePsm2MeasureTrace())
-                .useCache(parameters.getUseCache())
-                .parallel(parameters.getRunInParallel())
-                .build());
-        transformationContext.put(asm2OpenAPIWork()
-                .createTrace(!parameters.getIgnoreAsm2OpenapiTrace())
                 .useCache(parameters.getUseCache())
                 .parallel(parameters.getRunInParallel())
                 .build());
@@ -162,14 +152,6 @@ public abstract class AbstractTatamiPipelineWorkflow {
                 Optional.empty() :
                 Optional.of(workflowHelper.createAsm2ScriptWork());
 
-        Optional<Work> createOpenAPIWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Openapi() || workflowHelper.asm2OpenAPIOutputPredicate().get() ?
-                Optional.empty() :
-                Optional.of(workflowHelper.createAsm2OpenAPIWork());
-
-        Optional<Work> createJAXRSAPIWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2jaxrsapi() || workflowHelper.asm2JAXRSAPIOutputPredicate().get() ?
-                Optional.empty() :
-                Optional.of(workflowHelper.createAsm2JAXRSAPIWork());
-
         Optional<Work> createKeycloakWork = parameters.getIgnorePsm2Asm() || parameters.getIgnoreAsm2Keycloak() || workflowHelper.asm2KeycloakOutputPredicate().get() ?
                 Optional.empty() :
                 Optional.of(workflowHelper.createAsm2KeycloakWork());
@@ -219,7 +201,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
                                     aNewParallelFlow()
                                             .named("Parallel ASM Transformations")
                                             .execute(Stream.concat(
-                                                    Stream.of(createOpenAPIWork, createExpressionWork, createKeycloakWork, createJAXRSAPIWork, createScriptWork),
+                                                    Stream.of(createExpressionWork, createKeycloakWork, createScriptWork),
                                                     createRdbmsWorks
                                             ))
                                             .build()),
@@ -240,7 +222,7 @@ public abstract class AbstractTatamiPipelineWorkflow {
                             Stream.concat(
                                     Stream.of(validateEsmWork, validatePsmWork, createPsmWork,
                                             createAsmWork, createMeasure,
-                                            createExpressionWork, createKeycloakWork, createJAXRSAPIWork, createScriptWork, createOperationWork, createOpenAPIWork),
+                                            createExpressionWork, createKeycloakWork, createScriptWork, createOperationWork),
                                     Stream.concat(createRdbmsWorks, createLiquibaseWorks)
                             )
                     ).build();
