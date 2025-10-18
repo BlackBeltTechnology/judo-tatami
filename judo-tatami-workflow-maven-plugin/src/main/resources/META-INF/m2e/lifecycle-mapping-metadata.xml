@@ -23,6 +23,8 @@
       <pluginExecutionFilter>
         <goals>
           <goal>psm-default-workflow</goal>
+          <goal>esm-default-workflow</goal>
+          <goal>default-workflow</goal>
         </goals>
       </pluginExecutionFilter>
       <action>
