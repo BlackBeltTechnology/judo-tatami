@@ -79,6 +79,7 @@
                                         <descriptor>mvn:hu.blackbelt.karaf.features/apache-poi-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/eclipse-emf-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/eclipse-epsilon-features/${karaf-features-version}/xml/features</descriptor>
+                                        <descriptor>mvn:hu.blackbelt.karaf.features/jackson-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/eclipse-xtext-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.osgi.utils/features/${osgi-utils-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.epsilon/features/${epsilon-runtime-version}/xml/features</descriptor>
@@ -239,6 +240,15 @@
                 <dependency>
                     <groupId>hu.blackbelt.karaf.features</groupId>
                     <artifactId>eclipse-epsilon-features</artifactId>
+                    <version>${karaf-features-version}</version>
+                    <classifier>features</classifier>
+                    <type>xml</type>
+                    <scope>provided</scope>
+                </dependency>
+
+                <dependency>
+                    <groupId>hu.blackbelt.karaf.features</groupId>
+                    <artifactId>jackson-features</artifactId>
                     <version>${karaf-features-version}</version>
                     <classifier>features</classifier>
                     <type>xml</type>
