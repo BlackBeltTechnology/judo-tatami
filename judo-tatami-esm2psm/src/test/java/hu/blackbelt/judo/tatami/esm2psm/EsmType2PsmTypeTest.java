@@ -28,10 +28,14 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.common.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.File;
 import java.util.*;
@@ -65,6 +69,13 @@ public class EsmType2PsmTypeTest {
     PsmModel psmModel;
     Esm2PsmTransformationTrace esm2PsmTransformationTrace;
 
+    static Stream<Arguments> transformationModes() {
+        return Stream.of(
+                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ZETA)
+        );
+    }
+
     @BeforeEach
     void setUp() throws Exception {
         // Loading ESM to isolated ResourceSet, because in Tatami
@@ -77,9 +88,8 @@ public class EsmType2PsmTypeTest {
                 .build();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2psm.model";
+    void tearDown(String testName, TransformationMode mode) throws Exception {
+        final String traceFileName = testName + "-" + mode.name().toLowerCase() + "-esm2psm.model";
 
         // Saving trace map
         esm2PsmTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
@@ -98,10 +108,10 @@ public class EsmType2PsmTypeTest {
             }
         }
 
-        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-psm.model")));
+        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-" + mode.name().toLowerCase() + "-psm.model")));
     }
 
-    private void transform() throws Exception {
+    private void transform(TransformationMode mode) throws Exception {
 
         assertTrue(esmModel.isValid());
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
@@ -112,6 +122,7 @@ public class EsmType2PsmTypeTest {
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
                 .esmModel(esmModel)
                 .psmModel(psmModel)
+                .transformationMode(mode)
                 .createTrace(true));
 
         assertTrue(psmModel.isValid());
@@ -120,8 +131,9 @@ public class EsmType2PsmTypeTest {
         }
     }
 
-    @Test
-    void testCreateXMLType() throws Exception {
+    @ParameterizedTest(name = "testCreateXMLType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateXMLType(TransformationMode mode) throws Exception {
         testName = "CreateXMLType";
 
         XMLType xmlType = newXMLTypeBuilder().withName("xml").withXmlNamespace("namespace").withXmlElement("element").build();
@@ -132,7 +144,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.XMLType> psmXmlType = allPsm(hu.blackbelt.judo.meta.psm.type.XMLType.class)
                 .findAny();
@@ -144,10 +156,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmXmlType.get().getName(), IsEqual.equalTo(xmlType.getName()));
         assertThat(psmXmlType.get().getXmlNamespace(), IsEqual.equalTo(xmlType.getXmlNamespace()));
         assertThat(psmXmlType.get().getXmlElement(), IsEqual.equalTo(xmlType.getXmlElement()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateCustomType() throws Exception {
+    @ParameterizedTest(name = "testCreateCustomType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateCustomType(TransformationMode mode) throws Exception {
         testName = "CreateCustomType";
 
         CustomType custom = newCustomTypeBuilder().withName("custom").build();
@@ -158,7 +173,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.CustomType> psmCustomType = allPsm(hu.blackbelt.judo.meta.psm.type.CustomType.class)
                 .findAny();
@@ -168,10 +183,13 @@ public class EsmType2PsmTypeTest {
         assertTrue(psmCustomType.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmCustomType.get().getNamespace().getName()));
         assertThat(psmCustomType.get().getName(), IsEqual.equalTo(custom.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreatePasswordType() throws Exception {
+    @ParameterizedTest(name = "testCreatePasswordType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreatePasswordType(TransformationMode mode) throws Exception {
         testName = "CreatePasswordType";
 
         PasswordType password = newPasswordTypeBuilder().withName("password").build();
@@ -182,7 +200,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.PasswordType> psmPasswordType = allPsm(hu.blackbelt.judo.meta.psm.type.PasswordType.class)
                 .findAny();
@@ -192,10 +210,13 @@ public class EsmType2PsmTypeTest {
         assertTrue(psmPasswordType.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmPasswordType.get().getNamespace().getName()));
         assertThat(psmPasswordType.get().getName(), IsEqual.equalTo(password.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateStringType() throws Exception {
+    @ParameterizedTest(name = "testCreateStringType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateStringType(TransformationMode mode) throws Exception {
         testName = "CreateStringType";
 
         StringType string = newStringTypeBuilder().withName("string")
@@ -209,7 +230,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.StringType> psmStringType = allPsm(hu.blackbelt.judo.meta.psm.type.StringType.class)
                 .findAny();
@@ -219,10 +240,13 @@ public class EsmType2PsmTypeTest {
         assertTrue(psmStringType.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmStringType.get().getNamespace().getName()));
         assertThat(psmStringType.get().getName(), IsEqual.equalTo(string.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateNumericType() throws Exception {
+    @ParameterizedTest(name = "testCreateNumericType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateNumericType(TransformationMode mode) throws Exception {
         testName = "CreateNumericType";
 
         NumericType numeric = newNumericTypeBuilder().withName("numeric")
@@ -236,7 +260,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.NumericType> psmNumericType = allPsm(hu.blackbelt.judo.meta.psm.type.NumericType.class)
                 .findAny();
@@ -248,10 +272,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmNumericType.get().getName(), IsEqual.equalTo(numeric.getName()));
         assertThat(psmNumericType.get().getPrecision(), IsEqual.equalTo(numeric.getPrecision()));
         assertThat(psmNumericType.get().getScale(), IsEqual.equalTo(numeric.getScale()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateBooleanType() throws Exception {
+    @ParameterizedTest(name = "testCreateBooleanType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateBooleanType(TransformationMode mode) throws Exception {
         testName = "CreateBooleanType";
 
         BooleanType booleanType = newBooleanTypeBuilder().withName("boolean").build();
@@ -262,7 +289,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.BooleanType> psmBooleanType = allPsm(hu.blackbelt.judo.meta.psm.type.BooleanType.class)
                 .findAny();
@@ -272,10 +299,13 @@ public class EsmType2PsmTypeTest {
         assertTrue(psmBooleanType.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmBooleanType.get().getNamespace().getName()));
         assertThat(psmBooleanType.get().getName(), IsEqual.equalTo(booleanType.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateDateType() throws Exception {
+    @ParameterizedTest(name = "testCreateDateType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateDateType(TransformationMode mode) throws Exception {
         testName = "CreateDateType";
 
         DateType dateType = newDateTypeBuilder().withName("date").build();
@@ -286,7 +316,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.DateType> psmDateType = allPsm(hu.blackbelt.judo.meta.psm.type.DateType.class)
                 .findAny();
@@ -296,10 +326,13 @@ public class EsmType2PsmTypeTest {
         assertTrue(psmDateType.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmDateType.get().getNamespace().getName()));
         assertThat(psmDateType.get().getName(), IsEqual.equalTo(dateType.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateTimestampType() throws Exception {
+    @ParameterizedTest(name = "testCreateTimestampType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateTimestampType(TransformationMode mode) throws Exception {
         testName = "CreateTimestampType";
 
         TimestampType timestamp = newTimestampTypeBuilder().withName("timestamp").withBaseUnit(DurationType.HOUR)
@@ -311,7 +344,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.TimestampType> psmTimestampType = allPsm(hu.blackbelt.judo.meta.psm.type.TimestampType.class)
                 .findAny();
@@ -322,10 +355,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmTimestampType.get().getNamespace().getName()));
         assertThat(psmTimestampType.get().getName(), IsEqual.equalTo(timestamp.getName()));
         assertThat(psmTimestampType.get().getBaseUnit(), IsEqual.equalTo(hu.blackbelt.judo.meta.psm.measure.DurationType.HOUR));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateTimeType() throws Exception {
+    @ParameterizedTest(name = "testCreateTimeType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateTimeType(TransformationMode mode) throws Exception {
         testName = "CreateTimeType";
 
         TimeType time = newTimeTypeBuilder().withName("time").withBaseUnit(DurationType.SECOND)
@@ -337,7 +373,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.TimeType> psmTimeType = allPsm(hu.blackbelt.judo.meta.psm.type.TimeType.class)
                 .findAny();
@@ -348,9 +384,13 @@ public class EsmType2PsmTypeTest {
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmTimeType.get().getNamespace().getName()));
         assertThat(psmTimeType.get().getName(), IsEqual.equalTo(time.getName()));
         assertThat(psmTimeType.get().getBaseUnit(), IsEqual.equalTo(hu.blackbelt.judo.meta.psm.measure.DurationType.SECOND));
+
+        tearDown(testName, mode);
     }
-    @Test
-    void testCreateEnumerationType() throws Exception {
+
+    @ParameterizedTest(name = "testCreateEnumerationType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateEnumerationType(TransformationMode mode) throws Exception {
         testName = "CreateEnumerationType";
 
         EnumerationType enumeration = newEnumerationTypeBuilder().withName("enum")
@@ -366,7 +406,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.EnumerationType> psmEnumType = allPsm(hu.blackbelt.judo.meta.psm.type.EnumerationType.class)
                 .findAny();
@@ -376,10 +416,13 @@ public class EsmType2PsmTypeTest {
         assertTrue(psmEnumType.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(psmEnumType.get().getNamespace().getName()));
         assertThat(psmEnumType.get().getName(), IsEqual.equalTo(enumeration.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateEnumerationMember() throws Exception {
+    @ParameterizedTest(name = "testCreateEnumerationMember with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateEnumerationMember(TransformationMode mode) throws Exception {
         testName = "CreateEnumerationMember";
 
         EnumerationType enumeration = newEnumerationTypeBuilder().withName("enum")
@@ -395,7 +438,7 @@ public class EsmType2PsmTypeTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.type.EnumerationType> psmEnumType = allPsm(hu.blackbelt.judo.meta.psm.type.EnumerationType.class)
                 .findAny();
@@ -404,6 +447,8 @@ public class EsmType2PsmTypeTest {
         assertThat(psmEnumType.get().getMembers().size(), IsEqual.equalTo(enumeration.getMembers().size()));
         assertThat(psmEnumType.get().getMembers().get(0).getName(), IsEqual.equalTo(enumeration.getMembers().get(0).getName()));
         assertThat(psmEnumType.get().getMembers().get(1).getName(), IsEqual.equalTo(enumeration.getMembers().get(1).getName()));
+
+        tearDown(testName, mode);
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {

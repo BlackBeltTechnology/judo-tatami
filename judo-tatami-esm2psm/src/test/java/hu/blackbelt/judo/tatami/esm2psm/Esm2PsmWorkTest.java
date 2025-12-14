@@ -32,10 +32,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.stream.Stream;
 
+import hu.blackbelt.judo.tatami.common.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
@@ -50,38 +54,48 @@ import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 class Esm2PsmWorkTest {
 
     public static final String NORTHWIND = "northwind";
-    public static final String NORTHWIND_PSM_MODEL = NORTHWIND + "-psm.model";
-    public static final String NORTHWIND_ESM_MODEL = NORTHWIND + "-esm.model";
     public static final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Esm2PsmWork esm2PsmWork;
+    EsmModel esmModel;
     TransformationContext transformationContext;
+
+    static Stream<Arguments> transformationModes() {
+        return Stream.of(
+                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ZETA)
+        );
+    }
 
     @BeforeEach
     void setUp() throws Exception {
-        EsmModel esmModel = NorthwindEsmModel.fullDemo();
+        esmModel = NorthwindEsmModel.fullDemo();
 
         transformationContext = new TransformationContext(NORTHWIND);
         transformationContext.put(esmModel);
 
-        esm2PsmWork = new Esm2PsmWork(transformationContext, calculateEsm2PsmTransformationScriptURI());
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, NORTHWIND_ESM_MODEL)).build());
+        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, NORTHWIND + "-esm.model")).build());
     }
 
-    @Test
-    void testSimpleWorkflow() throws IOException, PsmModel.PsmValidationException {
+    @ParameterizedTest(name = "testSimpleWorkflow with {0} mode")
+    @MethodSource("transformationModes")
+    void testSimpleWorkflow(TransformationMode mode) throws IOException, PsmModel.PsmValidationException {
+        Esm2PsmWork esm2PsmWork = new Esm2PsmWork(transformationContext, calculateEsm2PsmTransformationScriptURI(),
+                Esm2PsmWork.Esm2PsmWorkParameter.esm2PsmWorkParameter()
+                        .transformationMode(mode)
+                        .build());
+
         WorkFlow workflow = aNewSequentialFlow().execute(esm2PsmWork).build();
 
         WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
         WorkReport workReport = workFlowEngine.run(workflow);
 
-        log.info("Workflow completed with status {}", workReport.getStatus(), workReport.getError());
+        log.info("Workflow completed with status {} using {} mode", workReport.getStatus(), mode, workReport.getError());
 
         assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
 
         Optional<PsmModel> psmModel = transformationContext.getByClass(PsmModel.class);
         assertTrue(psmModel.isPresent());
-        psmModel.get().savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, NORTHWIND_PSM_MODEL)));
+        psmModel.get().savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, NORTHWIND + "-" + mode.name().toLowerCase() + "-psm.model")));
     }
 
 }

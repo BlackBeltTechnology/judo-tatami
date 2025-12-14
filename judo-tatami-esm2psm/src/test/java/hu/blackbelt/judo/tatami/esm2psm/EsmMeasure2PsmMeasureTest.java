@@ -27,10 +27,14 @@ import hu.blackbelt.judo.meta.esm.measure.*;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.common.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.File;
 import java.util.*;
@@ -65,53 +69,51 @@ public class EsmMeasure2PsmMeasureTest {
     PsmModel psmModel;
     Esm2PsmTransformationTrace esm2PsmTransformationTrace;
 
+    static Stream<Arguments> transformationModes() {
+        return Stream.of(
+                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ZETA)
+        );
+    }
+
     @BeforeEach
     void setUp() throws Exception {
-        // Loading ESM to isolated ResourceSet, because in Tatami
-        // there is no new namespace registration made.
         esmModel = buildEsmModel()
                 .build();
 
-        // Create empty PSM model
         psmModel = buildPsmModel()
                 .build();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2psm.model";
+    void tearDown(String testName, TransformationMode mode) throws Exception {
+        final String traceFileName = testName + "-" + mode.name().toLowerCase() + "-esm2psm.model";
 
-        // Saving trace map
         esm2PsmTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
 
-        // Loading trace map
         Esm2PsmTransformationTrace esm2PsmTransformationTraceLoaded = Esm2PsmTransformationTrace.fromModelsAndTrace(
                 TEST, esmModel, psmModel, new File(TARGET_TEST_CLASSES, traceFileName));
 
-        // Resolve serialized URI's as EObject map
         resolvedTrace = esm2PsmTransformationTraceLoaded.getTransformationTrace();
 
-        // Printing trace
         for (EObject e : resolvedTrace.keySet()) {
             for (EObject t : resolvedTrace.get(e)) {
                 log.trace(e.toString() + " -> " + t.toString());
             }
         }
 
-        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-psm.model")));
+        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-" + mode.name().toLowerCase() + "-psm.model")));
     }
 
-    private void transform() throws Exception {
-
+    private void transform(TransformationMode mode) throws Exception {
         assertTrue(esmModel.isValid());
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
 
-        // Make transformation which returns the trace with the serialized URI's
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
                 .esmModel(esmModel)
                 .psmModel(psmModel)
+                .transformationMode(mode)
                 .createTrace(true));
 
         assertTrue(psmModel.isValid());
@@ -120,8 +122,9 @@ public class EsmMeasure2PsmMeasureTest {
         }
     }
 
-    @Test
-    void testCreateMeasure() throws Exception {
+    @ParameterizedTest(name = "testCreateMeasure with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateMeasure(TransformationMode mode) throws Exception {
         testName = "CreateMeasure";
 
         Unit unit = newUnitBuilder().withName("base").withSymbol("b").build();
@@ -133,7 +136,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.measure.Measure> psmMeasure = allPsm(hu.blackbelt.judo.meta.psm.measure.Measure.class)
                 .findAny();
@@ -141,10 +144,13 @@ public class EsmMeasure2PsmMeasureTest {
         assertTrue(psmMeasure.isPresent());
         assertThat(psmMeasure.get().getName(), IsEqual.equalTo(measure.getName()));
         assertThat(psmMeasure.get().getSymbol(), IsEqual.equalTo(measure.getSymbol()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateDerivedMeasure() throws Exception {
+    @ParameterizedTest(name = "testCreateDerivedMeasure with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateDerivedMeasure(TransformationMode mode) throws Exception {
         testName = "CreateDerivedMeasure";
 
         Unit unit1 = newUnitBuilder().withName("unit1").withSymbol("u1").build();
@@ -169,7 +175,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.measure.DerivedMeasure> psmDerivedMeasure = allPsm(hu.blackbelt.judo.meta.psm.measure.DerivedMeasure.class)
                 .findAny();
@@ -184,10 +190,13 @@ public class EsmMeasure2PsmMeasureTest {
         assertTrue((psmTerm1.getExponent() == 1 && psmTerm2.getExponent() == -1) || (psmTerm1.getExponent() == -1 && psmTerm2.getExponent() == 1));
         assertTrue((psmTerm1.getUnit().getName().equals(unit1.getName()) && psmTerm2.getUnit().getName().equals(unit2.getName()))
                 || (psmTerm1.getUnit().getName().equals(unit2.getName()) && psmTerm2.getUnit().getName().equals(unit1.getName())));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateUnitInMeasure() throws Exception {
+    @ParameterizedTest(name = "testCreateUnitInMeasure with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateUnitInMeasure(TransformationMode mode) throws Exception {
         testName = "CreateUnit";
 
         Unit unit = newUnitBuilder().withName("unit").withSymbol("u")
@@ -204,7 +213,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.measure.Unit> psmUnit = allPsm(hu.blackbelt.judo.meta.psm.measure.Unit.class)
                 .findAny();
@@ -215,10 +224,13 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmUnit.get().getRateDividend(), IsEqual.equalTo(unit.getRateDividend()));
         assertThat(psmUnit.get().getRateDivisor(), IsEqual.equalTo(unit.getRateDivisor()));
         assertThat(psmUnit.get().getMeasure().getName(), IsEqual.equalTo(measure.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateDurationUnitInMeasure() throws Exception {
+    @ParameterizedTest(name = "testCreateDurationUnitInMeasure with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateDurationUnitInMeasure(TransformationMode mode) throws Exception {
         testName = "CreateDurationUnit";
 
         DurationUnit unit = newDurationUnitBuilder().withName("unit").withSymbol("u")
@@ -236,7 +248,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.measure.DurationUnit> psmDurationUnit = allPsm(hu.blackbelt.judo.meta.psm.measure.DurationUnit.class)
                 .findAny();
@@ -248,10 +260,13 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmDurationUnit.get().getRateDivisor(), IsEqual.equalTo(unit.getRateDivisor()));
         assertThat(psmDurationUnit.get().getMeasure().getName(), IsEqual.equalTo(measure.getName()));
         assertThat(psmDurationUnit.get().getUnitType(), IsEqual.equalTo(hu.blackbelt.judo.meta.psm.measure.DurationType.DAY));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateDurationUnitInDerivedMeasure() throws Exception {
+    @ParameterizedTest(name = "testCreateDurationUnitInDerivedMeasure with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateDurationUnitInDerivedMeasure(TransformationMode mode) throws Exception {
         testName = "CreateDurationUnit";
 
         DurationUnit unit1 = newDurationUnitBuilder().withName("msec").withSymbol("ms")
@@ -287,7 +302,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.measure.DurationUnit> psmDurationUnit = allPsm(hu.blackbelt.judo.meta.psm.measure.DurationUnit.class)
                 .findAny();
@@ -298,10 +313,13 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmDurationUnit.get().getRateDividend(), IsEqual.equalTo(unit1.getRateDividend()));
         assertThat(psmDurationUnit.get().getRateDivisor(), IsEqual.equalTo(unit1.getRateDivisor()));
         assertThat(psmDurationUnit.get().getMeasure().getName(), IsEqual.equalTo(measure1.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateMeasureDefinitionTerm() throws Exception {
+    @ParameterizedTest(name = "testCreateMeasureDefinitionTerm with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateMeasureDefinitionTerm(TransformationMode mode) throws Exception {
         testName = "CreateMeasureDefinitionTerm";
 
         Unit unit1 = newUnitBuilder().withName("unit1").withSymbol("u1").build();
@@ -326,7 +344,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm> psmMeasureDefinitionUnit = allPsm(hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm.class)
                 .filter(t -> t.getExponent() == 1).findAny();
@@ -337,10 +355,13 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmMeasureDefinitionUnit.get().getUnit().getName(), IsEqual.equalTo(term1.getUnit().getName()));
         assertThat(psmMeasureDefinitionUnit.get().getExponent(), IsEqual.equalTo(term1.getExponent()));
         assertThat(psmMeasure.get().getTerms().get(0), IsEqual.equalTo(psmMeasureDefinitionUnit.get()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateMeasuredType() throws Exception {
+    @ParameterizedTest(name = "testCreateMeasuredType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateMeasuredType(TransformationMode mode) throws Exception {
         testName = "CreateMeasuredType";
 
         DurationUnit unit = newDurationUnitBuilder().withName("unit").withSymbol("u").build();
@@ -357,7 +378,7 @@ public class EsmMeasure2PsmMeasureTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.measure.MeasuredType> psmMeasuredType = allPsm(hu.blackbelt.judo.meta.psm.measure.MeasuredType.class)
                 .findAny();
@@ -369,6 +390,8 @@ public class EsmMeasure2PsmMeasureTest {
         assertThat(psmMeasuredType.get().getPrecision(), IsEqual.equalTo(measuredType.getPrecision()));
         assertThat(psmMeasuredType.get().getScale(), IsEqual.equalTo(measuredType.getScale()));
         assertThat(psmUnit.get(), IsEqual.equalTo(psmMeasuredType.get().getStoreUnit()));
+
+        tearDown(testName, mode);
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {

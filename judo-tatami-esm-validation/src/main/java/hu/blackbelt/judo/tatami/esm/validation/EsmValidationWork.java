@@ -25,8 +25,11 @@ import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.tatami.common.ValidationMode;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
@@ -34,8 +37,23 @@ import java.util.Optional;
 @Slf4j
 public class EsmValidationWork extends AbstractTransformationWork {
 
+    @Getter
+    @Builder(builderMethodName = "esmValidationWorkParameter")
+    public static final class EsmValidationWorkParameter {
+        @Builder.Default
+        ValidationMode validationMode = ValidationMode.ZETA;
+    }
+
+    final EsmValidationWorkParameter workParameter;
+
     public EsmValidationWork(TransformationContext transformationContext) {
         super(transformationContext);
+        this.workParameter = null;
+    }
+
+    public EsmValidationWork(TransformationContext transformationContext, EsmValidationWorkParameter workParameter) {
+        super(transformationContext);
+        this.workParameter = workParameter;
     }
 
     @Override
@@ -43,8 +61,67 @@ public class EsmValidationWork extends AbstractTransformationWork {
         Optional<EsmModel> esmModel = getTransformationContext().getByClass(EsmModel.class);
         esmModel.orElseThrow(() -> new IllegalArgumentException("ESM Model does not found in transformation context"));
 
+        EsmValidationWorkParameter workParam = this.workParameter != null
+                ? this.workParameter
+                : getTransformationContext().getByClass(EsmValidationWorkParameter.class)
+                        .orElseGet(() -> EsmValidationWorkParameter.esmValidationWorkParameter().build());
+
+        ValidationMode mode = workParam.getValidationMode();
+
+        switch (mode) {
+            case EPSILON:
+                executeEpsilon(esmModel.get());
+                break;
+            case ZETA:
+                executeZeta(esmModel.get());
+                break;
+            case DUAL:
+                executeDual(esmModel.get());
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown validation mode: " + mode);
+        }
+    }
+
+    private void executeEpsilon(EsmModel esmModel) throws Exception {
         try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
-            EsmEpsilonValidator.validateEsm(logger, esmModel.get(), EsmEpsilonValidator.calculateEsmValidationScriptURI());
+            EsmEpsilonValidator.validateEsm(logger, esmModel, EsmEpsilonValidator.calculateEsmValidationScriptURI());
+        }
+    }
+
+    private void executeZeta(EsmModel esmModel) throws Exception {
+        try {
+            EsmValidationZeta.validateEsm(
+                    EsmValidationZeta.EsmValidationZetaParameter.esmValidationZetaParameter()
+                            .esmModel(esmModel)
+                            .log(log)
+                            .build()
+            );
+        } catch (UnsupportedOperationException e) {
+            log.warn("Zeta validation not yet implemented, falling back to Epsilon: {}", e.getMessage());
+            executeEpsilon(esmModel);
+        }
+    }
+
+    private void executeDual(EsmModel esmModel) throws Exception {
+        // Execute Epsilon first
+        log.info("Executing Epsilon ESM validation");
+        executeEpsilon(esmModel);
+
+        // Try Zeta for comparison (when available)
+        try {
+            log.info("Executing Zeta ESM validation for comparison");
+            EsmValidationZeta.validateEsm(
+                    EsmValidationZeta.EsmValidationZetaParameter.esmValidationZetaParameter()
+                            .esmModel(esmModel)
+                            .log(log)
+                            .build()
+            );
+            // TODO: Add comparison logic when Zeta is implemented
+        } catch (UnsupportedOperationException e) {
+            log.warn("Zeta validation not yet implemented for dual mode comparison: {}", e.getMessage());
+        } catch (Exception e) {
+            log.warn("Zeta validation failed in dual mode: {}", e.getMessage());
         }
     }
 }

@@ -36,15 +36,20 @@ import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2Measur
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.common.ValidationMode;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -58,12 +63,18 @@ import lombok.extern.slf4j.Slf4j;
 class ExpressionValidationOnEsmWorkTest {
 
     TransformationContext transformationContext;
-    ExpressionValidationOnEsmWork expressionValidationOnEsmWork;
+    EsmModel esmModel;
+
+    static Stream<Arguments> validationModes() {
+        return Stream.of(
+                Arguments.of(ValidationMode.EPSILON),
+                Arguments.of(ValidationMode.ZETA)
+        );
+    }
 
     @BeforeEach
     void setUp() throws Exception {
-
-        EsmModel esmModel = NorthwindEsmModel.fullDemo();
+        esmModel = NorthwindEsmModel.fullDemo();
 
         PsmModel psmModel = PsmModel.buildPsmModel().build();
 
@@ -95,12 +106,16 @@ class ExpressionValidationOnEsmWorkTest {
         transformationContext = new TransformationContext(asmModel.getName());
         transformationContext.put(expressionModel);
         transformationContext.put(esmModel);
-
-        expressionValidationOnEsmWork = new ExpressionValidationOnEsmWork(transformationContext);
     }
 
-    @Test
-    void testSimpleWorkflow() {
+    @ParameterizedTest(name = "testSimpleWorkflow with {0} mode")
+    @MethodSource("validationModes")
+    void testSimpleWorkflow(ValidationMode mode) {
+        ExpressionValidationOnEsmWork expressionValidationOnEsmWork = new ExpressionValidationOnEsmWork(transformationContext,
+                ExpressionValidationOnEsmWork.ExpressionValidationOnEsmWorkParameter.expressionValidationOnEsmWorkParameter()
+                        .validationMode(mode)
+                        .build());
+
         WorkFlow workflow = aNewSequentialFlow().execute(expressionValidationOnEsmWork).build();
 
         WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();

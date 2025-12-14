@@ -136,6 +136,10 @@
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-util</artifactId>
         </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-common</artifactId>
+        </dependency>
 
     </dependencies>
 </project>

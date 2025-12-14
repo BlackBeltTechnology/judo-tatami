@@ -25,14 +25,15 @@ import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionException;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.tatami.common.ValidationMode;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -47,20 +48,29 @@ class EsmValidationWorkTest {
     public static final String NORTHWIND = "northwind";
 
     TransformationContext transformationContext;
-    EsmValidationWork esmValidationWork;
+
+    static Stream<Arguments> validationModes() {
+        return Stream.of(
+                Arguments.of(ValidationMode.EPSILON),
+                Arguments.of(ValidationMode.ZETA)
+        );
+    }
 
     @BeforeEach
     void setUp() throws Exception {
-
         EsmModel esmModel = NorthwindEsmModel.fullDemo();
         transformationContext = new TransformationContext(NORTHWIND);
         transformationContext.put(esmModel);
-
-        esmValidationWork = new EsmValidationWork(transformationContext);
     }
 
-    @Test
-    void testSimpleWorkflow() {
+    @ParameterizedTest(name = "testSimpleWorkflow with {0} mode")
+    @MethodSource("validationModes")
+    void testSimpleWorkflow(ValidationMode mode) {
+        EsmValidationWork esmValidationWork = new EsmValidationWork(transformationContext,
+                EsmValidationWork.EsmValidationWorkParameter.esmValidationWorkParameter()
+                        .validationMode(mode)
+                        .build());
+
         WorkFlow workflow = aNewSequentialFlow().execute(esmValidationWork).build();
 
         WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();

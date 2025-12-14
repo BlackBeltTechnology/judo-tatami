@@ -24,6 +24,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.model.emf.EmfModelContext;
+import hu.blackbelt.judo.tatami.common.TransformationMode;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
@@ -99,6 +100,9 @@ public class Esm2Psm {
         @Builder.Default
         boolean generateDefaultTransferObjectTypes = true;
 
+        @Builder.Default
+        TransformationMode transformationMode = TransformationMode.ZETA;
+
     }
 
 
@@ -107,6 +111,33 @@ public class Esm2Psm {
     }
 
     public static Esm2PsmTransformationTrace executeEsm2PsmTransformation(Esm2PsmParameter parameter) throws Exception {
+        TransformationMode mode = parameter.transformationMode;
+
+        switch (mode) {
+            case EPSILON:
+                return executeEpsilonTransformation(parameter);
+            case ZETA:
+                return executeZetaTransformation(parameter);
+            case DUAL:
+                return executeDualTransformation(parameter);
+            default:
+                throw new IllegalArgumentException("Unknown transformation mode: " + mode);
+        }
+    }
+
+    private static Esm2PsmTransformationTrace executeZetaTransformation(Esm2PsmParameter parameter) throws Exception {
+        // Zeta transformation not yet implemented, fall back to Epsilon
+        log.warn("Zeta transformation not yet implemented, falling back to Epsilon");
+        return executeEpsilonTransformation(parameter);
+    }
+
+    private static Esm2PsmTransformationTrace executeDualTransformation(Esm2PsmParameter parameter) throws Exception {
+        // Dual mode not yet fully implemented, fall back to Epsilon
+        log.warn("Dual transformation mode not yet fully implemented, falling back to Epsilon");
+        return executeEpsilonTransformation(parameter);
+    }
+
+    private static Esm2PsmTransformationTrace executeEpsilonTransformation(Esm2PsmParameter parameter) throws Exception {
 
         final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
         Logger log = Objects.requireNonNullElseGet(parameter.log,

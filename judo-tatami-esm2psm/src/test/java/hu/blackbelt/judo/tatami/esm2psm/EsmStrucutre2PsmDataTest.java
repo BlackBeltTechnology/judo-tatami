@@ -30,10 +30,14 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.common.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.File;
 import java.util.*;
@@ -70,6 +74,13 @@ public class EsmStrucutre2PsmDataTest {
     PsmModel psmModel;
     Esm2PsmTransformationTrace esm2PsmTransformationTrace;
 
+    static Stream<Arguments> transformationModes() {
+        return Stream.of(
+                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ZETA)
+        );
+    }
+
     @BeforeEach
     void setUp() throws Exception {
         // Loading ESM to isolated ResourceSet, because in Tatami
@@ -82,9 +93,8 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2psm.model";
+    void tearDown(String testName, TransformationMode mode) throws Exception {
+        final String traceFileName = testName + "-" + mode.name().toLowerCase() + "-esm2psm.model";
 
         // Saving trace map
         esm2PsmTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
@@ -103,10 +113,10 @@ public class EsmStrucutre2PsmDataTest {
             }
         }
 
-        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-psm.model")));
+        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-" + mode.name().toLowerCase() + "-psm.model")));
     }
 
-    private void transform() throws Exception {
+    private void transform(TransformationMode mode) throws Exception {
         assertTrue(esmModel.isValid());
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
@@ -116,6 +126,7 @@ public class EsmStrucutre2PsmDataTest {
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
                 .esmModel(esmModel)
                 .psmModel(psmModel)
+                .transformationMode(mode)
                 .createTrace(true));
 
         assertTrue(psmModel.isValid());
@@ -124,8 +135,9 @@ public class EsmStrucutre2PsmDataTest {
         }
     }
 
-    @Test
-    void testCreateEntityType() throws Exception {
+    @ParameterizedTest(name = "testCreateEntityType with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateEntityType(TransformationMode mode) throws Exception {
         testName = "CreateEntityType";
 
         EntityType entityType1 = newEntityTypeBuilder().withName("entityType1").build();
@@ -149,7 +161,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Set<hu.blackbelt.judo.meta.psm.data.EntityType> psmEntityTypes = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class).collect(Collectors.toSet());
         assertTrue(psmEntityTypes.size() == 3);
@@ -165,10 +177,13 @@ public class EsmStrucutre2PsmDataTest {
         final Set<String> psmEntityType3SuperTypeNames = psmEntityType3.get().getSuperEntityTypes().stream().map(s -> s.getName()).collect(Collectors.toSet());
         final Set<String> esmEntityType3SuperTypeNames = ImmutableSet.of(entityType2.getName());
         assertThat(psmEntityType3SuperTypeNames, IsEqual.equalTo(esmEntityType3SuperTypeNames));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateAttribute() throws Exception {
+    @ParameterizedTest(name = "testCreateAttribute with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateAttribute(TransformationMode mode) throws Exception {
         testName = "CreateAttribute";
 
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
@@ -187,7 +202,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
@@ -201,10 +216,12 @@ public class EsmStrucutre2PsmDataTest {
         final hu.blackbelt.judo.meta.psm.type.StringType psmStringType = allPsm(hu.blackbelt.judo.meta.psm.type.StringType.class).findAny().get();
         assertTrue(psmAttribute.getDataType().equals(psmStringType));
 
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateContainment() throws Exception {
+    @ParameterizedTest(name = "testCreateContainment with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateContainment(TransformationMode mode) throws Exception {
         testName = "CreateContainment";
 
         EntityType target = newEntityTypeBuilder().withName("target").build();
@@ -229,7 +246,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
@@ -243,10 +260,12 @@ public class EsmStrucutre2PsmDataTest {
         assertTrue(psmContainment.getCardinality().getUpper() == containment.getUpper());
         assertTrue(psmContainment.getTarget().equals(psmTarget));
 
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateAssociationEndWithoutPartner() throws Exception {
+    @ParameterizedTest(name = "testCreateAssociationEndWithoutPartner with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateAssociationEndWithoutPartner(TransformationMode mode) throws Exception {
         testName = "CreateAssociationEndWithoutPartner";
 
         EntityType target = newEntityTypeBuilder().withName("target").build();
@@ -274,7 +293,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
@@ -289,10 +308,13 @@ public class EsmStrucutre2PsmDataTest {
         assertTrue(psmAssociationEnd.getCardinality().getUpper() == associationEnd.getUpper());
         assertTrue(psmAssociationEnd.getTarget().equals(psmTarget));
         assertFalse(((hu.blackbelt.judo.meta.psm.data.AssociationEnd)psmAssociationEnd).isReverseCascadeDelete());
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateAssociationEndWithPartner() throws Exception {
+    @ParameterizedTest(name = "testCreateAssociationEndWithPartner with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateAssociationEndWithPartner(TransformationMode mode) throws Exception {
         testName = "CreateAssociationEndWithPartner";
 
         EntityType target = newEntityTypeBuilder().withName("target").build();
@@ -327,7 +349,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
@@ -349,10 +371,13 @@ public class EsmStrucutre2PsmDataTest {
         assertTrue(psmAssociationEnd2.getCardinality().getUpper() == associationEnd2.getUpper());
         assertTrue(psmAssociationEnd2.getTarget().equals(psmEntityType));
         assertFalse(((hu.blackbelt.judo.meta.psm.data.AssociationEnd)psmAssociationEnd2).isReverseCascadeDelete());
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateEntitySequence() throws Exception {
+    @ParameterizedTest(name = "testCreateEntitySequence with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateEntitySequence(TransformationMode mode) throws Exception {
         testName = "CreateEntitySequence";
 
         EntitySequence entitySequence = newEntitySequenceBuilder().withName("eSequence").withInitialValue(1).withIncrement(2).build();
@@ -366,7 +391,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType = allPsm(hu.blackbelt.judo.meta.psm.data.EntityType.class)
                 .filter(e -> e.getName().equals(entityType.getName())).findAny().get();
@@ -378,10 +403,13 @@ public class EsmStrucutre2PsmDataTest {
         assertThat(psmSequence.getInitialValue(), IsEqual.equalTo(Long.valueOf(entitySequence.getInitialValue())));
         assertThat(psmSequence.getIncrement(), IsEqual.equalTo(Long.valueOf(entitySequence.getIncrement())));
         assertThat(psmSequence.getIncrement(), IsEqual.equalTo(Long.valueOf(entitySequence.getIncrement())));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreateNamespaceSequence() throws Exception {
+    @ParameterizedTest(name = "testCreateNamespaceSequence with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateNamespaceSequence(TransformationMode mode) throws Exception {
         testName = "CreateNamespaceSequence";
 
         NamespaceSequence namespaceSequence = newNamespaceSequenceBuilder().withName("eSequence").withInitialValue(1).withIncrement(2).build();
@@ -392,7 +420,7 @@ public class EsmStrucutre2PsmDataTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.data.NamespaceSequence> psmNamespaceSequence = allPsm(hu.blackbelt.judo.meta.psm.data.NamespaceSequence.class)
                 .filter(s -> s.getName().equals(namespaceSequence.getName())).findAny();
@@ -401,6 +429,8 @@ public class EsmStrucutre2PsmDataTest {
         assertThat(psmNamespaceSequence.get().getInitialValue(), IsEqual.equalTo(Long.valueOf(namespaceSequence.getInitialValue())));
         assertThat(psmNamespaceSequence.get().getIncrement(), IsEqual.equalTo(Long.valueOf(namespaceSequence.getIncrement())));
         assertThat(psmNamespaceSequence.get().getIncrement(), IsEqual.equalTo(Long.valueOf(namespaceSequence.getIncrement())));
+
+        tearDown(testName, mode);
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {

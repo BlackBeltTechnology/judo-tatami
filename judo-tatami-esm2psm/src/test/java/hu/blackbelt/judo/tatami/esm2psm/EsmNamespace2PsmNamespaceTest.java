@@ -26,10 +26,14 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.common.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.File;
 import java.util.*;
@@ -62,6 +66,14 @@ public class EsmNamespace2PsmNamespaceTest {
     Map<EObject, List<EObject>> resolvedTrace;
     PsmModel psmModel;
     Esm2PsmTransformationTrace esm2PsmTransformationTrace;
+    TransformationMode currentMode;
+
+    static Stream<Arguments> transformationModes() {
+        return Stream.of(
+                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ZETA)
+        );
+    }
 
     @BeforeEach
     void setUp() throws Exception {
@@ -75,9 +87,8 @@ public class EsmNamespace2PsmNamespaceTest {
                 .build();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2psm.model";
+    void tearDown(String testName, TransformationMode mode) throws Exception {
+        final String traceFileName = testName + "-" + mode.name().toLowerCase() + "-esm2psm.model";
 
         // Saving trace map
         esm2PsmTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
@@ -96,10 +107,10 @@ public class EsmNamespace2PsmNamespaceTest {
             }
         }
 
-        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-psm.model")));
+        psmModel.savePsmModel(psmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-" + mode.name().toLowerCase() + "-psm.model")));
     }
 
-    private void transform() throws Exception {
+    private void transform(TransformationMode mode) throws Exception {
         assertTrue(esmModel.isValid());
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
@@ -109,6 +120,7 @@ public class EsmNamespace2PsmNamespaceTest {
         esm2PsmTransformationTrace = executeEsm2PsmTransformation(esm2PsmParameter()
                         .esmModel(esmModel)
                         .psmModel(psmModel)
+                        .transformationMode(mode)
                         .createTrace(true));
 
         assertTrue(psmModel.isValid());
@@ -117,8 +129,9 @@ public class EsmNamespace2PsmNamespaceTest {
         }
     }
 
-    @Test
-    void testCreateModel() throws Exception {
+    @ParameterizedTest(name = "testCreateModel with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreateModel(TransformationMode mode) throws Exception {
         testName = "CreateModel";
 
         final Model model = newModelBuilder()
@@ -126,18 +139,21 @@ public class EsmNamespace2PsmNamespaceTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.namespace.Model> psmModel = allPsm(hu.blackbelt.judo.meta.psm.namespace.Model.class)
                 .findAny();
 
         assertTrue(psmModel.isPresent());
         assertThat(psmModel.get().getName(), IsEqual.equalTo(model.getName()));
+
+        tearDown(testName, mode);
     }
 
-    @Test
-    void testCreatePackage() throws Exception {
-        testName = "CreateModel";
+    @ParameterizedTest(name = "testCreatePackage with {0} mode")
+    @MethodSource("transformationModes")
+    void testCreatePackage(TransformationMode mode) throws Exception {
+        testName = "CreatePackage";
 
         Package p1 = newPackageBuilder().withName("package1").build();
 
@@ -147,7 +163,7 @@ public class EsmNamespace2PsmNamespaceTest {
                 .build();
 
         esmModel.addContent(model);
-        transform();
+        transform(mode);
 
         final Optional<hu.blackbelt.judo.meta.psm.namespace.Package> psmPackage = allPsm(hu.blackbelt.judo.meta.psm.namespace.Package.class)
                 .findAny();
@@ -155,6 +171,8 @@ public class EsmNamespace2PsmNamespaceTest {
         assertTrue(psmPackage.isPresent());
         assertThat(psmPackage.get().getName(), IsEqual.equalTo(p1.getName()));
         assertThat(psmPackage.get().getNamespace().getName(), IsEqual.equalTo(model.getName()));
+
+        tearDown(testName, mode);
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
