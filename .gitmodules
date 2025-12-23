@@ -1,0 +1,3 @@
+[submodule "judo-cli"]
+	path = judo-cli
+	url = git@github.com:BlackBeltTechnology/judo-model-cli.git
