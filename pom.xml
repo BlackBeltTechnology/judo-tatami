@@ -70,7 +70,7 @@
         <judo-tatami-base-version>1.1.6.20260220_044537_c328291c_develop</judo-tatami-base-version>
         
         <!-- Zeta framework version - update when zeta artifacts are published -->
-        <judo-zeta-version>1.0.0.20251207_081454_0779b890_develop</judo-zeta-version>
+        <judo-zeta-version>1.0.0.20251222_175423_ec06d175_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20260202_144825_fd632c1e_develop</judo-meta-rdbms-version>
@@ -501,22 +501,22 @@
             <!-- Zeta framework dependencies -->
             <dependency>
                 <groupId>hu.blackbelt.judo.zeta</groupId>
-                <artifactId>zeta-annotations</artifactId>
+                <artifactId>hu.blackbelt.judo.zeta.annotations</artifactId>
                 <version>${judo-zeta-version}</version>
             </dependency>
             <dependency>
                 <groupId>hu.blackbelt.judo.zeta</groupId>
-                <artifactId>transformation-core</artifactId>
+                <artifactId>hu.blackbelt.judo.zeta.transformation-core</artifactId>
                 <version>${judo-zeta-version}</version>
             </dependency>
             <dependency>
                 <groupId>hu.blackbelt.judo.zeta</groupId>
-                <artifactId>validation-core</artifactId>
+                <artifactId>hu.blackbelt.judo.zeta.validation-core</artifactId>
                 <version>${judo-zeta-version}</version>
             </dependency>
             <dependency>
                 <groupId>hu.blackbelt.judo.zeta</groupId>
-                <artifactId>zeta-common</artifactId>
+                <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
                 <version>${judo-zeta-version}</version>
             </dependency>
 
@@ -530,12 +530,6 @@
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-util</artifactId>
                 <version>${judo-tatami-util-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-common</artifactId>
-                <version>${project.version}</version>
             </dependency>
 
             <dependency>
@@ -638,6 +632,12 @@
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-expression-esm-validation</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-test-utils</artifactId>
+                <version>${judo-tatami-base-version}</version>
             </dependency>
 
             <dependency>
@@ -1105,7 +1105,6 @@
                 </property>
             </activation>
             <modules>
-                <module>judo-tatami-common</module>
                 <module>judo-tatami-esm2psm</module>
                 <module>judo-tatami-asm2script</module>
                 <module>judo-tatami-script2operation</module>

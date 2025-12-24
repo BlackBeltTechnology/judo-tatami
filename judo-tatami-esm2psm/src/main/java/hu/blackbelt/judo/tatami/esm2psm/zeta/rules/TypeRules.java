@@ -74,6 +74,9 @@ public class TypeRules {
             target.setXmlNamespace(source.getXmlNamespace());
             target.setXmlElement(source.getXmlElement());
 
+            // Set ID: (esm/<id>)/XMLType
+            setElementId(target, source, SUFFIX_XML_TYPE);
+
             LOG.debug("Created XMLType: {}", target.getName());
 
             return target;
@@ -95,6 +98,9 @@ public class TypeRules {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.psm.type.CustomType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.CustomType.class);
+
+            // Set ID: (esm/<id>)/CustomType
+            setElementId(target, source, SUFFIX_CUSTOM_TYPE);
 
             LOG.debug("Created CustomType: {}", target.getName());
 
@@ -118,6 +124,8 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.type.PasswordType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.PasswordType.class);
 
+            // Set ID: (esm/<id>)/PasswordType
+            setElementId(target, source, SUFFIX_PASSWORD_TYPE);
 
             LOG.debug("Created PasswordType: {}", target.getName());
 
@@ -149,6 +157,9 @@ public class TypeRules {
                 target.getMimeTypes().add(mimeType.getType() + "/" + mimeType.getSubType());
             }
 
+            // Set ID: (esm/<id>)/BinaryType
+            setElementId(target, source, SUFFIX_BINARY_TYPE);
+
             LOG.debug("Created BinaryType: {}", target.getName());
 
             return target;
@@ -174,6 +185,9 @@ public class TypeRules {
 
             target.setMaxLength(source.getMaxLength());
             target.setRegExp(source.getRegExp());
+
+            // Set ID: (esm/<id>)/StringType
+            setElementId(target, source, SUFFIX_STRING_TYPE);
 
             LOG.debug("Created StringType: {}", target.getName());
 
@@ -201,6 +215,9 @@ public class TypeRules {
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
 
+            // Set ID: (esm/<id>)/NumericType
+            setElementId(target, source, SUFFIX_NUMERIC_TYPE);
+
             LOG.debug("Created NumericType: {}", target.getName());
 
             return target;
@@ -223,6 +240,8 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.type.BooleanType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.BooleanType.class);
 
+            // Set ID: (esm/<id>)/BooleanType
+            setElementId(target, source, SUFFIX_BOOLEAN_TYPE);
 
             LOG.debug("Created BooleanType: {}", target.getName());
 
@@ -246,6 +265,8 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.type.DateType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.DateType.class);
 
+            // Set ID: (esm/<id>)/DateType
+            setElementId(target, source, SUFFIX_DATE_TYPE);
 
             LOG.debug("Created DateType: {}", target.getName());
 
@@ -269,8 +290,10 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.type.TimestampType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.TimestampType.class);
 
-
             target.setBaseUnit(EsmTypeExtensions.convertDurationType(source.getBaseUnit()));
+
+            // Set ID: (esm/<id>)/TimestampType
+            setElementId(target, source, SUFFIX_TIMESTAMP_TYPE);
 
             LOG.debug("Created TimestampType: {}", target.getName());
 
@@ -294,8 +317,10 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.type.TimeType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.TimeType.class);
 
-
             target.setBaseUnit(EsmTypeExtensions.convertDurationType(source.getBaseUnit()));
+
+            // Set ID: (esm/<id>)/TimeType
+            setElementId(target, source, SUFFIX_TIME_TYPE);
 
             LOG.debug("Created TimeType: {}", target.getName());
 
@@ -319,6 +344,8 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
 
+            // Set ID: (esm/<id>)/EnumerationType
+            setElementId(target, source, SUFFIX_ENUMERATION_TYPE);
 
             LOG.debug("Created EnumerationType: {}", target.getName());
 
@@ -342,14 +369,16 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.type.EnumerationMember target =
                     createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.type.EnumerationMember.class);
 
-
             target.setOrdinal(source.getOrdinal());
 
-            // Add to parent enumeration type
+            // Add to parent enumeration type (must be done before setting ID)
             EnumerationType esmEnumType = (EnumerationType) source.eContainer();
             hu.blackbelt.judo.meta.psm.type.EnumerationType psmEnumType =
                     ctx.equivalent(esmEnumType, hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
             psmEnumType.getMembers().add(target);
+
+            // Set ID: (esm/<id>)/EnumerationMember
+            setElementId(target, source, SUFFIX_ENUMERATION_MEMBER);
 
             LOG.debug("Created EnumerationMember: {}", target.getName());
 
@@ -373,10 +402,13 @@ public class TypeRules {
 
             target.setName("_BooleanType");
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/_BooleanType
+            setElementId(target, source, SUFFIX_AUTO_BOOLEAN_TYPE);
 
             return target;
         };
@@ -400,10 +432,13 @@ public class TypeRules {
             target.setPrecision(9);
             target.setScale(0);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/_IntegerType
+            setElementId(target, source, SUFFIX_AUTO_INTEGER_TYPE);
 
             return target;
         };
@@ -427,10 +462,13 @@ public class TypeRules {
             target.setPrecision(18);
             target.setScale(0);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/_LongType
+            setElementId(target, source, SUFFIX_AUTO_LONG_TYPE);
 
             return target;
         };
@@ -459,10 +497,13 @@ public class TypeRules {
             }
             target.setMaxLength(stringMaxLength);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/_StringType
+            setElementId(target, source, SUFFIX_AUTO_STRING_TYPE);
 
             return target;
         };
@@ -496,10 +537,13 @@ public class TypeRules {
             addEnumMember(ctx, target, "matches", 6);
             addEnumMember(ctx, target, "like", 7);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/StringOperationEnumeration
+            setElementId(target, source, SUFFIX_STRING_OPERATION_ENUMERATION);
 
             LOG.debug("Created _StringOperation enumeration");
 
@@ -531,10 +575,13 @@ public class TypeRules {
             addEnumMember(ctx, target, "equal", 4);
             addEnumMember(ctx, target, "notEqual", 5);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/NumericOperationEnumeration
+            setElementId(target, source, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
 
             LOG.debug("Created _NumericOperation enumeration");
 
@@ -561,10 +608,13 @@ public class TypeRules {
             // Add member: equals
             addEnumMember(ctx, target, "equals", 0);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/BooleanOperationEnumeration
+            setElementId(target, source, SUFFIX_BOOLEAN_OPERATION_ENUMERATION);
 
             LOG.debug("Created _BooleanOperation enumeration");
 
@@ -592,10 +642,13 @@ public class TypeRules {
             addEnumMember(ctx, target, "equals", 0);
             addEnumMember(ctx, target, "notEquals", 1);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/EnumerationOperationEnumeration
+            setElementId(target, source, SUFFIX_ENUMERATION_OPERATION_ENUMERATION);
 
             LOG.debug("Created _EnumerationOperation enumeration");
 
@@ -699,10 +752,13 @@ public class TypeRules {
             value.setDataType(psmPrimitive);
             target.getAttributes().add(value);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(model, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/QueryFilterType
+            setElementId(target, source, SUFFIX_QUERY_FILTER_TYPE);
 
             LOG.debug("Created QueryFilterType: {}", target.getName());
 
@@ -733,10 +789,13 @@ public class TypeRules {
             token.setDataType(ctx.executeParentRule("CreateAutoGeneratedStringType", source));
             target.getAttributes().add(token);
 
-            // Add to extension package
+            // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             extensionPkg.getElements().add(target);
+
+            // Set ID: (esm/<id>)/UploadTokenType
+            setElementId(target, source, SUFFIX_UPLOAD_TOKEN_TYPE);
 
             LOG.debug("Created UploadTokenType: {}", target.getName());
 

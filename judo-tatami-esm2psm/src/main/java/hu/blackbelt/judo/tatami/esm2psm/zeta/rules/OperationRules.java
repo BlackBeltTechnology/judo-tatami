@@ -2942,22 +2942,16 @@ public class OperationRules {
         OperationType opType = source.getOperationType();
         boolean isOnEntityType = source.eContainer() instanceof EntityType;
 
-        try {
-            if (opType != OperationType.STATIC && isOnEntityType) {
-                return ctx.executeParentRule("CreateBoundTransferOperationInDefaultTransferObjectType", source);
-            } else if (opType == OperationType.INSTANCE && !isOnEntityType) {
-                return ctx.executeParentRule("CreateInstanceTransferOperation", source);
-            } else if (opType == OperationType.MAPPED) {
-                // CreateBoundTransferOperation for MAPPED ops - may not be implemented yet
-                return ctx.executeParentRule("CreateBoundTransferOperation", source);
-            } else if (opType == OperationType.STATIC && isOnEntityType) {
-                return ctx.executeParentRule("CreateUnboundTransferOperationInDefaultTransferObjectType", source);
-            } else if (opType == OperationType.STATIC && !isOnEntityType) {
-                return ctx.executeParentRule("CreateInPlaceUnboundOperation", source);
-            }
-        } catch (IllegalArgumentException e) {
-            // Rule not found - return null
-            LOG.debug("Rule not found for getPSMTransferOperationEquivalent: {}", e.getMessage());
+        if (opType != OperationType.STATIC && isOnEntityType) {
+            return ctx.executeParentRule("CreateBoundTransferOperationInDefaultTransferObjectType", source);
+        } else if (opType == OperationType.INSTANCE && !isOnEntityType) {
+            return ctx.executeParentRule("CreateInstanceTransferOperation", source);
+        } else if (opType == OperationType.MAPPED) {
+            return ctx.executeParentRule("CreateBoundTransferOperation", source);
+        } else if (opType == OperationType.STATIC && isOnEntityType) {
+            return ctx.executeParentRule("CreateUnboundTransferOperationInDefaultTransferObjectType", source);
+        } else if (opType == OperationType.STATIC && !isOnEntityType) {
+            return ctx.executeParentRule("CreateInPlaceUnboundOperation", source);
         }
         return null;
     }

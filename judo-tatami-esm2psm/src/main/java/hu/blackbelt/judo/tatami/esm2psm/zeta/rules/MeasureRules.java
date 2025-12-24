@@ -30,9 +30,6 @@ import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTypeExtensions;
 import hu.blackbelt.judo.zeta.annotation.*;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -253,40 +250,12 @@ public class MeasureRules {
 
             // Set ID using the same pattern as ETL: "(esm/" + s.getId() + ")/MeasureDefinitionTerm"
             // Must be done after adding to containment so element has a resource
-            String id = "(esm/" + getEsmId(source) + ")/MeasureDefinitionTerm";
-            setElementId(target, id);
+            setElementId(target, source, SUFFIX_MEASURE_DEFINITION_TERM);
 
-            LOG.debug("Created MeasureDefinitionTerm with ID: {}", id);
+            LOG.debug("Created MeasureDefinitionTerm: {}", target);
 
             return target;
         };
-    }
-
-    /**
-     * Get ID for an EObject, similar to ESM getId() operation.
-     * Returns the XMI ID from the element's resource.
-     */
-    private static String getEsmId(EObject obj) {
-        Resource resource = obj.eResource();
-        if (resource instanceof XMLResource) {
-            return ((XMLResource) resource).getID(obj);
-        }
-        // Fallback to URI fragment if resource is not XMLResource
-        if (resource != null) {
-            return resource.getURIFragment(obj);
-        }
-        return EcoreUtil.getIdentification(obj);
-    }
-
-    /**
-     * Set the ID of an EObject in its resource.
-     * Equivalent to the ETL setId() operation.
-     */
-    private static void setElementId(EObject element, String id) {
-        Resource resource = element.eResource();
-        if (resource instanceof XMLResource) {
-            ((XMLResource) resource).setID(element, id);
-        }
     }
 
     /**

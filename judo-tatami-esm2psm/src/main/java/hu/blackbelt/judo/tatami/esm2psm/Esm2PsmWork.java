@@ -24,7 +24,7 @@ import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionExceptio
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -117,21 +117,19 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         TransformationMode mode = workParam.getTransformationMode();
         
         switch (mode) {
-            case EPSILON:
-                executeEpsilon(esmModel.get(), psmModel, workParam);
-                break;
-            case ZETA:
-                executeZeta(esmModel.get(), psmModel, workParam);
+            case ETL:
+                executeEtl(esmModel.get(), psmModel, workParam);
                 break;
             case DUAL:
-                executeDual(esmModel.get(), psmModel, workParam);
+            case ZETA:
+                executeZeta(esmModel.get(), psmModel, workParam);
                 break;
             default:
                 throw new IllegalArgumentException("Unknown transformation mode: " + mode);
         }
     }
 
-    private void executeEpsilon(EsmModel esmModel, PsmModel psmModel, Esm2PsmWorkParameter workParam) throws Exception {
+    private void executeEtl(EsmModel esmModel, PsmModel psmModel, Esm2PsmWorkParameter workParam) throws Exception {
         try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
             Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
                     .esmModel(esmModel)
@@ -173,46 +171,8 @@ public class Esm2PsmWork extends AbstractTransformationWork {
             );
             getTransformationContext().put(esm2PsmTransformationTrace);
         } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented, falling back to Epsilon: {}", e.getMessage());
-            executeEpsilon(esmModel, psmModel, workParam);
-        }
-    }
-
-    private void executeDual(EsmModel esmModel, PsmModel psmModel, Esm2PsmWorkParameter workParam) throws Exception {
-        try {
-            Esm2PsmDual.DualModeResult result = Esm2PsmDual.executeEsm2PsmDualTransformation(
-                    Esm2PsmDual.Esm2PsmDualParameter.esm2PsmDualParameter()
-                            .esmModel(esmModel)
-                            .psmModel(psmModel)
-                            .scriptUri(transformationScriptRoot)
-                            .stringMaxLength(workParam.stringMaxLength)
-                            .log(getTransformationContext().getByClass(Logger.class).orElse(log))
-                            .createTrace(workParam.createTrace)
-                            .useCache(workParam.useCache)
-                            .parallel(workParam.parallel)
-                            .generateActors(workParam.generateActors)
-                            .generateOperations(workParam.generateOperations)
-                            .generateBehaviours(workParam.generateBehaviours)
-                            .generateTransferObjectTypes(workParam.generateTransferObjectTypes)
-                            .generateDefaultTransferObjectTypes(workParam.generateDefaultTransferObjectTypes)
-                            .build()
-            );
-            
-            // Use Epsilon trace as the primary result (Zeta result used for comparison)
-            if (result.getEpsilonTrace() != null) {
-                getTransformationContext().put(result.getEpsilonTrace());
-            }
-            
-            // Store dual mode result for inspection
-            getTransformationContext().put(result);
-            
-            // Log performance comparison if available
-            if (result.getEpsilonMetrics() != null && result.getZetaMetrics() != null) {
-                log.info(result.getPerformanceReport());
-            }
-        } catch (Exception e) {
-            log.warn("Dual mode transformation failed, falling back to Epsilon: {}", e.getMessage());
-            executeEpsilon(esmModel, psmModel, workParam);
+            log.warn("Zeta transformation not yet implemented, falling back to ETL: {}", e.getMessage());
+            executeEtl(esmModel, psmModel, workParam);
         }
     }
 

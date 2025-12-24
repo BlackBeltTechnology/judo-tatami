@@ -61,6 +61,9 @@ import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.createAndRegister;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setElementId;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setXmiId;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.getEsmId;
 
 /**
  * Zeta transformation rules for ESM service elements (transfer objects, operations).
@@ -84,24 +87,6 @@ public class ServiceRules {
 
     public ServiceRules() {
         // Required by Zeta framework
-    }
-
-    /**
-     * Get ID for an EObject, similar to ESM getId() operation.
-     */
-    private static String getEsmId(EObject obj) {
-        return EcoreUtil.getIdentification(obj);
-    }
-
-    /**
-     * Set the ID of an EObject in its resource.
-     * Equivalent to the ETL setId() operation.
-     */
-    private static void setElementId(EObject element, String id) {
-        org.eclipse.emf.ecore.resource.Resource resource = element.eResource();
-        if (resource instanceof org.eclipse.emf.ecore.xmi.XMLResource) {
-            ((org.eclipse.emf.ecore.xmi.XMLResource) resource).setID(element, id);
-        }
     }
 
     // ==================== Transfer Object Type Rules ====================
@@ -154,6 +139,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/MappedTransferObjectType
+            setElementId(target, source, SUFFIX_MAPPED_TRANSFER_OBJECT_TYPE);
+
             LOG.debug("Created Mapped TransferObject Type: {}", target.getName());
 
             return target;
@@ -198,12 +186,15 @@ public class ServiceRules {
             target.setName(source.getName());
             target.setDocumentation(source.getDocumentation());
 
-            // Add to parent namespace
+            // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             if (parentNamespace != null) {
                 parentNamespace.getElements().add(target);
             }
+
+            // Set ID: (esm/<id>)/UnmappedTransferObjectType
+            setElementId(target, source, SUFFIX_UNMAPPED_TRANSFER_OBJECT_TYPE);
 
             LOG.debug("Created UnmappedTransferObjectType: {}", target.getName());
 
@@ -317,6 +308,9 @@ public class ServiceRules {
                 extensionPkg.getElements().add(target);
             }
 
+            // Set ID: (esm/<id>)/QueryCustomizerType
+            setElementId(target, source, SUFFIX_QUERY_CUSTOMIZER_TYPE);
+
             LOG.debug("Created QueryCustomizerType: {}", target.getName());
             return target;
         };
@@ -379,6 +373,9 @@ public class ServiceRules {
             if (queryCustomizer != null) {
                 queryCustomizer.getRelations().add(target);
             }
+
+            // Set ID: (esm/<id>)/QueryCustomizerAttribute
+            setElementId(target, source, SUFFIX_QUERY_CUSTOMIZER_ATTRIBUTE);
 
             LOG.debug("Created QueryCustomizerAttribute: {}", target.getName());
             return target;
@@ -526,6 +523,9 @@ public class ServiceRules {
                 extensionPkg.getElements().add(target);
             }
 
+            // Set ID: (esm/<id>)/QuerySeekingType
+            setElementId(target, source, SUFFIX_QUERY_SEEKING_TYPE);
+
             LOG.debug("Created QuerySeekingType: {}", target.getName());
             return target;
         };
@@ -576,6 +576,9 @@ public class ServiceRules {
             if (extensionPkg != null) {
                 extensionPkg.getElements().add(target);
             }
+
+            // Set ID: (esm/<id>)/QueryOrderingEnumeration
+            setElementId(target, source, SUFFIX_QUERY_ORDERING_ENUMERATION);
 
             LOG.debug("Created QueryOrderingEnumeration: {}", target.getName());
             return target;
@@ -767,6 +770,9 @@ public class ServiceRules {
                 extensionPkg.getElements().add(target);
             }
 
+            // Set ID: (esm/<id>)/QueryOrderingType
+            setElementId(target, source, SUFFIX_QUERY_ORDERING_TYPE);
+
             LOG.debug("Created QueryOrderingType: {}", target.getName());
             return target;
         };
@@ -822,6 +828,9 @@ public class ServiceRules {
             // Set entity type
             target.setEntityType(EsmEntityTypeExtensions.getPSMEquivalent(source, ctx));
 
+            // Set ID: (esm/<id>)/DefaultMappedTransferObjectType
+            setElementId(target, source, SUFFIX_DEFAULT_MAPPED_TRANSFER_OBJECT_TYPE);
+
             LOG.debug("Created Default MappedTransferObjectType for EntityType: {}", target.getName());
 
             return target;
@@ -869,6 +878,10 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
+
+            // Set ID: (esm/<id>)/TransferAttribute
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE);
+
             LOG.debug("Created TransferAttribute (TRANSIENT): {}", target.getName());
             return target;
         };
@@ -919,6 +932,10 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
+
+            // Set ID: (esm/<id>)/TransferAttribute
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE);
+
             LOG.debug("Created TransferAttribute (MAPPED): {}", target.getName());
             return target;
         };
@@ -964,6 +981,10 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
+
+            // Set ID: (esm/<id>)/TransferAttribute
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE);
+
             LOG.debug("Created TransferAttribute (DERIVED): {}", target.getName());
             return target;
         };
@@ -1026,9 +1047,8 @@ public class ServiceRules {
                 }
             }
 
-            // Set ID
-            String id = "(esm/" + getEsmId(source) + ")/TransferAttributeForDefaultValue";
-            setElementId(target, id);
+            // Set ID: (esm/<id>)/TransferAttributeForDefaultValue
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FOR_DEFAULT_VALUE);
 
             LOG.debug("Created Default TransferAttribute: {} in {}", target.getName(),
                     target.eContainer() != null ? ((hu.blackbelt.judo.meta.psm.service.TransferObjectType)target.eContainer()).getName() : "null");
@@ -1196,6 +1216,10 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
+
+            // Set ID: (esm/<id>)/TransferObjectRelationFromRelationOrProperty
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_RELATION_OR_PROPERTY);
+
             LOG.debug("Created TransferObjectRelation (relation/property): {}", target.getName());
             return target;
         };
@@ -1235,6 +1259,10 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
+
+            // Set ID: (esm/<id>)/TransferObjectRelationFromBoundToStoredOneWayRelationMember
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_STORED_ONE_WAY);
+
             LOG.debug("Created TransferObjectRelation (mapped to stored): {}", target.getName());
             return target;
         };
@@ -1267,6 +1295,10 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
+
+            // Set ID: (esm/<id>)/TransferObjectRelationFromBoundToDerivedOneWayRelationMember
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_DERIVED_ONE_WAY);
+
             LOG.debug("Created TransferObjectRelation (mapped to derived): {}", target.getName());
             return target;
         };
@@ -1299,6 +1331,10 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
+
+            // Set ID: (esm/<id>)/TransferObjectRelationFromBoundToTwoWayRelationMember
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_TWO_WAY);
+
             LOG.debug("Created TransferObjectRelation (mapped to two-way): {}", target.getName());
             return target;
         };
@@ -1467,6 +1503,11 @@ public class ServiceRules {
                 }
             }
 
+            // Set IDs: (esm/<id>)/RangeTransferObjectRelation
+            setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION);
+            String cardinalityId = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelation/Cardinality";
+            setXmiId(cardinality, cardinalityId);
+
             LOG.debug("Created RangeTransferObjectRelation: {}", target.getName());
             return target;
         };
@@ -1534,10 +1575,6 @@ public class ServiceRules {
             cardinality.setUpper(-1);
             target.setCardinality(cardinality);
 
-            // Set ID for cardinality
-            String cardinalityId = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelationForInput/Cardinality";
-            setElementId(cardinality, cardinalityId);
-
             // Set target (the target TransferObjectType of the parameter)
             if (source.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
                 target.setTarget(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -1571,9 +1608,10 @@ public class ServiceRules {
                 }
             }
 
-            // Set ID
-            String id = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelationForInput";
-            setElementId(target, id);
+            // Set IDs
+            setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION_FOR_INPUT);
+            String cardinalityId = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelationForInput/Cardinality";
+            setXmiId(cardinality, cardinalityId);
 
             LOG.debug("Created RangeTransferObjectRelationForInputParameter: {}", target.getName());
             return target;
@@ -1679,6 +1717,11 @@ public class ServiceRules {
                     psmTO.getRelations().add(target);
                 }
             }
+
+            // Set IDs: (esm/<id>)/DefaultTransferObjectRelation
+            setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_RELATION);
+            String cardinalityId = "(esm/" + getEsmId(source) + ")/DefaultTransferObjectRelation/Cardinality";
+            setXmiId(cardinality, cardinalityId);
 
             LOG.debug("Created DefaultTransferObjectRelation: {}", target.getName());
             return target;
@@ -1837,6 +1880,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/DataPropertyForTransferAttributeBinding
+            setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_TRANSFER_ATTRIBUTE_BINDING);
+
             LOG.debug("Created DataProperty for TransferAttribute binding: {}", target.getName());
             return target;
         };
@@ -1890,6 +1936,9 @@ public class ServiceRules {
             if (parentNamespace != null) {
                 parentNamespace.getElements().add(target);
             }
+
+            // Set ID: (esm/<id>)/StaticDataForTransferAttributeBinding
+            setElementId(target, source, SUFFIX_STATIC_DATA_FOR_TRANSFER_ATTRIBUTE_BINDING);
 
             LOG.debug("Created StaticData for TransferAttribute binding: {}", target.getName());
             return target;
@@ -1958,6 +2007,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/NavigationPropertyForTransferObjectRelationBinding
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_BINDING);
+
             LOG.debug("Created NavigationProperty for TransferObjectRelation binding: {}", target.getName());
             return target;
         };
@@ -2023,6 +2075,9 @@ public class ServiceRules {
                     generatedNavPkg.getElements().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/StaticNavigationForExposedGraph
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_EXPOSED_GRAPH);
 
             LOG.debug("Created StaticNavigation for exposed graph: {}", target.getName());
             return target;
@@ -2096,6 +2151,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/NavigationPropertyForTransferObjectRelationRange
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_RANGE);
+
             LOG.debug("Created NavigationProperty for TransferObjectRelation range: {}", target.getName());
             return target;
         };
@@ -2165,6 +2223,9 @@ public class ServiceRules {
                     generatedNavPkg.getElements().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/StaticNavigationForTransferObjectRelationRange
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_TRANSFER_OBJECT_RELATION_RANGE);
 
             LOG.debug("Created StaticNavigation for TransferObjectRelation range: {}", target.getName());
             return target;
@@ -2259,6 +2320,9 @@ public class ServiceRules {
                     psmEntity.getNavigationProperties().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/NavigationPropertyForInputParameterRange
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_INPUT_PARAMETER_RANGE);
 
             LOG.debug("Created NavigationProperty for input parameter range: {}", target.getName());
             return target;
@@ -2357,6 +2421,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/StaticNavigationForInputParameterRange
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_INPUT_PARAMETER_RANGE);
+
             LOG.debug("Created StaticNavigation for input parameter range: {}", target.getName());
             return target;
         };
@@ -2440,6 +2507,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/NavigationPropertyForTransferObjectRelationDefaultValue
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_DEFAULT_VALUE);
+
             LOG.debug("Created NavigationProperty for TransferObjectRelation default value: {}", target.getName());
             return target;
         };
@@ -2497,6 +2567,9 @@ public class ServiceRules {
                     psmGrandParent.getElements().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/StaticNavigationForTransferObjectRelationDefaultValue
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_DEFAULT_VALUE);
 
             LOG.debug("Created StaticNavigation for TransferObjectRelation default value: {}", target.getName());
             return target;
@@ -2815,6 +2888,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/TransferAttributeFromAttributeForDefaultTransferObjectType
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_ATTRIBUTE);
+
             LOG.debug("Created TransferAttribute for DefaultTransferObjectType (STORED): {}", target.getName());
             return target;
         };
@@ -2856,6 +2932,9 @@ public class ServiceRules {
                     defaultTO.getAttributes().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/TransferAttributeFromPropertyForDefaultTransferObjectType
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_PROPERTY);
 
             LOG.debug("Created TransferAttribute for DefaultTransferObjectType (DERIVED): {}", target.getName());
             return target;
@@ -2918,6 +2997,10 @@ public class ServiceRules {
             Cardinality target = ctx.create(Cardinality.class);
             target.setLower(source.getLower());
             target.setUpper(source.getUpper());
+
+            // Set ID: (esm/<id>)/CardinalityOfTransferObjectRelationForDefaultTransferObjectType
+            setElementId(target, source, SUFFIX_CARDINALITY_FOR_DEFAULT_TO);
+
             return target;
         };
     }
@@ -2988,6 +3071,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberContainment
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_CONTAINMENT);
+
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (containment): {}", target.getName());
             return target;
         };
@@ -3025,6 +3111,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberNotContainment
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_NOT_CONTAINMENT);
+
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (association): {}", target.getName());
             return target;
         };
@@ -3061,6 +3150,9 @@ public class ServiceRules {
                     defaultTO.getRelations().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberProperty
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_PROPERTY);
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (property): {}", target.getName());
             return target;
@@ -3100,6 +3192,9 @@ public class ServiceRules {
                     defaultTO.getRelations().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromTwoWayRelationMember
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_TWO_WAY);
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (two-way): {}", target.getName());
             return target;
@@ -3281,6 +3376,9 @@ public class ServiceRules {
                 extensionPkg.getElements().add(target);
             }
 
+            // Set ID: (esm/<id>)/GetRangeInputType
+            setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE);
+
             LOG.debug("Created GetRangeInputType: {}", target.getName());
             return target;
         };
@@ -3353,6 +3451,9 @@ public class ServiceRules {
                 extensionPkg.getElements().add(target);
             }
 
+            // Set ID: (esm/<id>)/GetRangeInputTypeForInputParameter
+            setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER);
+
             LOG.debug("Created GetRangeInputTypeForInputParameter: {}", target.getName());
             return target;
         };
@@ -3411,6 +3512,9 @@ public class ServiceRules {
                 }
             }
 
+            // Set ID: (esm/<id>)/DataPropertyForTransferAttributeDefaultValue
+            setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_DEFAULT_VALUE);
+
             LOG.debug("Created DataProperty for TransferAttribute default value: {}", target.getName());
             return target;
         };
@@ -3455,6 +3559,9 @@ public class ServiceRules {
             if (parentNamespace != null) {
                 parentNamespace.getElements().add(target);
             }
+
+            // Set ID: (esm/<id>)/StaticDataForTransferAttributeDefaultValue
+            setElementId(target, source, SUFFIX_STATIC_DATA_FOR_DEFAULT_VALUE);
 
             LOG.debug("Created StaticData for TransferAttribute default value: {}", target.getName());
             return target;
@@ -3563,31 +3670,16 @@ public class ServiceRules {
         OperationType opType = source.getOperationType();
         boolean isOnEntityType = source.eContainer() instanceof hu.blackbelt.judo.meta.esm.structure.EntityType;
 
-        try {
-            EObject result = null;
-            String ruleName = null;
-            if (opType != OperationType.STATIC && isOnEntityType) {
-                ruleName = "CreateBoundTransferOperationInDefaultTransferObjectType";
-                result = ctx.executeParentRule(ruleName, source);
-            } else if (opType == OperationType.INSTANCE && !isOnEntityType) {
-                ruleName = "CreateInstanceTransferOperation";
-                result = ctx.executeParentRule(ruleName, source);
-            } else if (opType == OperationType.MAPPED) {
-                ruleName = "CreateBoundTransferOperation";
-                result = ctx.executeParentRule(ruleName, source);
-            } else if (opType == OperationType.STATIC && isOnEntityType) {
-                ruleName = "CreateUnboundTransferOperationInDefaultTransferObjectType";
-                result = ctx.executeParentRule(ruleName, source);
-            } else if (opType == OperationType.STATIC && !isOnEntityType) {
-                ruleName = "CreateInPlaceUnboundOperation";
-                result = ctx.executeParentRule(ruleName, source);
-            }
-            LOG.info("getPSMTransferOperationEquivalent for {} (type: {}, onEntity: {}): rule={}, result={}",
-                    source.getName(), opType, isOnEntityType, ruleName,
-                    result != null ? result.getClass().getSimpleName() : "null");
-            return result;
-        } catch (IllegalArgumentException e) {
-            LOG.warn("Rule not found for getPSMTransferOperationEquivalent ({}): {}", source.getName(), e.getMessage());
+        if (opType != OperationType.STATIC && isOnEntityType) {
+            return ctx.executeParentRule("CreateBoundTransferOperationInDefaultTransferObjectType", source);
+        } else if (opType == OperationType.INSTANCE && !isOnEntityType) {
+            return ctx.executeParentRule("CreateInstanceTransferOperation", source);
+        } else if (opType == OperationType.MAPPED) {
+            return ctx.executeParentRule("CreateBoundTransferOperation", source);
+        } else if (opType == OperationType.STATIC && isOnEntityType) {
+            return ctx.executeParentRule("CreateUnboundTransferOperationInDefaultTransferObjectType", source);
+        } else if (opType == OperationType.STATIC && !isOnEntityType) {
+            return ctx.executeParentRule("CreateInPlaceUnboundOperation", source);
         }
         return null;
     }

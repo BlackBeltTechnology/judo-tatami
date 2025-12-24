@@ -54,6 +54,7 @@ import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.createAndRegister;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setElementId;
 
 /**
  * Zeta transformation rules for ESM data elements (entities, attributes, relations, sequences).
@@ -143,6 +144,9 @@ public class DataRules {
                     ctx.executeParentRule("CreateDefaultMappedTransferObjectTypeForEntity", source);
             target.setDefaultRepresentation(defaultTO);
 
+            // Set ID: (esm/<id>)/EntityType
+            setElementId(target, source, SUFFIX_ENTITY_TYPE);
+
             LOG.debug("Created EntityType: {}", target.getName());
 
             return target;
@@ -203,13 +207,16 @@ public class DataRules {
 
             target.setIdentifier(source.isIdentifier());
 
-            // Add to parent entity
+            // Add to parent entity (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent((hu.blackbelt.judo.meta.esm.structure.EntityType) container, ctx);
                 psmEntity.getAttributes().add(target);
             }
+
+            // Set ID: (esm/<id>)/Attribute
+            setElementId(target, source, SUFFIX_ATTRIBUTE);
 
             LOG.debug("Created Attribute: {}", target.getName());
 
@@ -281,13 +288,16 @@ public class DataRules {
                 }
             }
 
-            // Add to parent entity
+            // Add to parent entity (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent((hu.blackbelt.judo.meta.esm.structure.EntityType) container, ctx);
                 psmEntity.getRelations().add(target);
             }
+
+            // Set ID: (esm/<id>)/Containment
+            setElementId(target, source, SUFFIX_CONTAINMENT);
 
             LOG.debug("Created Containment: {}", target.getName());
 
@@ -338,13 +348,16 @@ public class DataRules {
                 }
             }
 
-            // Add to parent entity
+            // Add to parent entity (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent((hu.blackbelt.judo.meta.esm.structure.EntityType) container, ctx);
                 psmEntity.getRelations().add(target);
             }
+
+            // Set ID: (esm/<id>)/AssociationEnd
+            setElementId(target, source, SUFFIX_ASSOCIATION_END);
 
             LOG.debug("Created AssociationEnd: {}", target.getName());
 
@@ -410,13 +423,16 @@ public class DataRules {
                 }
             }
 
-            // Add to parent entity
+            // Add to parent entity (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent((hu.blackbelt.judo.meta.esm.structure.EntityType) container, ctx);
                 psmEntity.getRelations().add(target);
             }
+
+            // Set ID: (esm/<id>)/AssociationEnd
+            setElementId(target, source, SUFFIX_ASSOCIATION_END);
 
             LOG.debug("Created AssociationEnd: {}", target.getName());
 
@@ -479,13 +495,16 @@ public class DataRules {
             target.setInitialValue((long) source.getInitialValue());
             target.setIncrement((long) source.getIncrement());
 
-            // Add to parent entity
+            // Add to parent entity (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent((hu.blackbelt.judo.meta.esm.structure.EntityType) container, ctx);
                 psmEntity.getSequences().add(target);
             }
+
+            // Set ID: (esm/<id>)/EntitySequence
+            setElementId(target, source, SUFFIX_ENTITY_SEQUENCE);
 
             LOG.debug("Created entity sequence: {}", target.getName());
 
@@ -525,12 +544,15 @@ public class DataRules {
             target.setInitialValue((long) source.getInitialValue());
             target.setIncrement((long) source.getIncrement());
 
-            // Add to parent namespace
+            // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             if (parentNamespace != null) {
                 parentNamespace.getElements().add(target);
             }
+
+            // Set ID: (esm/<id>)/NamespaceSequence
+            setElementId(target, source, SUFFIX_NAMESPACE_SEQUENCE);
 
             LOG.debug("Created namespace sequence: {}", target.getName());
 
@@ -607,7 +629,7 @@ public class DataRules {
                 target.setGetterExpression(expr);
             }
 
-            // Add to parent entity's dataProperties
+            // Add to parent entity's dataProperties (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -616,6 +638,9 @@ public class DataRules {
                     psmEntity.getDataProperties().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/DataProperty
+            setElementId(target, source, SUFFIX_DATA_PROPERTY);
 
             LOG.debug("Created DataProperty: {}", target.getName());
             return target;
@@ -675,7 +700,7 @@ public class DataRules {
                 target.setGetterExpression(expr);
             }
 
-            // Add to parent entity's navigationProperties
+            // Add to parent entity's navigationProperties (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -684,6 +709,9 @@ public class DataRules {
                     psmEntity.getNavigationProperties().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/NavigationProperty
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY);
 
             LOG.debug("Created NavigationProperty: {}", target.getName());
             return target;
@@ -735,12 +763,15 @@ public class DataRules {
                 target.setGetterExpression(getterExpr);
             }
 
-            // Add to parent namespace
+            // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             if (parentNamespace != null) {
                 parentNamespace.getElements().add(target);
             }
+
+            // Set ID: (esm/<id>)/StaticData
+            setElementId(target, source, SUFFIX_STATIC_DATA);
 
             LOG.debug("Created StaticData: {}", target.getName());
             return target;
@@ -782,12 +813,15 @@ public class DataRules {
                         (hu.blackbelt.judo.meta.esm.structure.EntityType) source.getTarget(), ctx));
             }
 
-            // Add to parent namespace
+            // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             if (parentNamespace != null) {
                 parentNamespace.getElements().add(target);
             }
+
+            // Set ID: (esm/<id>)/StaticNavigation
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION);
 
             LOG.debug("Created StaticNavigation: {}", target.getName());
             return target;
@@ -819,7 +853,7 @@ public class DataRules {
                 target.setExpression(expressionType);
             }
 
-            // Add to parent entity type's constraints
+            // Add to parent entity type's constraints (must be done before setting ID)
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -829,6 +863,9 @@ public class DataRules {
                     psmEntity.getConstraints().add(target);
                 }
             }
+
+            // Set ID: (esm/<id>)/InvariantConstraint
+            setElementId(target, source, SUFFIX_INVARIANT_CONSTRAINT);
 
             LOG.debug("Created InvariantConstraint: {}", target.getName());
             return target;
