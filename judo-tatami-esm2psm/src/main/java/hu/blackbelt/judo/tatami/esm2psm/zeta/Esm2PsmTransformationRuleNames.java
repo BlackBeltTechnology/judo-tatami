@@ -74,9 +74,9 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String CREATE_MAPPED_TRANSFER_OBJECT_TYPE = "CreateMappedTransferObjectType";
     public static final String CREATE_UNMAPPED_TRANSFER_OBJECT_TYPE = "CreateUnmappedTransferObjectType";
     public static final String CREATE_QUERY_CUSTOMIZER_TYPE = "CreateQueryCustomizerType";
+    public static final String CREATE_QUERY_SEEKING_TYPE = "CreateQuerySeekingType";
     public static final String CREATE_QUERY_ORDERING_ENUMERATION = "CreateQueryOrderingEnumeration";
     public static final String CREATE_QUERY_FILTER_TYPE = "CreateQueryFilterType";
-    public static final String CREATE_QUERY_SEEKING_TYPE = "CreateQuerySeekingType";
 
     // Service rules - Transfer Attribute
     public static final String CREATE_TRANSFER_ATTRIBUTE = "CreateTransferAttribute";
@@ -100,6 +100,8 @@ public final class Esm2PsmTransformationRuleNames {
     // Derived rules
     public static final String CREATE_PRIMITIVE_ACCESSOR = "CreatePrimitiveAccessor";
     public static final String CREATE_REFERENCE_ACCESSOR = "CreateReferenceAccessor";
+    public static final String CREATE_STATIC_DATA = "CreateStaticData";
+    public static final String CREATE_STATIC_NAVIGATION = "CreateStaticNavigation";
 
     // Actor rules
     public static final String CREATE_ACTOR_TYPE = "CreateActorType";

@@ -126,9 +126,22 @@ public class Esm2Psm {
     }
 
     private static Esm2PsmTransformationTrace executeZetaTransformation(Esm2PsmParameter parameter) throws Exception {
-        // Zeta transformation not yet implemented, fall back to Epsilon
-        log.warn("Zeta transformation not yet implemented, falling back to Epsilon");
-        return executeEpsilonTransformation(parameter);
+        return Esm2PsmZeta.executeEsm2PsmTransformation(
+                Esm2PsmZeta.Esm2PsmZetaParameter.esm2PsmZetaParameter()
+                        .esmModel(parameter.esmModel)
+                        .psmModel(parameter.psmModel)
+                        .stringMaxLength(parameter.stringMaxLength)
+                        .createTrace(parameter.createTrace)
+                        .parallel(parameter.parallel)
+                        .useCache(parameter.useCache)
+                        .generateActors(parameter.generateActors)
+                        .generateOperations(parameter.generateOperations)
+                        .generateBehaviours(parameter.generateBehaviours)
+                        .generateTransferObjectTypes(parameter.generateTransferObjectTypes)
+                        .generateDefaultTransferObjectTypes(parameter.generateDefaultTransferObjectTypes)
+                        .log(parameter.log)
+                        .build()
+        );
     }
 
     private static Esm2PsmTransformationTrace executeDualTransformation(Esm2PsmParameter parameter) throws Exception {
