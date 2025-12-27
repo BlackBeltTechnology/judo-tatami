@@ -405,7 +405,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/_BooleanType
             setElementId(target, source, SUFFIX_AUTO_BOOLEAN_TYPE);
@@ -435,7 +435,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/_IntegerType
             setElementId(target, source, SUFFIX_AUTO_INTEGER_TYPE);
@@ -465,7 +465,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/_LongType
             setElementId(target, source, SUFFIX_AUTO_LONG_TYPE);
@@ -500,7 +500,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/_StringType
             setElementId(target, source, SUFFIX_AUTO_STRING_TYPE);
@@ -540,7 +540,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/StringOperationEnumeration
             setElementId(target, source, SUFFIX_STRING_OPERATION_ENUMERATION);
@@ -578,7 +578,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/NumericOperationEnumeration
             setElementId(target, source, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
@@ -611,7 +611,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/BooleanOperationEnumeration
             setElementId(target, source, SUFFIX_BOOLEAN_OPERATION_ENUMERATION);
@@ -645,7 +645,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/EnumerationOperationEnumeration
             setElementId(target, source, SUFFIX_ENUMERATION_OPERATION_ENUMERATION);
@@ -755,7 +755,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(model, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/QueryFilterType
             setElementId(target, source, SUFFIX_QUERY_FILTER_TYPE);
@@ -792,7 +792,7 @@ public class TypeRules {
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            extensionPkg.getElements().add(target);
+            TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/UploadTokenType
             setElementId(target, source, SUFFIX_UPLOAD_TOKEN_TYPE);

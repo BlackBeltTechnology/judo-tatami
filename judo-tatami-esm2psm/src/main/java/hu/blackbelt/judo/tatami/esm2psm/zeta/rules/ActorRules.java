@@ -682,7 +682,7 @@ public class ActorRules {
             if (esmModel != null) {
                 Package generatedNavPkg = EsmModelExtensions.getPSMGeneratedNavigationNamespaceEquivalent(esmModel, ctx);
                 if (generatedNavPkg != null) {
-                    generatedNavPkg.getElements().add(target);
+                    addToPackage(generatedNavPkg, target);
                 }
             }
 

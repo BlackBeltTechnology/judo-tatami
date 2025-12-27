@@ -59,6 +59,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
+
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.createAndRegister;
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setElementId;
@@ -115,9 +117,7 @@ public class ServiceRules {
             // Add to parent namespace
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add(target);
-            }
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set entity type mapping
             if (source.getMapping() != null && source.getMapping().getTarget() != null) {
@@ -189,9 +189,7 @@ public class ServiceRules {
             // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add(target);
-            }
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/UnmappedTransferObjectType
             setElementId(target, source, SUFFIX_UNMAPPED_TRANSFER_OBJECT_TYPE);
@@ -305,7 +303,7 @@ public class ServiceRules {
                         (Model) container, ctx);
             }
             if (extensionPkg != null) {
-                extensionPkg.getElements().add(target);
+                TransformationHelper.addToPackage(extensionPkg, target);
             }
 
             // Set ID: (esm/<id>)/QueryCustomizerType
@@ -520,7 +518,7 @@ public class ServiceRules {
                         (Model) container, ctx);
             }
             if (extensionPkg != null) {
-                extensionPkg.getElements().add(target);
+                TransformationHelper.addToPackage(extensionPkg, target);
             }
 
             // Set ID: (esm/<id>)/QuerySeekingType
@@ -574,7 +572,7 @@ public class ServiceRules {
                         (Model) container, ctx);
             }
             if (extensionPkg != null) {
-                extensionPkg.getElements().add(target);
+                TransformationHelper.addToPackage(extensionPkg, target);
             }
 
             // Set ID: (esm/<id>)/QueryOrderingEnumeration
@@ -767,7 +765,7 @@ public class ServiceRules {
                         (Model) container, ctx);
             }
             if (extensionPkg != null) {
-                extensionPkg.getElements().add(target);
+                TransformationHelper.addToPackage(extensionPkg, target);
             }
 
             // Set ID: (esm/<id>)/QueryOrderingType
@@ -821,9 +819,7 @@ public class ServiceRules {
                 defaultTOPkg = EsmModelExtensions.getPSMGeneratedDefaultTransferObjectNamespaceEquivalent(
                                 (Model) container, ctx);
             }
-            if (defaultTOPkg != null) {
-                defaultTOPkg.getElements().add(target);
-            }
+            TransformationHelper.addToPackage(defaultTOPkg, target);
 
             // Set entity type
             target.setEntityType(EsmEntityTypeExtensions.getPSMEquivalent(source, ctx));
@@ -1933,9 +1929,7 @@ public class ServiceRules {
             EObject grandParent = parentTO.eContainer();
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(parentTO, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add(target);
-            }
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticDataForTransferAttributeBinding
             setElementId(target, source, SUFFIX_STATIC_DATA_FOR_TRANSFER_ATTRIBUTE_BINDING);
@@ -2071,9 +2065,7 @@ public class ServiceRules {
             if (esmModel != null) {
                 hu.blackbelt.judo.meta.psm.namespace.Package generatedNavPkg =
                         EsmModelExtensions.getPSMGeneratedNavigationNamespaceEquivalent(esmModel, ctx);
-                if (generatedNavPkg != null) {
-                    generatedNavPkg.getElements().add(target);
-                }
+                TransformationHelper.addToPackage(generatedNavPkg, target);
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForExposedGraph
@@ -2219,9 +2211,7 @@ public class ServiceRules {
             if (esmModel != null) {
                 hu.blackbelt.judo.meta.psm.namespace.Package generatedNavPkg =
                         EsmModelExtensions.getPSMGeneratedNavigationNamespaceEquivalent(esmModel, ctx);
-                if (generatedNavPkg != null) {
-                    generatedNavPkg.getElements().add(target);
-                }
+                TransformationHelper.addToPackage(generatedNavPkg, target);
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForTransferObjectRelationRange
@@ -2416,9 +2406,7 @@ public class ServiceRules {
                 Model esmModel = (Model) rootContainer;
                 hu.blackbelt.judo.meta.psm.namespace.Package psmPackage = ctx.executeParentRule(
                         "CreateGeneratedNavigationRootPackage", esmModel);
-                if (psmPackage != null) {
-                    psmPackage.getElements().add(target);
-                }
+                TransformationHelper.addToPackage(psmPackage, target);
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForInputParameterRange
@@ -2563,9 +2551,7 @@ public class ServiceRules {
             if (grandParent instanceof hu.blackbelt.judo.meta.esm.namespace.Namespace) {
                 hu.blackbelt.judo.meta.psm.namespace.Namespace psmGrandParent =
                         EsmNamespaceElementExtensions.getParentPSMNamespace(parentTO, ctx);
-                if (psmGrandParent != null) {
-                    psmGrandParent.getElements().add(target);
-                }
+                TransformationHelper.addToNamespace(psmGrandParent, target);
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForTransferObjectRelationDefaultValue
@@ -3373,7 +3359,7 @@ public class ServiceRules {
                         (Model) containerPkg, ctx);
             }
             if (extensionPkg != null) {
-                extensionPkg.getElements().add(target);
+                TransformationHelper.addToPackage(extensionPkg, target);
             }
 
             // Set ID: (esm/<id>)/GetRangeInputType
@@ -3448,7 +3434,7 @@ public class ServiceRules {
                         (Model) containerPkg, ctx);
             }
             if (extensionPkg != null) {
-                extensionPkg.getElements().add(target);
+                TransformationHelper.addToPackage(extensionPkg, target);
             }
 
             // Set ID: (esm/<id>)/GetRangeInputTypeForInputParameter
@@ -3556,9 +3542,7 @@ public class ServiceRules {
             // Add to parent namespace (grandparent of the DataMember)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(parentTO, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add(target);
-            }
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticDataForTransferAttributeDefaultValue
             setElementId(target, source, SUFFIX_STATIC_DATA_FOR_DEFAULT_VALUE);

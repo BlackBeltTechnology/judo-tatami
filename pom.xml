@@ -70,7 +70,7 @@
         <judo-tatami-base-version>1.1.6.20260220_044537_c328291c_develop</judo-tatami-base-version>
         
         <!-- Zeta framework version - update when zeta artifacts are published -->
-        <judo-zeta-version>1.0.0.20251222_175423_ec06d175_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
+        <judo-zeta-version>1.0.0.20251227_002223_2873d487_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20260202_144825_fd632c1e_develop</judo-meta-rdbms-version>

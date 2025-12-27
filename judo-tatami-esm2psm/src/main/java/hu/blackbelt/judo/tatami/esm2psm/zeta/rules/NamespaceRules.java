@@ -111,9 +111,12 @@ public class NamespaceRules {
     @Guard(method = "isModel")
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Model> createModel() {
         return (source, ctx) -> {
-            // Create concrete target first
+            // Create concrete target (createTarget no longer adds to resource automatically)
             hu.blackbelt.judo.meta.psm.namespace.Model target =
                     ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Model.class);
+
+            // Add to resource explicitly (Model is a root element)
+            ctx.addToResource(target);
 
             // Register the mapping so ctx.executeParentRule() can find this Model later
             ctx.getElementResolutionCache().addMapping(source, CREATE_MODEL, target, false);
@@ -164,15 +167,11 @@ public class NamespaceRules {
             if (container instanceof Model) {
                 hu.blackbelt.judo.meta.psm.namespace.Model parentModel =
                         EsmModelExtensions.getPSMEquivalent((Model) container, ctx);
-                if (parentModel != null) {
-                    parentModel.getPackages().add(target);
-                }
+                TransformationHelper.addPackageToModel(parentModel, target);
             } else if (container instanceof Package) {
                 hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
                         EsmPackageExtensions.getPSMEquivalent((Package) container, ctx);
-                if (parentPackage != null) {
-                    parentPackage.getPackages().add(target);
-                }
+                TransformationHelper.addPackageToPackage(parentPackage, target);
             }
 
             // Set ID: (esm/<id>)/Package (must be done after adding to containment)
@@ -204,7 +203,7 @@ public class NamespaceRules {
             // Add to PSM Model (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
                     EsmModelExtensions.getPSMEquivalent(source, ctx);
-            psmModel.getPackages().add(target);
+            TransformationHelper.addPackageToModel(psmModel, target);
 
             // Set ID: (esm/<id>)/_generated_navigations
             setElementId(target, source, SUFFIX_GENERATED_NAVIGATIONS);
@@ -235,9 +234,7 @@ public class NamespaceRules {
             // Add to PSM Model (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
                     EsmModelExtensions.getPSMEquivalent(source, ctx);
-            if (psmModel != null) {
-                psmModel.getPackages().add(target);
-            }
+            TransformationHelper.addPackageToModel(psmModel, target);
 
             // Set ID: (esm/<id>)/_default_transferobjecttypes
             setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPES);
@@ -268,7 +265,7 @@ public class NamespaceRules {
             // Add to PSM Model (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
                     EsmModelExtensions.getPSMEquivalent(source, ctx);
-            psmModel.getPackages().add(target);
+            TransformationHelper.addPackageToModel(psmModel, target);
 
             // Set ID: (esm/<id>)/ExtensionPackage
             setElementId(target, source, SUFFIX_EXTENSION_PACKAGE);
@@ -299,9 +296,7 @@ public class NamespaceRules {
             // Add to parent's default TO namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
                     EsmPackageExtensions.getParentPSMGeneratedDefaultTONamespace(source, ctx);
-            if (parentPackage != null) {
-                parentPackage.getPackages().add(target);
-            }
+            TransformationHelper.addPackageToPackage(parentPackage, target);
 
             // Set ID: (esm/<id>)/DefaultTransferObjectTypePackage
             setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE);
@@ -332,9 +327,7 @@ public class NamespaceRules {
             // Add to parent's extension namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
                     EsmPackageExtensions.getParentPSMExtensionNamespace(source, ctx);
-            if (parentPackage != null) {
-                parentPackage.getPackages().add(target);
-            }
+            TransformationHelper.addPackageToPackage(parentPackage, target);
 
             // Set ID: (esm/<id>)/ExtensionPackage
             setElementId(target, source, SUFFIX_EXTENSION_PACKAGE);

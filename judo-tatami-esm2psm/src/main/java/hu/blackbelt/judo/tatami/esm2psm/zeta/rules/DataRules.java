@@ -112,14 +112,16 @@ public class DataRules {
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             if (parentNamespace != null) {
-                // Check if already in namespace to avoid duplicates
-                boolean alreadyAdded = parentNamespace.getElements().stream()
-                        .anyMatch(e -> e == target);
-                if (!alreadyAdded) {
-                    parentNamespace.getElements().add(target);
-                    LOG.debug("Added EntityType {} to namespace {}", target.getName(), parentNamespace.getName());
-                } else {
-                    LOG.warn("ZETA: EntityType {} already in namespace {}", target.getName(), parentNamespace.getName());
+                // Check if already in namespace to avoid duplicates (synchronized to prevent concurrent modification)
+                synchronized (parentNamespace.getElements()) {
+                    boolean alreadyAdded = parentNamespace.getElements().stream()
+                            .anyMatch(e -> e == target);
+                    if (!alreadyAdded) {
+                        parentNamespace.getElements().add(target);
+                        LOG.debug("Added EntityType {} to namespace {}", target.getName(), parentNamespace.getName());
+                    } else {
+                        LOG.warn("ZETA: EntityType {} already in namespace {}", target.getName(), parentNamespace.getName());
+                    }
                 }
             } else {
                 LOG.warn("ZETA WARNING: EntityType {} has no parent namespace!", source.getName());
@@ -547,9 +549,7 @@ public class DataRules {
             // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add(target);
-            }
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/NamespaceSequence
             setElementId(target, source, SUFFIX_NAMESPACE_SEQUENCE);
@@ -766,9 +766,7 @@ public class DataRules {
             // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add(target);
-            }
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticData
             setElementId(target, source, SUFFIX_STATIC_DATA);
@@ -816,9 +814,7 @@ public class DataRules {
             // Add to parent namespace (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add(target);
-            }
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticNavigation
             setElementId(target, source, SUFFIX_STATIC_NAVIGATION);
