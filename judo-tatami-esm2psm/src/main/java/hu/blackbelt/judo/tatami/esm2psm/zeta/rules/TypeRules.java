@@ -854,18 +854,4 @@ public class TypeRules {
     public boolean isEnumerationMember(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         return eObject instanceof EnumerationMember;
     }
-
-    /**
-     * Guard for CreateQueryFilterType.
-     * Only create filter types for primitives that support filtering operations.
-     */
-    public boolean isFilterablePrimitive(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        return eObject instanceof StringType ||
-               eObject instanceof NumericType ||
-               eObject instanceof BooleanType ||
-               eObject instanceof DateType ||
-               eObject instanceof TimestampType ||
-               eObject instanceof TimeType ||
-               eObject instanceof EnumerationType;
-    }
 }
