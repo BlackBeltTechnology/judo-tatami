@@ -6,27 +6,42 @@ This specification defines the requirements for performance testing that compare
 
 ## ADDED Requirements
 
-### REQ-PT-001: Large Model Generation
+### Requirement: REQ-PT-001 - Realistic Model Generation
 
-The system SHALL provide utilities to generate large test models.
+The system SHALL provide utilities to generate realistic test models matching production characteristics.
+
+#### Scenario: Generate RackInspect-like model
+- Given: The RealisticModelGenerator utility is available
+- When: A realistic model is requested
+- Then: A valid ESM model with production-like characteristics is generated
+- And: The model includes approximately 72 entities, 1,063 attributes, 398 relations
+- And: The model includes 150 transfer objects and 950 bound operations
+- And: The model does NOT reference RackInspect directly
 
 #### Scenario: Generate 10,000 element model
 - Given: The model generator utility is available
 - When: A model with 10,000 elements is requested
 - Then: A valid ESM model with approximately 10,000 elements is generated
-- And: The model includes a realistic distribution of element types
+- And: The model maintains realistic element type proportions
 
 #### Scenario: Configurable element count
 - Given: The model generator utility is available
 - When: A specific element count is requested
 - Then: A model with approximately that many elements is generated
+- And: Element proportions scale appropriately
 
 #### Scenario: Reproducible generation
 - Given: The same seed value is used
 - When: Models are generated multiple times
 - Then: Identical models are produced
 
-### REQ-PT-002: Transformation Performance Measurement
+#### Scenario: Programmatic model creation
+- Given: The test needs to create a model
+- When: The model is generated
+- Then: All model elements are created programmatically by test code
+- And: No external model files are loaded or referenced
+
+### Requirement: REQ-PT-002 - Transformation Performance Measurement
 
 The system SHALL measure and report transformation execution time.
 
@@ -48,7 +63,7 @@ The system SHALL measure and report transformation execution time.
 - Then: Speedup factor (Epsilon time / Zeta time) is calculated
 - And: Speedup is reported in test output
 
-### REQ-PT-003: Performance Test Execution
+### Requirement: REQ-PT-003 - Performance Test Execution
 
 The system SHALL provide JUnit tests for performance comparison.
 
@@ -65,7 +80,7 @@ The system SHALL provide JUnit tests for performance comparison.
 - Then: Memory usage is optionally measured
 - And: Memory metrics are reported if enabled
 
-### REQ-PT-004: Performance Regression Detection
+### Requirement: REQ-PT-004 - Performance Regression Detection
 
 Performance tests SHALL detect significant performance regressions.
 
@@ -75,7 +90,7 @@ Performance tests SHALL detect significant performance regressions.
 - Then: The test reports a warning
 - And: Regression details are logged
 
-### REQ-PT-005: Performance Test Configuration
+### Requirement: REQ-PT-005 - Performance Test Configuration
 
 Performance tests SHALL be configurable.
 
@@ -94,3 +109,20 @@ Performance tests SHALL be configurable.
 - Given: Performance test is configured
 - When: Warmup iterations are specified
 - Then: Initial iterations are not included in measurements
+
+### Requirement: REQ-PT-006 - Equivalence Verification in Performance Tests
+
+Performance tests SHALL verify that ETL and Zeta produce equivalent results.
+
+#### Scenario: Deep nested element comparison
+- Given: ETL and Zeta transformations complete
+- When: Results are compared
+- Then: All nested elements are compared recursively
+- And: Element IDs, attributes, and references are matched
+- And: Differences are reported in detail
+
+#### Scenario: Same conclusion requirement
+- Given: Performance tests run both engines
+- When: Transformations complete
+- Then: ETL and Zeta output models are structurally equivalent
+- And: Test fails if outputs differ

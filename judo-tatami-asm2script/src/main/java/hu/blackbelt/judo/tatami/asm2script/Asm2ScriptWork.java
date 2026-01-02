@@ -22,7 +22,7 @@ package hu.blackbelt.judo.tatami.asm2script;
 
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import lombok.Builder;
@@ -91,8 +91,8 @@ public class Asm2ScriptWork extends AbstractTransformationWork {
         TransformationMode mode = workParam.getTransformationMode();
 
         switch (mode) {
-            case EPSILON:
-                executeEpsilon(asmModel.get(), measureModel.orElse(null), scriptModel);
+            case ETL:
+                executeEtl(asmModel.get(), measureModel.orElse(null), scriptModel);
                 break;
             case ZETA:
                 executeZeta(asmModel.get(), measureModel.orElse(null), scriptModel);
@@ -105,7 +105,7 @@ public class Asm2ScriptWork extends AbstractTransformationWork {
         }
     }
 
-    private void executeEpsilon(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
+    private void executeEtl(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
         executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
                 .asmModel(asmModel)
                 .measureModel(measureModel)
@@ -123,18 +123,18 @@ public class Asm2ScriptWork extends AbstractTransformationWork {
                             .build()
             );
         } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented, falling back to Epsilon: {}", e.getMessage());
-            executeEpsilon(asmModel, measureModel, scriptModel);
+            log.warn("Zeta transformation not yet implemented, falling back to ETL: {}", e.getMessage());
+            executeEtl(asmModel, measureModel, scriptModel);
         } catch (Exception e) {
-            log.error("Zeta transformation failed, falling back to Epsilon", e);
-            executeEpsilon(asmModel, measureModel, scriptModel);
+            log.error("Zeta transformation failed, falling back to ETL", e);
+            executeEtl(asmModel, measureModel, scriptModel);
         }
     }
 
     private void executeDual(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
         // Execute Epsilon first
         log.info("Executing Epsilon ASM to Script transformation");
-        executeEpsilon(asmModel, measureModel, scriptModel);
+        executeEtl(asmModel, measureModel, scriptModel);
         
         // Try Zeta for comparison (when available)
         try {

@@ -151,5 +151,12 @@
             <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
         </dependency>
 
+        <!-- Test utilities for model comparison -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-test-utils</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 </project>

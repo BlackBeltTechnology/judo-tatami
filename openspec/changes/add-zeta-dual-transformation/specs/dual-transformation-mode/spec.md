@@ -6,7 +6,7 @@ This specification defines the dual transformation mode capability that allows r
 
 ## ADDED Requirements
 
-### REQ-DTM-001: Transformation Mode Selection
+### Requirement: REQ-DTM-001 - Transformation Mode Selection
 
 The system SHALL support selecting the transformation execution mode via configuration parameter.
 
@@ -30,7 +30,7 @@ The system SHALL support selecting the transformation execution mode via configu
 - When: transformationMode is set to "dual"
 - Then: The transformation executes using both engines and compares results
 
-### REQ-DTM-002: Validation Mode Selection
+### Requirement: REQ-DTM-002 - Validation Mode Selection
 
 The system SHALL support selecting the validation execution mode via configuration parameter.
 
@@ -49,7 +49,7 @@ The system SHALL support selecting the validation execution mode via configurati
 - When: validationMode is set to "zeta"
 - Then: The validation executes using Zeta Java validators
 
-### REQ-DTM-003: Model Comparison in Dual Mode
+### Requirement: REQ-DTM-003 - Model Comparison in Dual Mode
 
 When dual mode is selected, the system SHALL compare output models from both engines.
 
@@ -65,7 +65,7 @@ When dual mode is selected, the system SHALL compare output models from both eng
 - Then: The transformation fails with comparison error
 - And: Differences are reported in detail
 
-### REQ-DTM-004: Transformation Mode Enum
+### Requirement: REQ-DTM-004 - Transformation Mode Enum
 
 The system SHALL provide a `TransformationMode` enum with values: EPSILON, ZETA, DUAL.
 
@@ -74,7 +74,7 @@ The system SHALL provide a `TransformationMode` enum with values: EPSILON, ZETA,
 - When: Code references TransformationMode
 - Then: All three values (EPSILON, ZETA, DUAL) are available
 
-### REQ-DTM-005: Validation Mode Enum
+### Requirement: REQ-DTM-005 - Validation Mode Enum
 
 The system SHALL provide a `ValidationMode` enum with values: EPSILON, ZETA, DUAL.
 
@@ -83,7 +83,7 @@ The system SHALL provide a `ValidationMode` enum with values: EPSILON, ZETA, DUA
 - When: Code references ValidationMode
 - Then: All three values (EPSILON, ZETA, DUAL) are available
 
-### REQ-DTM-006: Workflow Parameter Integration
+### Requirement: REQ-DTM-006 - Workflow Parameter Integration
 
 Transformation and validation mode SHALL be configurable via workflow parameters.
 
@@ -97,7 +97,7 @@ Transformation and validation mode SHALL be configurable via workflow parameters
 - When: Mode parameters are set on the context
 - Then: The transformation work uses the specified modes
 
-### REQ-DTM-007: Backward Compatibility
+### Requirement: REQ-DTM-007 - Backward Compatibility
 
 Existing workflows without mode configuration SHALL continue to work.
 

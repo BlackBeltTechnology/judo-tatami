@@ -34,7 +34,7 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -61,7 +61,7 @@ class Esm2PsmWorkTest {
 
     static Stream<Arguments> transformationModes() {
         return Stream.of(
-                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ETL),
                 Arguments.of(TransformationMode.ZETA)
         );
     }

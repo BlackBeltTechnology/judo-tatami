@@ -6,7 +6,7 @@ This specification defines the requirements for the new judo-tatami-common modul
 
 ## ADDED Requirements
 
-### REQ-CM-001: Module Structure
+### Requirement: REQ-CM-001 - Module Structure
 
 The system SHALL provide a judo-tatami-common Maven module.
 
@@ -27,7 +27,7 @@ The system SHALL provide a judo-tatami-common Maven module.
 - Then: It is packaged as an OSGi bundle
 - And: Exports the common package
 
-### REQ-CM-002: TransformationMode Enum
+### Requirement: REQ-CM-002 - TransformationMode Enum
 
 The module SHALL provide a TransformationMode enumeration.
 
@@ -41,7 +41,7 @@ The module SHALL provide a TransformationMode enumeration.
 - When: A default is needed
 - Then: ZETA is the recommended default
 
-### REQ-CM-003: ValidationMode Enum
+### Requirement: REQ-CM-003 - ValidationMode Enum
 
 The module SHALL provide a ValidationMode enumeration.
 
@@ -55,7 +55,7 @@ The module SHALL provide a ValidationMode enumeration.
 - When: A default is needed
 - Then: ZETA is the recommended default
 
-### REQ-CM-004: Model Comparator
+### Requirement: REQ-CM-004 - Model Comparator
 
 The module SHALL provide a ModelComparator utility.
 
@@ -83,7 +83,7 @@ The module SHALL provide a ModelComparator utility.
 - Then: Differing reference targets are reported
 - And: Reference names are included in report
 
-### REQ-CM-005: Comparison Result
+### Requirement: REQ-CM-005 - Comparison Result
 
 The ModelComparator SHALL return structured comparison results.
 
@@ -99,7 +99,7 @@ The ModelComparator SHALL return structured comparison results.
 - Then: ComparisonResult.getDifferences() returns non-empty list
 - And: Each difference includes type, location, and details
 
-### REQ-CM-006: Performance Metrics
+### Requirement: REQ-CM-006 - Performance Metrics
 
 The module SHALL provide performance measurement utilities.
 
@@ -120,7 +120,7 @@ The module SHALL provide performance measurement utilities.
 - When: Report is requested
 - Then: Formatted timing and memory information is returned
 
-### REQ-CM-007: Transformation Result Wrapper
+### Requirement: REQ-CM-007 - Transformation Result Wrapper
 
 The module SHALL provide a unified transformation result type.
 
@@ -137,7 +137,7 @@ The module SHALL provide a unified transformation result type.
 - Then: Both outputs are available
 - And: Comparison result is included
 
-### REQ-CM-008: Module Dependencies
+### Requirement: REQ-CM-008 - Module Dependencies
 
 The common module SHALL have minimal dependencies.
 

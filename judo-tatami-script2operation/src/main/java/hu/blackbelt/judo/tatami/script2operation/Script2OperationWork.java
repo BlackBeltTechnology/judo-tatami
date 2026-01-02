@@ -21,7 +21,7 @@ package hu.blackbelt.judo.tatami.script2operation;
  */
 
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import lombok.Builder;
 import lombok.Getter;
@@ -86,8 +86,8 @@ public class Script2OperationWork extends AbstractTransformationWork {
 
         InputStream script2OperationBundle;
         switch (mode) {
-            case EPSILON:
-                script2OperationBundle = executeEpsilon(scriptModel.get());
+            case ETL:
+                script2OperationBundle = executeEtl(scriptModel.get());
                 break;
             case ZETA:
                 script2OperationBundle = executeZeta(scriptModel.get());
@@ -103,7 +103,7 @@ public class Script2OperationWork extends AbstractTransformationWork {
         getTransformationContext().put(OPERATION_OUTPUT, script2OperationBundle);
     }
 
-    private InputStream executeEpsilon(ScriptModel scriptModel) throws Exception {
+    private InputStream executeEtl(ScriptModel scriptModel) throws Exception {
         return executeScript2OperationGeneration(Script2Operation.Script2OperationParameter
                 .script2OperationParameter()
                 .scriptModel(scriptModel)
@@ -120,15 +120,15 @@ public class Script2OperationWork extends AbstractTransformationWork {
                             .build()
             );
         } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented, falling back to Epsilon: {}", e.getMessage());
-            return executeEpsilon(scriptModel);
+            log.warn("Zeta transformation not yet implemented, falling back to ETL: {}", e.getMessage());
+            return executeEtl(scriptModel);
         }
     }
 
     private InputStream executeDual(ScriptModel scriptModel) throws Exception {
         // Execute Epsilon first as the primary result
         log.info("Executing Epsilon Script to Operation transformation");
-        InputStream epsilonResult = executeEpsilon(scriptModel);
+        InputStream epsilonResult = executeEtl(scriptModel);
         
         // Try Zeta for comparison (when available)
         try {

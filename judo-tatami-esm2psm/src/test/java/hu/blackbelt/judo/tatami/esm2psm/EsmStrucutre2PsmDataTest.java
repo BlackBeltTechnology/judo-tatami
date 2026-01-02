@@ -30,7 +30,7 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
@@ -76,7 +76,7 @@ public class EsmStrucutre2PsmDataTest {
 
     static Stream<Arguments> transformationModes() {
         return Stream.of(
-                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ETL),
                 Arguments.of(TransformationMode.ZETA)
         );
     }

@@ -31,7 +31,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 import java.util.stream.Stream;
 
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.util.builder.EPackageBuilder;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,7 +57,7 @@ public class Asm2ScriptWorkTest {
 
     static Stream<Arguments> transformationModes() {
         return Stream.of(
-                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ETL),
                 Arguments.of(TransformationMode.ZETA)
         );
     }

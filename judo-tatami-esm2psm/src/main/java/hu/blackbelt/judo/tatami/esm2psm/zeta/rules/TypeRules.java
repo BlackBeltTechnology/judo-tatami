@@ -61,7 +61,6 @@ public class TypeRules {
         description = "Transform ESM XMLType to PSM XMLType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = XMLType.class)
     @Guard(method = "isXMLType")
     public TransformFunction<XMLType, hu.blackbelt.judo.meta.psm.type.XMLType> createXMLType() {
@@ -75,7 +74,6 @@ public class TypeRules {
             target.setXmlElement(source.getXmlElement());
 
             // Set ID: (esm/<id>)/XMLType
-            setElementId(target, source, SUFFIX_XML_TYPE);
 
             LOG.debug("Created XMLType: {}", target.getName());
 
@@ -91,7 +89,6 @@ public class TypeRules {
         description = "Transform ESM CustomType to PSM CustomType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = CustomType.class)
     @Guard(method = "isCustomType")
     public TransformFunction<CustomType, hu.blackbelt.judo.meta.psm.type.CustomType> createCustomType() {
@@ -100,7 +97,6 @@ public class TypeRules {
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.CustomType.class);
 
             // Set ID: (esm/<id>)/CustomType
-            setElementId(target, source, SUFFIX_CUSTOM_TYPE);
 
             LOG.debug("Created CustomType: {}", target.getName());
 
@@ -116,7 +112,6 @@ public class TypeRules {
         description = "Transform ESM PasswordType to PSM PasswordType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = PasswordType.class)
     @Guard(method = "isPasswordType")
     public TransformFunction<PasswordType, hu.blackbelt.judo.meta.psm.type.PasswordType> createPasswordType() {
@@ -125,7 +120,6 @@ public class TypeRules {
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.PasswordType.class);
 
             // Set ID: (esm/<id>)/PasswordType
-            setElementId(target, source, SUFFIX_PASSWORD_TYPE);
 
             LOG.debug("Created PasswordType: {}", target.getName());
 
@@ -141,7 +135,6 @@ public class TypeRules {
         description = "Transform ESM BinaryType to PSM BinaryType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = BinaryType.class)
     @Guard(method = "isBinaryType")
     public TransformFunction<BinaryType, hu.blackbelt.judo.meta.psm.type.BinaryType> createBinaryType() {
@@ -158,7 +151,6 @@ public class TypeRules {
             }
 
             // Set ID: (esm/<id>)/BinaryType
-            setElementId(target, source, SUFFIX_BINARY_TYPE);
 
             LOG.debug("Created BinaryType: {}", target.getName());
 
@@ -174,7 +166,6 @@ public class TypeRules {
         description = "Transform ESM StringType to PSM StringType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = StringType.class)
     @Guard(method = "isStringType")
     public TransformFunction<StringType, hu.blackbelt.judo.meta.psm.type.StringType> createStringType() {
@@ -187,7 +178,6 @@ public class TypeRules {
             target.setRegExp(source.getRegExp());
 
             // Set ID: (esm/<id>)/StringType
-            setElementId(target, source, SUFFIX_STRING_TYPE);
 
             LOG.debug("Created StringType: {}", target.getName());
 
@@ -203,7 +193,6 @@ public class TypeRules {
         description = "Transform ESM NumericType to PSM NumericType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = NumericType.class)
     @Guard(method = "isNumericType")
     public TransformFunction<NumericType, hu.blackbelt.judo.meta.psm.type.NumericType> createNumericType() {
@@ -216,7 +205,6 @@ public class TypeRules {
             target.setScale(source.getScale());
 
             // Set ID: (esm/<id>)/NumericType
-            setElementId(target, source, SUFFIX_NUMERIC_TYPE);
 
             LOG.debug("Created NumericType: {}", target.getName());
 
@@ -232,7 +220,6 @@ public class TypeRules {
         description = "Transform ESM BooleanType to PSM BooleanType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = BooleanType.class)
     @Guard(method = "isBooleanType")
     public TransformFunction<BooleanType, hu.blackbelt.judo.meta.psm.type.BooleanType> createBooleanType() {
@@ -241,7 +228,6 @@ public class TypeRules {
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.BooleanType.class);
 
             // Set ID: (esm/<id>)/BooleanType
-            setElementId(target, source, SUFFIX_BOOLEAN_TYPE);
 
             LOG.debug("Created BooleanType: {}", target.getName());
 
@@ -257,7 +243,6 @@ public class TypeRules {
         description = "Transform ESM DateType to PSM DateType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = DateType.class)
     @Guard(method = "isDateType")
     public TransformFunction<DateType, hu.blackbelt.judo.meta.psm.type.DateType> createDateType() {
@@ -266,7 +251,6 @@ public class TypeRules {
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.DateType.class);
 
             // Set ID: (esm/<id>)/DateType
-            setElementId(target, source, SUFFIX_DATE_TYPE);
 
             LOG.debug("Created DateType: {}", target.getName());
 
@@ -282,7 +266,6 @@ public class TypeRules {
         description = "Transform ESM TimestampType to PSM TimestampType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = TimestampType.class)
     @Guard(method = "isTimestampType")
     public TransformFunction<TimestampType, hu.blackbelt.judo.meta.psm.type.TimestampType> createTimestampType() {
@@ -293,7 +276,6 @@ public class TypeRules {
             target.setBaseUnit(EsmTypeExtensions.convertDurationType(source.getBaseUnit()));
 
             // Set ID: (esm/<id>)/TimestampType
-            setElementId(target, source, SUFFIX_TIMESTAMP_TYPE);
 
             LOG.debug("Created TimestampType: {}", target.getName());
 
@@ -309,7 +291,6 @@ public class TypeRules {
         description = "Transform ESM TimeType to PSM TimeType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = TimeType.class)
     @Guard(method = "isTimeType")
     public TransformFunction<TimeType, hu.blackbelt.judo.meta.psm.type.TimeType> createTimeType() {
@@ -320,7 +301,6 @@ public class TypeRules {
             target.setBaseUnit(EsmTypeExtensions.convertDurationType(source.getBaseUnit()));
 
             // Set ID: (esm/<id>)/TimeType
-            setElementId(target, source, SUFFIX_TIME_TYPE);
 
             LOG.debug("Created TimeType: {}", target.getName());
 
@@ -336,7 +316,6 @@ public class TypeRules {
         description = "Transform ESM EnumerationType to PSM EnumerationType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = EnumerationType.class)
     @Guard(method = "isEnumerationType")
     public TransformFunction<EnumerationType, hu.blackbelt.judo.meta.psm.type.EnumerationType> createEnumerationType() {
@@ -345,7 +324,6 @@ public class TypeRules {
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
 
             // Set ID: (esm/<id>)/EnumerationType
-            setElementId(target, source, SUFFIX_ENUMERATION_TYPE);
 
             LOG.debug("Created EnumerationType: {}", target.getName());
 
@@ -361,7 +339,6 @@ public class TypeRules {
         description = "Transform ESM EnumerationMember to PSM EnumerationMember"
     )
     @Primary
-    @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = EnumerationMember.class)
     @Guard(method = "isEnumerationMember")
     public TransformFunction<EnumerationMember, hu.blackbelt.judo.meta.psm.type.EnumerationMember> createEnumerationMember() {
@@ -378,7 +355,6 @@ public class TypeRules {
             psmEnumType.getMembers().add(target);
 
             // Set ID: (esm/<id>)/EnumerationMember
-            setElementId(target, source, SUFFIX_ENUMERATION_MEMBER);
 
             LOG.debug("Created EnumerationMember: {}", target.getName());
 
@@ -396,21 +372,36 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.BooleanType> createAutoGeneratedBooleanType() {
         return (source, ctx) -> {
-            // Use create() to avoid adding to resource root
-            hu.blackbelt.judo.meta.psm.type.BooleanType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.BooleanType.class);
+            // Check cache first (fast path)
+            hu.blackbelt.judo.meta.psm.type.BooleanType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedBooleanType");
+            if (existing != null) {
+                return existing;
+            }
 
-            target.setName("_BooleanType");
+            // Synchronize on source to prevent parallel duplicates (double-checked locking)
+            synchronized (source) {
+                // Double-check after acquiring lock
+                existing = ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedBooleanType");
+                if (existing != null) {
+                    return existing;
+                }
 
-            // Add to extension package (must be done before setting ID)
-            hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
-                    EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            TransformationHelper.addToPackage(extensionPkg, target);
+                hu.blackbelt.judo.meta.psm.type.BooleanType target =
+                        ctx.createTarget(hu.blackbelt.judo.meta.psm.type.BooleanType.class);
 
-            // Set ID: (esm/<id>)/_BooleanType
-            setElementId(target, source, SUFFIX_AUTO_BOOLEAN_TYPE);
+                // Add to cache immediately
+                ctx.getElementResolutionCache().addMapping(source, "CreateAutoGeneratedBooleanType", target, false);
 
-            return target;
+                target.setName("_BooleanType");
+
+                // Add to extension package
+                hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
+                        EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
+                TransformationHelper.addToPackage(extensionPkg, target);
+
+                return target;
+            }
         };
     }
 
@@ -424,23 +415,38 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.NumericType> createAutoGeneratedIntegerType() {
         return (source, ctx) -> {
-            // Use create() to avoid adding to resource root
-            hu.blackbelt.judo.meta.psm.type.NumericType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.NumericType.class);
+            // Check cache first (fast path)
+            hu.blackbelt.judo.meta.psm.type.NumericType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedIntegerType");
+            if (existing != null) {
+                return existing;
+            }
 
-            target.setName("_IntegerType");
-            target.setPrecision(9);
-            target.setScale(0);
+            // Synchronize on source to prevent parallel duplicates (double-checked locking)
+            synchronized (source) {
+                // Double-check after acquiring lock
+                existing = ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedIntegerType");
+                if (existing != null) {
+                    return existing;
+                }
 
-            // Add to extension package (must be done before setting ID)
-            hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
-                    EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            TransformationHelper.addToPackage(extensionPkg, target);
+                hu.blackbelt.judo.meta.psm.type.NumericType target =
+                        ctx.createTarget(hu.blackbelt.judo.meta.psm.type.NumericType.class);
 
-            // Set ID: (esm/<id>)/_IntegerType
-            setElementId(target, source, SUFFIX_AUTO_INTEGER_TYPE);
+                // Add to cache immediately
+                ctx.getElementResolutionCache().addMapping(source, "CreateAutoGeneratedIntegerType", target, false);
 
-            return target;
+                target.setName("_IntegerType");
+                target.setPrecision(9);
+                target.setScale(0);
+
+                // Add to extension package
+                hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
+                        EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
+                TransformationHelper.addToPackage(extensionPkg, target);
+
+                return target;
+            }
         };
     }
 
@@ -454,23 +460,38 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.NumericType> createAutoGeneratedLongType() {
         return (source, ctx) -> {
-            // Use create() to avoid adding to resource root
-            hu.blackbelt.judo.meta.psm.type.NumericType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.NumericType.class);
+            // Check cache first (fast path)
+            hu.blackbelt.judo.meta.psm.type.NumericType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedLongType");
+            if (existing != null) {
+                return existing;
+            }
 
-            target.setName("_LongType");
-            target.setPrecision(18);
-            target.setScale(0);
+            // Synchronize on source to prevent parallel duplicates (double-checked locking)
+            synchronized (source) {
+                // Double-check after acquiring lock
+                existing = ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedLongType");
+                if (existing != null) {
+                    return existing;
+                }
 
-            // Add to extension package (must be done before setting ID)
-            hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
-                    EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            TransformationHelper.addToPackage(extensionPkg, target);
+                hu.blackbelt.judo.meta.psm.type.NumericType target =
+                        ctx.createTarget(hu.blackbelt.judo.meta.psm.type.NumericType.class);
 
-            // Set ID: (esm/<id>)/_LongType
-            setElementId(target, source, SUFFIX_AUTO_LONG_TYPE);
+                // Add to cache immediately
+                ctx.getElementResolutionCache().addMapping(source, "CreateAutoGeneratedLongType", target, false);
 
-            return target;
+                target.setName("_LongType");
+                target.setPrecision(18);
+                target.setScale(0);
+
+                // Add to extension package
+                hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
+                        EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
+                TransformationHelper.addToPackage(extensionPkg, target);
+
+                return target;
+            }
         };
     }
 
@@ -484,28 +505,43 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.StringType> createAutoGeneratedStringType() {
         return (source, ctx) -> {
-            // Use create() to avoid adding to resource root
-            hu.blackbelt.judo.meta.psm.type.StringType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.StringType.class);
-
-            target.setName("_StringType");
-
-            // Get stringMaxLength from context attribute (set by Esm2PsmZeta)
-            Integer stringMaxLength = ctx.getAttribute("stringMaxLength");
-            if (stringMaxLength == null) {
-                stringMaxLength = 65536; // default
+            // Check cache first (fast path)
+            hu.blackbelt.judo.meta.psm.type.StringType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedStringType");
+            if (existing != null) {
+                return existing;
             }
-            target.setMaxLength(stringMaxLength);
 
-            // Add to extension package (must be done before setting ID)
-            hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
-                    EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
-            TransformationHelper.addToPackage(extensionPkg, target);
+            // Synchronize on source to prevent parallel duplicates (double-checked locking)
+            synchronized (source) {
+                // Double-check after acquiring lock
+                existing = ctx.getElementResolutionCache().getByRule(source, "CreateAutoGeneratedStringType");
+                if (existing != null) {
+                    return existing;
+                }
 
-            // Set ID: (esm/<id>)/_StringType
-            setElementId(target, source, SUFFIX_AUTO_STRING_TYPE);
+                hu.blackbelt.judo.meta.psm.type.StringType target =
+                        ctx.createTarget(hu.blackbelt.judo.meta.psm.type.StringType.class);
 
-            return target;
+                // Add to cache immediately
+                ctx.getElementResolutionCache().addMapping(source, "CreateAutoGeneratedStringType", target, false);
+
+                target.setName("_StringType");
+
+                // Get stringMaxLength from context attribute (set by Esm2PsmZeta)
+                Integer stringMaxLength = ctx.getAttribute("stringMaxLength");
+                if (stringMaxLength == null) {
+                    stringMaxLength = 65536; // default
+                }
+                target.setMaxLength(stringMaxLength);
+
+                // Add to extension package
+                hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
+                        EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
+                TransformationHelper.addToPackage(extensionPkg, target);
+
+                return target;
+            }
         };
     }
 
@@ -522,8 +558,18 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.EnumerationType> createStringOperationEnumeration() {
         return (source, ctx) -> {
+            // Check cache first - @Lazy rules need explicit cache management
+            hu.blackbelt.judo.meta.psm.type.EnumerationType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateStringOperationEnumeration");
+            if (existing != null) {
+                return existing;
+            }
+
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+
+            // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
+            ctx.getElementResolutionCache().addMapping(source, "CreateStringOperationEnumeration", target, false);
 
             target.setName("_StringOperation");
 
@@ -542,9 +588,6 @@ public class TypeRules {
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             TransformationHelper.addToPackage(extensionPkg, target);
 
-            // Set ID: (esm/<id>)/StringOperationEnumeration
-            setElementId(target, source, SUFFIX_STRING_OPERATION_ENUMERATION);
-
             LOG.debug("Created _StringOperation enumeration");
 
             return target;
@@ -562,8 +605,18 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.EnumerationType> createNumericOperationEnumeration() {
         return (source, ctx) -> {
+            // Check cache first - @Lazy rules need explicit cache management
+            hu.blackbelt.judo.meta.psm.type.EnumerationType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateNumericOperationEnumeration");
+            if (existing != null) {
+                return existing;
+            }
+
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+
+            // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
+            ctx.getElementResolutionCache().addMapping(source, "CreateNumericOperationEnumeration", target, false);
 
             target.setName("_NumericOperation");
 
@@ -579,9 +632,6 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             TransformationHelper.addToPackage(extensionPkg, target);
-
-            // Set ID: (esm/<id>)/NumericOperationEnumeration
-            setElementId(target, source, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
 
             LOG.debug("Created _NumericOperation enumeration");
 
@@ -600,8 +650,18 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.EnumerationType> createBooleanOperationEnumeration() {
         return (source, ctx) -> {
+            // Check cache first - @Lazy rules need explicit cache management
+            hu.blackbelt.judo.meta.psm.type.EnumerationType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateBooleanOperationEnumeration");
+            if (existing != null) {
+                return existing;
+            }
+
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+
+            // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
+            ctx.getElementResolutionCache().addMapping(source, "CreateBooleanOperationEnumeration", target, false);
 
             target.setName("_BooleanOperation");
 
@@ -612,9 +672,6 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             TransformationHelper.addToPackage(extensionPkg, target);
-
-            // Set ID: (esm/<id>)/BooleanOperationEnumeration
-            setElementId(target, source, SUFFIX_BOOLEAN_OPERATION_ENUMERATION);
 
             LOG.debug("Created _BooleanOperation enumeration");
 
@@ -633,8 +690,18 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.type.EnumerationType> createEnumerationOperationEnumeration() {
         return (source, ctx) -> {
+            // Check cache first - @Lazy rules need explicit cache management
+            hu.blackbelt.judo.meta.psm.type.EnumerationType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateEnumerationOperationEnumeration");
+            if (existing != null) {
+                return existing;
+            }
+
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+
+            // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
+            ctx.getElementResolutionCache().addMapping(source, "CreateEnumerationOperationEnumeration", target, false);
 
             target.setName("_EnumerationOperation");
 
@@ -646,9 +713,6 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             TransformationHelper.addToPackage(extensionPkg, target);
-
-            // Set ID: (esm/<id>)/EnumerationOperationEnumeration
-            setElementId(target, source, SUFFIX_ENUMERATION_OPERATION_ENUMERATION);
 
             LOG.debug("Created _EnumerationOperation enumeration");
 
@@ -688,7 +752,7 @@ public class TypeRules {
     public TransformFunction<Primitive, hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> createQueryFilterType() {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
 
             target.setName("_FilterBy" + source.getName());
             target.setQueryCustomizer(true);
@@ -758,7 +822,6 @@ public class TypeRules {
             TransformationHelper.addToPackage(extensionPkg, target);
 
             // Set ID: (esm/<id>)/QueryFilterType
-            setElementId(target, source, SUFFIX_QUERY_FILTER_TYPE);
 
             LOG.debug("Created QueryFilterType: {}", target.getName());
 
@@ -776,12 +839,22 @@ public class TypeRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> createUploadTokenType() {
         return (source, ctx) -> {
+            // Check cache first - @Lazy rules need explicit cache management
+            hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType existing =
+                    ctx.getElementResolutionCache().getByRule(source, "CreateUploadTokenType");
+            if (existing != null) {
+                return existing;
+            }
+
             hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
+
+            // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
+            ctx.getElementResolutionCache().addMapping(source, "CreateUploadTokenType", target, false);
 
             target.setName("_UploadToken");
 
-            // Create token attribute
+            // Create token attribute (use ctx.create() for nested element to get derived ID)
             hu.blackbelt.judo.meta.psm.service.TransferAttribute token =
                     ctx.create(hu.blackbelt.judo.meta.psm.service.TransferAttribute.class);
             token.setName("token");
@@ -793,9 +866,6 @@ public class TypeRules {
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
                     EsmModelExtensions.getPSMExtensionNamespaceEquivalent(source, ctx);
             TransformationHelper.addToPackage(extensionPkg, target);
-
-            // Set ID: (esm/<id>)/UploadTokenType
-            setElementId(target, source, SUFFIX_UPLOAD_TOKEN_TYPE);
 
             LOG.debug("Created UploadTokenType: {}", target.getName());
 

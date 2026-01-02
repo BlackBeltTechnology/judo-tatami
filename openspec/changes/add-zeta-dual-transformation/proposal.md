@@ -17,15 +17,17 @@ Introduce Java-based transformations and validations using the Judo Zeta framewo
 ### In Scope
 
 1. **Zeta Integration**
-   - Add judo-zeta dependency with version property
+   - Add judo-zeta dependency with version property (1.0.0.20251222_175423_ec06d175_feature_JNG_6349_AddZetaValidatiob)
    - Update judo-tatami-base and judo-tatami-core versions
-   - Create common module for shared code
+   - Use judo-tatami-core and judo-tatami-util as shared libraries with SNAPSHOT versions
+   - Create common module for shared code (to be moved to separate repo later)
 
 2. **Transformation Migration**
    - Convert ESM to PSM transformation (judo-tatami-esm2psm) to Java/Zeta
    - Convert ASM to Script transformation (judo-tatami-asm2script) to Java/Zeta
    - Convert Script to Operation transformation (judo-tatami-script2operation) to Java/Zeta
    - Handle EOL extension operations as `@ExtensionMethod` classes
+   - Reuse helper/utils classes from judo-tatami-core and judo-tatami-util
 
 3. **Validation Migration**
    - Convert ESM validation to Java/Zeta constraints and critiques
@@ -33,15 +35,28 @@ Introduce Java-based transformations and validations using the Judo Zeta framewo
 
 4. **Dual Mode Testing**
    - Parameterize existing tests to run with both ETL and Zeta
-   - Add model comparison utilities
-   - Add performance benchmarking tests (10,000 elements)
+   - Add model comparison utilities (deep nested element comparison)
+   - Compare epsilon and zeta output models with nested elements
+   - All existing ETL tests must run with both transformators
 
-5. **Configuration**
+5. **Realistic Performance Testing**
+   - Create performance tests with 10,000 elements
+   - Generate test models programmatically with characteristics matching RackInspect:
+     - 70-75 entities
+     - 1,000-1,200 attributes
+     - 350-450 relationships
+     - 100-150 transfer objects
+     - 900-1,000 bound operations
+   - Compare ETL and Zeta transformation performance
+   - Do NOT use RackInspect directly - create test model by test code
+
+6. **Configuration**
    - Add workflow parameters for transformation/validation mode selection
    - Default to Zeta mode with override capability
-   - Use constants for constraint names
+   - Allow system property override (-Djudo.transformation.mode=ETL)
+   - Use constants for constraint names in Zeta transformations
 
-6. **Documentation**
+7. **Documentation**
    - Convert AsciiDoc files to Markdown (except pages/ directory)
    - Convert PlantUML diagrams to Mermaid
    - Document all transformation rules in docs/transformation/
@@ -59,14 +74,25 @@ Introduce Java-based transformations and validations using the Judo Zeta framewo
 
 | Dependency | Version | Purpose |
 |------------|---------|---------|
-| judo-zeta | 1.0.0.20251207_081454_0779b890_develop | Zeta transformation framework |
-| judo-tatami-base | 1.1.6.20251208_092504_0652136e_feature_JNG_6349_AddZetaValidatiob | Base transformations with Zeta support |
-| judo-tatami-core | 1.1.4.20251207_225415_d638a064_feature_JNG_6349_AddZetaValidation | Core with Zeta support |
+| judo-zeta | 1.0.0.20260101_194517_5ca60796_feature_JNG_6349_AddZetaValidatiob | Zeta transformation framework |
+| judo-tatami-base | 1.1.6.20260101_202536_35a4fec2_feature_JNG_6349_AddZetaValidatiob | Base transformations with Zeta support, ModelComparator |
+| judo-tatami-core | SNAPSHOT | Core framework with TransformationMode, ZetaTraceLoader |
+| judo-tatami-util | SNAPSHOT | Utility classes and helpers |
+
+### Shared Libraries
+
+The following modules from judo-tatami-core and judo-tatami-util are shared libraries:
+- `TransformationMode` enum (judo-tatami-core)
+- `ZetaTraceLoader` (judo-tatami-core)
+- `TransformationContext` (judo-tatami-core)
+- `TransformationTraceExtractor` (judo-tatami-util)
+- Use existing helper/utils classes - do NOT create new ones
 
 ### Internal Dependencies
 
-- Common module must be created first
+- Common module must be created first (will be moved to separate repo later)
 - Transformation mode infrastructure before individual conversions
+- All metamodels accessible from judo-tatami-base project
 
 ## Risks
 

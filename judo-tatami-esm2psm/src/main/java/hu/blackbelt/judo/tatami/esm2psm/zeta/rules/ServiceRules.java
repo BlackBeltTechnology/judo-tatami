@@ -106,9 +106,12 @@ public class ServiceRules {
     @Guard(method = "isMappedTransferObject")
     public TransformFunction<hu.blackbelt.judo.meta.esm.structure.TransferObjectType, MappedTransferObjectType> createMappedTransferObjectType() {
         return (source, ctx) -> {
+            LOG.debug("CreateMappedTransferObjectType: Processing TransferObjectType '{}'", source.getName());
+
             // Create concrete target first and pre-register for parent rules
             MappedTransferObjectType target = createAndRegister(source, ctx, MappedTransferObjectType.class,
                     CREATE_NAMED_ELEMENT, CREATE_NAMESPACE_ELEMENT);
+            LOG.debug("CreateMappedTransferObjectType: Created MappedTransferObjectType '{}'", target.getName());
 
             // Set name and documentation (parent rules are no longer called)
             target.setName(source.getName());
@@ -1031,10 +1034,11 @@ public class ServiceRules {
                 target.setDataType(EsmTypeExtensions.getPSMEquivalent(source.getDataType(), ctx));
             }
 
-            // Add to parent TO
+            // Add to parent TO - use getPSMTransferObjectTypeEquivalent which handles both:
+            // - TransferObjectTypes: returns direct PSM equivalent
+            // - EntityTypes: returns the default mapped TO created for the entity
             EObject container = source.eContainer();
-            if (container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType
-                    && !(container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType)) {
+            if (container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
                 hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                         EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
                                 (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) container, ctx);
@@ -1056,6 +1060,7 @@ public class ServiceRules {
     /**
      * Guard for CreateTransferAttributeForDefaultValue.
      * ETL guard: generateTransferObjectTypes and s.isDefaultExpressionSupported()
+     * Note: ETL does NOT filter by container type - works for all DataMembers with default expressions.
      */
     public boolean shouldCreateTransferAttributeForDefaultValue(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Boolean generateTOs = ctx.getAttribute("generateTransferObjectTypes");
@@ -1066,12 +1071,7 @@ public class ServiceRules {
             return false;
         }
         DataMember dm = (DataMember) eObject;
-        // Must be in a TransferObjectType (not EntityType)
-        EObject container = dm.eContainer();
-        if (!(container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType)
-                || container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
-            return false;
-        }
+        // ETL: No container check - matches all DataMembers with default expressions
         return isDataMemberDefaultExpressionSupported(dm);
     }
 
@@ -1547,7 +1547,7 @@ public class ServiceRules {
     @Guard(method = "shouldCreateRangeTransferObjectRelationForInputParameter")
     public TransformFunction<hu.blackbelt.judo.meta.esm.operation.Parameter, TransferObjectRelation> createRangeTransferObjectRelationForInputParameter() {
         return (source, ctx) -> {
-            LOG.info("Creating RangeTransferObjectRelation for parameter: {} (operation: {}, container: {})",
+            LOG.debug("Creating RangeTransferObjectRelation for parameter: {} (operation: {}, container: {})",
                     source.getName(),
                     ((Operation) source.eContainer()).getName(),
                     source.eContainer().eContainer().getClass().getSimpleName());
@@ -1727,6 +1727,7 @@ public class ServiceRules {
     /**
      * Guard for CreateDefaultTransferObjectRelation.
      * ETL guard: generateBehaviours and s.isDefaultExpressionSupported()
+     * Note: ETL does NOT filter by container type - matches all RelationFeatures with default expressions.
      */
     public boolean shouldCreateDefaultTransferObjectRelation(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (!(eObject instanceof RelationFeature)) {
@@ -1737,11 +1738,7 @@ public class ServiceRules {
             return false;
         }
         RelationFeature rf = (RelationFeature) eObject;
-        EObject container = rf.eContainer();
-        // Exclude EntityTypes - only TransferObjectTypes
-        if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
-            return false;
-        }
+        // ETL: No container check - matches all RelationFeatures with default expressions
         return isDefaultExpressionSupported(rf);
     }
 
@@ -2619,6 +2616,30 @@ public class ServiceRules {
     }
 
     /**
+     * Get PSM default equivalent for Default TO relation (on EntityType container).
+     * For EntityType containers, always returns NavigationProperty (EntityType is always "mapped").
+     * ETL equivalent: getPSMDefaultEquivalent() operation on RelationFeature
+     */
+    private Object getDefaultTOPSMDefaultEquivalent(RelationFeature source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        EObject container = source.eContainer();
+        // For EntityType containers, always use NavigationProperty (EntityType is always "mapped")
+        if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
+            return ctx.executeParentRule("CreateNavigationPropertyForTransferObjectRelationDefaultValue", source);
+        }
+        // For TransferObjectType containers, check if mapped
+        if (container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot =
+                    (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) container;
+            if (tot.getMapping() != null) {
+                return ctx.executeParentRule("CreateNavigationPropertyForTransferObjectRelationDefaultValue", source);
+            } else {
+                return ctx.executeParentRule("CreateStaticNavigationForTransferObjectRelationDefaultValue", source);
+            }
+        }
+        return null;
+    }
+
+    /**
      * Check if a RelationFeature supports default expression.
      * ETL equivalent: isNotDerived() and self.target.isMapped() and self.defaultExpression.isDefined() and self.defaultExpression.trim().length() > 0
      */
@@ -2627,13 +2648,21 @@ public class ServiceRules {
         if (!isNotDerived(rf)) {
             return false;
         }
-        // target must be mapped
-        if (rf.getTarget() == null || !(rf.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType)) {
+        // target must be mapped (EntityType is always "mapped", TransferObjectType must have mapping)
+        // ETL: self.target.isMapped()
+        if (rf.getTarget() == null) {
             return false;
         }
-        hu.blackbelt.judo.meta.esm.structure.TransferObjectType targetTO =
-                (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) rf.getTarget();
-        if (targetTO.getMapping() == null) {
+        if (rf.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
+            // EntityType targets are always considered "mapped"
+        } else if (rf.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType targetTO =
+                    (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) rf.getTarget();
+            if (targetTO.getMapping() == null) {
+                return false;
+            }
+        } else {
+            // Not EntityType nor TransferObjectType - not supported
             return false;
         }
         // defaultExpression must be defined and non-empty
@@ -3021,6 +3050,17 @@ public class ServiceRules {
         if (source.isDeleteAllowed()) {
             target.setEmbeddedDelete(true);
         }
+
+        // Set default value if default expression is supported
+        // ETL equivalent: if (s.isDefaultExpressionSupported()) { t.defaultValue = s.getPSMDefaultEquivalent(); }
+        if (isDefaultExpressionSupported(source)) {
+            Object defaultEquivalent = getDefaultTOPSMDefaultEquivalent(source, ctx);
+            if (defaultEquivalent instanceof NavigationProperty) {
+                target.setDefaultValue((NavigationProperty) defaultEquivalent);
+            } else if (defaultEquivalent instanceof StaticNavigation) {
+                target.setDefaultValue((StaticNavigation) defaultEquivalent);
+            }
+        }
     }
 
     /**
@@ -3217,6 +3257,17 @@ public class ServiceRules {
         }
         if (source.isDeleteAllowed()) {
             target.setEmbeddedDelete(true);
+        }
+
+        // Set default value if default expression is supported
+        // ETL equivalent: if (s.isDefaultExpressionSupported()) { t.defaultValue = s.getPSMDefaultEquivalent(); }
+        if (isDefaultExpressionSupported(source)) {
+            Object defaultEquivalent = getDefaultTOPSMDefaultEquivalent(source, ctx);
+            if (defaultEquivalent instanceof NavigationProperty) {
+                target.setDefaultValue((NavigationProperty) defaultEquivalent);
+            } else if (defaultEquivalent instanceof StaticNavigation) {
+                target.setDefaultValue((StaticNavigation) defaultEquivalent);
+            }
         }
     }
 

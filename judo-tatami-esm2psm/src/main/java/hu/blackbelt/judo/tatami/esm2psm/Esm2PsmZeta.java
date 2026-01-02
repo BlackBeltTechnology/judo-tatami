@@ -34,6 +34,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.xmi.XMIResource;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -169,6 +171,9 @@ public class Esm2PsmZeta {
         // Set the transformation registry
         ctx.setTransformationRegistry(registry);
 
+        // Enable structured IDs (pattern: "(esm/<source-id>)/<rule-suffix>")
+        ctx.setUseStructuredIds(true);
+
         // Set context attributes (equivalent to ETL injected variables)
         ctx.setAttribute("stringMaxLength", parameter.getStringMaxLength());
         ctx.setAttribute("generateActors", parameter.isGenerateActors());
@@ -178,20 +183,28 @@ public class Esm2PsmZeta {
         ctx.setAttribute("generateDefaultTransferObjectTypes", parameter.isGenerateDefaultTransferObjectTypes());
 
         // Create and execute transformation
+        // Enable ETL compatibility mode: @Greedy @Lazy rules become activity-based,
+        // only processing elements that are "activated" via equivalent() calls.
+        // This matches Epsilon ETL's implicit filtering behavior.
         TransformationExecutor executor = TransformationExecutor.builder()
                 .registry(registry)
                 .context(ctx)
                 .parallel(parameter.getParallel())
+                .etlCompatibilityMode(true)
                 .build();
 
         // Get all source elements from the ESM model
         Collection<EObject> sourceElements =
                 modelProvider.getAllContents(parameter.getEsmModel().getResourceSet(), EObject.class);
 
-        logger.info("Transforming {} source elements", sourceElements.size());
+        logger.info("Transforming {} source elements{}", sourceElements.size(),
+                parameter.getParallel() ? " (parallel)" : "");
 
         // Execute transformation
         executor.transform(sourceElements);
+
+        // Apply all pending XMI IDs (needed especially for sequential mode)
+        applyPendingXmiIds(ctx, parameter.getPsmModel().getResource());
 
         logger.info("Zeta ESM to PSM main transformation completed, starting post-processing");
 
@@ -224,5 +237,101 @@ public class Esm2PsmZeta {
     public static Esm2PsmTransformationTrace executeEsm2PsmTransformation(Esm2PsmZetaParameter parameter) throws Exception {
         Esm2PsmZeta zeta = new Esm2PsmZeta();
         return zeta.execute(parameter);
+    }
+
+    /**
+     * Apply all pending XMI IDs to elements in the target resource.
+     *
+     * <p>This method iterates through all elements in the target resource and
+     * applies any pending XMI IDs that were set during transformation. This is
+     * needed to ensure structured IDs are persisted when saving the model.</p>
+     *
+     * @param ctx the transformation context
+     * @param resource the target resource
+     */
+    private void applyPendingXmiIds(TransformationContext ctx, Resource resource) {
+        if (resource == null || !(resource instanceof XMIResource)) {
+            return;
+        }
+
+        XMIResource xmiResource = (XMIResource) resource;
+
+        // Apply pending IDs to all elements in the resource recursively
+        for (EObject root : resource.getContents()) {
+            applyPendingIdsRecursively(ctx, root, xmiResource);
+        }
+
+        log.debug("Applied pending XMI IDs to {} root elements", resource.getContents().size());
+    }
+
+    /**
+     * Recursively apply pending XMI IDs to an element and its children.
+     * For elements without pending IDs (created with ctx.create()), derives an ID
+     * from the parent's ID and the containment reference name.
+     */
+    private void applyPendingIdsRecursively(TransformationContext ctx, EObject element, XMIResource xmiResource) {
+        // Apply pending ID to this element
+        String pendingId = ctx.getPendingXmiId(element);
+        if (pendingId != null) {
+            xmiResource.setID(element, pendingId);
+        }
+
+        // Recursively process children, deriving IDs if needed
+        for (EObject child : element.eContents()) {
+            String childPendingId = ctx.getPendingXmiId(child);
+            if (childPendingId == null) {
+                // Derive ID from parent's ID and containment reference
+                String parentId = xmiResource.getID(element);
+                if (parentId != null) {
+                    String containmentName = getContainmentName(element, child);
+                    String derivedId = parentId + "/" + containmentName;
+                    xmiResource.setID(child, derivedId);
+                }
+            } else {
+                xmiResource.setID(child, childPendingId);
+            }
+
+            // Recursively process grandchildren
+            applyPendingIdsRecursively(ctx, child, xmiResource);
+        }
+    }
+
+    /**
+     * Get the containment reference name for a child element.
+     * Returns the capitalized feature name (e.g., "input" -> "Input").
+     */
+    private String getContainmentName(EObject parent, EObject child) {
+        for (org.eclipse.emf.ecore.EStructuralFeature feature : parent.eClass().getEAllContainments()) {
+            Object value = parent.eGet(feature);
+            if (value == child) {
+                return capitalize(feature.getName());
+            }
+            if (value instanceof java.util.Collection) {
+                java.util.Collection<?> collection = (java.util.Collection<?>) value;
+                if (collection.contains(child)) {
+                    // For collections, include index or type to disambiguate
+                    int index = 0;
+                    for (Object item : collection) {
+                        if (item == child) {
+                            // Use feature name + index for lists (e.g., "Faults/0")
+                            return capitalize(feature.getName()) + "/" + index;
+                        }
+                        index++;
+                    }
+                }
+            }
+        }
+        // Fallback to type name
+        return child.eClass().getName();
+    }
+
+    /**
+     * Capitalize the first letter of a string.
+     */
+    private String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return Character.toUpperCase(str.charAt(0)) + str.substring(1);
     }
 }

@@ -173,10 +173,8 @@ public class DataRules {
     @Guard(method = "isPrimitiveTypedElement")
     public TransformFunction<PrimitiveTypedElement, hu.blackbelt.judo.meta.psm.data.PrimitiveTypedElement> createPrimitiveTypedElement() {
         return (source, ctx) -> {
-            // NOTE: This abstract rule is not used - concrete rules use TransformationHelper directly
-            // Kept for documentation/annotation purposes only
-            throw new UnsupportedOperationException(
-                    "Abstract rule " + CREATE_PRIMITIVE_TYPED_ELEMENT + " should not be called directly");
+            // Abstract rule - look up target from cache (concrete rules pre-register their targets)
+            return ctx.getElementResolutionCache().getByRule(source, CREATE_PRIMITIVE_TYPED_ELEMENT);
         };
     }
 
@@ -465,10 +463,8 @@ public class DataRules {
     @Guard(method = "isSequence")
     public TransformFunction<Sequence, hu.blackbelt.judo.meta.psm.data.Sequence> createSequence() {
         return (source, ctx) -> {
-            // NOTE: This abstract rule is not used - concrete rules handle all properties directly
-            // Kept for documentation/annotation purposes only
-            throw new UnsupportedOperationException(
-                    "Abstract rule " + CREATE_SEQUENCE + " should not be called directly");
+            // Abstract rule - look up target from cache (concrete rules pre-register their targets)
+            return ctx.getElementResolutionCache().getByRule(source, CREATE_SEQUENCE);
         };
     }
 

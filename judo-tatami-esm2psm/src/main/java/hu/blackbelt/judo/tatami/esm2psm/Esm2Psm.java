@@ -24,7 +24,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.model.emf.EmfModelContext;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
@@ -114,8 +114,8 @@ public class Esm2Psm {
         TransformationMode mode = parameter.transformationMode;
 
         switch (mode) {
-            case EPSILON:
-                return executeEpsilonTransformation(parameter);
+            case ETL:
+                return executeEtlTransformation(parameter);
             case ZETA:
                 return executeZetaTransformation(parameter);
             case DUAL:
@@ -146,11 +146,11 @@ public class Esm2Psm {
 
     private static Esm2PsmTransformationTrace executeDualTransformation(Esm2PsmParameter parameter) throws Exception {
         // Dual mode not yet fully implemented, fall back to Epsilon
-        log.warn("Dual transformation mode not yet fully implemented, falling back to Epsilon");
-        return executeEpsilonTransformation(parameter);
+        log.warn("Dual transformation mode not yet fully implemented, falling back to ETL");
+        return executeEtlTransformation(parameter);
     }
 
-    private static Esm2PsmTransformationTrace executeEpsilonTransformation(Esm2PsmParameter parameter) throws Exception {
+    private static Esm2PsmTransformationTrace executeEtlTransformation(Esm2PsmParameter parameter) throws Exception {
 
         final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
         Logger log = Objects.requireNonNullElseGet(parameter.log,

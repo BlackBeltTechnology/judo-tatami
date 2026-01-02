@@ -88,7 +88,7 @@ Potential issues and mitigations.
 
 ## ADDED Requirements
 
-### REQ-XXX: Requirement Name
+### Requirement: REQ-XXX - Requirement Name
 Description of new requirement.
 
 #### Scenario: Scenario Name
@@ -98,14 +98,16 @@ Description of new requirement.
 
 ## MODIFIED Requirements
 
-### REQ-YYY: Existing Requirement (Modified)
+### Requirement: REQ-YYY - Existing Requirement (Modified)
 Updated description.
 
 ## REMOVED Requirements
 
-### REQ-ZZZ: Deprecated Requirement
+### Requirement: REQ-ZZZ - Deprecated Requirement
 Reason for removal.
 ```
+
+Note: The `### Requirement:` prefix is required by the openspec parser. Format: `### Requirement: <ID> - <Name>`
 
 ## Project-Specific Guidelines
 

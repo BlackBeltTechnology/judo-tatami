@@ -23,6 +23,8 @@ package hu.blackbelt.judo.tatami.esm2psm.zeta.extensions;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Extension methods for ESM TransferObjectType elements.
@@ -30,6 +32,8 @@ import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
  */
 @ExtensionMethod(hu.blackbelt.judo.meta.esm.structure.TransferObjectType.class)
 public class EsmTransferObjectTypeExtensions {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EsmTransferObjectTypeExtensions.class);
 
     public EsmTransferObjectTypeExtensions() {
         // Required by Zeta framework
@@ -66,8 +70,8 @@ public class EsmTransferObjectTypeExtensions {
 
     /**
      * Get the PSM TransferObjectType equivalent of the ESM TransferObjectType.
-     * The Zeta framework automatically dispatches to the correct rule based on
-     * whether the source is mapped or not.
+     * Uses explicit rule lookup like ETL's equivalent("ruleName") to avoid
+     * returning MappedActorType which also extends TransferObjectType in PSM.
      *
      * @param self the ESM TransferObjectType
      * @param ctx the transformation context
@@ -77,26 +81,11 @@ public class EsmTransferObjectTypeExtensions {
     public static hu.blackbelt.judo.meta.psm.service.TransferObjectType getPSMEquivalent(
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType self,
             TransformationContext ctx) {
-        // Zeta framework automatically dispatches to the correct rule based on source type
-        return ctx.equivalent(self, hu.blackbelt.judo.meta.psm.service.TransferObjectType.class);
-    }
-
-    /**
-     * Get the PSM TransferObjectType equivalent for a TransferObjectType or EntityType.
-     * For EntityType, returns the default mapped transfer object type.
-     * For mapped TransferObjectType, returns MappedTransferObjectType.
-     * For unmapped TransferObjectType, returns UnmappedTransferObjectType.
-     *
-     * @param self the ESM TransferObjectType (or EntityType)
-     * @param ctx the transformation context
-     * @return the PSM TransferObjectType equivalent
-     */
-    @Cached
-    public static hu.blackbelt.judo.meta.psm.service.TransferObjectType getPSMTransferObjectTypeEquivalent(
-            hu.blackbelt.judo.meta.esm.structure.TransferObjectType self,
-            TransformationContext ctx) {
+        // Use explicit rule lookup like ETL's equivalent("ruleName") to avoid
+        // returning MappedActorType which also extends TransferObjectType in PSM.
+        // Note: EntityType extends TransferObjectType so we must handle it.
         if (self instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
-            // For EntityType, get the default mapped transfer object type explicitly
+            // For EntityType, get the default mapped transfer object type
             return ctx.executeParentRule("CreateDefaultMappedTransferObjectTypeForEntity", self);
         } else if (self.getMapping() != null) {
             // For mapped TransferObjectType, explicitly get MappedTransferObjectType
@@ -105,6 +94,70 @@ public class EsmTransferObjectTypeExtensions {
             // For unmapped TransferObjectType, explicitly get UnmappedTransferObjectType
             return ctx.executeParentRule("CreateUnmappedTransferObjectType", self);
         }
+    }
+
+    /**
+     * Get the PSM TransferObjectType equivalent, explicitly using only the correct rule.
+     * For EntityType, returns the default mapped transfer object type.
+     * For mapped TransferObjectType, returns MappedTransferObjectType.
+     * For unmapped TransferObjectType, returns UnmappedTransferObjectType.
+     *
+     * <p>This method does NOT use @Cached to avoid cache pollution from parallel execution
+     * where MappedActorType (which extends MappedTransferObjectType) was being incorrectly
+     * returned for plain TransferObjectType lookups.</p>
+     *
+     * @param self the ESM TransferObjectType (or EntityType)
+     * @param ctx the transformation context
+     * @return the PSM TransferObjectType equivalent
+     */
+    public static hu.blackbelt.judo.meta.psm.service.TransferObjectType getPSMTransferObjectTypeEquivalent(
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType self,
+            TransformationContext ctx) {
+        String ruleName;
+        if (self instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
+            ruleName = "CreateDefaultMappedTransferObjectTypeForEntity";
+        } else if (self.getMapping() != null) {
+            ruleName = "CreateMappedTransferObjectType";
+        } else {
+            ruleName = "CreateUnmappedTransferObjectType";
+        }
+
+        // Try to get cached result first - this avoids polluted cache from type hierarchy
+        hu.blackbelt.judo.meta.psm.service.TransferObjectType cached =
+                ctx.getElementResolutionCache().getByRule(self, ruleName);
+        if (cached != null) {
+            // Validate cached result type
+            if (self.getMapping() != null && !(self instanceof hu.blackbelt.judo.meta.esm.structure.EntityType)) {
+                if (cached instanceof hu.blackbelt.judo.meta.psm.accesspoint.MappedActorType) {
+                    LOG.warn("Cache pollution detected for '{}': got MappedActorType '{}' from cache. Ignoring and creating fresh.",
+                            self.getName(), cached.getName());
+                    // Don't return the polluted cache, fall through to create new
+                } else {
+                    return cached;
+                }
+            } else {
+                return cached;
+            }
+        }
+
+        // Execute the rule
+        hu.blackbelt.judo.meta.psm.service.TransferObjectType result = ctx.executeParentRule(ruleName, self);
+
+        // Validate result type for mapped TransferObjectTypes (not EntityType)
+        if (self.getMapping() != null && !(self instanceof hu.blackbelt.judo.meta.esm.structure.EntityType)) {
+            if (result instanceof hu.blackbelt.judo.meta.psm.accesspoint.MappedActorType) {
+                LOG.error("BUG: Rule '{}' returned MappedActorType '{}' for TransferObjectType '{}'. " +
+                                "This indicates cache pollution in the Zeta framework.",
+                        ruleName, result.getName(), self.getName());
+                // Try direct rule execution instead
+                result = ctx.getElementResolutionCache().getByRule(self, ruleName);
+                if (result == null || result instanceof hu.blackbelt.judo.meta.psm.accesspoint.MappedActorType) {
+                    LOG.error("Cannot recover from cache pollution for TransferObjectType '{}'", self.getName());
+                }
+            }
+        }
+
+        return result;
     }
 
     /**

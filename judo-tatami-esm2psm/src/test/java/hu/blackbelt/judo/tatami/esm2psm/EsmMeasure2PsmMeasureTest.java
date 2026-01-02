@@ -27,7 +27,7 @@ import hu.blackbelt.judo.meta.esm.measure.*;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.hamcrest.core.IsEqual;
@@ -71,7 +71,7 @@ public class EsmMeasure2PsmMeasureTest {
 
     static Stream<Arguments> transformationModes() {
         return Stream.of(
-                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ETL),
                 Arguments.of(TransformationMode.ZETA)
         );
     }

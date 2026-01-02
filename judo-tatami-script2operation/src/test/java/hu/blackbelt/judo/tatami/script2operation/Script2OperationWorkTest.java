@@ -24,7 +24,7 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -57,7 +57,7 @@ public class Script2OperationWorkTest {
 
     static Stream<Arguments> transformationModes() {
         return Stream.of(
-                Arguments.of(TransformationMode.EPSILON),
+                Arguments.of(TransformationMode.ETL),
                 Arguments.of(TransformationMode.ZETA)
         );
     }

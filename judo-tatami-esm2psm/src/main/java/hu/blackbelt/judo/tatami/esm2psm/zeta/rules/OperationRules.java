@@ -49,6 +49,7 @@ import hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmEntityTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmNamespaceElementExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTransferObjectTypeExtensions;
+import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
 import hu.blackbelt.judo.zeta.annotation.*;
 
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.CREATE_QUERY_CUSTOMIZER_TYPE;
@@ -117,7 +118,7 @@ public class OperationRules {
                 target.setOutput(output);
 
                 // Add to actor's operations
-                psmActor.getOperations().add(target);
+                TransformationHelper.addOperationToActor(psmActor, target);
             }
 
             LOG.debug("Created GetMetadataOperation for ActorType: {}", source.getName());
@@ -171,7 +172,7 @@ public class OperationRules {
                 target.setOutput(output);
 
                 // Add to actor's operations
-                psmActor.getOperations().add(target);
+                TransformationHelper.addOperationToActor(psmActor, target);
             }
 
             LOG.debug("Created GetPrincipalOperation for ActorType: {}", source.getName());
@@ -266,7 +267,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                     EsmEntityTypeExtensions.getPSMEquivalent(entityType, ctx);
             if (psmEntity != null) {
-                psmEntity.getOperations().add(target);
+                TransformationHelper.addOperationToEntity(psmEntity, target);
             }
 
             LOG.debug("Created BoundOperation: {}", target.getName());
@@ -392,7 +393,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType defaultTO =
                     ctx.executeParentRule("CreateDefaultMappedTransferObjectTypeForEntity", entityType);
             if (defaultTO != null) {
-                defaultTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(defaultTO, target);
             }
 
             LOG.debug("Created BoundTransferOperationInDefaultTO: {}", target.getName());
@@ -486,7 +487,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created BoundTransferOperation: {}", target.getName());
@@ -543,6 +544,7 @@ public class OperationRules {
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx));
 
             // Handle input parameter - must match CreateInstanceTransferOperation's parameters
+            // ETL's CreateInstanceTransferOperationParameter sets wrapAsOptional = false
             if (source.getInput() != null) {
                 Parameter input = ctx.create(Parameter.class);
                 input.setName(source.getInput().getName());
@@ -554,6 +556,7 @@ public class OperationRules {
                 inputCard.setLower(source.getInput().getLower());
                 inputCard.setUpper(source.getInput().getUpper());
                 input.setCardinality(inputCard);
+                input.setWrapAsOptional(false);
                 target.setInput(input);
             }
 
@@ -569,6 +572,7 @@ public class OperationRules {
                 outputCard.setLower(source.getOutput().getLower());
                 outputCard.setUpper(source.getOutput().getUpper());
                 output.setCardinality(outputCard);
+                output.setWrapAsOptional(false);
                 target.setOutput(output);
             }
 
@@ -584,6 +588,7 @@ public class OperationRules {
                 faultCard.setLower(1);
                 faultCard.setUpper(1);
                 psmFault.setCardinality(faultCard);
+                psmFault.setWrapAsOptional(false);
                 target.getFaults().add(psmFault);
             }
 
@@ -593,7 +598,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -691,7 +696,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created InstanceTransferOperation: {}", target.getName());
@@ -778,7 +783,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType defaultTO =
                     ctx.executeParentRule("CreateDefaultMappedTransferObjectTypeForEntity", entityType);
             if (defaultTO != null) {
-                defaultTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(defaultTO, target);
             }
 
             LOG.debug("Created UnboundTransferOperationInDefaultTO: {}", target.getName());
@@ -848,14 +853,14 @@ public class OperationRules {
                         ctx.executeParentRule("CreateDefaultMappedTransferObjectTypeForEntity",
                                 (EntityType) source.eContainer());
                 if (defaultTO != null) {
-                    defaultTO.getOperations().add(target);
+                    TransformationHelper.addOperationToTransferObject(defaultTO, target);
                 }
             } else if (source.eContainer() instanceof TransferObjectType) {
                 hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                         EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
                                 (TransferObjectType) source.eContainer(), ctx);
                 if (psmTO != null) {
-                    psmTO.getOperations().add(target);
+                    TransformationHelper.addOperationToTransferObject(psmTO, target);
                 }
             }
 
@@ -943,7 +948,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMEquivalent(tot, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created InPlaceUnboundOperation: {}", target.getName());
@@ -1019,7 +1024,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType psmActor =
                         getPSMActorType((ActorType) source.eContainer(), ctx);
                 if (psmActor != null) {
-                    psmActor.getOperations().add(target);
+                    TransformationHelper.addOperationToActor(psmActor, target);
                 }
             }
 
@@ -1092,7 +1097,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType psmActor =
                         getPSMActorType((ActorType) source.eContainer(), ctx);
                 if (psmActor != null) {
-                    psmActor.getOperations().add(target);
+                    TransformationHelper.addOperationToActor(psmActor, target);
                 }
             }
 
@@ -1163,7 +1168,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType psmActor =
                         getPSMActorType((ActorType) source.eContainer(), ctx);
                 if (psmActor != null) {
-                    psmActor.getOperations().add(target);
+                    TransformationHelper.addOperationToActor(psmActor, target);
                 }
             }
 
@@ -1238,7 +1243,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType psmActor =
                         getPSMActorType((ActorType) source.eContainer(), ctx);
                 if (psmActor != null) {
-                    psmActor.getOperations().add(target);
+                    TransformationHelper.addOperationToActor(psmActor, target);
                 }
             }
 
@@ -1309,7 +1314,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1376,7 +1381,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1443,7 +1448,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1501,7 +1506,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1540,7 +1545,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1593,7 +1598,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1646,7 +1651,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1715,7 +1720,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -1792,7 +1797,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created ListTransferOperationForRelation: {}", target.getName());
@@ -1865,7 +1870,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created CreateTransferOperationForRelationFeature: {}", target.getName());
@@ -1935,7 +1940,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created ValidateCreateTransferOperationForRelationFeature: {}", target.getName());
@@ -1995,7 +2000,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created SetReferenceTransferOperationForRelationFeature: {}", target.getName());
@@ -2036,7 +2041,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created UnsetReferenceTransferOperationForRelationFeature: {}", target.getName());
@@ -2091,7 +2096,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created AddReferenceTransferOperationForRelationFeature: {}", target.getName());
@@ -2146,7 +2151,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created RemoveReferenceTransferOperationForRelationFeature: {}", target.getName());
@@ -2218,7 +2223,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created ExportTransferOperationForRelation: {}", target.getName());
@@ -2284,7 +2289,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created GetRangeReferenceTransferOperationForRelationFeature: {}", target.getName());
@@ -2389,7 +2394,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                         EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent((TransferObjectType) tot, ctx);
                 if (psmTO != null) {
-                    psmTO.getOperations().add(target);
+                    TransformationHelper.addOperationToTransferObject(psmTO, target);
                 }
             }
 
@@ -2481,7 +2486,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -2541,7 +2546,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -2601,7 +2606,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -2639,7 +2644,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
                         EsmEntityTypeExtensions.getPSMEquivalent(mappedEntity, ctx);
                 if (psmEntity != null) {
-                    psmEntity.getOperations().add(target);
+                    TransformationHelper.addOperationToEntity(psmEntity, target);
                 }
             }
 
@@ -2692,7 +2697,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created GetTemplateTransferOperation: {}", target.getName());
@@ -2758,7 +2763,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created RefreshTransferOperationForTransferObjectType: {}", target.getName());
@@ -2820,7 +2825,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created UpdateTransferOperationForTransferObjectType: {}", target.getName());
@@ -2882,7 +2887,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created ValidateUpdateTransferOperationForTransferObjectType: {}", target.getName());
@@ -2922,7 +2927,7 @@ public class OperationRules {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source, ctx);
             if (psmTO != null) {
-                psmTO.getOperations().add(target);
+                TransformationHelper.addOperationToTransferObject(psmTO, target);
             }
 
             LOG.debug("Created DeleteTransferOperationForTransferObjectType: {}", target.getName());
@@ -3370,7 +3375,7 @@ public class OperationRules {
                 hu.blackbelt.judo.meta.psm.service.TransferObjectType psmTO =
                         EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(containerTO, ctx);
                 if (psmTO != null) {
-                    psmTO.getOperations().add(target);
+                    TransformationHelper.addOperationToTransferObject(psmTO, target);
                 }
             }
 

@@ -63,7 +63,6 @@ public class MeasureRules {
         description = "Transform ESM Measure to PSM Measure"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = Measure.class)
     @Guard(method = "isNonDerivedMeasure")
     public TransformFunction<Measure, hu.blackbelt.judo.meta.psm.measure.Measure> createMeasure() {
@@ -98,7 +97,6 @@ public class MeasureRules {
         description = "Transform ESM derived Measure to PSM DerivedMeasure"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = Measure.class)
     @Guard(method = "isDerivedMeasure")
     public TransformFunction<Measure, DerivedMeasure> createDerivedMeasure() {
@@ -135,7 +133,6 @@ public class MeasureRules {
         description = "Transform ESM Unit to PSM Unit"
     )
     @Primary
-    @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = Unit.class)
     @Guard(method = "isBasicUnit")
     public TransformFunction<Unit, hu.blackbelt.judo.meta.psm.measure.Unit> createUnit() {
@@ -178,7 +175,6 @@ public class MeasureRules {
         description = "Transform ESM DurationUnit to PSM DurationUnit"
     )
     @Primary
-    @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = DurationUnit.class)
     @Guard(method = "isDurationUnit")
     public TransformFunction<DurationUnit, hu.blackbelt.judo.meta.psm.measure.DurationUnit> createDurationUnit() {
@@ -229,7 +225,7 @@ public class MeasureRules {
     public TransformFunction<MeasureDefinitionTerm, hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm> createMeasureDefinitionTerm() {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm.class);
 
             target.setExponent(source.getExponent());
 
@@ -250,7 +246,6 @@ public class MeasureRules {
 
             // Set ID using the same pattern as ETL: "(esm/" + s.getId() + ")/MeasureDefinitionTerm"
             // Must be done after adding to containment so element has a resource
-            setElementId(target, source, SUFFIX_MEASURE_DEFINITION_TERM);
 
             LOG.debug("Created MeasureDefinitionTerm: {}", target);
 
@@ -275,7 +270,6 @@ public class MeasureRules {
         description = "Transform ESM MeasuredType to PSM MeasuredType"
     )
     @Primary
-    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = MeasuredType.class)
     @Guard(method = "isMeasuredType")
     public TransformFunction<MeasuredType, hu.blackbelt.judo.meta.psm.measure.MeasuredType> createMeasuredType() {

@@ -6,7 +6,7 @@ This specification defines the requirements for documentation updates including 
 
 ## ADDED Requirements
 
-### REQ-DOC-001: AsciiDoc to Markdown Conversion
+### Requirement: REQ-DOC-001 - AsciiDoc to Markdown Conversion
 
 AsciiDoc files (except those in pages/ directories) SHALL be converted to Markdown.
 
@@ -27,7 +27,7 @@ AsciiDoc files (except those in pages/ directories) SHALL be converted to Markdo
 - Then: Files in pages/ directory are NOT converted
 - And: Antora-style documentation is preserved
 
-### REQ-DOC-002: PlantUML to Mermaid Conversion
+### Requirement: REQ-DOC-002 - PlantUML to Mermaid Conversion
 
 PlantUML diagrams in converted documents SHALL be converted to Mermaid.
 
@@ -47,7 +47,7 @@ PlantUML diagrams in converted documents SHALL be converted to Mermaid.
 - When: The containing document is converted
 - Then: The diagram is converted to Mermaid flowchart syntax
 
-### REQ-DOC-003: Transformation Rule Documentation
+### Requirement: REQ-DOC-003 - Transformation Rule Documentation
 
 All transformation rules SHALL be documented.
 
@@ -69,7 +69,7 @@ All transformation rules SHALL be documented.
 - Then: The rule name, purpose, and mapping are clear
 - And: Any guards or conditions are explained
 
-### REQ-DOC-004: README Updates
+### Requirement: REQ-DOC-004 - README Updates
 
 Project README files SHALL be updated with current information.
 
@@ -86,7 +86,7 @@ Project README files SHALL be updated with current information.
 - Then: Module purpose is clearly described
 - And: Usage examples are provided where appropriate
 
-### REQ-DOC-005: AGENTS.md Accuracy
+### Requirement: REQ-DOC-005 - AGENTS.md Accuracy
 
 The AGENTS.md file SHALL accurately reflect the project structure.
 
@@ -104,7 +104,7 @@ The AGENTS.md file SHALL accurately reflect the project structure.
 - And: Dual mode configuration is explained
 - And: Testing patterns are described
 
-### REQ-DOC-006: API Documentation
+### Requirement: REQ-DOC-006 - API Documentation
 
 Public APIs SHALL be documented with Javadoc.
 

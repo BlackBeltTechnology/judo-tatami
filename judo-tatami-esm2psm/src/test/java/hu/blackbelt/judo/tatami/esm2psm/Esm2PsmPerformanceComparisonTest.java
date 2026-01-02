@@ -22,7 +22,7 @@ package hu.blackbelt.judo.tatami.esm2psm;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.tatami.common.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 
@@ -60,7 +60,7 @@ public class Esm2PsmPerformanceComparisonTest {
         // Warmup run for EPSILON
         log.info("Warming up EPSILON (ETL) engine...");
         for (int i = 0; i < WARMUP_RUNS; i++) {
-            runTransformation(TransformationMode.EPSILON);
+            runTransformation(TransformationMode.ETL);
         }
 
         // Warmup run for ZETA  
@@ -74,7 +74,7 @@ public class Esm2PsmPerformanceComparisonTest {
         log.info("Benchmarking EPSILON (ETL) engine...");
         List<Long> epsilonTimes = new ArrayList<>();
         for (int i = 0; i < BENCHMARK_RUNS; i++) {
-            long time = runTransformation(TransformationMode.EPSILON);
+            long time = runTransformation(TransformationMode.ETL);
             epsilonTimes.add(time);
             log.info("  Run {}: {} ms", i + 1, time);
         }

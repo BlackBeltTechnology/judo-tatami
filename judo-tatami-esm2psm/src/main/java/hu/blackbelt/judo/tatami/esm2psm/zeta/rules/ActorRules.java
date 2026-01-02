@@ -83,15 +83,29 @@ public class ActorRules {
     @Guard(method = "isUnmappedActorType")
     public TransformFunction<ActorType, hu.blackbelt.judo.meta.psm.accesspoint.ActorType> createActorType() {
         return (source, ctx) -> {
+            LOG.debug("CreateActorType (unmapped): Processing ActorType '{}', principal='{}'",
+                    source.getName(),
+                    source.getPrincipal() != null ? source.getPrincipal().getName() : "null");
+
+            // First, trigger creation of TransferObjectType for the principal
+            // BEFORE creating ActorType to ensure proper cache ordering.
+            hu.blackbelt.judo.meta.psm.service.TransferObjectType principalPsmTO = null;
+            if (source.getPrincipal() != null) {
+                principalPsmTO = EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getPrincipal(), ctx);
+                LOG.debug("CreateActorType: Got principal PSM equivalent: {} '{}'",
+                        principalPsmTO != null ? principalPsmTO.getClass().getSimpleName() : "null",
+                        principalPsmTO != null ? principalPsmTO.getName() : "null");
+            }
+
+            // Now create the ActorType
             hu.blackbelt.judo.meta.psm.accesspoint.ActorType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class);
+            LOG.debug("CreateActorType: Created ActorType '{}'", target.getName());
 
-            // Set transfer object type reference
-            if (source.getPrincipal() != null) {
-                target.setTransferObjectType(
-                        EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getPrincipal(), ctx));
-                // Set back-reference
-                EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getPrincipal(), ctx).setActorType(target);
+            // Set transfer object type reference and back-reference
+            if (principalPsmTO != null) {
+                target.setTransferObjectType(principalPsmTO);
+                principalPsmTO.setActorType(target);
             }
 
             // Set realm if not anonymous
@@ -136,15 +150,31 @@ public class ActorRules {
     @Guard(method = "isMappedActorType")
     public TransformFunction<ActorType, MappedActorType> createMappedActorType() {
         return (source, ctx) -> {
+            LOG.debug("CreateMappedActorType: Processing ActorType '{}', principal='{}'",
+                    source.getName(),
+                    source.getPrincipal() != null ? source.getPrincipal().getName() : "null");
+
+            // IMPORTANT: First, trigger creation of MappedTransferObjectType for the principal
+            // BEFORE creating MappedActorType. This ensures the principal's PSM equivalent is
+            // created and cached before the MappedActorType, preventing cache pollution
+            // (since MappedActorType extends MappedTransferObjectType in PSM).
+            hu.blackbelt.judo.meta.psm.service.TransferObjectType principalPsmTO = null;
+            if (source.getPrincipal() != null) {
+                principalPsmTO = EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getPrincipal(), ctx);
+                LOG.debug("CreateMappedActorType: Got principal PSM equivalent: {} '{}'",
+                        principalPsmTO != null ? principalPsmTO.getClass().getSimpleName() : "null",
+                        principalPsmTO != null ? principalPsmTO.getName() : "null");
+            }
+
+            // Now create the MappedActorType
             MappedActorType target =
                     createForNamespaceElement(source, ctx, MappedActorType.class);
+            LOG.debug("CreateMappedActorType: Created MappedActorType '{}'", target.getName());
 
-            // Set transfer object type reference
-            if (source.getPrincipal() != null) {
-                target.setTransferObjectType(
-                        EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getPrincipal(), ctx));
-                // Set back-reference
-                EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getPrincipal(), ctx).setActorType(target);
+            // Set transfer object type reference and back-reference
+            if (principalPsmTO != null) {
+                target.setTransferObjectType(principalPsmTO);
+                principalPsmTO.setActorType(target);
             }
 
             // Set realm if not anonymous
@@ -164,6 +194,17 @@ public class ActorRules {
             target.setManaged(source.isManaged());
             if (source.getKind() != null) {
                 target.setKind(source.getKind().getLiteral());
+            }
+
+            // Set filter from isActiveExpression
+            String isActiveExpression = source.getIsActiveExpression();
+            if (isActiveExpression != null && !isActiveExpression.trim().isEmpty()) {
+                hu.blackbelt.judo.meta.psm.derived.LogicalExpressionType filterExpr =
+                        ctx.create(hu.blackbelt.judo.meta.psm.derived.LogicalExpressionType.class);
+                filterExpr.setExpression(isActiveExpression);
+                target.setFilter(filterExpr);
+                // Set ID: (esm/<id>)/FilterExpressionForMappedActorType
+                setElementId(filterExpr, source, "FilterExpressionForMappedActorType");
             }
 
             // Trigger metadata creation

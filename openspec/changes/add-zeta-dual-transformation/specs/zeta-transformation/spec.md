@@ -6,7 +6,7 @@ This specification defines the requirements for Java-based model transformations
 
 ## ADDED Requirements
 
-### REQ-ZT-001: ESM to PSM Zeta Transformation
+### Requirement: REQ-ZT-001 - ESM to PSM Zeta Transformation
 
 The system SHALL provide a Java/Zeta implementation of the ESM to PSM transformation.
 
@@ -36,7 +36,7 @@ The system SHALL provide a Java/Zeta implementation of the ESM to PSM transforma
 - And: Transfer attributes and relations are transformed
 - And: Operations are transformed
 
-### REQ-ZT-002: ASM to Script Zeta Transformation
+### Requirement: REQ-ZT-002 - ASM to Script Zeta Transformation
 
 The system SHALL provide a Java/Zeta implementation of the ASM to Script transformation.
 
@@ -46,7 +46,7 @@ The system SHALL provide a Java/Zeta implementation of the ASM to Script transfo
 - Then: Script model elements are generated
 - And: The output matches ETL output
 
-### REQ-ZT-003: Script to Operation Zeta Transformation
+### Requirement: REQ-ZT-003 - Script to Operation Zeta Transformation
 
 The system SHALL provide a Java/Zeta implementation of the Script to Operation transformation.
 
@@ -56,7 +56,7 @@ The system SHALL provide a Java/Zeta implementation of the Script to Operation t
 - Then: Operations are bound correctly
 - And: The output matches ETL output
 
-### REQ-ZT-004: Transformation Rule Annotations
+### Requirement: REQ-ZT-004 - Transformation Rule Annotations
 
 Zeta transformations SHALL use standardized annotations.
 
@@ -82,7 +82,7 @@ Zeta transformations SHALL use standardized annotations.
 - Then: The parent rule executes first
 - And: The child rule receives the parent's output
 
-### REQ-ZT-005: Extension Method Support
+### Requirement: REQ-ZT-005 - Extension Method Support
 
 Zeta transformations SHALL support extension methods equivalent to EOL operations.
 
@@ -96,7 +96,7 @@ Zeta transformations SHALL support extension methods equivalent to EOL operation
 - When: The method is called multiple times with the same object
 - Then: The result is cached and returned without re-execution
 
-### REQ-ZT-006: Transformation Context
+### Requirement: REQ-ZT-006 - Transformation Context
 
 Zeta transformations SHALL have access to a transformation context.
 
@@ -116,7 +116,7 @@ Zeta transformations SHALL have access to a transformation context.
 - Then: The matching target element is returned
 - And: Lazy rules are triggered if necessary
 
-### REQ-ZT-007: Transformation Trace
+### Requirement: REQ-ZT-007 - Transformation Trace
 
 Zeta transformations SHALL produce transformation traces compatible with ETL traces.
 
@@ -131,7 +131,7 @@ Zeta transformations SHALL produce transformation traces compatible with ETL tra
 - When: The trace is resolved against source and target models
 - Then: EObject mappings are correctly established
 
-### REQ-ZT-008: Constraint Name Constants
+### Requirement: REQ-ZT-008 - Constraint Name Constants
 
 Constraint and rule names SHALL be defined as constants for reference consistency.
 

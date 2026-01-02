@@ -6,7 +6,7 @@ This specification defines the requirements for Java-based model validations usi
 
 ## ADDED Requirements
 
-### REQ-ZV-001: ESM Zeta Validation
+### Requirement: REQ-ZV-001 - ESM Zeta Validation
 
 The system SHALL provide a Java/Zeta implementation of ESM model validation.
 
@@ -27,7 +27,7 @@ The system SHALL provide a Java/Zeta implementation of ESM model validation.
 - When: Zeta ESM validation is executed
 - Then: No errors or warnings are reported
 
-### REQ-ZV-002: Expression ESM Zeta Validation
+### Requirement: REQ-ZV-002 - Expression ESM Zeta Validation
 
 The system SHALL provide a Java/Zeta implementation of Expression ESM validation.
 
@@ -37,7 +37,7 @@ The system SHALL provide a Java/Zeta implementation of Expression ESM validation
 - Then: Invalid expressions are detected
 - And: Results match EVL validation output
 
-### REQ-ZV-003: Validation Annotations
+### Requirement: REQ-ZV-003 - Validation Annotations
 
 Zeta validations SHALL use standardized annotations.
 
@@ -58,7 +58,7 @@ Zeta validations SHALL use standardized annotations.
 - When: The guard condition is false
 - Then: The validation rule is skipped
 
-### REQ-ZV-004: Validation Context
+### Requirement: REQ-ZV-004 - Validation Context
 
 Zeta validations SHALL have access to a validation context.
 
@@ -72,7 +72,7 @@ Zeta validations SHALL have access to a validation context.
 - When: The validation needs related elements
 - Then: The context provides navigation methods
 
-### REQ-ZV-005: Validation Result Format
+### Requirement: REQ-ZV-005 - Validation Result Format
 
 Zeta validation results SHALL be compatible with EVL results.
 
@@ -87,7 +87,7 @@ Zeta validation results SHALL be compatible with EVL results.
 - When: Results are collected
 - Then: Warnings include element reference, critique name, and message
 
-### REQ-ZV-006: Constraint Name Constants
+### Requirement: REQ-ZV-006 - Constraint Name Constants
 
 Validation constraint names SHALL be defined as constants.
 

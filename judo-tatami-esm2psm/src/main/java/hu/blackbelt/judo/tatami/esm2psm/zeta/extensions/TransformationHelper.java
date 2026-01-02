@@ -133,7 +133,8 @@ public final class TransformationHelper {
             Class<T> targetType,
             String... parentRuleNames) {
 
-        // Use create() instead of createTarget() to avoid adding to resource root
+        // Use create() instead of createTarget() to avoid cache pollution where the framework
+        // might return an existing object based on type hierarchy.
         T target = ctx.create(targetType);
 
         // Set name and documentation directly (since executeParentRule doesn't work with caching)
@@ -157,8 +158,8 @@ public final class TransformationHelper {
      * Creates a target that extends CreateNamespaceElement (which extends CreateNamedElement).
      * Sets name, documentation and adds to parent namespace.
      *
-     * Uses ctx.create() instead of ctx.createTarget() to avoid adding the element
-     * directly to the resource root. Elements are added to their containment references instead.
+     * <p>Uses ctx.create() instead of ctx.createTarget() to avoid cache pollution issues
+     * where ctx.createTarget() might return an existing cached object based on type hierarchy.</p>
      *
      * @param source the source element (must be a NamespaceElement)
      * @param ctx the transformation context
@@ -171,7 +172,9 @@ public final class TransformationHelper {
             EObject source,
             TransformationContext ctx,
             Class<T> targetType) {
-        // Use create() instead of createTarget() to avoid adding to resource root
+        // Use create() instead of createTarget() to avoid cache pollution where the framework
+        // might return an existing object based on type hierarchy (e.g., MappedActorType for
+        // MappedTransferObjectType lookups since MappedActorType extends MappedTransferObjectType).
         T target = ctx.create(targetType);
 
         // Set name and documentation directly (since executeParentRule doesn't work with caching)
@@ -183,13 +186,11 @@ public final class TransformationHelper {
             tgtNamed.setDocumentation(srcNamed.getDocumentation());
         }
 
-        // Add to parent namespace
+        // Add to parent namespace with synchronization to prevent race conditions
         if (source instanceof NamespaceElement && target instanceof hu.blackbelt.judo.meta.psm.namespace.NamespaceElement) {
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace((NamespaceElement) source, ctx);
-            if (parentNamespace != null) {
-                parentNamespace.getElements().add((hu.blackbelt.judo.meta.psm.namespace.NamespaceElement) target);
-            }
+            addToNamespace(parentNamespace, (hu.blackbelt.judo.meta.psm.namespace.NamespaceElement) target);
         }
 
         return target;
@@ -199,9 +200,7 @@ public final class TransformationHelper {
      * Creates a target that extends CreateNamedElement.
      * Sets name and documentation directly.
      *
-     * Uses ctx.create() instead of ctx.createTarget() to avoid adding the element
-     * directly to the resource root. Elements should be added to their containment
-     * references by the calling rule.
+     * <p>Uses ctx.create() instead of ctx.createTarget() to avoid cache pollution issues.</p>
      *
      * @param source the source element (must be a NamedElement)
      * @param ctx the transformation context
@@ -214,7 +213,7 @@ public final class TransformationHelper {
             EObject source,
             TransformationContext ctx,
             Class<T> targetType) {
-        // Use create() instead of createTarget() to avoid adding to resource root
+        // Use create() instead of createTarget() to avoid cache pollution
         T target = ctx.create(targetType);
 
         // Set name and documentation directly (since executeParentRule doesn't work with caching)
@@ -305,6 +304,51 @@ public final class TransformationHelper {
         if (parent != null && child != null) {
             synchronized (parent.getPackages()) {
                 parent.getPackages().add(child);
+            }
+        }
+    }
+
+    /**
+     * Thread-safe add of a BoundOperation to an EntityType's operations.
+     *
+     * @param entity the target entity
+     * @param operation the operation to add
+     */
+    public static void addOperationToEntity(hu.blackbelt.judo.meta.psm.data.EntityType entity,
+                                             hu.blackbelt.judo.meta.psm.data.BoundOperation operation) {
+        if (entity != null && operation != null) {
+            synchronized (entity.getOperations()) {
+                entity.getOperations().add(operation);
+            }
+        }
+    }
+
+    /**
+     * Thread-safe add of a TransferOperation to a TransferObjectType's operations.
+     *
+     * @param transferObject the target transfer object type
+     * @param operation the operation to add
+     */
+    public static void addOperationToTransferObject(hu.blackbelt.judo.meta.psm.service.TransferObjectType transferObject,
+                                                     hu.blackbelt.judo.meta.psm.service.TransferOperation operation) {
+        if (transferObject != null && operation != null) {
+            synchronized (transferObject.getOperations()) {
+                transferObject.getOperations().add(operation);
+            }
+        }
+    }
+
+    /**
+     * Thread-safe add of a TransferOperation to an ActorType's operations.
+     *
+     * @param actor the target actor type
+     * @param operation the operation to add
+     */
+    public static void addOperationToActor(hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType actor,
+                                            hu.blackbelt.judo.meta.psm.service.TransferOperation operation) {
+        if (actor != null && operation != null) {
+            synchronized (actor.getOperations()) {
+                actor.getOperations().add(operation);
             }
         }
     }
