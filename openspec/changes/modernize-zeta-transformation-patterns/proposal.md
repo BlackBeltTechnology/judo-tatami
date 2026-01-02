@@ -291,23 +291,44 @@ Layer 6 (Depends on Layer 4, 5):
 1. **All 101 tests pass** after each phase
 2. **ETL/Zeta comparison tests pass** (RackInspect, Esm2PsmEtlZetaComparisonTest)
 3. **No manual cache operations** (getByRule, addMapping) except in abstract rules
-4. **No double-checked locking** in @Lazy rules
-5. **Consistent ID generation** via framework mechanism
+4. **No double-checked locking** in @Lazy rules - framework guarantees idempotency
+5. **Consistent ID generation** via `ctx.createTarget()` + `applyXmiIds()` mechanism
 6. **Reduced code complexity** in helper methods
+7. **Parallel mode works** - thread-safety verified
+
+## Key Framework Guarantees
+
+Based on Zeta framework capabilities:
+
+1. **`ctx.createTarget()` auto-generates XMI IDs** - manual `setElementId()` not required
+2. **`@Lazy` rules are idempotent** - framework handles thread-safety, no DCL needed
+3. **XMI ID format may differ from ETL** - comparator should be configurable for known differences (e.g., discriminator names)
+
+If any of these guarantees fail during implementation, **stop and report as Zeta framework bug**.
 
 ## Testing Strategy
 
 1. **Unit tests**: Run after each rule file modification
-2. **Comparison tests**: Verify ETL/Zeta equivalence after each phase
-3. **Performance tests**: Compare transformation speed (should remain 7.5x faster than ETL)
-4. **Parallel mode tests**: Verify thread-safety (currently sequential due to framework issues)
+2. **Comparison tests**: Verify ETL/Zeta structural equivalence after each phase
+3. **XMI ID comparison**: Configure comparator to handle known differences
+4. **Performance tests**: Compare transformation speed (should remain 7.5x faster than ETL)
+5. **Parallel mode tests**: Verify thread-safety works after modernization
 
 ## Risk Mitigation
 
-1. **Backward compatibility**: Keep setElementId pattern until framework auto-ID is proven
+1. **Framework bugs**: If @Lazy idempotency or auto-ID fails, report to Zeta framework team
 2. **Incremental rollout**: Complete one phase at a time with full test validation
 3. **Rollback plan**: Git commits per phase allow easy reversion
-4. **Documentation**: Update AGENTS.md with new patterns after each phase
+4. **XMI ID differences**: Configure ModelComparator to ignore known acceptable differences
+5. **Documentation**: Update AGENTS.md with new patterns after each phase
+
+## Implementation Order
+
+Phases MUST be executed in topological order based on `equivalent()` call dependencies:
+
+1. Rules that are **called via equivalent()** must be modernized **before** their callers
+2. The dependency graph in this proposal reflects this ordering
+3. Do NOT skip phases or change order without re-analyzing dependencies
 
 ## Estimated Scope
 

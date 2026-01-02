@@ -240,6 +240,19 @@
 
 ### Dependency Order
 Process phases in order (1 -> 8). Each phase depends on previous phases completing successfully.
+This is a **topological order** based on `equivalent()` call dependencies.
+
+### Framework Guarantees
+- `ctx.createTarget()` auto-generates XMI IDs via `applyXmiIds()` phase
+- `@Lazy` rules are idempotent - framework handles thread-safety
+- If either fails, **STOP and report as Zeta framework bug**
+
+### Parallel Mode
+After modernization, parallel mode should work. Test with:
+```bash
+# Enable parallel in Esm2PsmZeta.java and run
+mvn test -pl judo-tatami-esm2psm
+```
 
 ### Test Commands
 ```bash
