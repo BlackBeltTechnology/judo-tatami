@@ -495,4 +495,35 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String SUFFIX_METADATA_SECURITY_TYPE_CLIENT_ID = "MetadataSecurityType/ClientId";
     public static final String SUFFIX_METADATA_SECURITY_TYPE_CLIENT_BASE_URL = "MetadataSecurityType/ClientBaseUrl";
     public static final String SUFFIX_METADATA_SECURITY_TYPE_DEFAULT_SCOPES = "MetadataSecurityType/DefaultScopes";
+
+    // ==================== Expression Type Rules (from expressionType.etl) ====================
+    public static final String CREATE_LOGICAL_EXPRESSION_TYPE_FOR_INVARIANT_CONSTRAINT = "CreateLogicalExpressionTypeForInvariantConstraint";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_DATA_PROPERTY = "CreateGetterExpressionForDataProperty";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_STATIC_DATA = "CreateGetterExpressionForStaticData";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_TRANSFER_ATTRIBUTE_DEFAULT_VALUE = "CreateGetterExpressionForTransferAttributeDefaultValue";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_NAVIGATION_PROPERTY = "CreateGetterExpressionForNavigationProperty";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_STATIC_NAVIGATION = "CreateGetterExpressionForStaticNavigation";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_TO_RELATION_DEFAULT = "CreateGetterExpressionForTransferObjectRelationDefault";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_TO_RELATION_DERIVED_RANGE = "CreateGetterExpressionForTransferObjectRelationDerivedRange";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_TO_RELATION_ANY_RANGE = "CreateGetterExpressionForTransferObjectRelationAnyRange";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_INPUT_PARAM_DERIVED_RANGE = "CreateGetterExpressionForInputParameterDerivedRange";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_INPUT_PARAM_ANY_RANGE = "CreateGetterExpressionForInputParameterAnyRange";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_TO_RELATION_BINDING = "CreateGetterExpressionForTransferObjectRelationBinding";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_ACCESS_TO_RELATION_WITH_BINDING = "CreateGetterExpressionForAccessTransferObjectRelationWithBinding";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_EXPOSED_GRAPH_SELECTOR = "CreateGetterExpressionForExposedGraphSelector";
+    public static final String CREATE_GETTER_EXPRESSION_FOR_STATIC_DATA_AS_TRANSFER_ATTRIBUTE_BINDING = "CreateGetterExpressionForStaticDataAsTransferAttributeBinding";
+    public static final String CREATE_FILTER_EXPRESSION_FOR_MAPPED_ACTOR_TYPE = "CreateFilterExpressionForMappedActorType";
+
+    // Expression type suffixes
+    public static final String SUFFIX_LOGICAL_EXPRESSION_FOR_INVARIANT = "LogicalExpressionTypeForInvariantConstraint";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_STATIC_DATA = "GetterExpressionForStaticData";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_TRANSFER_ATTRIBUTE_DEFAULT = "GetterExpressionForTransferAttributeDefaultValue";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_STATIC_NAVIGATION = "GetterExpressionForStaticNavigation";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_TO_RELATION_DERIVED_RANGE = "GetterExpressionForTransferObjectRelationDerivedRange";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_INPUT_PARAM_DERIVED_RANGE = "GetterExpressionForInputParameterDerivedRange";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_INPUT_PARAM_ANY_RANGE = "GetterExpressionForInputParameterAnyRange";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_ACCESS_BINDING = "GetterExpressionForAccessTransferObjectRelationWithBinding";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_EXPOSED_GRAPH = "GetterExpressionForExposedGraphSelector";
+    public static final String SUFFIX_GETTER_EXPRESSION_FOR_STATIC_DATA_BINDING = "GetterExpressionForStaticDataAsTransferAttributeBinding";
+    public static final String SUFFIX_FILTER_EXPRESSION_FOR_MAPPED_ACTOR = "FilterExpressionForMappedActorType";
 }

@@ -93,11 +93,14 @@ public class EsmPackageExtensions {
      * Get the parent container's PSM equivalent namespace.
      * Works for both Model and Package parents.
      *
+     * <p>Note: This method is NOT cached because it depends on transformation results
+     * which may not be available yet in parallel mode. Caching would cache null
+     * results if called before the parent is transformed.</p>
+     *
      * @param self the ESM Package
      * @param ctx the transformation context
      * @return the parent's PSM namespace equivalent
      */
-    @Cached
     public static hu.blackbelt.judo.meta.psm.namespace.Namespace getParentPSMNamespace(
             Package self,
             TransformationContext ctx) {
@@ -113,11 +116,12 @@ public class EsmPackageExtensions {
     /**
      * Get the parent container's PSM generated default transfer object namespace.
      *
+     * <p>Note: Not cached - depends on transformation results.</p>
+     *
      * @param self the ESM Package
      * @param ctx the transformation context
      * @return the parent's PSM default TO namespace equivalent
      */
-    @Cached
     public static hu.blackbelt.judo.meta.psm.namespace.Package getParentPSMGeneratedDefaultTONamespace(
             Package self,
             TransformationContext ctx) {
@@ -134,11 +138,12 @@ public class EsmPackageExtensions {
     /**
      * Get the parent container's PSM extension namespace.
      *
+     * <p>Note: Not cached - depends on transformation results.</p>
+     *
      * @param self the ESM Package
      * @param ctx the transformation context
      * @return the parent's PSM extension namespace equivalent
      */
-    @Cached
     public static hu.blackbelt.judo.meta.psm.namespace.Package getParentPSMExtensionNamespace(
             Package self,
             TransformationContext ctx) {

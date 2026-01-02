@@ -86,11 +86,14 @@ public class EsmNamespaceElementExtensions {
      * Get the parent PSM namespace for any namespace element.
      * Works for elements contained in Model or Package.
      *
+     * <p>Note: This method is NOT cached because it depends on transformation results
+     * which may not be available yet in parallel mode. Caching would cache null
+     * results if called before the parent is transformed.</p>
+     *
      * @param self the namespace element
      * @param ctx the transformation context
      * @return the parent's PSM namespace equivalent
      */
-    @Cached
     public static hu.blackbelt.judo.meta.psm.namespace.Namespace getParentPSMNamespace(
             NamespaceElement self,
             TransformationContext ctx) {

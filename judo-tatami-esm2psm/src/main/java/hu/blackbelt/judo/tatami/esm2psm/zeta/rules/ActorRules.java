@@ -204,7 +204,7 @@ public class ActorRules {
                 filterExpr.setExpression(isActiveExpression);
                 target.setFilter(filterExpr);
                 // Set ID: (esm/<id>)/FilterExpressionForMappedActorType
-                setElementId(filterExpr, source, "FilterExpressionForMappedActorType");
+                setElementId(filterExpr, source, "FilterExpressionForMappedActorType", ctx);
             }
 
             // Trigger metadata creation
@@ -429,7 +429,7 @@ public class ActorRules {
             }
 
             // Set ID: (esm/<id>)/AccessTransferObjectRelationWithoutBinding
-            setElementId(target, source, SUFFIX_ACCESS_RELATION_WITHOUT_BINDING);
+            setElementId(target, source, SUFFIX_ACCESS_RELATION_WITHOUT_BINDING, ctx);
 
             LOG.debug("Created access relation (without binding): {} for actor type: {}",
                     target.getName(), target.eContainer() != null ? ((hu.blackbelt.judo.meta.psm.namespace.NamedElement) target.eContainer()).getName() : "?");
@@ -508,7 +508,7 @@ public class ActorRules {
             target.setBinding(getPSMTransferObjectRelationBindingEquivalent(source, ctx));
 
             // Set ID: (esm/<id>)/AccessTransferObjectRelationWithBinding
-            setElementId(target, source, SUFFIX_ACCESS_RELATION_WITH_BINDING);
+            setElementId(target, source, SUFFIX_ACCESS_RELATION_WITH_BINDING, ctx);
 
             LOG.debug("Created access relation (with binding): {} for actor type: {}",
                     target.getName(), target.eContainer() != null ? ((hu.blackbelt.judo.meta.psm.namespace.NamedElement) target.eContainer()).getName() : "?");
@@ -619,7 +619,7 @@ public class ActorRules {
             }
 
             // Set ID: (esm/<id>)/NavigationPropertyForAccessTransferObjectRelationWithBinding
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_ACCESS_BINDING);
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_ACCESS_BINDING, ctx);
 
             LOG.debug("Created NavigationProperty for access binding: {}", target.getName());
 
@@ -728,7 +728,7 @@ public class ActorRules {
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForAccessTransferObjectRelationWithBinding
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_ACCESS_BINDING);
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_ACCESS_BINDING, ctx);
 
             LOG.debug("Created StaticNavigation for access binding: {}", target.getName());
 
@@ -817,7 +817,7 @@ public class ActorRules {
             }
 
             // Set ID: (esm/<id>)/ActorTypeClaim
-            setElementId(target, source, SUFFIX_ACTOR_TYPE_CLAIM);
+            setElementId(target, source, SUFFIX_ACTOR_TYPE_CLAIM, ctx);
 
             LOG.debug("Created ActorType Claim: {}", target.getName());
 

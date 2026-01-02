@@ -68,8 +68,30 @@ public final class TransformationHelper {
      * Sets the XMI ID on a target element using the ETL pattern.
      * Pattern: "(esm/<source-id>)/<suffix>"
      *
-     * <p>Note: The element must already be added to a containment reference
-     * (and thus have a resource) before calling this method.</p>
+     * <p>This version stores the ID in the TransformationContext's pendingXmiIds
+     * so it can be applied later even if the element isn't yet in a resource.</p>
+     *
+     * @param target the target PSM element
+     * @param source the source ESM element
+     * @param suffix the ID suffix (e.g., "Model", "Package", "EntityType")
+     * @param ctx the transformation context (for storing pending IDs)
+     */
+    public static void setElementId(EObject target, EObject source, String suffix,
+                                     hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        String id = "(esm/" + getEsmId(source) + ")/" + suffix;
+        if (ctx != null) {
+            ctx.setElementId(target, id);
+        } else {
+            setXmiId(target, id);
+        }
+    }
+
+    /**
+     * Sets the XMI ID on a target element using the ETL pattern.
+     * Pattern: "(esm/<source-id>)/<suffix>"
+     *
+     * <p>Note: This legacy version directly sets on XMLResource and may fail if
+     * the element isn't yet in a resource. Prefer the version with TransformationContext.</p>
      *
      * @param target the target PSM element
      * @param source the source ESM element
@@ -88,6 +110,29 @@ public final class TransformationHelper {
      * @param source the source ESM element
      * @param parentSuffix the parent element suffix
      * @param childSuffix the child element suffix
+     * @param ctx the transformation context (for storing pending IDs)
+     */
+    public static void setNestedElementId(EObject target, EObject source, String parentSuffix, String childSuffix,
+                                           hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        String id = "(esm/" + getEsmId(source) + ")/" + parentSuffix + "/" + childSuffix;
+        if (ctx != null) {
+            ctx.setElementId(target, id);
+        } else {
+            setXmiId(target, id);
+        }
+    }
+
+    /**
+     * Sets the XMI ID on a target element with a nested path.
+     * Pattern: "(esm/<source-id>)/<parent-suffix>/<child-suffix>"
+     *
+     * <p>Note: This legacy version directly sets on XMLResource and may fail if
+     * the element isn't yet in a resource. Prefer the version with TransformationContext.</p>
+     *
+     * @param target the target PSM element
+     * @param source the source ESM element
+     * @param parentSuffix the parent element suffix
+     * @param childSuffix the child element suffix
      */
     public static void setNestedElementId(EObject target, EObject source, String parentSuffix, String childSuffix) {
         String id = "(esm/" + getEsmId(source) + ")/" + parentSuffix + "/" + childSuffix;
@@ -95,7 +140,31 @@ public final class TransformationHelper {
     }
 
     /**
+     * Sets the raw XMI ID on an element using the TransformationContext.
+     *
+     * <p>This version stores the ID in pendingXmiIds for later application.</p>
+     *
+     * @param element the element
+     * @param id the XMI ID to set
+     * @param ctx the transformation context
+     */
+    public static void setXmiId(EObject element, String id,
+                                 hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (element == null || id == null) {
+            return;
+        }
+        if (ctx != null) {
+            ctx.setElementId(element, id);
+        } else {
+            setXmiId(element, id);
+        }
+    }
+
+    /**
      * Sets the raw XMI ID on an element.
+     *
+     * <p>Note: This legacy version directly sets on XMLResource and may fail if
+     * the element isn't yet in a resource. Prefer the version with TransformationContext.</p>
      *
      * @param element the element
      * @param id the XMI ID to set

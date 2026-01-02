@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmPostProcessor;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.*;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.rules.*;
+import hu.blackbelt.judo.tatami.esm2psm.zeta.rules.derived.ExpressionTypeRules;
 import hu.blackbelt.judo.zeta.common.ExtensionMethodRegistry;
 import hu.blackbelt.judo.zeta.common.ModelProvider;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
@@ -71,8 +72,10 @@ public class Esm2PsmZeta {
         registry.register(MeasureRules.class);
         registry.register(ActorRules.class);
         registry.register(OperationRules.class);
+        // Derived package rules
+        registry.register(ExpressionTypeRules.class);
 
-        log.debug("Registered {} transformation classes, {} rules total", 7, registry.getAllRules().size());
+        log.debug("Registered {} transformation classes, {} rules total", 8, registry.getAllRules().size());
     }
 
     /**

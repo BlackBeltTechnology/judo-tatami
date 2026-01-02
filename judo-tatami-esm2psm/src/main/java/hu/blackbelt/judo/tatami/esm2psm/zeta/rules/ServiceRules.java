@@ -143,7 +143,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/MappedTransferObjectType
-            setElementId(target, source, SUFFIX_MAPPED_TRANSFER_OBJECT_TYPE);
+            setElementId(target, source, SUFFIX_MAPPED_TRANSFER_OBJECT_TYPE, ctx);
 
             LOG.debug("Created Mapped TransferObject Type: {}", target.getName());
 
@@ -195,7 +195,7 @@ public class ServiceRules {
             TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/UnmappedTransferObjectType
-            setElementId(target, source, SUFFIX_UNMAPPED_TRANSFER_OBJECT_TYPE);
+            setElementId(target, source, SUFFIX_UNMAPPED_TRANSFER_OBJECT_TYPE, ctx);
 
             LOG.debug("Created UnmappedTransferObjectType: {}", target.getName());
 
@@ -310,7 +310,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/QueryCustomizerType
-            setElementId(target, source, SUFFIX_QUERY_CUSTOMIZER_TYPE);
+            setElementId(target, source, SUFFIX_QUERY_CUSTOMIZER_TYPE, ctx);
 
             LOG.debug("Created QueryCustomizerType: {}", target.getName());
             return target;
@@ -376,7 +376,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/QueryCustomizerAttribute
-            setElementId(target, source, SUFFIX_QUERY_CUSTOMIZER_ATTRIBUTE);
+            setElementId(target, source, SUFFIX_QUERY_CUSTOMIZER_ATTRIBUTE, ctx);
 
             LOG.debug("Created QueryCustomizerAttribute: {}", target.getName());
             return target;
@@ -525,7 +525,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/QuerySeekingType
-            setElementId(target, source, SUFFIX_QUERY_SEEKING_TYPE);
+            setElementId(target, source, SUFFIX_QUERY_SEEKING_TYPE, ctx);
 
             LOG.debug("Created QuerySeekingType: {}", target.getName());
             return target;
@@ -579,7 +579,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/QueryOrderingEnumeration
-            setElementId(target, source, SUFFIX_QUERY_ORDERING_ENUMERATION);
+            setElementId(target, source, SUFFIX_QUERY_ORDERING_ENUMERATION, ctx);
 
             LOG.debug("Created QueryOrderingEnumeration: {}", target.getName());
             return target;
@@ -772,7 +772,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/QueryOrderingType
-            setElementId(target, source, SUFFIX_QUERY_ORDERING_TYPE);
+            setElementId(target, source, SUFFIX_QUERY_ORDERING_TYPE, ctx);
 
             LOG.debug("Created QueryOrderingType: {}", target.getName());
             return target;
@@ -828,7 +828,7 @@ public class ServiceRules {
             target.setEntityType(EsmEntityTypeExtensions.getPSMEquivalent(source, ctx));
 
             // Set ID: (esm/<id>)/DefaultMappedTransferObjectType
-            setElementId(target, source, SUFFIX_DEFAULT_MAPPED_TRANSFER_OBJECT_TYPE);
+            setElementId(target, source, SUFFIX_DEFAULT_MAPPED_TRANSFER_OBJECT_TYPE, ctx);
 
             LOG.debug("Created Default MappedTransferObjectType for EntityType: {}", target.getName());
 
@@ -879,7 +879,7 @@ public class ServiceRules {
             addToParentTransferObject(source, target, ctx);
 
             // Set ID: (esm/<id>)/TransferAttribute
-            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE);
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE, ctx);
 
             LOG.debug("Created TransferAttribute (TRANSIENT): {}", target.getName());
             return target;
@@ -933,7 +933,7 @@ public class ServiceRules {
             addToParentTransferObject(source, target, ctx);
 
             // Set ID: (esm/<id>)/TransferAttribute
-            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE);
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE, ctx);
 
             LOG.debug("Created TransferAttribute (MAPPED): {}", target.getName());
             return target;
@@ -982,7 +982,7 @@ public class ServiceRules {
             addToParentTransferObject(source, target, ctx);
 
             // Set ID: (esm/<id>)/TransferAttribute
-            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE);
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE, ctx);
 
             LOG.debug("Created TransferAttribute (DERIVED): {}", target.getName());
             return target;
@@ -1048,7 +1048,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/TransferAttributeForDefaultValue
-            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FOR_DEFAULT_VALUE);
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FOR_DEFAULT_VALUE, ctx);
 
             LOG.debug("Created Default TransferAttribute: {} in {}", target.getName(),
                     target.eContainer() != null ? ((hu.blackbelt.judo.meta.psm.service.TransferObjectType)target.eContainer()).getName() : "null");
@@ -1214,7 +1214,7 @@ public class ServiceRules {
             addToParentTransferObject(source, target, ctx);
 
             // Set ID: (esm/<id>)/TransferObjectRelationFromRelationOrProperty
-            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_RELATION_OR_PROPERTY);
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_RELATION_OR_PROPERTY, ctx);
 
             LOG.debug("Created TransferObjectRelation (relation/property): {}", target.getName());
             return target;
@@ -1257,7 +1257,7 @@ public class ServiceRules {
             addToParentTransferObject(source, target, ctx);
 
             // Set ID: (esm/<id>)/TransferObjectRelationFromBoundToStoredOneWayRelationMember
-            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_STORED_ONE_WAY);
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_STORED_ONE_WAY, ctx);
 
             LOG.debug("Created TransferObjectRelation (mapped to stored): {}", target.getName());
             return target;
@@ -1293,7 +1293,7 @@ public class ServiceRules {
             addToParentTransferObject(source, target, ctx);
 
             // Set ID: (esm/<id>)/TransferObjectRelationFromBoundToDerivedOneWayRelationMember
-            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_DERIVED_ONE_WAY);
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_DERIVED_ONE_WAY, ctx);
 
             LOG.debug("Created TransferObjectRelation (mapped to derived): {}", target.getName());
             return target;
@@ -1329,7 +1329,7 @@ public class ServiceRules {
             addToParentTransferObject(source, target, ctx);
 
             // Set ID: (esm/<id>)/TransferObjectRelationFromBoundToTwoWayRelationMember
-            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_TWO_WAY);
+            setElementId(target, source, SUFFIX_TRANSFER_OBJECT_RELATION_FROM_TWO_WAY, ctx);
 
             LOG.debug("Created TransferObjectRelation (mapped to two-way): {}", target.getName());
             return target;
@@ -1500,9 +1500,9 @@ public class ServiceRules {
             }
 
             // Set IDs: (esm/<id>)/RangeTransferObjectRelation
-            setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION);
+            setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION, ctx);
             String cardinalityId = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelation/Cardinality";
-            setXmiId(cardinality, cardinalityId);
+            setXmiId(cardinality, cardinalityId, ctx);
 
             LOG.debug("Created RangeTransferObjectRelation: {}", target.getName());
             return target;
@@ -1605,9 +1605,9 @@ public class ServiceRules {
             }
 
             // Set IDs
-            setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION_FOR_INPUT);
+            setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION_FOR_INPUT, ctx);
             String cardinalityId = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelationForInput/Cardinality";
-            setXmiId(cardinality, cardinalityId);
+            setXmiId(cardinality, cardinalityId, ctx);
 
             LOG.debug("Created RangeTransferObjectRelationForInputParameter: {}", target.getName());
             return target;
@@ -1715,9 +1715,9 @@ public class ServiceRules {
             }
 
             // Set IDs: (esm/<id>)/DefaultTransferObjectRelation
-            setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_RELATION);
+            setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_RELATION, ctx);
             String cardinalityId = "(esm/" + getEsmId(source) + ")/DefaultTransferObjectRelation/Cardinality";
-            setXmiId(cardinality, cardinalityId);
+            setXmiId(cardinality, cardinalityId, ctx);
 
             LOG.debug("Created DefaultTransferObjectRelation: {}", target.getName());
             return target;
@@ -1874,7 +1874,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/DataPropertyForTransferAttributeBinding
-            setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_TRANSFER_ATTRIBUTE_BINDING);
+            setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_TRANSFER_ATTRIBUTE_BINDING, ctx);
 
             LOG.debug("Created DataProperty for TransferAttribute binding: {}", target.getName());
             return target;
@@ -1929,7 +1929,7 @@ public class ServiceRules {
             TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticDataForTransferAttributeBinding
-            setElementId(target, source, SUFFIX_STATIC_DATA_FOR_TRANSFER_ATTRIBUTE_BINDING);
+            setElementId(target, source, SUFFIX_STATIC_DATA_FOR_TRANSFER_ATTRIBUTE_BINDING, ctx);
 
             LOG.debug("Created StaticData for TransferAttribute binding: {}", target.getName());
             return target;
@@ -1999,7 +1999,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/NavigationPropertyForTransferObjectRelationBinding
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_BINDING);
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_BINDING, ctx);
 
             LOG.debug("Created NavigationProperty for TransferObjectRelation binding: {}", target.getName());
             return target;
@@ -2066,7 +2066,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForExposedGraph
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_EXPOSED_GRAPH);
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_EXPOSED_GRAPH, ctx);
 
             LOG.debug("Created StaticNavigation for exposed graph: {}", target.getName());
             return target;
@@ -2141,7 +2141,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/NavigationPropertyForTransferObjectRelationRange
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_RANGE);
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_RANGE, ctx);
 
             LOG.debug("Created NavigationProperty for TransferObjectRelation range: {}", target.getName());
             return target;
@@ -2212,7 +2212,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForTransferObjectRelationRange
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_TRANSFER_OBJECT_RELATION_RANGE);
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_TRANSFER_OBJECT_RELATION_RANGE, ctx);
 
             LOG.debug("Created StaticNavigation for TransferObjectRelation range: {}", target.getName());
             return target;
@@ -2309,7 +2309,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/NavigationPropertyForInputParameterRange
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_INPUT_PARAMETER_RANGE);
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_INPUT_PARAMETER_RANGE, ctx);
 
             LOG.debug("Created NavigationProperty for input parameter range: {}", target.getName());
             return target;
@@ -2407,7 +2407,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForInputParameterRange
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_INPUT_PARAMETER_RANGE);
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_INPUT_PARAMETER_RANGE, ctx);
 
             LOG.debug("Created StaticNavigation for input parameter range: {}", target.getName());
             return target;
@@ -2493,7 +2493,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/NavigationPropertyForTransferObjectRelationDefaultValue
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_DEFAULT_VALUE);
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_DEFAULT_VALUE, ctx);
 
             LOG.debug("Created NavigationProperty for TransferObjectRelation default value: {}", target.getName());
             return target;
@@ -2552,7 +2552,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/StaticNavigationForTransferObjectRelationDefaultValue
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_DEFAULT_VALUE);
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_DEFAULT_VALUE, ctx);
 
             LOG.debug("Created StaticNavigation for TransferObjectRelation default value: {}", target.getName());
             return target;
@@ -2904,7 +2904,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/TransferAttributeFromAttributeForDefaultTransferObjectType
-            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_ATTRIBUTE);
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_ATTRIBUTE, ctx);
 
             LOG.debug("Created TransferAttribute for DefaultTransferObjectType (STORED): {}", target.getName());
             return target;
@@ -2949,7 +2949,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/TransferAttributeFromPropertyForDefaultTransferObjectType
-            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_PROPERTY);
+            setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_PROPERTY, ctx);
 
             LOG.debug("Created TransferAttribute for DefaultTransferObjectType (DERIVED): {}", target.getName());
             return target;
@@ -3014,7 +3014,7 @@ public class ServiceRules {
             target.setUpper(source.getUpper());
 
             // Set ID: (esm/<id>)/CardinalityOfTransferObjectRelationForDefaultTransferObjectType
-            setElementId(target, source, SUFFIX_CARDINALITY_FOR_DEFAULT_TO);
+            setElementId(target, source, SUFFIX_CARDINALITY_FOR_DEFAULT_TO, ctx);
 
             return target;
         };
@@ -3098,7 +3098,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberContainment
-            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_CONTAINMENT);
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_CONTAINMENT, ctx);
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (containment): {}", target.getName());
             return target;
@@ -3138,7 +3138,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberNotContainment
-            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_NOT_CONTAINMENT);
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_NOT_CONTAINMENT, ctx);
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (association): {}", target.getName());
             return target;
@@ -3178,7 +3178,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberProperty
-            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_PROPERTY);
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_PROPERTY, ctx);
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (property): {}", target.getName());
             return target;
@@ -3220,7 +3220,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/TransferObjectRelationForDefaultTransferObjectTypeFromTwoWayRelationMember
-            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_TWO_WAY);
+            setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_TWO_WAY, ctx);
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (two-way): {}", target.getName());
             return target;
@@ -3414,7 +3414,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/GetRangeInputType
-            setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE);
+            setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE, ctx);
 
             LOG.debug("Created GetRangeInputType: {}", target.getName());
             return target;
@@ -3489,7 +3489,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/GetRangeInputTypeForInputParameter
-            setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER);
+            setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER, ctx);
 
             LOG.debug("Created GetRangeInputTypeForInputParameter: {}", target.getName());
             return target;
@@ -3550,7 +3550,7 @@ public class ServiceRules {
             }
 
             // Set ID: (esm/<id>)/DataPropertyForTransferAttributeDefaultValue
-            setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_DEFAULT_VALUE);
+            setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_DEFAULT_VALUE, ctx);
 
             LOG.debug("Created DataProperty for TransferAttribute default value: {}", target.getName());
             return target;
@@ -3596,7 +3596,7 @@ public class ServiceRules {
             TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticDataForTransferAttributeDefaultValue
-            setElementId(target, source, SUFFIX_STATIC_DATA_FOR_DEFAULT_VALUE);
+            setElementId(target, source, SUFFIX_STATIC_DATA_FOR_DEFAULT_VALUE, ctx);
 
             LOG.debug("Created StaticData for TransferAttribute default value: {}", target.getName());
             return target;

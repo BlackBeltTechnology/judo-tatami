@@ -147,7 +147,7 @@ public class DataRules {
             target.setDefaultRepresentation(defaultTO);
 
             // Set ID: (esm/<id>)/EntityType
-            setElementId(target, source, SUFFIX_ENTITY_TYPE);
+            setElementId(target, source, SUFFIX_ENTITY_TYPE, ctx);
 
             LOG.debug("Created EntityType: {}", target.getName());
 
@@ -216,7 +216,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/Attribute
-            setElementId(target, source, SUFFIX_ATTRIBUTE);
+            setElementId(target, source, SUFFIX_ATTRIBUTE, ctx);
 
             LOG.debug("Created Attribute: {}", target.getName());
 
@@ -297,7 +297,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/Containment
-            setElementId(target, source, SUFFIX_CONTAINMENT);
+            setElementId(target, source, SUFFIX_CONTAINMENT, ctx);
 
             LOG.debug("Created Containment: {}", target.getName());
 
@@ -357,7 +357,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/AssociationEnd
-            setElementId(target, source, SUFFIX_ASSOCIATION_END);
+            setElementId(target, source, SUFFIX_ASSOCIATION_END, ctx);
 
             LOG.debug("Created AssociationEnd: {}", target.getName());
 
@@ -432,7 +432,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/AssociationEnd
-            setElementId(target, source, SUFFIX_ASSOCIATION_END);
+            setElementId(target, source, SUFFIX_ASSOCIATION_END, ctx);
 
             LOG.debug("Created AssociationEnd: {}", target.getName());
 
@@ -502,7 +502,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/EntitySequence
-            setElementId(target, source, SUFFIX_ENTITY_SEQUENCE);
+            setElementId(target, source, SUFFIX_ENTITY_SEQUENCE, ctx);
 
             LOG.debug("Created entity sequence: {}", target.getName());
 
@@ -548,7 +548,7 @@ public class DataRules {
             TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/NamespaceSequence
-            setElementId(target, source, SUFFIX_NAMESPACE_SEQUENCE);
+            setElementId(target, source, SUFFIX_NAMESPACE_SEQUENCE, ctx);
 
             LOG.debug("Created namespace sequence: {}", target.getName());
 
@@ -636,7 +636,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/DataProperty
-            setElementId(target, source, SUFFIX_DATA_PROPERTY);
+            setElementId(target, source, SUFFIX_DATA_PROPERTY, ctx);
 
             LOG.debug("Created DataProperty: {}", target.getName());
             return target;
@@ -707,7 +707,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/NavigationProperty
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY);
+            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY, ctx);
 
             LOG.debug("Created NavigationProperty: {}", target.getName());
             return target;
@@ -765,7 +765,7 @@ public class DataRules {
             TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticData
-            setElementId(target, source, SUFFIX_STATIC_DATA);
+            setElementId(target, source, SUFFIX_STATIC_DATA, ctx);
 
             LOG.debug("Created StaticData: {}", target.getName());
             return target;
@@ -813,7 +813,7 @@ public class DataRules {
             TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Set ID: (esm/<id>)/StaticNavigation
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION);
+            setElementId(target, source, SUFFIX_STATIC_NAVIGATION, ctx);
 
             LOG.debug("Created StaticNavigation: {}", target.getName());
             return target;
@@ -857,7 +857,7 @@ public class DataRules {
             }
 
             // Set ID: (esm/<id>)/InvariantConstraint
-            setElementId(target, source, SUFFIX_INVARIANT_CONSTRAINT);
+            setElementId(target, source, SUFFIX_INVARIANT_CONSTRAINT, ctx);
 
             LOG.debug("Created InvariantConstraint: {}", target.getName());
             return target;

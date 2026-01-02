@@ -124,7 +124,7 @@ public class NamespaceRules {
             target.setVersion(source.getVersion());
 
             // Set ID: (esm/<id>)/Model
-            setElementId(target, source, SUFFIX_MODEL);
+            setElementId(target, source, SUFFIX_MODEL, ctx);
 
             LOG.debug("Created model: {}", target.getName());
 
@@ -181,7 +181,7 @@ public class NamespaceRules {
                 }
 
                 // Set ID: (esm/<id>)/Package (must be done after adding to containment)
-                setElementId(target, source, SUFFIX_PACKAGE);
+                setElementId(target, source, SUFFIX_PACKAGE, ctx);
 
                 LOG.debug("Created package: {}", target.getName());
 
@@ -230,7 +230,7 @@ public class NamespaceRules {
                 TransformationHelper.addPackageToModel(psmModel, target);
 
                 // Set ID
-                setElementId(target, source, SUFFIX_GENERATED_NAVIGATIONS);
+                setElementId(target, source, SUFFIX_GENERATED_NAVIGATIONS, ctx);
 
                 LOG.debug("Created GeneratedNavigationPackage: {}", target.getName());
 
@@ -279,7 +279,7 @@ public class NamespaceRules {
                 TransformationHelper.addPackageToModel(psmModel, target);
 
                 // Set ID
-                setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPES);
+                setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPES, ctx);
 
                 LOG.debug("Created DefaultTransferObjectTypePackage: {}", target.getName());
 
@@ -328,7 +328,7 @@ public class NamespaceRules {
                 TransformationHelper.addPackageToModel(psmModel, target);
 
                 // Set ID
-                setElementId(target, source, SUFFIX_EXTENSION_PACKAGE);
+                setElementId(target, source, SUFFIX_EXTENSION_PACKAGE, ctx);
 
                 LOG.debug("Created extension package: {}", target.getName());
 
@@ -377,7 +377,7 @@ public class NamespaceRules {
                 TransformationHelper.addPackageToPackage(parentPackage, target);
 
                 // Set ID
-                setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE);
+                setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE, ctx);
 
                 LOG.debug("Created Generated Package for DefaultTransferObjectType: {}", target.getName());
 
@@ -426,7 +426,7 @@ public class NamespaceRules {
                 TransformationHelper.addPackageToPackage(parentPackage, target);
 
                 // Set ID
-                setElementId(target, source, SUFFIX_EXTENSION_PACKAGE);
+                setElementId(target, source, SUFFIX_EXTENSION_PACKAGE, ctx);
 
                 LOG.debug("Created extension package: {}", target.getName());
 

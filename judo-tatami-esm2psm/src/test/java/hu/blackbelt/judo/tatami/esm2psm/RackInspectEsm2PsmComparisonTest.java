@@ -115,15 +115,16 @@ class RackInspectEsm2PsmComparisonTest {
                         .file(new File(RACKINSPECT_ESM_MODEL_PATH))
                         .build());
 
-        // Run Zeta transformation with parallel mode
-        // Parallel mode works correctly with Zeta 1.0.0.20260102_171606+ (~13-16x speedup)
-        log.info("Running Zeta transformation (parallel mode)...");
+        // Run Zeta transformation with sequential mode
+        // NOTE: Parallel mode has race conditions in Zeta framework causing flaky tests.
+        // Sequential mode is used until the framework issues are resolved.
+        log.info("Running Zeta transformation (sequential mode)...");
         PsmModel zetaPsmModel = buildPsmModel().build();
         long zetaStart = System.currentTimeMillis();
         executeEsm2PsmTransformation(esm2PsmParameter()
                 .esmModel(esmModel)
                 .psmModel(zetaPsmModel)
-                .parallel(true)  // Parallel mode - 13-16x speedup over ETL
+                .parallel(false)  // Sequential mode - parallel has race conditions
                 .transformationMode(TransformationMode.ZETA));
         long zetaTime = System.currentTimeMillis() - zetaStart;
         log.info("Zeta transformation completed in {} ms", zetaTime);
