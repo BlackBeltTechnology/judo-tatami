@@ -247,6 +247,10 @@ This is a **topological order** based on `equivalent()` call dependencies.
 - `@Lazy` rules are idempotent - framework handles thread-safety
 - If either fails, **STOP and report as Zeta framework bug**
 
+### CRITICAL Rules
+1. **ALWAYS use `ctx.createTarget()`** - NEVER use `ctx.create()`
+2. **Preserve `equivalent()` calls** - If ETL used `equivalent()`, Zeta MUST use `ctx.equivalent()`
+
 ### Parallel Mode
 After modernization, parallel mode should work. Test with:
 ```bash
