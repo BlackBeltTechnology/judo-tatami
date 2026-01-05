@@ -44,6 +44,7 @@ import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTransferObjectTypeExt
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTypeExtensions;
 import hu.blackbelt.judo.zeta.annotation.*;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
+import hu.blackbelt.judo.zeta.transformation.core.deferred.DeferredEObject;
 import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -174,7 +175,11 @@ public class ActorRules {
             // Set transfer object type reference and back-reference
             if (principalPsmTO != null) {
                 target.setTransferObjectType(principalPsmTO);
-                principalPsmTO.setActorType(target);
+                // IMPORTANT: Unwrap target before setting on a real EMF object.
+                // When principalPsmTO is a real object (not a proxy), EMF's opposite-setting
+                // via eInverseAdd would set delegate.transferObjectType directly, bypassing
+                // the deferred queue. By unwrapping first, we ensure consistent behavior.
+                principalPsmTO.setActorType(DeferredEObject.unwrap(target));
             }
 
             // Set realm if not anonymous
@@ -199,12 +204,11 @@ public class ActorRules {
             // Set filter from isActiveExpression
             String isActiveExpression = source.getIsActiveExpression();
             if (isActiveExpression != null && !isActiveExpression.trim().isEmpty()) {
+                // Use ctx.create() for nested element - ID will be derived from parent
                 hu.blackbelt.judo.meta.psm.derived.LogicalExpressionType filterExpr =
                         ctx.create(hu.blackbelt.judo.meta.psm.derived.LogicalExpressionType.class);
                 filterExpr.setExpression(isActiveExpression);
                 target.setFilter(filterExpr);
-                // Set ID: (esm/<id>)/FilterExpressionForMappedActorType
-                setElementId(filterExpr, source, "FilterExpressionForMappedActorType", ctx);
             }
 
             // Trigger metadata creation
@@ -428,8 +432,6 @@ public class ActorRules {
                 target.setEmbeddedDelete(true);
             }
 
-            // Set ID: (esm/<id>)/AccessTransferObjectRelationWithoutBinding
-            setElementId(target, source, SUFFIX_ACCESS_RELATION_WITHOUT_BINDING, ctx);
 
             LOG.debug("Created access relation (without binding): {} for actor type: {}",
                     target.getName(), target.eContainer() != null ? ((hu.blackbelt.judo.meta.psm.namespace.NamedElement) target.eContainer()).getName() : "?");
@@ -507,8 +509,6 @@ public class ActorRules {
             // Set binding (navigation property or static navigation)
             target.setBinding(getPSMTransferObjectRelationBindingEquivalent(source, ctx));
 
-            // Set ID: (esm/<id>)/AccessTransferObjectRelationWithBinding
-            setElementId(target, source, SUFFIX_ACCESS_RELATION_WITH_BINDING, ctx);
 
             LOG.debug("Created access relation (with binding): {} for actor type: {}",
                     target.getName(), target.eContainer() != null ? ((hu.blackbelt.judo.meta.psm.namespace.NamedElement) target.eContainer()).getName() : "?");
@@ -618,8 +618,6 @@ public class ActorRules {
                 }
             }
 
-            // Set ID: (esm/<id>)/NavigationPropertyForAccessTransferObjectRelationWithBinding
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_ACCESS_BINDING, ctx);
 
             LOG.debug("Created NavigationProperty for access binding: {}", target.getName());
 
@@ -727,8 +725,6 @@ public class ActorRules {
                 }
             }
 
-            // Set ID: (esm/<id>)/StaticNavigationForAccessTransferObjectRelationWithBinding
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_ACCESS_BINDING, ctx);
 
             LOG.debug("Created StaticNavigation for access binding: {}", target.getName());
 
@@ -816,8 +812,6 @@ public class ActorRules {
                 }
             }
 
-            // Set ID: (esm/<id>)/ActorTypeClaim
-            setElementId(target, source, SUFFIX_ACTOR_TYPE_CLAIM, ctx);
 
             LOG.debug("Created ActorType Claim: {}", target.getName());
 

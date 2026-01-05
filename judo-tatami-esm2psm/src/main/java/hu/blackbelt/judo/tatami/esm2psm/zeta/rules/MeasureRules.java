@@ -57,19 +57,34 @@ public class MeasureRules {
 
     /**
      * Transform ESM Measure (non-derived) to PSM Measure.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateMeasure
+     *     transform s: ESM!Measure
+     *     to t: JUDOPSM!Measure
+     *     extends CreateNamespaceElement {
+     *         guard: s.terms.isEmpty()
+     *         t.setId("(esm/" + s.getId() + ")/Measure");
+     *         t.symbol = s.symbol;
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = "CreateMeasure",
+        name = SUFFIX_MEASURE,
         description = "Transform ESM Measure to PSM Measure"
     )
     @Primary
     @Transform(type = Measure.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isNonDerivedMeasure")
     public TransformFunction<Measure, hu.blackbelt.judo.meta.psm.measure.Measure> createMeasure() {
         return (source, ctx) -> {
+            // Create target, set name/docs, add to parent namespace
             hu.blackbelt.judo.meta.psm.measure.Measure target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.measure.Measure.class);
 
+            // Set measure-specific properties
             target.setSymbol(source.getSymbol());
 
             LOG.debug("Created Measure: {}", target.getName());
@@ -91,19 +106,34 @@ public class MeasureRules {
 
     /**
      * Transform ESM Measure (derived) to PSM DerivedMeasure.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateDerivedMeasure
+     *     transform s: ESM!Measure
+     *     to t: JUDOPSM!DerivedMeasure
+     *     extends CreateNamespaceElement {
+     *         guard: not s.terms.isEmpty()
+     *         t.setId("(esm/" + s.getId() + ")/DerivedMeasure");
+     *         t.symbol = s.symbol;
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = "CreateDerivedMeasure",
+        name = SUFFIX_DERIVED_MEASURE,
         description = "Transform ESM derived Measure to PSM DerivedMeasure"
     )
     @Primary
     @Transform(type = Measure.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isDerivedMeasure")
     public TransformFunction<Measure, DerivedMeasure> createDerivedMeasure() {
         return (source, ctx) -> {
+            // Create target, set name/docs, add to parent namespace
             DerivedMeasure target =
                     createForNamespaceElement(source, ctx, DerivedMeasure.class);
 
+            // Set measure-specific properties
             target.setSymbol(source.getSymbol());
 
             LOG.debug("Created DerivedMeasure: {}", target.getName());
@@ -127,24 +157,41 @@ public class MeasureRules {
 
     /**
      * Transform ESM Unit to PSM Unit.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateUnit
+     *     transform s: ESM!Unit
+     *     to t: JUDOPSM!Unit
+     *     extends CreateNamedElement {
+     *       t.setId("(esm/" + s.getId() + ")/Unit");
+     *       t.symbol = s.symbol;
+     *       t.rateDividend = s.rateDividend;
+     *       t.rateDivisor = s.rateDivisor;
+     *       s.eContainer.getPSMEquivalent().units.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = "CreateUnit",
+        name = SUFFIX_UNIT,
         description = "Transform ESM Unit to PSM Unit"
     )
     @Primary
     @Transform(type = Unit.class)
+    @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isBasicUnit")
     public TransformFunction<Unit, hu.blackbelt.judo.meta.psm.measure.Unit> createUnit() {
         return (source, ctx) -> {
+            // Create target, set name/docs (NamedElement)
             hu.blackbelt.judo.meta.psm.measure.Unit target =
                     createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.measure.Unit.class);
 
+            // Set unit-specific properties
             target.setSymbol(source.getSymbol());
             target.setRateDividend(source.getRateDividend());
             target.setRateDivisor(source.getRateDivisor());
 
-            // Add to parent measure
+            // Add to parent measure (ETL: s.eContainer.getPSMEquivalent().units.add(t))
             EObject container = source.eContainer();
             if (container instanceof Measure) {
                 hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure =
@@ -169,25 +216,41 @@ public class MeasureRules {
 
     /**
      * Transform ESM DurationUnit to PSM DurationUnit.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateDurationUnit
+     *     transform s: ESM!DurationUnit
+     *     to t: JUDOPSM!DurationUnit
+     *     extends CreateUnit {
+     *         t.setId("(esm/" + s.getId() + ")/DurationUnit");
+     *         // unitType conversion via switch
+     * }
+     * </pre>
+     *
+     * <p>Note: Logic inlined from CreateUnit - sets name, documentation, symbol,
+     * rateDividend, rateDivisor, and adds to parent measure.</p>
      */
     @TransformRule(
-        name = "CreateDurationUnit",
+        name = SUFFIX_DURATION_UNIT,
         description = "Transform ESM DurationUnit to PSM DurationUnit"
     )
     @Primary
     @Transform(type = DurationUnit.class)
+    @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isDurationUnit")
     public TransformFunction<DurationUnit, hu.blackbelt.judo.meta.psm.measure.DurationUnit> createDurationUnit() {
         return (source, ctx) -> {
+            // Create target, set name/docs (NamedElement)
             hu.blackbelt.judo.meta.psm.measure.DurationUnit target =
                     createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.measure.DurationUnit.class);
 
+            // Inline CreateUnit logic: set unit properties
             target.setSymbol(source.getSymbol());
             target.setRateDividend(source.getRateDividend());
             target.setRateDivisor(source.getRateDivisor());
-            target.setUnitType(EsmTypeExtensions.convertDurationType(source.getUnitType()));
 
-            // Add to parent measure
+            // Inline CreateUnit logic: add to parent measure
             EObject container = source.eContainer();
             if (container instanceof Measure) {
                 hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure =
@@ -196,6 +259,9 @@ public class MeasureRules {
                     psmMeasure.getUnits().add(target);
                 }
             }
+
+            // Set DurationUnit-specific property
+            target.setUnitType(EsmTypeExtensions.convertDurationType(source.getUnitType()));
 
             LOG.debug("Created DurationUnit: {}", target.getName());
 
@@ -214,9 +280,23 @@ public class MeasureRules {
 
     /**
      * Transform ESM MeasureDefinitionTerm to PSM MeasureDefinitionTerm.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateMeasureDefinitionTerm
+     *     transform s: ESM!MeasureDefinitionTerm
+     *     to t: JUDOPSM!MeasureDefinitionTerm {
+     *       t.setId("(esm/" + s.getId() + ")/MeasureDefinitionTerm");
+     *       t.exponent = s.exponent;
+     *       t.unit = s.unit.getPSMEquivalent();
+     *       s.eContainer.getPSMEquivalent().terms.add(t);
+     * }
+     * </pre>
+     *
+     * <p>Note: Does not extend any parent rule.</p>
      */
     @TransformRule(
-        name = "CreateMeasureDefinitionTerm",
+        name = SUFFIX_MEASURE_DEFINITION_TERM,
         description = "Transform ESM MeasureDefinitionTerm to PSM MeasureDefinitionTerm"
     )
     @Primary
@@ -229,12 +309,12 @@ public class MeasureRules {
 
             target.setExponent(source.getExponent());
 
-            // Set unit reference
+            // Set unit reference (ETL: t.unit = s.unit.getPSMEquivalent())
             if (source.getUnit() != null) {
                 target.setUnit(ctx.equivalent(source.getUnit(), hu.blackbelt.judo.meta.psm.measure.Unit.class));
             }
 
-            // Add to parent measure (must be done before setting ID)
+            // Add to parent measure (ETL: s.eContainer.getPSMEquivalent().terms.add(t))
             EObject container = source.eContainer();
             if (container instanceof Measure) {
                 hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure =
@@ -243,9 +323,6 @@ public class MeasureRules {
                     ((DerivedMeasure) psmMeasure).getTerms().add(target);
                 }
             }
-
-            // Set ID using the same pattern as ETL: "(esm/" + s.getId() + ")/MeasureDefinitionTerm"
-            // Must be done after adding to containment so element has a resource
 
             LOG.debug("Created MeasureDefinitionTerm: {}", target);
 
@@ -264,23 +341,40 @@ public class MeasureRules {
 
     /**
      * Transform ESM MeasuredType to PSM MeasuredType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateMeasuredType
+     *     transform s: ESM!MeasuredType
+     *     to t: JUDOPSM!MeasuredType
+     *     extends CreateNumericType {
+     *       t.setId("(esm/" + s.getId() + ")/MeasuredType");
+     *       t.storeUnit = s.storeUnit.getPSMEquivalent();
+     * }
+     * </pre>
+     *
+     * <p>Note: Logic inlined from CreateNumericType - sets name, documentation,
+     * adds to parent namespace, and sets precision and scale.</p>
      */
     @TransformRule(
-        name = "CreateMeasuredType",
+        name = SUFFIX_MEASURED_TYPE,
         description = "Transform ESM MeasuredType to PSM MeasuredType"
     )
     @Primary
     @Transform(type = MeasuredType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isMeasuredType")
     public TransformFunction<MeasuredType, hu.blackbelt.judo.meta.psm.measure.MeasuredType> createMeasuredType() {
         return (source, ctx) -> {
+            // Create target, set name/docs, add to parent namespace (NamespaceElement)
             hu.blackbelt.judo.meta.psm.measure.MeasuredType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.measure.MeasuredType.class);
 
+            // Inline CreateNumericType logic: set precision and scale
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
 
-            // Set store unit reference
+            // Set MeasuredType-specific property
             if (source.getStoreUnit() != null) {
                 target.setStoreUnit(ctx.equivalent(source.getStoreUnit(), hu.blackbelt.judo.meta.psm.measure.Unit.class));
             }

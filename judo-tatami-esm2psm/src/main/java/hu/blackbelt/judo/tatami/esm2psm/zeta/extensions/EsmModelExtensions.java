@@ -29,7 +29,10 @@ import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.CREATE_MODEL;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.SUFFIX_MODEL;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPES;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.CREATE_EXTENSION_ROOT_PACKAGE;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.SUFFIX_GENERATED_NAVIGATIONS;
 
 /**
  * Extension methods for ESM Model elements.
@@ -46,7 +49,7 @@ public class EsmModelExtensions {
 
     /**
      * Get the PSM Model equivalent of the ESM Model.
-     * Uses executeParentRule to invoke the CreateModel rule.
+     * Uses executeParentRule to invoke the Model rule.
      *
      * @param self the ESM Model
      * @param ctx the transformation context
@@ -56,8 +59,8 @@ public class EsmModelExtensions {
     public static hu.blackbelt.judo.meta.psm.namespace.Model getPSMEquivalent(
             Model self,
             TransformationContext ctx) {
-        // Use executeParentRule to ensure we get the result from the CreateModel rule
-        hu.blackbelt.judo.meta.psm.namespace.Model result = ctx.executeParentRule(CREATE_MODEL, self);
+        // Use executeParentRule to ensure we get the result from the Model rule
+        hu.blackbelt.judo.meta.psm.namespace.Model result = ctx.executeParentRule(SUFFIX_MODEL, self);
         if (result == null) {
             LOG.warn("getPSMEquivalent returned null for Model: {}", self.getName());
         } else {
@@ -79,7 +82,7 @@ public class EsmModelExtensions {
             Model self,
             TransformationContext ctx) {
         // Use executeParentRule to invoke the specific lazy rule by name
-        return ctx.executeParentRule("CreateGeneratedDefaultTransferObjectTypeRootPackage", self);
+        return ctx.executeParentRule(SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPES, self);
     }
 
     /**
@@ -95,7 +98,7 @@ public class EsmModelExtensions {
             Model self,
             TransformationContext ctx) {
         // Use executeParentRule to invoke the specific lazy rule by name
-        return ctx.executeParentRule("CreateExtensionRootPackage", self);
+        return ctx.executeParentRule(CREATE_EXTENSION_ROOT_PACKAGE, self);
     }
 
     /**
@@ -111,7 +114,7 @@ public class EsmModelExtensions {
             Model self,
             TransformationContext ctx) {
         // Use executeParentRule to invoke the specific lazy rule by name
-        return ctx.executeParentRule("CreateGeneratedNavigationRootPackage", self);
+        return ctx.executeParentRule(SUFFIX_GENERATED_NAVIGATIONS, self);
     }
 
     /**

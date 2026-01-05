@@ -177,6 +177,12 @@ public class Esm2PsmZeta {
         // Enable structured IDs (pattern: "(esm/<source-id>)/<rule-suffix>")
         ctx.setUseStructuredIds(true);
 
+        // Configure source alias for ETL-compatible IDs
+        ctx.registerResource("esm", parameter.getEsmModel().getResourceSet());
+        ctx.setPreferredSourceAlias("esm");
+        // Disable element name prefix in structured IDs for ETL compatibility
+        ctx.setIncludeElementNameInStructuredIds(false);
+
         // Set context attributes (equivalent to ETL injected variables)
         ctx.setAttribute("stringMaxLength", parameter.getStringMaxLength());
         ctx.setAttribute("generateActors", parameter.isGenerateActors());

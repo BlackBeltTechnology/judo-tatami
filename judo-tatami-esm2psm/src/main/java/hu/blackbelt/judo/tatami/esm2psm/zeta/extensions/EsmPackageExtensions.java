@@ -27,7 +27,9 @@ import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
 import org.eclipse.emf.ecore.EObject;
 
-import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.CREATE_PACKAGE;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.SUFFIX_PACKAGE;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.CREATE_EXTENSION_PACKAGE;
 
 /**
  * Extension methods for ESM Package elements.
@@ -42,7 +44,7 @@ public class EsmPackageExtensions {
 
     /**
      * Get the PSM Package equivalent of the ESM Package.
-     * Uses executeParentRule to invoke the CreatePackage rule.
+     * Uses executeParentRule to invoke the Package rule.
      *
      * @param self the ESM Package
      * @param ctx the transformation context
@@ -52,9 +54,9 @@ public class EsmPackageExtensions {
     public static hu.blackbelt.judo.meta.psm.namespace.Package getPSMEquivalent(
             Package self,
             TransformationContext ctx) {
-        // Use executeParentRule to ensure we get the result from the CreatePackage rule
+        // Use executeParentRule to ensure we get the result from the Package rule
         // This is more reliable than ctx.equivalent() which may not find the cached result
-        return ctx.executeParentRule(CREATE_PACKAGE, self);
+        return ctx.executeParentRule(SUFFIX_PACKAGE, self);
     }
 
     /**
@@ -70,7 +72,7 @@ public class EsmPackageExtensions {
             Package self,
             TransformationContext ctx) {
         // Use executeParentRule to invoke the specific lazy rule by name
-        return ctx.executeParentRule("CreateGeneratedDefaultTransferObjectTypePackage", self);
+        return ctx.executeParentRule(SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE, self);
     }
 
     /**
@@ -86,7 +88,7 @@ public class EsmPackageExtensions {
             Package self,
             TransformationContext ctx) {
         // Use executeParentRule to invoke the specific lazy rule by name
-        return ctx.executeParentRule("CreateExtensionPackage", self);
+        return ctx.executeParentRule(CREATE_EXTENSION_PACKAGE, self);
     }
 
     /**

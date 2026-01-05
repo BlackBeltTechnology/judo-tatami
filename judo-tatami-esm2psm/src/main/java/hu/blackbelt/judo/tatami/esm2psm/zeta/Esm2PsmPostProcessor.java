@@ -39,6 +39,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.SUFFIX_ENTITY_TYPE;
+
 /**
  * Post-processor for ESM to PSM transformation.
  * Handles inheritance by copying attributes, relations, and operations from parent TOs to child TOs.
@@ -203,7 +205,7 @@ public class Esm2PsmPostProcessor {
                     hu.blackbelt.judo.meta.esm.structure.EntityType esmEntityType =
                             (hu.blackbelt.judo.meta.esm.structure.EntityType) esmSubClass.getMapping().getTarget();
                     hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType =
-                            ctx.executeParentRule("CreateEntityType", esmEntityType);
+                            ctx.executeParentRule(SUFFIX_ENTITY_TYPE, esmEntityType);
 
                     // Find existing DataProperty or create new one
                     hu.blackbelt.judo.meta.psm.derived.DataProperty existingProperty = psmEntityType.getDataProperties()
@@ -260,7 +262,7 @@ public class Esm2PsmPostProcessor {
                     hu.blackbelt.judo.meta.esm.structure.EntityType esmEntityType =
                             (hu.blackbelt.judo.meta.esm.structure.EntityType) esmSubClass.getMapping().getTarget();
                     hu.blackbelt.judo.meta.psm.data.EntityType psmEntityType =
-                            ctx.executeParentRule("CreateEntityType", esmEntityType);
+                            ctx.executeParentRule(SUFFIX_ENTITY_TYPE, esmEntityType);
 
                     // Find existing NavigationProperty or create new one
                     hu.blackbelt.judo.meta.psm.derived.NavigationProperty existingProperty = psmEntityType.getNavigationProperties()

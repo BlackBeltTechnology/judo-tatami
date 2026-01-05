@@ -41,7 +41,6 @@ import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setElementId;
 
 /**
  * Zeta transformation rules for expression type elements (DataExpressionType, ReferenceExpressionType, LogicalExpressionType).
@@ -104,49 +103,49 @@ public class ExpressionTypeRules {
 
     /**
      * Create a DataExpressionType with the given expression and optional parameterType.
+     * Uses ctx.createTarget() for automatic ID generation.
      */
     private DataExpressionType createDataExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression,
             TransferObjectType inputType, String idSuffix) {
-        DataExpressionType target = ctx.create(DataExpressionType.class);
+        DataExpressionType target = ctx.createTarget(DataExpressionType.class);
         target.setExpression(expression);
 
         if (inputType != null) {
             target.setParameterType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(inputType, ctx));
         }
 
-        setElementId(target, source, idSuffix, ctx);
         LOG.debug("Created DataExpressionType: {}", idSuffix);
         return target;
     }
 
     /**
      * Create a ReferenceExpressionType with the given expression and optional parameterType.
+     * Uses ctx.createTarget() for automatic ID generation.
      */
     private ReferenceExpressionType createReferenceExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression,
             TransferObjectType inputType, String idSuffix) {
-        ReferenceExpressionType target = ctx.create(ReferenceExpressionType.class);
+        ReferenceExpressionType target = ctx.createTarget(ReferenceExpressionType.class);
         target.setExpression(expression);
 
         if (inputType != null) {
             target.setParameterType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(inputType, ctx));
         }
 
-        setElementId(target, source, idSuffix, ctx);
         LOG.debug("Created ReferenceExpressionType: {}", idSuffix);
         return target;
     }
 
     /**
      * Create a LogicalExpressionType with the given expression.
+     * Uses ctx.createTarget() for automatic ID generation.
      */
     private LogicalExpressionType createLogicalExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression, String idSuffix) {
-        LogicalExpressionType target = ctx.create(LogicalExpressionType.class);
+        LogicalExpressionType target = ctx.createTarget(LogicalExpressionType.class);
         target.setExpression(expression);
 
-        setElementId(target, source, idSuffix, ctx);
         LOG.debug("Created LogicalExpressionType: {}", idSuffix);
         return target;
     }

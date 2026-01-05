@@ -53,8 +53,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
-import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.createAndRegister;
-import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setElementId;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.*;
 
 /**
  * Zeta transformation rules for ESM data elements (entities, attributes, relations, sequences).
@@ -86,7 +85,7 @@ public class DataRules {
      * Transform ESM EntityType to PSM EntityType.
      */
     @TransformRule(
-        name = CREATE_ENTITY_TYPE,
+        name = SUFFIX_ENTITY_TYPE,
         description = "Transform ESM EntityType to PSM EntityType"
     )
     @Primary
@@ -142,12 +141,11 @@ public class DataRules {
             }
 
             // Set default representation using the explicit rule name
+            // Note: ServiceRules uses "CreateDefaultMappedTransferObjectTypeForEntity" as the rule name
             hu.blackbelt.judo.meta.psm.service.MappedTransferObjectType defaultTO =
                     ctx.executeParentRule("CreateDefaultMappedTransferObjectTypeForEntity", source);
             target.setDefaultRepresentation(defaultTO);
 
-            // Set ID: (esm/<id>)/EntityType
-            setElementId(target, source, SUFFIX_ENTITY_TYPE, ctx);
 
             LOG.debug("Created EntityType: {}", target.getName());
 
@@ -182,7 +180,7 @@ public class DataRules {
      * Transform ESM DataMember (stored) to PSM Attribute.
      */
     @TransformRule(
-        name = CREATE_ATTRIBUTE,
+        name = SUFFIX_ATTRIBUTE,
         description = "Transform ESM DataMember to PSM Attribute"
     )
     @Primary
@@ -207,7 +205,7 @@ public class DataRules {
 
             target.setIdentifier(source.isIdentifier());
 
-            // Add to parent entity (must be done before setting ID)
+            // Add to parent entity
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -215,8 +213,6 @@ public class DataRules {
                 psmEntity.getAttributes().add(target);
             }
 
-            // Set ID: (esm/<id>)/Attribute
-            setElementId(target, source, SUFFIX_ATTRIBUTE, ctx);
 
             LOG.debug("Created Attribute: {}", target.getName());
 
@@ -241,7 +237,7 @@ public class DataRules {
      * Lazy rule to create Cardinality for ReferenceTypedElement.
      */
     @TransformRule(
-        name = "CreateCardinalityForReferenceTypedElement",
+        name = SUFFIX_CARDINALITY,
         description = "Create Cardinality for reference typed elements"
     )
     @Lazy
@@ -262,7 +258,7 @@ public class DataRules {
      * Transform ESM OneWayRelationMember (containment) to PSM Containment.
      */
     @TransformRule(
-        name = CREATE_CONTAINMENT,
+        name = SUFFIX_CONTAINMENT,
         description = "Transform ESM containment relation to PSM Containment"
     )
     @Primary
@@ -274,10 +270,8 @@ public class DataRules {
             // Create concrete target first and pre-register for parent rules
             Containment target = createAndRegister(source, ctx, Containment.class, CREATE_NAMED_ELEMENT);
 
-            // Execute parent rules (they'll find the cached target)
-
             // Set cardinality - use explicit rule name
-            target.setCardinality(ctx.executeParentRule("CreateCardinalityForReferenceTypedElement", source));
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
 
             // Set target entity type
             if (source.getTarget() != null) {
@@ -288,7 +282,7 @@ public class DataRules {
                 }
             }
 
-            // Add to parent entity (must be done before setting ID)
+            // Add to parent entity
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -296,8 +290,6 @@ public class DataRules {
                 psmEntity.getRelations().add(target);
             }
 
-            // Set ID: (esm/<id>)/Containment
-            setElementId(target, source, SUFFIX_CONTAINMENT, ctx);
 
             LOG.debug("Created Containment: {}", target.getName());
 
@@ -320,7 +312,7 @@ public class DataRules {
      * Transform ESM OneWayRelationMember (association) to PSM AssociationEnd without partner.
      */
     @TransformRule(
-        name = "CreateAssociationEndWithoutPartner",
+        name = SUFFIX_ASSOCIATION_END,
         description = "Transform ESM one-way association to PSM AssociationEnd"
     )
     @Primary
@@ -332,10 +324,8 @@ public class DataRules {
             // Create concrete target first and pre-register for parent rules
             AssociationEnd target = createAndRegister(source, ctx, AssociationEnd.class, CREATE_NAMED_ELEMENT);
 
-            // Execute parent rules (they'll find the cached target)
-
-            // Set cardinality - use explicit rule name
-            target.setCardinality(ctx.executeParentRule("CreateCardinalityForReferenceTypedElement", source));
+            // Set cardinality
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
 
             target.setReverseCascadeDelete(source.isReverseCascadeDelete());
 
@@ -348,7 +338,7 @@ public class DataRules {
                 }
             }
 
-            // Add to parent entity (must be done before setting ID)
+            // Add to parent entity
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -356,8 +346,6 @@ public class DataRules {
                 psmEntity.getRelations().add(target);
             }
 
-            // Set ID: (esm/<id>)/AssociationEnd
-            setElementId(target, source, SUFFIX_ASSOCIATION_END, ctx);
 
             LOG.debug("Created AssociationEnd: {}", target.getName());
 
@@ -380,7 +368,7 @@ public class DataRules {
      * Transform ESM TwoWayRelationMember to PSM AssociationEnd with partner.
      */
     @TransformRule(
-        name = "CreateAssociationEndWithPartner",
+        name = SUFFIX_ASSOCIATION_END,
         description = "Transform ESM two-way association to PSM AssociationEnd with partner"
     )
     @Primary
@@ -391,12 +379,10 @@ public class DataRules {
         return (source, ctx) -> {
             // Create concrete target first and pre-register for parent and this rule
             AssociationEnd target = createAndRegister(source, ctx, AssociationEnd.class,
-                    CREATE_NAMED_ELEMENT, "CreateAssociationEndWithPartner");
+                    CREATE_NAMED_ELEMENT, SUFFIX_ASSOCIATION_END);
 
-            // Execute parent rules (they'll find the cached target)
-
-            // Set cardinality - use explicit rule name
-            target.setCardinality(ctx.executeParentRule("CreateCardinalityForReferenceTypedElement", source));
+            // Set cardinality
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
 
             target.setReverseCascadeDelete(source.isReverseCascadeDelete());
 
@@ -423,7 +409,7 @@ public class DataRules {
                 }
             }
 
-            // Add to parent entity (must be done before setting ID)
+            // Add to parent entity
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -431,8 +417,6 @@ public class DataRules {
                 psmEntity.getRelations().add(target);
             }
 
-            // Set ID: (esm/<id>)/AssociationEnd
-            setElementId(target, source, SUFFIX_ASSOCIATION_END, ctx);
 
             LOG.debug("Created AssociationEnd: {}", target.getName());
 
@@ -472,7 +456,7 @@ public class DataRules {
      * Transform ESM EntitySequence to PSM EntitySequence.
      */
     @TransformRule(
-        name = "CreateEntitySequence",
+        name = SUFFIX_ENTITY_SEQUENCE,
         description = "Transform ESM EntitySequence to PSM EntitySequence"
     )
     @Primary
@@ -493,7 +477,7 @@ public class DataRules {
             target.setInitialValue((long) source.getInitialValue());
             target.setIncrement((long) source.getIncrement());
 
-            // Add to parent entity (must be done before setting ID)
+            // Add to parent entity
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -501,8 +485,6 @@ public class DataRules {
                 psmEntity.getSequences().add(target);
             }
 
-            // Set ID: (esm/<id>)/EntitySequence
-            setElementId(target, source, SUFFIX_ENTITY_SEQUENCE, ctx);
 
             LOG.debug("Created entity sequence: {}", target.getName());
 
@@ -521,7 +503,7 @@ public class DataRules {
      * Transform ESM NamespaceSequence to PSM NamespaceSequence.
      */
     @TransformRule(
-        name = "CreateNamespaceSequence",
+        name = SUFFIX_NAMESPACE_SEQUENCE,
         description = "Transform ESM NamespaceSequence to PSM NamespaceSequence"
     )
     @Primary
@@ -542,13 +524,11 @@ public class DataRules {
             target.setInitialValue((long) source.getInitialValue());
             target.setIncrement((long) source.getIncrement());
 
-            // Add to parent namespace (must be done before setting ID)
+            // Add to parent namespace
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             TransformationHelper.addToNamespace(parentNamespace, target);
 
-            // Set ID: (esm/<id>)/NamespaceSequence
-            setElementId(target, source, SUFFIX_NAMESPACE_SEQUENCE, ctx);
 
             LOG.debug("Created namespace sequence: {}", target.getName());
 
@@ -598,7 +578,7 @@ public class DataRules {
      * ETL equivalent: CreateDataProperty
      */
     @TransformRule(
-        name = CREATE_PRIMITIVE_ACCESSOR,
+        name = SUFFIX_DATA_PROPERTY,
         description = "Transform ESM DERIVED DataMember on EntityType to PSM DataProperty"
     )
     @Primary
@@ -625,7 +605,7 @@ public class DataRules {
                 target.setGetterExpression(expr);
             }
 
-            // Add to parent entity's dataProperties (must be done before setting ID)
+            // Add to parent entity's dataProperties
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -635,8 +615,6 @@ public class DataRules {
                 }
             }
 
-            // Set ID: (esm/<id>)/DataProperty
-            setElementId(target, source, SUFFIX_DATA_PROPERTY, ctx);
 
             LOG.debug("Created DataProperty: {}", target.getName());
             return target;
@@ -663,7 +641,7 @@ public class DataRules {
      * ETL equivalent: CreateNavigationProperty
      */
     @TransformRule(
-        name = CREATE_REFERENCE_ACCESSOR,
+        name = SUFFIX_NAVIGATION_PROPERTY,
         description = "Transform ESM DERIVED OneWayRelationMember on EntityType to PSM NavigationProperty"
     )
     @Primary
@@ -678,7 +656,7 @@ public class DataRules {
             target.setName(source.getName());
 
             // Set cardinality
-            target.setCardinality(ctx.executeParentRule("CreateCardinalityForReferenceTypedElement", source));
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
 
             // Set target entity type
             if (source.getTarget() != null) {
@@ -696,7 +674,7 @@ public class DataRules {
                 target.setGetterExpression(expr);
             }
 
-            // Add to parent entity's navigationProperties (must be done before setting ID)
+            // Add to parent entity's navigationProperties
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -706,8 +684,6 @@ public class DataRules {
                 }
             }
 
-            // Set ID: (esm/<id>)/NavigationProperty
-            setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY, ctx);
 
             LOG.debug("Created NavigationProperty: {}", target.getName());
             return target;
@@ -736,7 +712,7 @@ public class DataRules {
      * ETL equivalent: CreateStaticData (from primitiveAccessor.etl)
      */
     @TransformRule(
-        name = CREATE_STATIC_DATA,
+        name = SUFFIX_STATIC_DATA,
         description = "Create PSM StaticData from ESM StaticData"
     )
     @Greedy
@@ -759,13 +735,11 @@ public class DataRules {
                 target.setGetterExpression(getterExpr);
             }
 
-            // Add to parent namespace (must be done before setting ID)
+            // Add to parent namespace
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             TransformationHelper.addToNamespace(parentNamespace, target);
 
-            // Set ID: (esm/<id>)/StaticData
-            setElementId(target, source, SUFFIX_STATIC_DATA, ctx);
 
             LOG.debug("Created StaticData: {}", target.getName());
             return target;
@@ -777,7 +751,7 @@ public class DataRules {
      * ETL equivalent: CreateStaticNavigation (from referenceAccessor.etl)
      */
     @TransformRule(
-        name = CREATE_STATIC_NAVIGATION,
+        name = SUFFIX_STATIC_NAVIGATION,
         description = "Create PSM StaticNavigation from ESM StaticNavigation"
     )
     @Greedy
@@ -807,13 +781,11 @@ public class DataRules {
                         (hu.blackbelt.judo.meta.esm.structure.EntityType) source.getTarget(), ctx));
             }
 
-            // Add to parent namespace (must be done before setting ID)
+            // Add to parent namespace
             hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
                     EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
             TransformationHelper.addToNamespace(parentNamespace, target);
 
-            // Set ID: (esm/<id>)/StaticNavigation
-            setElementId(target, source, SUFFIX_STATIC_NAVIGATION, ctx);
 
             LOG.debug("Created StaticNavigation: {}", target.getName());
             return target;
@@ -827,7 +799,7 @@ public class DataRules {
      * ETL equivalent: CreateInvariantConstraint (from invariantConstraint.etl)
      */
     @TransformRule(
-        name = CREATE_INVARIANT_CONSTRAINT,
+        name = SUFFIX_INVARIANT_CONSTRAINT,
         description = "Create PSM InvariantConstraint from ESM InvariantConstraint"
     )
     @Greedy
@@ -845,7 +817,7 @@ public class DataRules {
                 target.setExpression(expressionType);
             }
 
-            // Add to parent entity type's constraints (must be done before setting ID)
+            // Add to parent entity type's constraints
             EObject container = source.eContainer();
             if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
                 hu.blackbelt.judo.meta.psm.data.EntityType psmEntity =
@@ -856,8 +828,6 @@ public class DataRules {
                 }
             }
 
-            // Set ID: (esm/<id>)/InvariantConstraint
-            setElementId(target, source, SUFFIX_INVARIANT_CONSTRAINT, ctx);
 
             LOG.debug("Created InvariantConstraint: {}", target.getName());
             return target;

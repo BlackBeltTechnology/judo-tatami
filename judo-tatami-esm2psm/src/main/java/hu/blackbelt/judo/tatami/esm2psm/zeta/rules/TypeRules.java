@@ -55,25 +55,36 @@ public class TypeRules {
 
     /**
      * Transform ESM XMLType to PSM XMLType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateXMLType
+     *     transform s: ESM!XMLType
+     *     to t: JUDOPSM!XMLType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/XMLType");
+     *       t.xmlNameSpace = s.xmlNameSpace;
+     *       t.xmlElement = s.xmlElement;
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_XML_TYPE,
+        name = SUFFIX_XML_TYPE,
         description = "Transform ESM XMLType to PSM XMLType"
     )
     @Primary
     @Transform(type = XMLType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isXMLType")
     public TransformFunction<XMLType, hu.blackbelt.judo.meta.psm.type.XMLType> createXMLType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/XMLType
             hu.blackbelt.judo.meta.psm.type.XMLType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.XMLType.class);
 
-            // createForNamespaceElement already sets name, documentation and adds to parent namespace
-
+            // Set type-specific properties
             target.setXmlNamespace(source.getXmlNamespace());
             target.setXmlElement(source.getXmlElement());
-
-            // Set ID: (esm/<id>)/XMLType
 
             LOG.debug("Created XMLType: {}", target.getName());
 
@@ -83,20 +94,30 @@ public class TypeRules {
 
     /**
      * Transform ESM CustomType to PSM CustomType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateCustomType
+     *     transform s: ESM!CustomType
+     *     to t: JUDOPSM!CustomType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/CustomType");
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_CUSTOM_TYPE,
+        name = SUFFIX_CUSTOM_TYPE,
         description = "Transform ESM CustomType to PSM CustomType"
     )
     @Primary
     @Transform(type = CustomType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isCustomType")
     public TransformFunction<CustomType, hu.blackbelt.judo.meta.psm.type.CustomType> createCustomType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/CustomType
             hu.blackbelt.judo.meta.psm.type.CustomType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.CustomType.class);
-
-            // Set ID: (esm/<id>)/CustomType
 
             LOG.debug("Created CustomType: {}", target.getName());
 
@@ -106,20 +127,30 @@ public class TypeRules {
 
     /**
      * Transform ESM PasswordType to PSM PasswordType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreatePasswordType
+     *     transform s: ESM!PasswordType
+     *     to t: JUDOPSM!PasswordType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/PasswordType");
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_PASSWORD_TYPE,
+        name = SUFFIX_PASSWORD_TYPE,
         description = "Transform ESM PasswordType to PSM PasswordType"
     )
     @Primary
     @Transform(type = PasswordType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isPasswordType")
     public TransformFunction<PasswordType, hu.blackbelt.judo.meta.psm.type.PasswordType> createPasswordType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/PasswordType
             hu.blackbelt.judo.meta.psm.type.PasswordType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.PasswordType.class);
-
-            // Set ID: (esm/<id>)/PasswordType
 
             LOG.debug("Created PasswordType: {}", target.getName());
 
@@ -129,28 +160,40 @@ public class TypeRules {
 
     /**
      * Transform ESM BinaryType to PSM BinaryType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateBinaryType
+     *     transform s: ESM!BinaryType
+     *     to t: JUDOPSM!BinaryType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/BinaryType");
+     *       t.maxFileSize = s.maxFileSize;
+     *       t.mimeTypes = s.mimeTypes.collect(m | m.type + "/" + m.subType);
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_BINARY_TYPE,
+        name = SUFFIX_BINARY_TYPE,
         description = "Transform ESM BinaryType to PSM BinaryType"
     )
     @Primary
     @Transform(type = BinaryType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isBinaryType")
     public TransformFunction<BinaryType, hu.blackbelt.judo.meta.psm.type.BinaryType> createBinaryType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/BinaryType
             hu.blackbelt.judo.meta.psm.type.BinaryType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.BinaryType.class);
 
-
+            // Set type-specific properties
             target.setMaxFileSize(source.getMaxFileSize());
 
             // Convert MIME types
             for (hu.blackbelt.judo.meta.esm.namespace.MimeType mimeType : source.getMimeTypes()) {
                 target.getMimeTypes().add(mimeType.getType() + "/" + mimeType.getSubType());
             }
-
-            // Set ID: (esm/<id>)/BinaryType
 
             LOG.debug("Created BinaryType: {}", target.getName());
 
@@ -160,24 +203,36 @@ public class TypeRules {
 
     /**
      * Transform ESM StringType to PSM StringType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateStringType
+     *     transform s: ESM!StringType
+     *     to t: JUDOPSM!StringType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/StringType");
+     *       t.maxLength = s.maxLength;
+     *       t.regExp = s.regExp;
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_STRING_TYPE,
+        name = SUFFIX_STRING_TYPE,
         description = "Transform ESM StringType to PSM StringType"
     )
     @Primary
     @Transform(type = StringType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isStringType")
     public TransformFunction<StringType, hu.blackbelt.judo.meta.psm.type.StringType> createStringType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/StringType
             hu.blackbelt.judo.meta.psm.type.StringType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.StringType.class);
 
-
+            // Set type-specific properties
             target.setMaxLength(source.getMaxLength());
             target.setRegExp(source.getRegExp());
-
-            // Set ID: (esm/<id>)/StringType
 
             LOG.debug("Created StringType: {}", target.getName());
 
@@ -187,24 +242,36 @@ public class TypeRules {
 
     /**
      * Transform ESM NumericType to PSM NumericType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateNumericType
+     *     transform s: ESM!NumericType
+     *     to t: JUDOPSM!NumericType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/NumericType");
+     *       t.precision = s.precision;
+     *       t.scale = s.scale;
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_NUMERIC_TYPE,
+        name = SUFFIX_NUMERIC_TYPE,
         description = "Transform ESM NumericType to PSM NumericType"
     )
     @Primary
     @Transform(type = NumericType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isNumericType")
     public TransformFunction<NumericType, hu.blackbelt.judo.meta.psm.type.NumericType> createNumericType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/NumericType
             hu.blackbelt.judo.meta.psm.type.NumericType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.NumericType.class);
 
-
+            // Set type-specific properties
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
-
-            // Set ID: (esm/<id>)/NumericType
 
             LOG.debug("Created NumericType: {}", target.getName());
 
@@ -214,20 +281,30 @@ public class TypeRules {
 
     /**
      * Transform ESM BooleanType to PSM BooleanType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateBooleanType
+     *     transform s: ESM!BooleanType
+     *     to t: JUDOPSM!BooleanType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/BooleanType");
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_BOOLEAN_TYPE,
+        name = SUFFIX_BOOLEAN_TYPE,
         description = "Transform ESM BooleanType to PSM BooleanType"
     )
     @Primary
     @Transform(type = BooleanType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isBooleanType")
     public TransformFunction<BooleanType, hu.blackbelt.judo.meta.psm.type.BooleanType> createBooleanType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/BooleanType
             hu.blackbelt.judo.meta.psm.type.BooleanType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.BooleanType.class);
-
-            // Set ID: (esm/<id>)/BooleanType
 
             LOG.debug("Created BooleanType: {}", target.getName());
 
@@ -237,20 +314,30 @@ public class TypeRules {
 
     /**
      * Transform ESM DateType to PSM DateType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateDateType
+     *     transform s: ESM!DateType
+     *     to t: JUDOPSM!DateType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/DateType");
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_DATE_TYPE,
+        name = SUFFIX_DATE_TYPE,
         description = "Transform ESM DateType to PSM DateType"
     )
     @Primary
     @Transform(type = DateType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isDateType")
     public TransformFunction<DateType, hu.blackbelt.judo.meta.psm.type.DateType> createDateType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/DateType
             hu.blackbelt.judo.meta.psm.type.DateType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.DateType.class);
-
-            // Set ID: (esm/<id>)/DateType
 
             LOG.debug("Created DateType: {}", target.getName());
 
@@ -260,22 +347,34 @@ public class TypeRules {
 
     /**
      * Transform ESM TimestampType to PSM TimestampType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateTimestampType
+     *     transform s: ESM!TimestampType
+     *     to t: JUDOPSM!TimestampType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/TimestampType");
+     *       // baseUnit conversion via switch
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_TIMESTAMP_TYPE,
+        name = SUFFIX_TIMESTAMP_TYPE,
         description = "Transform ESM TimestampType to PSM TimestampType"
     )
     @Primary
     @Transform(type = TimestampType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isTimestampType")
     public TransformFunction<TimestampType, hu.blackbelt.judo.meta.psm.type.TimestampType> createTimestampType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/TimestampType
             hu.blackbelt.judo.meta.psm.type.TimestampType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.TimestampType.class);
 
+            // Set type-specific properties
             target.setBaseUnit(EsmTypeExtensions.convertDurationType(source.getBaseUnit()));
-
-            // Set ID: (esm/<id>)/TimestampType
 
             LOG.debug("Created TimestampType: {}", target.getName());
 
@@ -285,22 +384,34 @@ public class TypeRules {
 
     /**
      * Transform ESM TimeType to PSM TimeType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateTimeType
+     *     transform s: ESM!TimeType
+     *     to t: JUDOPSM!TimeType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/TimeType");
+     *       // baseUnit conversion via switch
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_TIME_TYPE,
+        name = SUFFIX_TIME_TYPE,
         description = "Transform ESM TimeType to PSM TimeType"
     )
     @Primary
     @Transform(type = TimeType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isTimeType")
     public TransformFunction<TimeType, hu.blackbelt.judo.meta.psm.type.TimeType> createTimeType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/TimeType
             hu.blackbelt.judo.meta.psm.type.TimeType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.TimeType.class);
 
+            // Set type-specific properties
             target.setBaseUnit(EsmTypeExtensions.convertDurationType(source.getBaseUnit()));
-
-            // Set ID: (esm/<id>)/TimeType
 
             LOG.debug("Created TimeType: {}", target.getName());
 
@@ -310,20 +421,30 @@ public class TypeRules {
 
     /**
      * Transform ESM EnumerationType to PSM EnumerationType.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateEnumerationType
+     *     transform s: ESM!EnumerationType
+     *     to t: JUDOPSM!EnumerationType
+     *     extends CreateNamespaceElement {
+     *       t.setId("(esm/" + s.getId() + ")/EnumerationType");
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_ENUMERATION_TYPE,
+        name = SUFFIX_ENUMERATION_TYPE,
         description = "Transform ESM EnumerationType to PSM EnumerationType"
     )
     @Primary
     @Transform(type = EnumerationType.class)
+    @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isEnumerationType")
     public TransformFunction<EnumerationType, hu.blackbelt.judo.meta.psm.type.EnumerationType> createEnumerationType() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/EnumerationType
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
-
-            // Set ID: (esm/<id>)/EnumerationType
 
             LOG.debug("Created EnumerationType: {}", target.getName());
 
@@ -333,28 +454,41 @@ public class TypeRules {
 
     /**
      * Transform ESM EnumerationMember to PSM EnumerationMember.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateEnumerationMember
+     *     transform s: ESM!EnumerationMember
+     *     to t: JUDOPSM!EnumerationMember
+     *     extends CreateNamedElement {
+     *       t.setId("(esm/" + s.getId() + ")/EnumerationMember");
+     *       s.eContainer.equivalent("CreateEnumerationType").members.add(t);
+     *       t.ordinal = s.ordinal;
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_ENUMERATION_MEMBER,
+        name = SUFFIX_ENUMERATION_MEMBER,
         description = "Transform ESM EnumerationMember to PSM EnumerationMember"
     )
     @Primary
     @Transform(type = EnumerationMember.class)
+    @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isEnumerationMember")
     public TransformFunction<EnumerationMember, hu.blackbelt.judo.meta.psm.type.EnumerationMember> createEnumerationMember() {
         return (source, ctx) -> {
+            // Create target with automatic ID generation: (esm/<source-id>)/EnumerationMember
             hu.blackbelt.judo.meta.psm.type.EnumerationMember target =
                     createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.type.EnumerationMember.class);
 
+            // Set type-specific properties
             target.setOrdinal(source.getOrdinal());
 
-            // Add to parent enumeration type (must be done before setting ID)
+            // Add to parent enumeration type (ETL: s.eContainer.equivalent("CreateEnumerationType").members.add(t))
             EnumerationType esmEnumType = (EnumerationType) source.eContainer();
             hu.blackbelt.judo.meta.psm.type.EnumerationType psmEnumType =
                     ctx.equivalent(esmEnumType, hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
             psmEnumType.getMembers().add(target);
-
-            // Set ID: (esm/<id>)/EnumerationMember
 
             LOG.debug("Created EnumerationMember: {}", target.getName());
 
@@ -795,23 +929,23 @@ public class TypeRules {
             // IMPORTANT: Check MeasuredType BEFORE NumericType since MeasuredType extends NumericType
             hu.blackbelt.judo.meta.psm.type.Primitive psmPrimitive = null;
             if (source instanceof StringType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_STRING_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_STRING_TYPE, source);
             } else if (source instanceof hu.blackbelt.judo.meta.esm.measure.MeasuredType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_MEASURED_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_MEASURED_TYPE, source);
             } else if (source instanceof NumericType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_NUMERIC_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_NUMERIC_TYPE, source);
             } else if (source instanceof BooleanType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_BOOLEAN_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_BOOLEAN_TYPE, source);
             } else if (source instanceof DateType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_DATE_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_DATE_TYPE, source);
             } else if (source instanceof TimestampType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_TIMESTAMP_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_TIMESTAMP_TYPE, source);
             } else if (source instanceof TimeType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_TIME_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_TIME_TYPE, source);
             } else if (source instanceof EnumerationType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_ENUMERATION_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_ENUMERATION_TYPE, source);
             } else if (source instanceof hu.blackbelt.judo.meta.esm.type.CustomType) {
-                psmPrimitive = ctx.executeParentRule(CREATE_CUSTOM_TYPE, source);
+                psmPrimitive = ctx.executeParentRule(SUFFIX_CUSTOM_TYPE, source);
             }
             value.setDataType(psmPrimitive);
             target.getAttributes().add(value);

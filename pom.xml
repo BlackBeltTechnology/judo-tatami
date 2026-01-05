@@ -67,10 +67,10 @@
 
         <judo-tatami-core-version>1.1.4.20251224_074132_b711c2de_feature_JNG_6349_AddZetaValidatiob</judo-tatami-core-version>
         <judo-tatami-util-version>1.0.0.20251205_154449_952712c1_develop</judo-tatami-util-version>
-        <judo-tatami-base-version>1.1.6.20260101_202536_35a4fec2_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20260104_163307_490d85f3_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
         
-        <!-- Zeta framework version - update when zeta artifacts are published -->
-        <judo-zeta-version>1.0.0.20260102_171606_8417bc25_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
+        <!-- Zeta framework version - using SNAPSHOT for local development -->
+        <judo-zeta-version>1.0.0-SNAPSHOT</judo-zeta-version>
         
         <!-- Model versions -->
         <judo-meta-rdbms-version>1.0.2.20260202_144825_fd632c1e_develop</judo-meta-rdbms-version>

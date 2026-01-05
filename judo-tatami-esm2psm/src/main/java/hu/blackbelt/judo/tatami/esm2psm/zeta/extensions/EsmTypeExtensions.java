@@ -55,29 +55,29 @@ public class EsmTypeExtensions {
         // (ctx.equivalent() can return filter type instead of primitive)
         // IMPORTANT: Check MeasuredType BEFORE NumericType since MeasuredType extends NumericType
         if (self instanceof StringType) {
-            return ctx.executeParentRule(CREATE_STRING_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_STRING_TYPE, self);
         } else if (self instanceof hu.blackbelt.judo.meta.esm.measure.MeasuredType) {
-            return ctx.executeParentRule(CREATE_MEASURED_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_MEASURED_TYPE, self);
         } else if (self instanceof NumericType) {
-            return ctx.executeParentRule(CREATE_NUMERIC_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_NUMERIC_TYPE, self);
         } else if (self instanceof BooleanType) {
-            return ctx.executeParentRule(CREATE_BOOLEAN_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_BOOLEAN_TYPE, self);
         } else if (self instanceof DateType) {
-            return ctx.executeParentRule(CREATE_DATE_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_DATE_TYPE, self);
         } else if (self instanceof TimestampType) {
-            return ctx.executeParentRule(CREATE_TIMESTAMP_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_TIMESTAMP_TYPE, self);
         } else if (self instanceof TimeType) {
-            return ctx.executeParentRule(CREATE_TIME_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_TIME_TYPE, self);
         } else if (self instanceof EnumerationType) {
-            return ctx.executeParentRule(CREATE_ENUMERATION_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_ENUMERATION_TYPE, self);
         } else if (self instanceof CustomType) {
-            return ctx.executeParentRule(CREATE_CUSTOM_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_CUSTOM_TYPE, self);
         } else if (self instanceof PasswordType) {
-            return ctx.executeParentRule(CREATE_PASSWORD_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_PASSWORD_TYPE, self);
         } else if (self instanceof BinaryType) {
-            return ctx.executeParentRule(CREATE_BINARY_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_BINARY_TYPE, self);
         } else if (self instanceof XMLType) {
-            return ctx.executeParentRule(CREATE_XML_TYPE, self);
+            return ctx.executeParentRule(SUFFIX_XML_TYPE, self);
         }
         // Fallback - should not happen if all types are covered
         return ctx.equivalent(self, hu.blackbelt.judo.meta.psm.type.Primitive.class);

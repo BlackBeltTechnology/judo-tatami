@@ -33,6 +33,55 @@ import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNam
 
 /**
  * Helper methods for the ESM to PSM Zeta transformation.
+ *
+ * <h2>XMI ID Generation - Edge Cases and Requirements</h2>
+ *
+ * <p>The Zeta framework's auto-ID generation produces <b>containment-based paths</b> rather than
+ * ETL-compatible rule-based suffixes. For compatibility with Epsilon ETL transformation traces,
+ * explicit {@code setElementId()} calls are required.</p>
+ *
+ * <h3>When setElementId() is REQUIRED:</h3>
+ * <ol>
+ *   <li><b>All transformation rule targets</b> - Every element created by a transformation rule
+ *       must have its ID explicitly set using {@code setElementId(target, source, SUFFIX_*, ctx)}
+ *       to produce ETL-compatible IDs in the format {@code (esm/<source-id>)/<RuleSuffix>}.</li>
+ *   <li><b>Lazy rule results</b> - Elements created by {@code @Lazy} rules (e.g., extension packages,
+ *       generated navigation packages) need explicit IDs since they're created on-demand.</li>
+ *   <li><b>Elements created with ctx.create()</b> - These don't get automatic IDs; they get
+ *       derived containment-based IDs like {@code parentId/FeatureName/index} during
+ *       {@code applyPendingIdsRecursively()} if not set explicitly.</li>
+ * </ol>
+ *
+ * <h3>When setElementId() is NOT required (fallback derivation applies):</h3>
+ * <ol>
+ *   <li><b>Deeply nested child elements</b> - Elements like Cardinality, Parameter.input/output,
+ *       BoundTransferOperation.faults that are contained within a parent with an explicit ID.
+ *       These get IDs derived as: {@code parentId + "/" + CapitalizedFeatureName + "/" + index}.
+ *       Example: {@code (esm/_abc)/BoundOperation/Faults/0}</li>
+ *   <li><b>Expression and LogicalExpression sub-elements</b> - Contained expressions that don't
+ *       need trace compatibility.</li>
+ * </ol>
+ *
+ * <h3>ID Format Comparison:</h3>
+ * <table border="1">
+ *   <tr><th>Method</th><th>ID Format</th><th>Example</th></tr>
+ *   <tr><td>ETL (expected)</td><td>{@code (esm/<source-id>)/<RuleSuffix>}</td><td>{@code (esm/_abc123)/EntityType}</td></tr>
+ *   <tr><td>Zeta auto-derivation</td><td>{@code parentId/<FeatureName>/<index>}</td><td>{@code _xyz/Elements/0}</td></tr>
+ *   <tr><td>setElementId()</td><td>{@code (esm/<source-id>)/<suffix>}</td><td>{@code (esm/_abc123)/EntityType}</td></tr>
+ * </table>
+ *
+ * <h3>Why ETL-Compatible IDs Matter:</h3>
+ * <ul>
+ *   <li><b>TransformationTrace</b> - Stores source→target mappings using XMI IDs as lookup keys.
+ *       Exact ID matches are required for trace resolution during incremental transformations.</li>
+ *   <li><b>Model comparison</b> - ETL and Zeta outputs can be compared for equivalence testing
+ *       only if IDs match exactly.</li>
+ *   <li><b>Downstream transformations</b> - PSM→ASM and other transformations may rely on
+ *       predictable ID formats for element lookups.</li>
+ * </ul>
+ *
+ * @see #setElementId(EObject, EObject, String, TransformationContext)
+ * @see #setNestedElementId(EObject, EObject, String, String, TransformationContext)
  */
 public final class TransformationHelper {
 
@@ -241,10 +290,8 @@ public final class TransformationHelper {
             EObject source,
             TransformationContext ctx,
             Class<T> targetType) {
-        // Use create() instead of createTarget() to avoid cache pollution where the framework
-        // might return an existing object based on type hierarchy (e.g., MappedActorType for
-        // MappedTransferObjectType lookups since MappedActorType extends MappedTransferObjectType).
-        T target = ctx.create(targetType);
+        // Use createTarget() for automatic structured ID generation: (esm/<source-id>)/<rule-suffix>
+        T target = ctx.createTarget(targetType);
 
         // Set name and documentation directly (since executeParentRule doesn't work with caching)
         if (source instanceof NamedElement && target instanceof hu.blackbelt.judo.meta.psm.namespace.NamedElement) {
@@ -282,8 +329,8 @@ public final class TransformationHelper {
             EObject source,
             TransformationContext ctx,
             Class<T> targetType) {
-        // Use create() instead of createTarget() to avoid cache pollution
-        T target = ctx.create(targetType);
+        // Use createTarget() for automatic structured ID generation: (esm/<source-id>)/<rule-suffix>
+        T target = ctx.createTarget(targetType);
 
         // Set name and documentation directly (since executeParentRule doesn't work with caching)
         if (source instanceof NamedElement && target instanceof hu.blackbelt.judo.meta.psm.namespace.NamedElement) {

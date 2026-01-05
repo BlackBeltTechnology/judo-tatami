@@ -400,6 +400,7 @@ public TransformFunction<MappedTransferObjectType, EClass> createMappedTransferO
 2. **Inline consolidation**: Combine multiple related ETL rules into a single Zeta rule for efficiency
 3. **ID convention**: Use `(psm/{sourceId})/{RuleName}` pattern for traceability
 4. **Helper methods**: Use static imports from `*Helper.java` for common operations
+5. **@Extends with @Primary rules**: Never use `@Extends` to reference another `@Primary` rule - this causes duplicate element creation because the parent rule executes without guard checking. Instead, extend an `@Abstract` rule and inline the parent's logic. See `docs/zeta-extends-primary-rules.md` for full details.
 
 ### Common Issues and Solutions
 
@@ -453,6 +454,19 @@ for (var fault : s.getFaults()) {
     }
 }
 ```
+
+#### Duplicate Elements in Collections
+
+**Symptom**: Validation errors like "Named element X is not unique in its container" or elements added twice to collections (e.g., units in a measure).
+
+**Cause**: Using `@Extends` to reference a `@Primary` rule instead of an `@Abstract` rule. The Zeta framework invokes the parent rule automatically without checking its guard, causing both rules to execute and add elements.
+
+**Solution**:
+1. Change `@Extends(PRIMARY_RULE)` to `@Extends(ABSTRACT_RULE)` (e.g., `CREATE_NAMED_ELEMENT` or `CREATE_NAMESPACE_ELEMENT`)
+2. Inline the parent rule's logic in the child rule
+3. Use helper methods to avoid code duplication
+
+See `docs/zeta-extends-primary-rules.md` for detailed examples and patterns.
 
 #### Annotations with Complex Guard Conditions
 

@@ -36,7 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
-import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setElementId;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.*;
 
 /**
  * Zeta transformation rules for ESM namespace elements (Model, Package).
@@ -59,8 +59,16 @@ public class NamespaceRules {
      * Abstract rule for NamedElement base properties.
      * Maps name and documentation from ESM to PSM.
      *
-     * Note: This abstract rule expects the target to be pre-cached by the concrete rule.
-     * Concrete rules should create the target and register it in the cache before calling executeParentRule().
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * {@literal @}abstract
+     * rule CreateNamedElement
+     *   transform s : ESM!NamedElement
+     *   to t : JUDOPSM!NamedElement {
+     *     t.name = s.name;
+     *     t.documentation = s.documentation;
+     * }
+     * </pre>
      */
     @TransformRule(
         name = CREATE_NAMED_ELEMENT,
@@ -70,6 +78,8 @@ public class NamespaceRules {
     public TransformFunction<NamedElement, hu.blackbelt.judo.meta.psm.namespace.NamedElement> createNamedElement() {
         return (source, ctx) -> {
             // Abstract rule - look up target from cache (concrete rules pre-register their targets)
+            // This pattern is required because executeParentRule doesn't pass the target instance
+            // to the TransformFunction - we only have access to source and ctx
             return ctx.getElementResolutionCache().getByRule(source, CREATE_NAMED_ELEMENT);
         };
     }
@@ -78,7 +88,16 @@ public class NamespaceRules {
      * Abstract rule for NamespaceElement.
      * Extends CreateNamedElement and adds the element to parent namespace.
      *
-     * Note: This abstract rule expects the target to be pre-cached by the concrete rule.
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * {@literal @}abstract
+     * rule CreateNamespaceElement
+     *   transform s : ESM!NamespaceElement
+     *   to t : JUDOPSM!NamespaceElement
+     *   extends CreateNamedElement {
+     *     s.eContainer.getPSMEquivalent().elements.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
         name = CREATE_NAMESPACE_ELEMENT,
@@ -95,10 +114,20 @@ public class NamespaceRules {
 
     /**
      * Transform ESM Model to PSM Model.
-     * Sets id and version properties.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreateModel
+     *   transform s : ESM!Model
+     *   to t : JUDOPSM!Model
+     *   extends CreateNamedElement {
+     *     t.setId("(esm/" + s.getId() + ")/Model");
+     *     t.version = s.version;
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_MODEL,
+        name = SUFFIX_MODEL,
         description = "Transform ESM Model to PSM Model"
     )
     @Transform(type = Model.class)
@@ -107,24 +136,15 @@ public class NamespaceRules {
     @Guard(method = "isModel")
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Model> createModel() {
         return (source, ctx) -> {
-            // Create concrete target (createTarget no longer adds to resource automatically)
+            // Create target, set name/docs (NamedElement properties)
             hu.blackbelt.judo.meta.psm.namespace.Model target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Model.class);
+                    createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.namespace.Model.class);
 
             // Add to resource explicitly (Model is a root element)
             ctx.addToResource(target);
 
-            // Pre-register in cache for parent rules to find
-            ctx.getElementResolutionCache().addMapping(source, CREATE_MODEL, target, false);
-            ctx.getElementResolutionCache().addMapping(source, CREATE_NAMED_ELEMENT, target, false);
-
-            // Set name directly (parent rule pattern doesn't work with Zeta caching)
-            target.setName(source.getName());
-            target.setDocumentation(source.getDocumentation());
+            // Set model-specific properties
             target.setVersion(source.getVersion());
-
-            // Set ID: (esm/<id>)/Model
-            setElementId(target, source, SUFFIX_MODEL, ctx);
 
             LOG.debug("Created model: {}", target.getName());
 
@@ -134,10 +154,20 @@ public class NamespaceRules {
 
     /**
      * Transform ESM Package to PSM Package.
-     * Adds to parent namespace.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * rule CreatePackage
+     *   transform s : ESM!Package
+     *   to t : JUDOPSM!Package
+     *   extends CreateNamedElement {
+     *     t.setId("(esm/" + s.getId() + ")/Package");
+     *     s.eContainer.getPSMEquivalent().packages.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_PACKAGE,
+        name = SUFFIX_PACKAGE,
         description = "Transform ESM Package to PSM Package"
     )
     @Transform(type = Package.class)
@@ -146,150 +176,124 @@ public class NamespaceRules {
     @Guard(method = "isPackage")
     public TransformFunction<Package, hu.blackbelt.judo.meta.psm.namespace.Package> createPackage() {
         return (source, ctx) -> {
-            // Synchronize on source to prevent parallel creation of same package
-            synchronized (source) {
-                // Check if already cached (another thread may have created it)
-                hu.blackbelt.judo.meta.psm.namespace.Package existing =
-                        ctx.getElementResolutionCache().getByRule(source, CREATE_PACKAGE);
-                if (existing != null) {
-                    return existing;
-                }
+            // Create target, set name/docs (NamedElement properties)
+            hu.blackbelt.judo.meta.psm.namespace.Package target =
+                    createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
-                // Use create() instead of createTarget() to avoid adding to resource root
-                // Package will be added to its parent namespace's containment reference
-                hu.blackbelt.judo.meta.psm.namespace.Package target =
-                        ctx.create(hu.blackbelt.judo.meta.psm.namespace.Package.class);
-
-                // Pre-register in cache FIRST to prevent other threads from creating duplicates
-                ctx.getElementResolutionCache().addMapping(source, CREATE_PACKAGE, target, false);
-                ctx.getElementResolutionCache().addMapping(source, CREATE_NAMED_ELEMENT, target, false);
-
-                // Set name directly (parent rule pattern doesn't work with Zeta caching)
-                target.setName(source.getName());
-                target.setDocumentation(source.getDocumentation());
-
-                // Add to parent namespace (must be done before setting ID)
-                EObject container = source.eContainer();
-                if (container instanceof Model) {
-                    hu.blackbelt.judo.meta.psm.namespace.Model parentModel =
-                            EsmModelExtensions.getPSMEquivalent((Model) container, ctx);
-                    TransformationHelper.addPackageToModel(parentModel, target);
-                } else if (container instanceof Package) {
-                    hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
-                            EsmPackageExtensions.getPSMEquivalent((Package) container, ctx);
-                    TransformationHelper.addPackageToPackage(parentPackage, target);
-                }
-
-                // Set ID: (esm/<id>)/Package (must be done after adding to containment)
-                setElementId(target, source, SUFFIX_PACKAGE, ctx);
-
-                LOG.debug("Created package: {}", target.getName());
-
-                return target;
+            // Add to parent namespace
+            EObject container = source.eContainer();
+            if (container instanceof Model) {
+                hu.blackbelt.judo.meta.psm.namespace.Model parentModel =
+                        EsmModelExtensions.getPSMEquivalent((Model) container, ctx);
+                TransformationHelper.addPackageToModel(parentModel, target);
+            } else if (container instanceof Package) {
+                hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
+                        EsmPackageExtensions.getPSMEquivalent((Package) container, ctx);
+                TransformationHelper.addPackageToPackage(parentPackage, target);
             }
+
+            LOG.debug("Created package: {}", target.getName());
+
+            return target;
         };
     }
 
     /**
      * Lazy rule to create the "_generated_navigations" root package.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * {@literal @}lazy
+     * rule CreateGeneratedNavigationRootPackage
+     *   transform s : ESM!Model
+     *   to t: JUDOPSM!Package {
+     *     t.setId("(esm/" + s.getId() + ")/_generated_navigations");
+     *     t.name = "_generated_navigations";
+     *     s.equivalent("CreateModel").packages.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_GENERATED_NAVIGATION_ROOT_PACKAGE,
+        name = SUFFIX_GENERATED_NAVIGATIONS,
         description = "Create _generated_navigations root package on demand"
     )
     @Transform(type = Model.class)
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Package> createGeneratedNavigationRootPackage() {
         return (source, ctx) -> {
-            // Check cache first (fast path)
-            hu.blackbelt.judo.meta.psm.namespace.Package existing =
-                    ctx.getElementResolutionCache().getByRule(source, CREATE_GENERATED_NAVIGATION_ROOT_PACKAGE);
-            if (existing != null) {
-                return existing;
-            }
+            // @Lazy rules are idempotent - framework handles caching
+            hu.blackbelt.judo.meta.psm.namespace.Package target =
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
-            // Synchronize on source to prevent parallel duplicates (double-checked locking)
-            synchronized (source) {
-                // Double-check after acquiring lock
-                existing = ctx.getElementResolutionCache().getByRule(source, CREATE_GENERATED_NAVIGATION_ROOT_PACKAGE);
-                if (existing != null) {
-                    return existing;
-                }
+            target.setName("_generated_navigations");
 
-                hu.blackbelt.judo.meta.psm.namespace.Package target =
-                        ctx.create(hu.blackbelt.judo.meta.psm.namespace.Package.class);
+            // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
+            hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
+                    ctx.equivalent(source, hu.blackbelt.judo.meta.psm.namespace.Model.class);
+            TransformationHelper.addPackageToModel(psmModel, target);
 
-                // Add to cache immediately
-                ctx.getElementResolutionCache().addMapping(source, CREATE_GENERATED_NAVIGATION_ROOT_PACKAGE, target, false);
 
-                target.setName("_generated_navigations");
+            LOG.debug("Created GeneratedNavigationPackage: {}", target.getName());
 
-                // Add to PSM Model
-                hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
-                        EsmModelExtensions.getPSMEquivalent(source, ctx);
-                TransformationHelper.addPackageToModel(psmModel, target);
-
-                // Set ID
-                setElementId(target, source, SUFFIX_GENERATED_NAVIGATIONS, ctx);
-
-                LOG.debug("Created GeneratedNavigationPackage: {}", target.getName());
-
-                return target;
-            }
+            return target;
         };
     }
 
     /**
      * Lazy rule to create the "_default_transferobjecttypes" root package.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * {@literal @}lazy
+     * rule CreateGeneratedDefaultTransferObjectTypeRootPackage
+     *   transform s : ESM!Model
+     *   to t: JUDOPSM!Package {
+     *     t.setId("(esm/" + s.getId() + ")/_default_transferobjecttypes");
+     *     t.name = "_default_transferobjecttypes";
+     *     s.equivalent("CreateModel").packages.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_ROOT_PACKAGE,
+        name = SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPES,
         description = "Create _default_transferobjecttypes root package on demand"
     )
     @Transform(type = Model.class)
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Package> createGeneratedDefaultTransferObjectTypeRootPackage() {
         return (source, ctx) -> {
-            // Check cache first (fast path)
-            hu.blackbelt.judo.meta.psm.namespace.Package existing =
-                    ctx.getElementResolutionCache().getByRule(source, CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_ROOT_PACKAGE);
-            if (existing != null) {
-                return existing;
-            }
+            // @Lazy rules are idempotent - framework handles caching
+            hu.blackbelt.judo.meta.psm.namespace.Package target =
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
-            // Synchronize on source to prevent parallel duplicates (double-checked locking)
-            synchronized (source) {
-                // Double-check after acquiring lock
-                existing = ctx.getElementResolutionCache().getByRule(source, CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_ROOT_PACKAGE);
-                if (existing != null) {
-                    return existing;
-                }
+            target.setName("_default_transferobjecttypes");
 
-                hu.blackbelt.judo.meta.psm.namespace.Package target =
-                        ctx.create(hu.blackbelt.judo.meta.psm.namespace.Package.class);
+            // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
+            hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
+                    ctx.equivalent(source, hu.blackbelt.judo.meta.psm.namespace.Model.class);
+            TransformationHelper.addPackageToModel(psmModel, target);
 
-                // Add to cache immediately
-                ctx.getElementResolutionCache().addMapping(source, CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_ROOT_PACKAGE, target, false);
 
-                target.setName("_default_transferobjecttypes");
+            LOG.debug("Created DefaultTransferObjectTypePackage: {}", target.getName());
 
-                // Add to PSM Model
-                hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
-                        EsmModelExtensions.getPSMEquivalent(source, ctx);
-                TransformationHelper.addPackageToModel(psmModel, target);
-
-                // Set ID
-                setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPES, ctx);
-
-                LOG.debug("Created DefaultTransferObjectTypePackage: {}", target.getName());
-
-                return target;
-            }
+            return target;
         };
     }
 
     /**
      * Lazy rule to create the "_extension" root package.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * {@literal @}lazy
+     * rule CreateExtensionRootPackage
+     *   transform s : ESM!Model
+     *   to t: JUDOPSM!Package {
+     *     t.setId("(esm/" + s.getId() + ")/ExtensionPackage");
+     *     t.name = "_extension";
+     *     s.equivalent("CreateModel").packages.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
         name = CREATE_EXTENSION_ROOT_PACKAGE,
@@ -299,95 +303,79 @@ public class NamespaceRules {
     @Lazy
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Package> createExtensionRootPackage() {
         return (source, ctx) -> {
-            // Check cache first (fast path)
-            hu.blackbelt.judo.meta.psm.namespace.Package existing =
-                    ctx.getElementResolutionCache().getByRule(source, CREATE_EXTENSION_ROOT_PACKAGE);
-            if (existing != null) {
-                return existing;
-            }
+            // @Lazy rules are idempotent - framework handles caching
+            hu.blackbelt.judo.meta.psm.namespace.Package target =
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
-            // Synchronize on source to prevent parallel duplicates (double-checked locking)
-            synchronized (source) {
-                // Double-check after acquiring lock
-                existing = ctx.getElementResolutionCache().getByRule(source, CREATE_EXTENSION_ROOT_PACKAGE);
-                if (existing != null) {
-                    return existing;
-                }
+            target.setName("_extension");
 
-                hu.blackbelt.judo.meta.psm.namespace.Package target =
-                        ctx.create(hu.blackbelt.judo.meta.psm.namespace.Package.class);
+            // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
+            hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
+                    ctx.equivalent(source, hu.blackbelt.judo.meta.psm.namespace.Model.class);
+            TransformationHelper.addPackageToModel(psmModel, target);
 
-                // Add to cache immediately
-                ctx.getElementResolutionCache().addMapping(source, CREATE_EXTENSION_ROOT_PACKAGE, target, false);
 
-                target.setName("_extension");
+            LOG.debug("Created extension package: {}", target.getName());
 
-                // Add to PSM Model
-                hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
-                        EsmModelExtensions.getPSMEquivalent(source, ctx);
-                TransformationHelper.addPackageToModel(psmModel, target);
-
-                // Set ID
-                setElementId(target, source, SUFFIX_EXTENSION_PACKAGE, ctx);
-
-                LOG.debug("Created extension package: {}", target.getName());
-
-                return target;
-            }
+            return target;
         };
     }
 
     /**
      * Lazy rule to create nested default transfer object type package.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * {@literal @}lazy
+     * rule CreateGeneratedDefaultTransferObjectTypePackage
+     *   transform s : ESM!Package
+     *   to t: JUDOPSM!Package {
+     *     t.setId("(esm/" + s.getId() + ")/DefaultTransferObjectTypePackage");
+     *     t.name = s.name;
+     *     s.eContainer.getPSMGeneratedDefaultTransferObjectNamespaceEquivalent().packages.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
-        name = CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE,
+        name = SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE,
         description = "Create nested default TO package on demand"
     )
     @Transform(type = Package.class)
     @Lazy
     public TransformFunction<Package, hu.blackbelt.judo.meta.psm.namespace.Package> createGeneratedDefaultTransferObjectTypePackage() {
         return (source, ctx) -> {
-            // Check cache first (fast path)
-            hu.blackbelt.judo.meta.psm.namespace.Package existing =
-                    ctx.getElementResolutionCache().getByRule(source, CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE);
-            if (existing != null) {
-                return existing;
-            }
+            // @Lazy rules are idempotent - framework handles caching
+            hu.blackbelt.judo.meta.psm.namespace.Package target =
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
-            // Synchronize on source to prevent parallel duplicates (double-checked locking)
-            synchronized (source) {
-                // Double-check after acquiring lock
-                existing = ctx.getElementResolutionCache().getByRule(source, CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE);
-                if (existing != null) {
-                    return existing;
-                }
+            target.setName(source.getName());
 
-                hu.blackbelt.judo.meta.psm.namespace.Package target =
-                        ctx.create(hu.blackbelt.judo.meta.psm.namespace.Package.class);
+            // Add to parent's default TO namespace
+            hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
+                    EsmPackageExtensions.getParentPSMGeneratedDefaultTONamespace(source, ctx);
+            TransformationHelper.addPackageToPackage(parentPackage, target);
 
-                // Add to cache immediately
-                ctx.getElementResolutionCache().addMapping(source, CREATE_GENERATED_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE, target, false);
 
-                target.setName(source.getName());
+            LOG.debug("Created Generated Package for DefaultTransferObjectType: {}", target.getName());
 
-                // Add to parent's default TO namespace
-                hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
-                        EsmPackageExtensions.getParentPSMGeneratedDefaultTONamespace(source, ctx);
-                TransformationHelper.addPackageToPackage(parentPackage, target);
-
-                // Set ID
-                setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_TYPE_PACKAGE, ctx);
-
-                LOG.debug("Created Generated Package for DefaultTransferObjectType: {}", target.getName());
-
-                return target;
-            }
+            return target;
         };
     }
 
     /**
      * Lazy rule to create nested extension package.
+     *
+     * <p>ETL equivalent:</p>
+     * <pre>
+     * {@literal @}lazy
+     * rule CreateExtensionPackage
+     *   transform s : ESM!Package
+     *   to t: JUDOPSM!Package {
+     *     t.setId("(esm/" + s.getId() + ")/ExtensionPackage");
+     *     t.name = s.name;
+     *     s.eContainer.getPSMExtensionNamespaceEquivalent().packages.add(t);
+     * }
+     * </pre>
      */
     @TransformRule(
         name = CREATE_EXTENSION_PACKAGE,
@@ -397,41 +385,21 @@ public class NamespaceRules {
     @Lazy
     public TransformFunction<Package, hu.blackbelt.judo.meta.psm.namespace.Package> createExtensionPackage() {
         return (source, ctx) -> {
-            // Check cache first (fast path)
-            hu.blackbelt.judo.meta.psm.namespace.Package existing =
-                    ctx.getElementResolutionCache().getByRule(source, CREATE_EXTENSION_PACKAGE);
-            if (existing != null) {
-                return existing;
-            }
+            // @Lazy rules are idempotent - framework handles caching
+            hu.blackbelt.judo.meta.psm.namespace.Package target =
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
-            // Synchronize on source to prevent parallel duplicates (double-checked locking)
-            synchronized (source) {
-                // Double-check after acquiring lock
-                existing = ctx.getElementResolutionCache().getByRule(source, CREATE_EXTENSION_PACKAGE);
-                if (existing != null) {
-                    return existing;
-                }
+            target.setName(source.getName());
 
-                hu.blackbelt.judo.meta.psm.namespace.Package target =
-                        ctx.create(hu.blackbelt.judo.meta.psm.namespace.Package.class);
+            // Add to parent's extension namespace
+            hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
+                    EsmPackageExtensions.getParentPSMExtensionNamespace(source, ctx);
+            TransformationHelper.addPackageToPackage(parentPackage, target);
 
-                // Add to cache immediately
-                ctx.getElementResolutionCache().addMapping(source, CREATE_EXTENSION_PACKAGE, target, false);
 
-                target.setName(source.getName());
+            LOG.debug("Created extension package: {}", target.getName());
 
-                // Add to parent's extension namespace
-                hu.blackbelt.judo.meta.psm.namespace.Package parentPackage =
-                        EsmPackageExtensions.getParentPSMExtensionNamespace(source, ctx);
-                TransformationHelper.addPackageToPackage(parentPackage, target);
-
-                // Set ID
-                setElementId(target, source, SUFFIX_EXTENSION_PACKAGE, ctx);
-
-                LOG.debug("Created extension package: {}", target.getName());
-
-                return target;
-            }
+            return target;
         };
     }
 

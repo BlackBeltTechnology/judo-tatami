@@ -1,5 +1,62 @@
 # Modernize Zeta Transformation Patterns
 
+## Status: COMPLETED
+
+**Date**: 2026-01-03
+
+The goal of eliminating `setElementId()` calls has been achieved:
+
+| Task | Status |
+|------|--------|
+| Zeta framework updated to 1.0.0-SNAPSHOT | ✅ |
+| Esm2PsmZeta.java configured with structured ID settings | ✅ |
+| All `setElementId()` calls removed from transformation rules | ✅ |
+| Helper methods updated to use `ctx.createTarget()` | ✅ |
+| All 101 tests passing | ✅ |
+
+## Zeta Framework Configuration (Esm2PsmZeta.java)
+
+```java
+ctx.setUseStructuredIds(true);
+ctx.registerResource("esm", esmModel.getResourceSet());
+ctx.setPreferredSourceAlias("esm");
+ctx.setIncludeElementNameInStructuredIds(false);
+```
+
+## Generated ID Format
+
+With the above configuration, `ctx.createTarget()` automatically generates IDs in the ETL-compatible format:
+```
+(esm/<source-xmi-id>)/<rule-name>
+```
+
+Example: `(esm/_abc123)/XMLType`
+
+---
+
+## Previous Status (Resolved)
+
+```java
+// New methods needed
+public void registerResource(String alias, ResourceSet resourceSet);
+public void setPreferredSourceAlias(String alias);
+```
+
+Currently the source alias is hardcoded as `"source"`. For esm2psm, it must be `"esm"` for ETL compatibility.
+
+### Configuration Usage
+
+Once implemented, Esm2PsmZeta.java would configure:
+
+```java
+ctx.setUseStructuredIds(true);
+ctx.setIncludeContainerNameInStructuredIds(false);  // NEW
+ctx.registerResource("esm", esmModel.getResourceSet());  // NEW
+ctx.setPreferredSourceAlias("esm");  // NEW
+```
+
+---
+
 ## Summary
 
 Modernize the ESM2PSM Zeta transformation rules to leverage current Zeta framework capabilities, eliminating legacy patterns that bypass framework mechanisms. This improves thread-safety, maintainability, and prepares the codebase for future parallel execution improvements.
@@ -316,11 +373,11 @@ Layer 6 (Depends on Layer 4, 5):
 
 Based on Zeta framework capabilities:
 
-1. **`ctx.createTarget()` auto-generates XMI IDs** - manual `setElementId()` not required
-2. **`@Lazy` rules are idempotent** - framework handles thread-safety, no DCL needed
-3. **XMI ID format may differ from ETL** - comparator should be configurable for known differences (e.g., discriminator names)
+1. **`ctx.createTarget()` auto-generates XMI IDs** - **BLOCKED**: Generated IDs include element name prefix and wrong source alias. See `tasks.md` for details.
+2. **`@Lazy` rules are idempotent** - framework handles thread-safety, no DCL needed (CONFIRMED)
+3. **XMI ID format may differ from ETL** - NOT ACCEPTABLE for esm2psm because TransformationTrace uses XMI IDs for cross-model references
 
-If any of these guarantees fail during implementation, **stop and report as Zeta framework bug**.
+**Current Status**: Guarantee #1 failed testing. Zeta framework changes required before `setElementId()` can be eliminated.
 
 ## CRITICAL Implementation Rules
 
@@ -350,17 +407,21 @@ public TransformFunction<Unit, hu.blackbelt.judo.meta.psm.measure.Unit> createUn
 }
 ```
 
-### 2. Always use `ctx.createTarget()` - NEVER use `ctx.create()`
+### 2. Use `ctx.createTarget()` with `setElementId()` (UNTIL ZETA FIX)
+
+**BLOCKED**: Once Zeta framework is fixed, use `ctx.createTarget()` without `setElementId()`:
 
 ```java
-// CORRECT - Always use createTarget
+// FUTURE (after Zeta fix) - createTarget with automatic ID
 MyType target = ctx.createTarget(MyType.class);
+// No setElementId() needed
 
-// WRONG - Never use create
-MyType target = ctx.create(MyType.class);  // DON'T DO THIS
+// CURRENT (until Zeta fix) - createTarget or create + setElementId
+MyType target = ctx.create(MyType.class);  // or createTarget
+setElementId(target, source, SUFFIX_RULE_NAME, ctx);  // REQUIRED for ETL compatibility
 ```
 
-The framework requires `ctx.createTarget()` for proper tracing, caching, and XMI ID generation.
+See `tasks.md` for Zeta framework changes needed to eliminate `setElementId()`.
 
 ### 3. Preserve `equivalent()` calls from ETL - use EXACT rule names
 
