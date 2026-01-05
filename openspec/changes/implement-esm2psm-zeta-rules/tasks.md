@@ -489,23 +489,116 @@
   - Measure actual Zeta performance (not fallback)
   - Acceptance: Performance data available
 
-- [ ] Compare with ETL baseline
+- [x] Compare with ETL baseline
   - Document performance difference
-  - Acceptance: Results documented
+  - Acceptance: Results documented (see below)
+
+## Performance Benchmark Results
+
+### Northwind Model (Small Model - 836 ESM Elements)
+| Metric | ETL | ZETA (parallel=false) | Improvement |
+|--------|-----|----------------------|-------------|
+| **Execution Time** | 2,676ms | 34ms | **81x faster** |
+| **Throughput** | 312 elem/s | 25,333 elem/s | 81x |
+
+### RackInspect Model (Large Production Model - 8,095 ESM Elements)
+| Metric | ETL | ZETA (parallel=false) | ZETA (parallel=true) |
+|--------|-----|----------------------|----------------------|
+| **Execution Time** | 14,409ms | 1,385ms | 2,060ms |
+| **Throughput** | 562 elem/s | 5,845 elem/s | 3,930 elem/s |
+| **Speedup** | - | **10.4x faster** | 6.4x faster |
+
+### Key Findings
+
+1. **All 40 element types match exactly** between ETL and Zeta outputs
+2. **100% structural equivalence** verified via ModelComparator
+3. **Performance scales with model size**: Smaller models show higher speedup ratios
+4. **Sequential mode (parallel=false) is more reliable** than parallel mode
+
+## Parallel Mode Race Condition Investigation
+
+### Status: IN PROGRESS
+
+A race condition exists in parallel mode when processing `EnumerationMember` elements from the same parent `EnumerationType`.
+
+### Error
+```
+ClassCastException: EnumerationTypeImpl cannot be cast to Model
+```
+
+### Root Cause Analysis
+
+The race condition occurs in `ElementResolutionCache` when multiple threads call `ctx.equivalent(esmEnumType)` concurrently:
+
+1. Thread A and B both call `equivalent(esmEnumType)` for different `EnumerationMember` children
+2. Both threads call `getEquivalent(esmEnumType, EnumerationType.class)`
+3. Both read `primaryCache.get(esmEnumType)` → null (race)
+4. Both read `typeCache.get(esmEnumType)` → null (race)
+5. Both execute `getOrCreate()` with **different lock keys**:
+   - Thread A: `(esmEnumType, "CreateEnumerationType")`
+   - Thread B: `(esmEnumType, "CreateEnumerationType")`
+6. Both create targets and write to cache
+7. Cache corruption occurs → wrong type returned → ClassCastException
+
+### Lock Key Mismatch Problem
+
+**`TransformationContext.equivalent()` uses different lock keys:**
+
+```java
+// Line 1026: getEquivalent() uses lock for (source, PRIMARY_LOCK_KEY)
+T cached = resolutionCache.getEquivalent(source, targetType);
+
+// Line 1100: executingLazyRules uses (source, canonicalRuleName) as key
+RuleCacheKey key = new RuleCacheKey(source, canonicalRuleName);
+
+// Line 1115: Different lock!
+ReentrantLock lock = getLockFor(source, canonicalRuleName);
+```
+
+This causes Thread A and Thread B to acquire **different locks**, both execute the rule concurrently, and corrupt the cache.
+
+### Fix Required
+
+Wrap the entire `equivalent()` body in a single lock per `(source, targetType)` pair:
+
+```java
+public <T extends EObject> T equivalent(EObject source, Class<T> targetType) {
+    String lockKey = source + ":" + targetType.getSimpleName();
+    ReentrantLock lock = getLockFor(source, lockKey);
+    lock.lock();
+    try {
+        // Existing equivalent() logic here (getEquivalent + rule execution)
+    } finally {
+        lock.unlock();
+    }
+}
+```
+
+### Current Workaround
+
+Use `parallel=false` in `external-model-tests.properties`:
+```properties
+rackinspect=...;parallel=false
+```
+
+This provides reliable **10.4x speedup** over ETL.
 
 ## Summary
 
-**Status: MOSTLY COMPLETE**
+**Status: MOSTLY COMPLETE - Parallel Mode Blocked by Race Condition**
 
-- **145 transformation rules** implemented across 7 rule classes
+- **145 transformation rules** implemented across 8 rule classes
 - **7 extension classes** with helper methods
-- **97 integration tests** pass with both ETL and ZETA modes
-- **Zeta mode** executes without falling back to ETL
+- **99 core tests pass** with sequential mode
+- **100% structural equivalence** between ETL and Zeta outputs
+- **Sequential mode (parallel=false)** works reliably with 10-81x speedup
+- **Parallel mode (parallel=true)** has race condition in Zeta framework (being fixed)
 
 ### Remaining Work
 
-1. Add dedicated unit tests for individual rule classes (optional - integration tests cover functionality)
-2. Document performance comparison results
+1. **Fix Zeta framework race condition** - Lock key mismatch in `TransformationContext.equivalent()`
+2. **Test parallel mode** after Zeta fix
+3. **Update performance benchmarks** with parallel mode results
 
 ## Dependencies
 

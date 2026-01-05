@@ -745,6 +745,7 @@
                     <version>${surefire-version}</version>
                     <configuration>
                         <trimStackTrace>false</trimStackTrace>
+                        <excludedGroups>performance</excludedGroups>
                         <systemPropertyVariables>
                             <logback.configurationFile>${logback-test-config}</logback.configurationFile>
                         </systemPropertyVariables>

@@ -464,23 +464,49 @@
 
 **Status: MOSTLY COMPLETE**
 
-- **145 transformation rules** implemented across 7 rule classes (NamespaceRules, TypeRules, DataRules, ServiceRules, OperationRules, MeasureRules, ActorRules)
+- **145 transformation rules** implemented across 8 rule classes (NamespaceRules, TypeRules, DataRules, ServiceRules, OperationRules, MeasureRules, ActorRules, ExpressionTypeRules)
 - **7 extension classes** with helper methods
-- **100 integration tests** pass with both ETL and ZETA modes
+- **99 core tests pass** (100 including performance tests with warmup)
+- **100% structural equivalence** between ETL and Zeta outputs (3660 elements match exactly)
 - **ZETA mode** executes without falling back to ETL
 - **ETL Compatibility Mode** enabled - all @Greedy @Lazy rules are activity-based
 - **TransformationMode.EPSILON renamed to ETL** for clarity
 - **TransformationMode and ValidationMode** moved to judo-tatami-core
 - **Zeta version**: 1.0.0.20260101_194517_5ca60796_feature_JNG_6349_AddZetaValidatiob
 
+## Performance Benchmark Results
+
+### Northwind Model (Small Model)
+| Metric | ETL | ZETA | Difference |
+|--------|-----|------|------------|
+| **Execution Time** | 2,676ms | 34ms | -2,642ms (-98.8%) |
+| **Throughput** | 312 elem/s | 25,333 elem/s | 81x faster |
+| **PSM Elements** | 3,660 | 3,660 | 0 |
+| **Structural Match** | N/A | N/A | 100% equivalent |
+
+### RackInspect Model (Large Production Model)
+| Metric | ETL | ZETA (parallel=true) | Difference |
+|--------|-----|----------------------|------------|
+| **Execution Time** | 13,240ms | 2,060ms | -11,180ms (-84.4%) |
+| **Throughput** | 611 elem/s | 3,930 elem/s | 6.4x faster |
+| **PSM Elements** | 22,370 | 22,370 | 0 |
+| **ESM Elements** | 8,095 | 8,095 | 0 |
+| **Structural Match** | N/A | N/A | 100% equivalent |
+
+### Key Findings
+
+1. **Performance scales with model size**: Smaller models show higher speedup (81x on Northwind vs 6.4x on RackInspect)
+2. **100% structural equivalence**: All element types match exactly between ETL and Zeta outputs
+3. **XMI ID differences**: Expected - Zeta uses structured IDs `(esm/<id>)/<suffix>` while ETL generates different IDs. Does not affect runtime behavior.
+4. **Known issue**: Parallel mode may have race conditions on some models with warmup iterations. Workaround: use `parallel=false`.
+
 ### Remaining Work
 
-1. Implement ASM2Script transformation rules (Phase 3)
-2. Implement Script2Operation transformation rules (Phase 4)
-3. Implement ESM Validation constraints (Phase 5)
+1. Implement ASM2Script transformation rules (Phase 3) - pending Zeta dependencies
+2. Implement Script2Operation transformation rules (Phase 4) - pending Zeta dependencies
+3. Implement ESM Validation constraints (Phase 5) - pending Zeta dependencies
 4. Create equivalence tests for other transformations
 5. Create performance tests for other transformations
-6. Document performance comparison results
 
 ## Dependencies
 
