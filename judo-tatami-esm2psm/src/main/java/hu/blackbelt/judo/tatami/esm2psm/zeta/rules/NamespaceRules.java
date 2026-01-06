@@ -131,7 +131,6 @@ public class NamespaceRules {
         description = "Transform ESM Model to PSM Model"
     )
     @Transform(type = Model.class)
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isModel")
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Model> createModel() {
@@ -171,7 +170,6 @@ public class NamespaceRules {
         description = "Transform ESM Package to PSM Package"
     )
     @Transform(type = Package.class)
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isPackage")
     public TransformFunction<Package, hu.blackbelt.judo.meta.psm.namespace.Package> createPackage() {
@@ -228,10 +226,10 @@ public class NamespaceRules {
             target.setName("_generated_navigations");
 
             // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
+            // ZETA: Use named equivalent instead of type-based for explicit rule resolution
             hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
-                    ctx.equivalent(source, hu.blackbelt.judo.meta.psm.namespace.Model.class);
+                    ctx.equivalent(source, SUFFIX_MODEL);
             TransformationHelper.addPackageToModel(psmModel, target);
-
 
             LOG.debug("Created GeneratedNavigationPackage: {}", target.getName());
 
@@ -269,10 +267,10 @@ public class NamespaceRules {
             target.setName("_default_transferobjecttypes");
 
             // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
+            // ZETA: Use named equivalent instead of type-based for explicit rule resolution
             hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
-                    ctx.equivalent(source, hu.blackbelt.judo.meta.psm.namespace.Model.class);
+                    ctx.equivalent(source, SUFFIX_MODEL);
             TransformationHelper.addPackageToModel(psmModel, target);
-
 
             LOG.debug("Created DefaultTransferObjectTypePackage: {}", target.getName());
 
@@ -310,10 +308,10 @@ public class NamespaceRules {
             target.setName("_extension");
 
             // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
+            // ZETA: Use named equivalent instead of type-based for explicit rule resolution
             hu.blackbelt.judo.meta.psm.namespace.Model psmModel =
-                    ctx.equivalent(source, hu.blackbelt.judo.meta.psm.namespace.Model.class);
+                    ctx.equivalent(source, SUFFIX_MODEL);
             TransformationHelper.addPackageToModel(psmModel, target);
-
 
             LOG.debug("Created extension package: {}", target.getName());
 

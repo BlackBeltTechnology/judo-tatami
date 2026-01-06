@@ -72,7 +72,6 @@ public class TypeRules {
         name = SUFFIX_XML_TYPE,
         description = "Transform ESM XMLType to PSM XMLType"
     )
-    @Primary
     @Transform(type = XMLType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isXMLType")
@@ -109,7 +108,6 @@ public class TypeRules {
         name = SUFFIX_CUSTOM_TYPE,
         description = "Transform ESM CustomType to PSM CustomType"
     )
-    @Primary
     @Transform(type = CustomType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isCustomType")
@@ -142,7 +140,6 @@ public class TypeRules {
         name = SUFFIX_PASSWORD_TYPE,
         description = "Transform ESM PasswordType to PSM PasswordType"
     )
-    @Primary
     @Transform(type = PasswordType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isPasswordType")
@@ -177,7 +174,6 @@ public class TypeRules {
         name = SUFFIX_BINARY_TYPE,
         description = "Transform ESM BinaryType to PSM BinaryType"
     )
-    @Primary
     @Transform(type = BinaryType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isBinaryType")
@@ -220,7 +216,6 @@ public class TypeRules {
         name = SUFFIX_STRING_TYPE,
         description = "Transform ESM StringType to PSM StringType"
     )
-    @Primary
     @Transform(type = StringType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isStringType")
@@ -259,7 +254,6 @@ public class TypeRules {
         name = SUFFIX_NUMERIC_TYPE,
         description = "Transform ESM NumericType to PSM NumericType"
     )
-    @Primary
     @Transform(type = NumericType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isNumericType")
@@ -296,7 +290,6 @@ public class TypeRules {
         name = SUFFIX_BOOLEAN_TYPE,
         description = "Transform ESM BooleanType to PSM BooleanType"
     )
-    @Primary
     @Transform(type = BooleanType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isBooleanType")
@@ -329,7 +322,6 @@ public class TypeRules {
         name = SUFFIX_DATE_TYPE,
         description = "Transform ESM DateType to PSM DateType"
     )
-    @Primary
     @Transform(type = DateType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isDateType")
@@ -363,7 +355,6 @@ public class TypeRules {
         name = SUFFIX_TIMESTAMP_TYPE,
         description = "Transform ESM TimestampType to PSM TimestampType"
     )
-    @Primary
     @Transform(type = TimestampType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isTimestampType")
@@ -400,7 +391,6 @@ public class TypeRules {
         name = SUFFIX_TIME_TYPE,
         description = "Transform ESM TimeType to PSM TimeType"
     )
-    @Primary
     @Transform(type = TimeType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isTimeType")
@@ -436,7 +426,6 @@ public class TypeRules {
         name = SUFFIX_ENUMERATION_TYPE,
         description = "Transform ESM EnumerationType to PSM EnumerationType"
     )
-    @Primary
     @Transform(type = EnumerationType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isEnumerationType")
@@ -471,7 +460,6 @@ public class TypeRules {
         name = SUFFIX_ENUMERATION_MEMBER,
         description = "Transform ESM EnumerationMember to PSM EnumerationMember"
     )
-    @Primary
     @Transform(type = EnumerationMember.class)
     @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isEnumerationMember")
@@ -485,9 +473,10 @@ public class TypeRules {
             target.setOrdinal(source.getOrdinal());
 
             // Add to parent enumeration type (ETL: s.eContainer.equivalent("CreateEnumerationType").members.add(t))
+            // ZETA: Use named equivalent instead of type-based for explicit rule resolution
             EnumerationType esmEnumType = (EnumerationType) source.eContainer();
             hu.blackbelt.judo.meta.psm.type.EnumerationType psmEnumType =
-                    ctx.equivalent(esmEnumType, hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.equivalent(esmEnumType, SUFFIX_ENUMERATION_TYPE);
             psmEnumType.getMembers().add(target);
 
             LOG.debug("Created EnumerationMember: {}", target.getName());

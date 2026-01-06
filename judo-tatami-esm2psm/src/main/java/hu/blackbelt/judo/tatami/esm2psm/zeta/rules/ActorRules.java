@@ -78,7 +78,6 @@ public class ActorRules {
         name = "CreateActorType",
         description = "Transform ESM ActorType to PSM ActorType"
     )
-    @Primary
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = ActorType.class)
     @Guard(method = "isUnmappedActorType")
@@ -145,7 +144,6 @@ public class ActorRules {
         name = "CreateMappedActorType",
         description = "Transform ESM ActorType to PSM MappedActorType"
     )
-    @Primary
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = ActorType.class)
     @Guard(method = "isMappedActorType")
@@ -242,7 +240,6 @@ public class ActorRules {
         name = "CreateActorTypeWithoutPrincipal",
         description = "Transform ESM ActorType without principal to PSM ActorType"
     )
-    @Primary
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = ActorType.class)
     @Guard(method = "isActorWithoutPrincipal")
@@ -389,7 +386,6 @@ public class ActorRules {
         name = "CreateAccessTransferObjectRelationWithoutBinding",
         description = "Transform ESM Access to PSM TransferObjectRelation without binding"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = Access.class)
     @Guard(method = "isAccessWithoutBinding")
@@ -463,7 +459,6 @@ public class ActorRules {
         name = "CreateAccessTransferObjectRelationWithBinding",
         description = "Transform ESM Access to PSM TransferObjectRelation with binding"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = Access.class)
     @Guard(method = "isAccessWithBinding")
@@ -558,7 +553,6 @@ public class ActorRules {
         name = "CreateNavigationPropertyForAccessTransferObjectRelationWithBinding",
         description = "Create NavigationProperty for Access binding (mapped principal)"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = Access.class)
     @Guard(method = "isAccessWithMappedPrincipalAndDerived")
@@ -669,7 +663,6 @@ public class ActorRules {
         name = "CreateStaticNavigationForAccessTransferObjectRelationWithBinding",
         description = "Create StaticNavigation for Access binding (unmapped principal)"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = Access.class)
     @Guard(method = "isAccessWithUnmappedPrincipalAndDerived")
@@ -775,7 +768,6 @@ public class ActorRules {
         name = "CreateActorTypeClaim",
         description = "Transform ESM Claim to PSM TransferAttribute on ActorType"
     )
-    @Primary
     @Transform(type = Claim.class)
     @Guard(method = "isActorClaim")
     public TransformFunction<Claim, TransferAttribute> createActorTypeClaim() {
@@ -869,15 +861,17 @@ public class ActorRules {
                 MemberType boundMemberType = boundAttr.getMemberType();
                 if (boundMemberType == MemberType.STORED) {
                     // Binding is a stored attribute on EntityType -> get PSM Attribute
+                    // ZETA: Use named equivalent for explicit rule resolution
                     hu.blackbelt.judo.meta.psm.data.Attribute psmAttr =
-                            ctx.equivalent(boundAttr, hu.blackbelt.judo.meta.psm.data.Attribute.class);
+                            ctx.equivalent(boundAttr, SUFFIX_ATTRIBUTE);
                     if (psmAttr != null) {
                         target.setBinding(psmAttr);
                     }
                 } else if (boundMemberType == MemberType.DERIVED) {
                     // Binding is a derived attribute -> get PSM DataProperty
+                    // ZETA: Use named equivalent for explicit rule resolution
                     hu.blackbelt.judo.meta.psm.derived.DataProperty psmProp =
-                            ctx.equivalent(boundAttr, hu.blackbelt.judo.meta.psm.derived.DataProperty.class);
+                            ctx.equivalent(boundAttr, SUFFIX_DATA_PROPERTY);
                     if (psmProp != null) {
                         target.setBinding(psmProp);
                     }
@@ -886,8 +880,9 @@ public class ActorRules {
         } else if (attrContainer instanceof hu.blackbelt.judo.meta.esm.structure.EntityType
                 && memberType == MemberType.STORED) {
             // Stored attribute on EntityType -> binding is the PSM Attribute
+            // ZETA: Use named equivalent for explicit rule resolution
             hu.blackbelt.judo.meta.psm.data.Attribute psmAttr =
-                    ctx.equivalent(attr, hu.blackbelt.judo.meta.psm.data.Attribute.class);
+                    ctx.equivalent(attr, SUFFIX_ATTRIBUTE);
             if (psmAttr != null) {
                 target.setBinding(psmAttr);
             }
@@ -896,6 +891,7 @@ public class ActorRules {
                 && memberType == MemberType.STORED) {
             // Stored attribute with binding pointing to EntityType
             // Get the TransferAttribute created for default TO and use its binding
+            // ZETA: Use type-based equivalent since multiple rules create TransferAttribute
             TransferAttribute psmTransferAttr =
                     ctx.equivalent(attr, TransferAttribute.class);
             if (psmTransferAttr != null && psmTransferAttr.getBinding() != null) {
@@ -904,8 +900,9 @@ public class ActorRules {
         } else if (attrContainer instanceof hu.blackbelt.judo.meta.esm.structure.EntityType
                 && memberType == MemberType.DERIVED) {
             // Derived attribute on EntityType -> binding is DataProperty
+            // ZETA: Use named equivalent for explicit rule resolution
             hu.blackbelt.judo.meta.psm.derived.DataProperty psmProp =
-                    ctx.equivalent(attr, hu.blackbelt.judo.meta.psm.derived.DataProperty.class);
+                    ctx.equivalent(attr, SUFFIX_DATA_PROPERTY);
             if (psmProp != null) {
                 target.setBinding(psmProp);
             }
@@ -914,6 +911,7 @@ public class ActorRules {
                 && memberType == MemberType.DERIVED) {
             // Derived attribute on TransferObjectType
             // Get the TransferAttribute and use its binding
+            // ZETA: Use type-based equivalent since multiple rules create TransferAttribute
             TransferAttribute psmTransferAttr =
                     ctx.equivalent(attr, TransferAttribute.class);
             if (psmTransferAttr != null && psmTransferAttr.getBinding() != null) {
@@ -934,13 +932,13 @@ public class ActorRules {
     private hu.blackbelt.judo.meta.psm.accesspoint.AbstractActorType getPSMActorType(
             ActorType actor, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // AbstractActorType is the common interface for ActorType and MappedActorType
-        // Use ctx.equivalent() to find the transformed element
+        // ZETA: Use named equivalent for explicit rule resolution
         if (actor.getPrincipal() == null) {
-            return ctx.equivalent(actor, hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class);
+            return ctx.equivalent(actor, "CreateActorTypeWithoutPrincipal");
         } else if (!isMapped(actor.getPrincipal())) {
-            return ctx.equivalent(actor, hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class);
+            return ctx.equivalent(actor, CREATE_ACTOR_TYPE);
         } else {
-            return ctx.equivalent(actor, MappedActorType.class);
+            return ctx.equivalent(actor, CREATE_MAPPED_ACTOR_TYPE);
         }
     }
 

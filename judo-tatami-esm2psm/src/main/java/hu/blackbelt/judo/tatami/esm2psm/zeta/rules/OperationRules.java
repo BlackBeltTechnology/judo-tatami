@@ -52,7 +52,7 @@ import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTransferObjectTypeExt
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
 import hu.blackbelt.judo.zeta.annotation.*;
 
-import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.CREATE_QUERY_CUSTOMIZER_TYPE;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
@@ -85,7 +85,6 @@ public class OperationRules {
         name = "CreateGetMetadataOperationForActorType",
         description = "Create _metadata operation for ActorType"
     )
-    @Primary
     @Greedy
     @Transform(type = ActorType.class)
     @Guard(method = "shouldGenerateBehaviours")
@@ -134,7 +133,6 @@ public class OperationRules {
         name = "CreateGetPrincipalOperationForActorType",
         description = "Create _principal operation for ActorType"
     )
-    @Primary
     @Greedy
     @Transform(type = ActorType.class)
     @Guard(method = "shouldGeneratePrincipalOperation")
@@ -190,7 +188,6 @@ public class OperationRules {
         name = "CreateBoundOperation",
         description = "Transform ESM Operation on EntityType to PSM BoundOperation"
     )
-    @Primary
     @Transform(type = Operation.class)
     @Guard(method = "isBoundOperationOnEntity")
     public TransformFunction<Operation, BoundOperation> createBoundOperation() {
@@ -307,7 +304,6 @@ public class OperationRules {
         name = "CreateBoundTransferOperationInDefaultTransferObjectType",
         description = "Create BoundTransferOperation in default TO"
     )
-    @Primary
     @Transform(type = Operation.class)
     @Guard(method = "isBoundOperationOnEntity")
     public TransformFunction<Operation, BoundTransferOperation> createBoundTransferOperationInDefaultTransferObjectType() {
@@ -409,7 +405,6 @@ public class OperationRules {
         name = "CreateBoundTransferOperation",
         description = "Create BoundTransferOperation for MAPPED operation on TO"
     )
-    @Primary
     @Greedy
     @Transform(type = Operation.class)
     @Guard(method = "isMappedOperation")
@@ -422,7 +417,8 @@ public class OperationRules {
             TransferObjectType container = (TransferObjectType) source.eContainer();
             java.util.Optional<Operation> resolvedBinding = EsmUtils.resolveBindingOfOperation(container, source);
             if (resolvedBinding.isPresent()) {
-                BoundOperation boundOp = ctx.equivalent(resolvedBinding.get(), BoundOperation.class);
+                // ZETA: Use named equivalent for explicit rule resolution
+                BoundOperation boundOp = ctx.equivalent(resolvedBinding.get(), CREATE_BOUND_OPERATION);
                 if (boundOp != null) {
                     target.setBinding(boundOp);
                 }
@@ -519,7 +515,6 @@ public class OperationRules {
         name = "CreateInstanceOperation",
         description = "Create BoundOperation for instance operation on TO"
     )
-    @Primary
     @Greedy
     @Transform(type = Operation.class)
     @Guard(method = "isInstanceOperationOnTO")
@@ -615,7 +610,6 @@ public class OperationRules {
         name = "CreateInstanceTransferOperation",
         description = "Create BoundTransferOperation for instance operation on TO"
     )
-    @Primary
     @Greedy
     @Transform(type = Operation.class)
     @Guard(method = "isInstanceOperationOnTO")
@@ -712,7 +706,6 @@ public class OperationRules {
         name = "CreateUnboundTransferOperationInDefaultTransferObjectType",
         description = "Create UnboundOperation for static operation in default TO"
     )
-    @Primary
     @Transform(type = Operation.class)
     @Guard(method = "isStaticOperationOnEntity")
     public TransformFunction<Operation, UnboundOperation> createUnboundTransferOperationInDefaultTransferObjectType() {
@@ -800,7 +793,6 @@ public class OperationRules {
         name = "CreateValidateUnboundOperationForOperation",
         description = "Create validation operation for operation input"
     )
-    @Primary
     @Greedy
     @Transform(type = Operation.class)
     @Guard(method = "isValidateOperationInputSupported")
@@ -877,7 +869,6 @@ public class OperationRules {
         name = "CreateInPlaceUnboundOperation",
         description = "Create UnboundOperation for static operation on TO"
     )
-    @Primary
     @Transform(type = Operation.class)
     @Guard(method = "isStaticOperationOnTO")
     public TransformFunction<Operation, UnboundOperation> createInPlaceUnboundOperation() {
@@ -966,7 +957,6 @@ public class OperationRules {
         name = "CreateListUnboundOperation",
         description = "Create list operation for Access"
     )
-    @Primary
     @Greedy
     @Transform(type = Access.class)
     @Guard(method = "isListSupportedAccess")
@@ -1041,7 +1031,6 @@ public class OperationRules {
         name = "CreateCreateUnboundOperationForAccess",
         description = "Create create operation for Access"
     )
-    @Primary
     @Greedy
     @Transform(type = Access.class)
     @Guard(method = "isCreateSupportedAccess")
@@ -1114,7 +1103,6 @@ public class OperationRules {
         name = "CreateValidateCreateUnboundOperationForAccess",
         description = "Create validate create operation for Access"
     )
-    @Primary
     @Greedy
     @Transform(type = Access.class)
     @Guard(method = "isValidateCreateSupportedAccess")
@@ -1185,7 +1173,6 @@ public class OperationRules {
         name = "CreateExportUnboundOperation",
         description = "Create export operation for Access"
     )
-    @Primary
     @Greedy
     @Transform(type = Access.class)
     @Guard(method = "isExportSupportedAccess")
@@ -1262,7 +1249,6 @@ public class OperationRules {
         name = "CreateListOperationForRelation",
         description = "Create list operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isListSupportedRelation")
@@ -1331,7 +1317,6 @@ public class OperationRules {
         name = "CreateCreateOperationForRelationFeature",
         description = "Create create operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isCreateSupportedRelation")
@@ -1398,7 +1383,6 @@ public class OperationRules {
         name = "CreateValidateCreateOperationForRelationFeature",
         description = "Create validate create operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isValidateCreateSupportedRelation")
@@ -1465,7 +1449,6 @@ public class OperationRules {
         name = "CreateSetReferenceOperationForRelationFeature",
         description = "Create set reference operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isSetReferenceSupportedRelation")
@@ -1523,7 +1506,6 @@ public class OperationRules {
         name = "CreateUnsetReferenceOperationForRelationFeature",
         description = "Create unset reference operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isUnsetReferenceSupportedRelation")
@@ -1562,7 +1544,6 @@ public class OperationRules {
         name = "CreateAddReferenceOperationForRelationFeature",
         description = "Create add reference operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isAddReferenceSupportedRelation")
@@ -1615,7 +1596,6 @@ public class OperationRules {
         name = "CreateRemoveReferenceOperationForRelationFeature",
         description = "Create remove reference operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isRemoveReferenceSupportedRelation")
@@ -1668,7 +1648,6 @@ public class OperationRules {
         name = "CreateExportOperationForRelation",
         description = "Create export operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isExportSupportedRelation")
@@ -1739,7 +1718,6 @@ public class OperationRules {
         name = "CreateListTransferOperationForRelation",
         description = "Create list transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isListSupportedRelation")
@@ -1819,7 +1797,6 @@ public class OperationRules {
         name = "CreateCreateTransferOperationForRelationFeature",
         description = "Create create transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isCreateSupportedRelation")
@@ -1898,7 +1875,6 @@ public class OperationRules {
         name = "CreateValidateCreateTransferOperationForRelationFeature",
         description = "Create validate create transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isValidateCreateSupportedRelation")
@@ -1974,7 +1950,6 @@ public class OperationRules {
         name = "CreateSetReferenceTransferOperationForRelationFeature",
         description = "Create set reference transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isSetReferenceSupportedRelation")
@@ -2038,7 +2013,6 @@ public class OperationRules {
         name = "CreateUnsetReferenceTransferOperationForRelationFeature",
         description = "Create unset reference transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isUnsetReferenceSupportedRelation")
@@ -2081,7 +2055,6 @@ public class OperationRules {
         name = "CreateAddReferenceTransferOperationForRelationFeature",
         description = "Create add reference transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isAddReferenceSupportedRelation")
@@ -2140,7 +2113,6 @@ public class OperationRules {
         name = "CreateRemoveReferenceTransferOperationForRelationFeature",
         description = "Create remove reference transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isRemoveReferenceSupportedRelation")
@@ -2199,7 +2171,6 @@ public class OperationRules {
         name = "CreateExportTransferOperationForRelation",
         description = "Create export transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isExportSupportedRelation")
@@ -2277,7 +2248,6 @@ public class OperationRules {
         name = "CreateGetRangeReferenceTransferOperationForRelationFeature",
         description = "Create get range reference transfer operation for RelationFeature"
     )
-    @Primary
     @Greedy
     @Transform(type = RelationFeature.class)
     @Guard(method = "isGetRangeSupportedRelation")
@@ -2485,7 +2455,6 @@ public class OperationRules {
         name = "CreateRefreshOperationForTransferObjectType",
         description = "Create refresh operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isRefreshSupportedTO")
@@ -2547,7 +2516,6 @@ public class OperationRules {
         name = "CreateUpdateOperationForTransferObjectType",
         description = "Create update operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isUpdateSupportedTO")
@@ -2607,7 +2575,6 @@ public class OperationRules {
         name = "CreateValidateUpdateOperationForTransferObjectType",
         description = "Create validate update operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isUpdateSupportedTO")
@@ -2667,7 +2634,6 @@ public class OperationRules {
         name = "CreateDeleteOperationForTransferObjectType",
         description = "Create delete operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isDeleteSupportedTO")
@@ -2708,7 +2674,6 @@ public class OperationRules {
         name = "CreateGetTemplateTransferOperation",
         description = "Create get template transfer operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isGetTemplateSupportedTO")
@@ -2759,7 +2724,6 @@ public class OperationRules {
         name = "CreateRefreshTransferOperationForTransferObjectType",
         description = "Create refresh transfer operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isRefreshSupportedTO")
@@ -2823,7 +2787,6 @@ public class OperationRules {
         name = "CreateUpdateTransferOperationForTransferObjectType",
         description = "Create update transfer operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isUpdateSupportedTO")
@@ -2885,7 +2848,6 @@ public class OperationRules {
         name = "CreateValidateUpdateTransferOperationForTransferObjectType",
         description = "Create validate update transfer operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isUpdateSupportedTO")
@@ -2947,7 +2909,6 @@ public class OperationRules {
         name = "CreateDeleteTransferOperationForTransferObjectType",
         description = "Create delete transfer operation for TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = TransferObjectType.class)
     @Guard(method = "isDeleteSupportedTO")
@@ -3009,11 +2970,14 @@ public class OperationRules {
             ActorType actor, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Check if actor has a principal and if it's mapped
         if (actor.getPrincipal() == null) {
-            return ctx.equivalent(actor, hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            return ctx.equivalent(actor, "CreateActorTypeWithoutPrincipal");
         } else if (actor.getPrincipal().getMapping() != null) {
-            return ctx.equivalent(actor, MappedActorType.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            return ctx.equivalent(actor, CREATE_MAPPED_ACTOR_TYPE);
         } else {
-            return ctx.equivalent(actor, hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            return ctx.equivalent(actor, CREATE_ACTOR_TYPE);
         }
     }
 
@@ -3373,7 +3337,6 @@ public class OperationRules {
         name = "CreateGetUploadTokenOperation",
         description = "Create GetUploadToken operation for binary DataMember"
     )
-    @Primary
     @Greedy
     @Transform(type = DataMember.class)
     @Guard(method = "isGetUploadTokenSupportedDataMember")

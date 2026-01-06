@@ -74,7 +74,6 @@ public class MeasureRules {
         name = SUFFIX_MEASURE,
         description = "Transform ESM Measure to PSM Measure"
     )
-    @Primary
     @Transform(type = Measure.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isNonDerivedMeasure")
@@ -123,7 +122,6 @@ public class MeasureRules {
         name = SUFFIX_DERIVED_MEASURE,
         description = "Transform ESM derived Measure to PSM DerivedMeasure"
     )
-    @Primary
     @Transform(type = Measure.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isDerivedMeasure")
@@ -176,7 +174,6 @@ public class MeasureRules {
         name = SUFFIX_UNIT,
         description = "Transform ESM Unit to PSM Unit"
     )
-    @Primary
     @Transform(type = Unit.class)
     @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isBasicUnit")
@@ -192,10 +189,13 @@ public class MeasureRules {
             target.setRateDivisor(source.getRateDivisor());
 
             // Add to parent measure (ETL: s.eContainer.getPSMEquivalent().units.add(t))
+            // ZETA: Use named equivalent based on whether parent is derived or non-derived measure
             EObject container = source.eContainer();
             if (container instanceof Measure) {
-                hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure =
-                        ctx.equivalent((Measure) container, hu.blackbelt.judo.meta.psm.measure.Measure.class);
+                Measure esmMeasure = (Measure) container;
+                hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure = esmMeasure.getTerms().isEmpty()
+                        ? ctx.equivalent(esmMeasure, SUFFIX_MEASURE)
+                        : ctx.equivalent(esmMeasure, SUFFIX_DERIVED_MEASURE);
                 if (psmMeasure != null) {
                     psmMeasure.getUnits().add(target);
                 }
@@ -235,7 +235,6 @@ public class MeasureRules {
         name = SUFFIX_DURATION_UNIT,
         description = "Transform ESM DurationUnit to PSM DurationUnit"
     )
-    @Primary
     @Transform(type = DurationUnit.class)
     @Extends(CREATE_NAMED_ELEMENT)
     @Guard(method = "isDurationUnit")
@@ -251,10 +250,13 @@ public class MeasureRules {
             target.setRateDivisor(source.getRateDivisor());
 
             // Inline CreateUnit logic: add to parent measure
+            // ZETA: Use named equivalent based on whether parent is derived or non-derived measure
             EObject container = source.eContainer();
             if (container instanceof Measure) {
-                hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure =
-                        ctx.equivalent((Measure) container, hu.blackbelt.judo.meta.psm.measure.Measure.class);
+                Measure esmMeasure = (Measure) container;
+                hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure = esmMeasure.getTerms().isEmpty()
+                        ? ctx.equivalent(esmMeasure, SUFFIX_MEASURE)
+                        : ctx.equivalent(esmMeasure, SUFFIX_DERIVED_MEASURE);
                 if (psmMeasure != null) {
                     psmMeasure.getUnits().add(target);
                 }
@@ -299,7 +301,6 @@ public class MeasureRules {
         name = SUFFIX_MEASURE_DEFINITION_TERM,
         description = "Transform ESM MeasureDefinitionTerm to PSM MeasureDefinitionTerm"
     )
-    @Primary
     @Transform(type = MeasureDefinitionTerm.class)
     @Guard(method = "isMeasureDefinitionTerm")
     public TransformFunction<MeasureDefinitionTerm, hu.blackbelt.judo.meta.psm.measure.MeasureDefinitionTerm> createMeasureDefinitionTerm() {
@@ -310,15 +311,22 @@ public class MeasureRules {
             target.setExponent(source.getExponent());
 
             // Set unit reference (ETL: t.unit = s.unit.getPSMEquivalent())
+            // ZETA: Use named equivalent for explicit rule resolution
             if (source.getUnit() != null) {
-                target.setUnit(ctx.equivalent(source.getUnit(), hu.blackbelt.judo.meta.psm.measure.Unit.class));
+                // Note: Unit could be DurationUnit - need to check type
+                hu.blackbelt.judo.meta.psm.measure.Unit psmUnit = source.getUnit() instanceof DurationUnit
+                        ? ctx.equivalent(source.getUnit(), SUFFIX_DURATION_UNIT)
+                        : ctx.equivalent(source.getUnit(), SUFFIX_UNIT);
+                target.setUnit(psmUnit);
             }
 
             // Add to parent measure (ETL: s.eContainer.getPSMEquivalent().terms.add(t))
+            // ZETA: MeasureDefinitionTerm only exists on DerivedMeasure, so use SUFFIX_DERIVED_MEASURE
             EObject container = source.eContainer();
             if (container instanceof Measure) {
+                Measure esmMeasure = (Measure) container;
                 hu.blackbelt.judo.meta.psm.measure.Measure psmMeasure =
-                        ctx.equivalent((Measure) container, hu.blackbelt.judo.meta.psm.measure.Measure.class);
+                        ctx.equivalent(esmMeasure, SUFFIX_DERIVED_MEASURE);
                 if (psmMeasure instanceof DerivedMeasure) {
                     ((DerivedMeasure) psmMeasure).getTerms().add(target);
                 }
@@ -360,7 +368,6 @@ public class MeasureRules {
         name = SUFFIX_MEASURED_TYPE,
         description = "Transform ESM MeasuredType to PSM MeasuredType"
     )
-    @Primary
     @Transform(type = MeasuredType.class)
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Guard(method = "isMeasuredType")
@@ -375,8 +382,13 @@ public class MeasureRules {
             target.setScale(source.getScale());
 
             // Set MeasuredType-specific property
+            // ZETA: Use named equivalent for explicit rule resolution
             if (source.getStoreUnit() != null) {
-                target.setStoreUnit(ctx.equivalent(source.getStoreUnit(), hu.blackbelt.judo.meta.psm.measure.Unit.class));
+                // Note: storeUnit could be DurationUnit - need to check type
+                hu.blackbelt.judo.meta.psm.measure.Unit psmUnit = source.getStoreUnit() instanceof DurationUnit
+                        ? ctx.equivalent(source.getStoreUnit(), SUFFIX_DURATION_UNIT)
+                        : ctx.equivalent(source.getStoreUnit(), SUFFIX_UNIT);
+                target.setStoreUnit(psmUnit);
             }
 
             LOG.debug("Created MeasuredType: {}", target.getName());

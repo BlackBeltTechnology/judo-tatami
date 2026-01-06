@@ -88,7 +88,6 @@ public class DataRules {
         name = SUFFIX_ENTITY_TYPE,
         description = "Transform ESM EntityType to PSM EntityType"
     )
-    @Primary
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = hu.blackbelt.judo.meta.esm.structure.EntityType.class)
     @Guard(method = "isEntityType")
@@ -183,7 +182,6 @@ public class DataRules {
         name = SUFFIX_ATTRIBUTE,
         description = "Transform ESM DataMember to PSM Attribute"
     )
-    @Primary
     @Extends(CREATE_PRIMITIVE_TYPED_ELEMENT)
     @Transform(type = DataMember.class)
     @Guard(method = "isStoredDataMember")
@@ -261,7 +259,6 @@ public class DataRules {
         name = SUFFIX_CONTAINMENT,
         description = "Transform ESM containment relation to PSM Containment"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isStoredContainment")
@@ -315,7 +312,6 @@ public class DataRules {
         name = SUFFIX_ASSOCIATION_END,
         description = "Transform ESM one-way association to PSM AssociationEnd"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isStoredAssociation")
@@ -371,7 +367,6 @@ public class DataRules {
         name = SUFFIX_ASSOCIATION_END,
         description = "Transform ESM two-way association to PSM AssociationEnd with partner"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = TwoWayRelationMember.class)
     @Guard(method = "isTwoWayRelationMember")
@@ -388,8 +383,9 @@ public class DataRules {
 
             // Try to set partner if it has already been transformed
             // This works for the second relation in a bidirectional pair
+            // ZETA: Use named equivalent for explicit rule resolution
             if (source.getPartner() != null) {
-                AssociationEnd partner = ctx.equivalent(source.getPartner(), AssociationEnd.class);
+                AssociationEnd partner = ctx.equivalent(source.getPartner(), SUFFIX_ASSOCIATION_END);
                 if (partner != null) {
                     target.setPartner(partner);
                     // Also set the reverse partner
@@ -459,7 +455,6 @@ public class DataRules {
         name = SUFFIX_ENTITY_SEQUENCE,
         description = "Transform ESM EntitySequence to PSM EntitySequence"
     )
-    @Primary
     @Extends(CREATE_SEQUENCE)
     @Transform(type = EntitySequence.class)
     @Guard(method = "isEntitySequence")
@@ -506,7 +501,6 @@ public class DataRules {
         name = SUFFIX_NAMESPACE_SEQUENCE,
         description = "Transform ESM NamespaceSequence to PSM NamespaceSequence"
     )
-    @Primary
     @Extends(CREATE_SEQUENCE)
     @Transform(type = NamespaceSequence.class)
     @Guard(method = "isNamespaceSequence")
@@ -581,7 +575,6 @@ public class DataRules {
         name = SUFFIX_DATA_PROPERTY,
         description = "Transform ESM DERIVED DataMember on EntityType to PSM DataProperty"
     )
-    @Primary
     @Extends(CREATE_PRIMITIVE_TYPED_ELEMENT)
     @Transform(type = DataMember.class)
     @Guard(method = "isDerivedDataMemberOnEntityType")
@@ -644,7 +637,6 @@ public class DataRules {
         name = SUFFIX_NAVIGATION_PROPERTY,
         description = "Transform ESM DERIVED OneWayRelationMember on EntityType to PSM NavigationProperty"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isDerivedRelationOnEntityType")

@@ -28,7 +28,6 @@ import hu.blackbelt.judo.meta.esm.structure.DataMember;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
-import hu.blackbelt.judo.zeta.annotation.Primary;
 import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
 import hu.blackbelt.judo.meta.esm.structure.RangeType;
 import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
@@ -99,7 +98,6 @@ public class ServiceRules {
         name = CREATE_MAPPED_TRANSFER_OBJECT_TYPE,
         description = "Transform ESM mapped TransferObjectType to PSM MappedTransferObjectType"
     )
-    @Primary
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = hu.blackbelt.judo.meta.esm.structure.TransferObjectType.class)
     @Guard(method = "isMappedTransferObject")
@@ -172,7 +170,6 @@ public class ServiceRules {
         name = CREATE_UNMAPPED_TRANSFER_OBJECT_TYPE,
         description = "Transform ESM unmapped TransferObjectType to PSM UnmappedTransferObjectType"
     )
-    @Primary
     @Extends(CREATE_NAMESPACE_ELEMENT)
     @Transform(type = hu.blackbelt.judo.meta.esm.structure.TransferObjectType.class)
     @Guard(method = "isUnmappedTransferObject")
@@ -223,7 +220,6 @@ public class ServiceRules {
         name = CREATE_QUERY_CUSTOMIZER_TYPE,
         description = "Create QueryCustomizer type for mapped TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = hu.blackbelt.judo.meta.esm.structure.TransferObjectType.class)
     @Guard(method = "shouldCreateQueryCustomizer")
@@ -337,7 +333,6 @@ public class ServiceRules {
         name = "CreateQueryCustomizerAttribute",
         description = "Create filter relation for DataMember on QueryCustomizer"
     )
-    @Primary
     @Greedy
     @Transform(type = DataMember.class)
     @Guard(method = "shouldCreateQueryCustomizerAttribute")
@@ -529,7 +524,6 @@ public class ServiceRules {
         name = CREATE_QUERY_ORDERING_ENUMERATION,
         description = "Create QueryOrderingEnumeration for mapped TransferObjectType"
     )
-    @Primary
     @Greedy
     @Transform(type = hu.blackbelt.judo.meta.esm.structure.TransferObjectType.class)
     @Guard(method = "shouldCreateQueryOrderingEnumeration")
@@ -840,7 +834,6 @@ public class ServiceRules {
         name = "CreateTransferAttributeFromAttribute",
         description = "Transform ESM TRANSIENT DataMember to PSM TransferAttribute"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = DataMember.class)
     @Guard(method = "isTransientTransferAttribute")
@@ -875,7 +868,6 @@ public class ServiceRules {
         name = "CreateTransferAttributeFromBound",
         description = "Transform ESM MAPPED DataMember to PSM TransferAttribute"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = DataMember.class)
     @Guard(method = "isMappedTransferAttribute")
@@ -898,13 +890,15 @@ public class ServiceRules {
                         target.setDefaultValue((hu.blackbelt.judo.meta.psm.derived.StaticData) defaultEquivalent);
                     }
                     // Binding to a stored attribute
-                    Attribute psmAttr = ctx.equivalent(boundMember, Attribute.class);
+                    // ZETA: Use named equivalent for explicit rule resolution
+                    Attribute psmAttr = ctx.equivalent(boundMember, SUFFIX_ATTRIBUTE);
                     if (psmAttr != null) {
                         target.setBinding(psmAttr);
                     }
                 } else if (boundMemberType == MemberType.DERIVED) {
                     // Binding to a derived property
-                    DataProperty psmProp = ctx.equivalent(boundMember, DataProperty.class);
+                    // ZETA: Use named equivalent for explicit rule resolution
+                    DataProperty psmProp = ctx.equivalent(boundMember, SUFFIX_DATA_PROPERTY);
                     if (psmProp != null) {
                         target.setBinding(psmProp);
                     }
@@ -927,7 +921,6 @@ public class ServiceRules {
         name = "CreateTransferAttributeFromProperty",
         description = "Transform ESM DERIVED DataMember to PSM TransferAttribute"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = DataMember.class)
     @Guard(method = "isDerivedTransferAttribute")
@@ -1147,7 +1140,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationFromRelationOrProperty",
         description = "Transform ESM relation/property on TransferObjectType to PSM TransferObjectRelation"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isNonMappedTransferRelation")
@@ -1202,7 +1194,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationFromBoundToStoredOneWayRelationMember",
         description = "Transform ESM mapped relation bound to stored OneWayRelationMember"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isMappedToStoredOneWayRelation")
@@ -1212,15 +1203,16 @@ public class ServiceRules {
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding based on whether the bound relation is a composition
+            // ZETA: Use named equivalent for explicit rule resolution
             if (source.getBinding() != null && source.getBinding() instanceof OneWayRelationMember) {
                 OneWayRelationMember boundRel = (OneWayRelationMember) source.getBinding();
                 if (boundRel.isComposition()) {
-                    Containment containment = ctx.equivalent(boundRel, Containment.class);
+                    Containment containment = ctx.equivalent(boundRel, SUFFIX_CONTAINMENT);
                     if (containment != null) {
                         target.setBinding(containment);
                     }
                 } else {
-                    AssociationEnd assocEnd = ctx.equivalent(boundRel, AssociationEnd.class);
+                    AssociationEnd assocEnd = ctx.equivalent(boundRel, SUFFIX_ASSOCIATION_END);
                     if (assocEnd != null) {
                         target.setBinding(assocEnd);
                     }
@@ -1228,7 +1220,6 @@ public class ServiceRules {
             }
 
             addToParentTransferObject(source, target, ctx);
-
 
             LOG.debug("Created TransferObjectRelation (mapped to stored): {}", target.getName());
             return target;
@@ -1243,7 +1234,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationFromBoundToDerivedOneWayRelationMember",
         description = "Transform ESM mapped relation bound to derived OneWayRelationMember"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isMappedToDerivedOneWayRelation")
@@ -1253,16 +1243,16 @@ public class ServiceRules {
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding to NavigationProperty
+            // ZETA: Use named equivalent for explicit rule resolution
             if (source.getBinding() != null && source.getBinding() instanceof OneWayRelationMember) {
                 OneWayRelationMember boundRel = (OneWayRelationMember) source.getBinding();
-                NavigationProperty navProp = ctx.equivalent(boundRel, NavigationProperty.class);
+                NavigationProperty navProp = ctx.equivalent(boundRel, SUFFIX_NAVIGATION_PROPERTY);
                 if (navProp != null) {
                     target.setBinding(navProp);
                 }
             }
 
             addToParentTransferObject(source, target, ctx);
-
 
             LOG.debug("Created TransferObjectRelation (mapped to derived): {}", target.getName());
             return target;
@@ -1277,7 +1267,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationFromBoundToTwoWayRelationMember",
         description = "Transform ESM mapped relation bound to TwoWayRelationMember"
     )
-    @Primary
     @Extends(CREATE_NAMED_ELEMENT)
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isMappedToTwoWayRelation")
@@ -1287,16 +1276,16 @@ public class ServiceRules {
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding to AssociationEnd
+            // ZETA: Use named equivalent for explicit rule resolution
             if (source.getBinding() != null && source.getBinding() instanceof TwoWayRelationMember) {
                 TwoWayRelationMember boundRel = (TwoWayRelationMember) source.getBinding();
-                AssociationEnd assocEnd = ctx.equivalent(boundRel, AssociationEnd.class);
+                AssociationEnd assocEnd = ctx.equivalent(boundRel, SUFFIX_ASSOCIATION_END);
                 if (assocEnd != null) {
                     target.setBinding(assocEnd);
                 }
             }
 
             addToParentTransferObject(source, target, ctx);
-
 
             LOG.debug("Created TransferObjectRelation (mapped to two-way): {}", target.getName());
             return target;
@@ -2810,7 +2799,6 @@ public class ServiceRules {
         name = "CreateTransferAttributeFromAttributeForDefaultTransferObjectType",
         description = "Create TransferAttribute for STORED DataMember on EntityType"
     )
-    @Primary
     @Transform(type = DataMember.class)
     @Guard(method = "isStoredEntityAttribute")
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeFromAttributeForDefaultTransferObjectType() {
@@ -2832,7 +2820,8 @@ public class ServiceRules {
             }
 
             // Set binding to the PSM Attribute
-            Attribute psmAttr = ctx.equivalent(source, Attribute.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            Attribute psmAttr = ctx.equivalent(source, SUFFIX_ATTRIBUTE);
             if (psmAttr != null) {
                 target.setBinding(psmAttr);
             }
@@ -2847,7 +2836,6 @@ public class ServiceRules {
                 }
             }
 
-
             LOG.debug("Created TransferAttribute for DefaultTransferObjectType (STORED): {}", target.getName());
             return target;
         };
@@ -2861,7 +2849,6 @@ public class ServiceRules {
         name = "CreateTransferAttributeFromPropertyForDefaultTransferObjectType",
         description = "Create TransferAttribute for DERIVED DataMember on EntityType"
     )
-    @Primary
     @Transform(type = DataMember.class)
     @Guard(method = "isDerivedEntityAttribute")
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeFromPropertyForDefaultTransferObjectType() {
@@ -2875,7 +2862,8 @@ public class ServiceRules {
             }
 
             // Set binding to the PSM DataProperty
-            DataProperty psmProp = ctx.equivalent(source, DataProperty.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            DataProperty psmProp = ctx.equivalent(source, SUFFIX_DATA_PROPERTY);
             if (psmProp != null) {
                 target.setBinding(psmProp);
             }
@@ -2889,7 +2877,6 @@ public class ServiceRules {
                     defaultTO.getAttributes().add(target);
                 }
             }
-
 
             LOG.debug("Created TransferAttribute for DefaultTransferObjectType (DERIVED): {}", target.getName());
             return target;
@@ -3009,7 +2996,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberContainment",
         description = "Create TransferObjectRelation for STORED containment OneWayRelationMember"
     )
-    @Primary
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isStoredContainmentEntityRelation")
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromContainment() {
@@ -3020,7 +3006,8 @@ public class ServiceRules {
             target.setEmbedded(source.isComposition());
 
             // Set binding to Containment
-            Containment containment = ctx.equivalent(source, Containment.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            Containment containment = ctx.equivalent(source, SUFFIX_CONTAINMENT);
             if (containment != null) {
                 target.setBinding(containment);
             }
@@ -3035,7 +3022,6 @@ public class ServiceRules {
                 }
             }
 
-
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (containment): {}", target.getName());
             return target;
         };
@@ -3049,7 +3035,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberNotContainment",
         description = "Create TransferObjectRelation for STORED non-containment OneWayRelationMember"
     )
-    @Primary
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isStoredNonContainmentEntityRelation")
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromAssociation() {
@@ -3058,7 +3043,8 @@ public class ServiceRules {
             setDefaultTORelationBaseProperties(source, target, ctx);
 
             // Set binding to AssociationEnd
-            AssociationEnd assocEnd = ctx.equivalent(source, AssociationEnd.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            AssociationEnd assocEnd = ctx.equivalent(source, SUFFIX_ASSOCIATION_END);
             if (assocEnd != null) {
                 target.setBinding(assocEnd);
             }
@@ -3072,7 +3058,6 @@ public class ServiceRules {
                     defaultTO.getRelations().add(target);
                 }
             }
-
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (association): {}", target.getName());
             return target;
@@ -3087,7 +3072,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberProperty",
         description = "Create TransferObjectRelation for DERIVED OneWayRelationMember on EntityType"
     )
-    @Primary
     @Transform(type = OneWayRelationMember.class)
     @Guard(method = "isDerivedEntityRelation")
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromProperty() {
@@ -3096,7 +3080,8 @@ public class ServiceRules {
             setDefaultTORelationBaseProperties(source, target, ctx);
 
             // Set binding to NavigationProperty
-            NavigationProperty navProp = ctx.equivalent(source, NavigationProperty.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            NavigationProperty navProp = ctx.equivalent(source, SUFFIX_NAVIGATION_PROPERTY);
             if (navProp != null) {
                 target.setBinding(navProp);
             }
@@ -3111,7 +3096,6 @@ public class ServiceRules {
                 }
             }
 
-
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (property): {}", target.getName());
             return target;
         };
@@ -3125,7 +3109,6 @@ public class ServiceRules {
         name = "CreateTransferObjectRelationForDefaultTransferObjectTypeFromTwoWayRelationMember",
         description = "Create TransferObjectRelation for TwoWayRelationMember on EntityType"
     )
-    @Primary
     @Transform(type = TwoWayRelationMember.class)
     @Guard(method = "isTwoWayEntityRelation")
     public TransformFunction<TwoWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromTwoWay() {
@@ -3136,7 +3119,8 @@ public class ServiceRules {
             setDefaultTORelationBasePropertiesForTwoWay(source, target, ctx);
 
             // Set binding to AssociationEnd
-            AssociationEnd assocEnd = ctx.equivalent(source, AssociationEnd.class);
+            // ZETA: Use named equivalent for explicit rule resolution
+            AssociationEnd assocEnd = ctx.equivalent(source, SUFFIX_ASSOCIATION_END);
             if (assocEnd != null) {
                 target.setBinding(assocEnd);
             }
@@ -3150,7 +3134,6 @@ public class ServiceRules {
                     defaultTO.getRelations().add(target);
                 }
             }
-
 
             LOG.debug("Created TransferObjectRelation for DefaultTransferObjectType (two-way): {}", target.getName());
             return target;
