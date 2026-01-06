@@ -28,10 +28,12 @@ import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.service.*;
+import hu.blackbelt.judo.meta.psm.service.TransferOperationBehaviourType;
 import hu.blackbelt.judo.meta.psm.type.EnumerationMember;
 import hu.blackbelt.judo.meta.psm.type.EnumerationType;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
@@ -312,6 +314,9 @@ public class Esm2PsmPostProcessor {
             if (opName != null && !existingNames.contains(opName)) {
                 TransferOperation copy = EcoreUtil.copy(op);
 
+                // Set structured XMI IDs for the copied operation and its nested elements
+                setXmiIdsForCopiedOperation(copy, op);
+
                 // If it's an UnboundOperation with initializer=true, set to false in copy
                 if (copy instanceof UnboundOperation) {
                     UnboundOperation unbound = (UnboundOperation) copy;
@@ -325,6 +330,235 @@ public class Esm2PsmPostProcessor {
                         opName, psmSubClass.getName(), psmParent.getName());
             }
         }
+    }
+
+    /**
+     * Sets structured XMI IDs on a copied operation and its nested elements.
+     * This ensures ETL-compatible IDs like:
+     * - Operation: (esm/<id>)/<OperationRuleName>
+     * - Parameter: (esm/<id>)/<OperationRuleName>/Input or /Output
+     * - Cardinality: (esm/<id>)/<OperationRuleName>/Input/Cardinality or /Output/Cardinality
+     * - Behaviour: (esm/<id>)/<OperationRuleName>/Behaviour
+     *
+     * @param copy the copied operation
+     * @param original the original operation (source for ESM ID)
+     */
+    private void setXmiIdsForCopiedOperation(TransferOperation copy, TransferOperation original) {
+        // Get the ESM ID from the original operation's source element
+        // We need to find the ESM element that corresponds to this operation
+        String esmId = getEsmIdFromOperation(original);
+        if (esmId == null) {
+            log.debug("Cannot set XMI ID for copied operation: no ESM ID found");
+            return;
+        }
+
+        // Determine the rule name based on operation type and behavior
+        String ruleName = getOperationRuleName(copy);
+        if (ruleName == null) {
+            return;
+        }
+
+        String baseId = "(esm/" + esmId + ")/" + ruleName;
+
+        // Set ID on the operation itself
+        ctx.setElementId(copy, baseId);
+
+        // Set IDs on input/output parameters and their cardinalities
+        if (copy instanceof BoundTransferOperation) {
+            BoundTransferOperation boundOp = (BoundTransferOperation) copy;
+            // Input parameter
+            if (boundOp.getInput() != null) {
+                Parameter input = boundOp.getInput();
+                ctx.setElementId(input, baseId + "/Input");
+                if (input.getCardinality() != null) {
+                    ctx.setElementId(input.getCardinality(), baseId + "/Input/Cardinality");
+                }
+            }
+            // Output parameter
+            if (boundOp.getOutput() != null) {
+                Parameter output = boundOp.getOutput();
+                ctx.setElementId(output, baseId + "/Output");
+                if (output.getCardinality() != null) {
+                    ctx.setElementId(output.getCardinality(), baseId + "/Output/Cardinality");
+                }
+            }
+            // Behaviour
+            if (boundOp.getBehaviour() != null) {
+                ctx.setElementId(boundOp.getBehaviour(), baseId + "/Behaviour");
+            }
+        } else if (copy instanceof UnboundOperation) {
+            UnboundOperation unboundOp = (UnboundOperation) copy;
+            // Input parameter
+            if (unboundOp.getInput() != null) {
+                Parameter input = unboundOp.getInput();
+                ctx.setElementId(input, baseId + "/Input");
+                if (input.getCardinality() != null) {
+                    ctx.setElementId(input.getCardinality(), baseId + "/Input/Cardinality");
+                }
+            }
+            // Output parameter
+            if (unboundOp.getOutput() != null) {
+                Parameter output = unboundOp.getOutput();
+                ctx.setElementId(output, baseId + "/Output");
+                if (output.getCardinality() != null) {
+                    ctx.setElementId(output.getCardinality(), baseId + "/Output/Cardinality");
+                }
+            }
+            // Behaviour
+            if (unboundOp.getBehaviour() != null) {
+                ctx.setElementId(unboundOp.getBehaviour(), baseId + "/Behaviour");
+            }
+        }
+    }
+
+    /**
+     * Gets the ESM ID from an operation by tracing to its source element.
+     */
+    private String getEsmIdFromOperation(TransferOperation op) {
+        // Try to get ID from the operation's behaviour owner (which should be the relation or operation)
+        if (op.getBehaviour() != null && op.getBehaviour().getOwner() != null) {
+            EObject owner = op.getBehaviour().getOwner();
+            if (owner instanceof TransferObjectRelation) {
+                // Get the ESM relation this TO relation was created from
+                TransferObjectRelation toRel = (TransferObjectRelation) owner;
+                if (toRel.getBinding() != null) {
+                    return getEsmIdFromBinding(toRel.getBinding());
+                }
+            } else if (owner instanceof TransferOperation) {
+                // Owner is another operation (for VALIDATE_OPERATION_INPUT)
+                TransferOperation ownerOp = (TransferOperation) owner;
+                String opName = getOperationName(ownerOp);
+                if (opName != null) {
+                    // Look up the ESM element for this operation
+                    return findEsmIdForOperationName(opName);
+                }
+            }
+        }
+
+        // Fallback: try to get ID from the operation's container (TransferObjectType)
+        EObject container = op.eContainer();
+        if (container instanceof hu.blackbelt.judo.meta.psm.service.TransferObjectType) {
+            hu.blackbelt.judo.meta.psm.service.TransferObjectType to =
+                    (hu.blackbelt.judo.meta.psm.service.TransferObjectType) container;
+            // Get the ESM TO this was created from
+            // This is a simplified approach - ideally we should track the source
+        }
+
+        log.debug("Could not determine ESM ID for operation");
+        return null;
+    }
+
+    /**
+     * Gets ESM ID from a binding element.
+     */
+    private String getEsmIdFromBinding(EObject binding) {
+        if (binding == null) {
+            return null;
+        }
+
+        // Try to get ID directly from the binding if it's in the ESM resource
+        if (binding.eResource() != null && binding.eResource().getURI() != null) {
+            String uri = binding.eResource().getURI().toString();
+            if (uri.contains("esm")) {
+                // Get the XMI ID if available
+                if (binding.eResource() instanceof org.eclipse.emf.ecore.xmi.XMLResource) {
+                    String id = ((org.eclipse.emf.ecore.xmi.XMLResource) binding.eResource()).getID(binding);
+                    if (id != null) {
+                        return id;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Finds ESM ID for an operation by its name.
+     */
+    private String findEsmIdForOperationName(String opName) {
+        // Search for the operation in ESM model by name
+        // This is a simplified approach
+        return null;
+    }
+
+    /**
+     * Gets the operation rule name based on operation type and behavior.
+     */
+    private String getOperationRuleName(TransferOperation op) {
+        if (op instanceof BoundTransferOperation) {
+            BoundTransferOperation bound = (BoundTransferOperation) op;
+            if (bound.getBehaviour() != null) {
+                TransferOperationBehaviourType behaviorType = bound.getBehaviour().getBehaviourType();
+                switch (behaviorType) {
+                    case CREATE_INSTANCE:
+                        return "CreateTransferOperationForRelationFeature";
+                    case UPDATE_INSTANCE:
+                        return "UpdateTransferOperationForRelationFeature";
+                    case DELETE_INSTANCE:
+                        return "DeleteTransferOperationForRelationFeature";
+                    case VALIDATE_CREATE:
+                        return "ValidateCreateTransferOperationForRelationFeature";
+                    case VALIDATE_UPDATE:
+                        return "ValidateUpdateTransferOperationForTransferObjectType";
+                    case LIST:
+                        return "ListTransferOperationForRelation";
+                    case EXPORT:
+                        return "ExportTransferOperationForRelation";
+                    case REFRESH:
+                        return "RefreshTransferOperationForTransferObjectType";
+                    case SET_REFERENCE:
+                        return "SetReferenceTransferOperationForRelationFeature";
+                    case ADD_REFERENCE:
+                        return "AddReferenceTransferOperationForRelationFeature";
+                    case REMOVE_REFERENCE:
+                        return "RemoveReferenceTransferOperationForRelationFeature";
+                    case UNSET_REFERENCE:
+                        return "UnsetReferenceTransferOperationForRelationFeature";
+                    case GET_RANGE:
+                        return "GetRangeReferenceTransferOperationForRelationFeature";
+                    default:
+                        return "BoundTransferOperation";
+                }
+            }
+        } else if (op instanceof UnboundOperation) {
+            UnboundOperation unbound = (UnboundOperation) op;
+            if (unbound.getBehaviour() != null) {
+                TransferOperationBehaviourType behaviorType = unbound.getBehaviour().getBehaviourType();
+                switch (behaviorType) {
+                    case CREATE_INSTANCE:
+                        return "CreateUnboundOperationForAccess";
+                    case UPDATE_INSTANCE:
+                        return "UpdateUnboundOperation";
+                    case DELETE_INSTANCE:
+                        return "DeleteUnboundOperation";
+                    case LIST:
+                        return "ListUnboundOperation";
+                    case EXPORT:
+                        return "ExportUnboundOperation";
+                    case VALIDATE_CREATE:
+                        return "ValidateCreateUnboundOperationForAccess";
+                    case VALIDATE_UPDATE:
+                        return "ValidateUnboundOperationForOperation";
+                    case GET_PRINCIPAL:
+                        return "GetPrincipalOperationForActorType";
+                    case GET_METADATA:
+                        return "GetMetadataOperationForActorType";
+                    case GET_TEMPLATE:
+                        return "GetTemplateTransferOperation";
+                    default:
+                        return "UnboundOperation";
+                }
+            }
+        }
+        return null;
+    }
+
+    private String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return Character.toUpperCase(str.charAt(0)) + str.substring(1);
     }
 
     private String getOperationName(TransferOperation op) {

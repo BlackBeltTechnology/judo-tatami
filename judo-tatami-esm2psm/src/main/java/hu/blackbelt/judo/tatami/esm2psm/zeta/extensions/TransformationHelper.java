@@ -233,9 +233,12 @@ public final class TransformationHelper {
      * This is needed because abstract parent rules (CreateNamedElement, CreateNamespaceElement)
      * cannot create targets themselves (their target types are abstract interfaces).
      *
-     * Uses ctx.create() instead of ctx.createTarget() to avoid adding the element
-     * directly to the resource root. Elements should only be added to their containment
-     * references.
+     * Uses ctx.create() to avoid adding the element directly to the resource root.
+     * Elements should only be added to their containment references.
+     * Sets structured XMI ID for ETL compatibility: (esm/<source-id>)/<rule-suffix>.
+     *
+     * <p><b>Note:</b> This method derives the rule name from the target type's simple name.
+     * For ETL-compatible IDs, prefer using {@link #createAndRegisterWithRuleName} with explicit rule name.
      *
      * @param source the source element
      * @param ctx the transformation context
@@ -250,10 +253,47 @@ public final class TransformationHelper {
             TransformationContext ctx,
             Class<T> targetType,
             String... parentRuleNames) {
+        // Use target type simple name as the rule name for XMI ID
+        String ruleName = targetType.getSimpleName();
+        return createAndRegisterWithRuleName(source, ctx, targetType, ruleName, parentRuleNames);
+    }
 
-        // Use create() instead of createTarget() to avoid cache pollution where the framework
+    /**
+     * Creates a target element with the specified rule name and pre-registers it in the cache for parent rules.
+     * This is needed because abstract parent rules (CreateNamedElement, CreateNamespaceElement)
+     * cannot create targets themselves (their target types are abstract interfaces).
+     *
+     * Uses ctx.create() to avoid adding the element directly to the resource root.
+     * Elements should only be added to their containment references.
+     * Sets structured XMI ID for ETL compatibility: (esm/<source-id>)/<rule-suffix>.
+     *
+     * @param source the source element
+     * @param ctx the transformation context
+     * @param targetType the concrete target type to create
+     * @param actualRuleName the actual rule name that creates this element (for XMI ID)
+     * @param parentRuleNames the parent rule names to pre-register for
+     * @param <T> the target type
+     * @return the created target element
+     */
+    @SuppressWarnings("unchecked")
+    public static <T extends EObject> T createAndRegisterWithRuleName(
+            EObject source,
+            TransformationContext ctx,
+            Class<T> targetType,
+            String actualRuleName,
+            String... parentRuleNames) {
+
+        // Use create() to avoid cache pollution where the framework
         // might return an existing object based on type hierarchy.
         T target = ctx.create(targetType);
+
+        // Set structured XMI ID for ETL compatibility
+        // This is needed because create() doesn't automatically set structured IDs
+        if (source instanceof NamedElement) {
+            String sourceId = getEsmId(source);
+            String xmiId = "(esm/" + sourceId + ")/" + actualRuleName;
+            ctx.setElementId(target, xmiId);
+        }
 
         // Set name and documentation directly (since executeParentRule doesn't work with caching)
         if (source instanceof NamedElement && target instanceof hu.blackbelt.judo.meta.psm.namespace.NamedElement) {

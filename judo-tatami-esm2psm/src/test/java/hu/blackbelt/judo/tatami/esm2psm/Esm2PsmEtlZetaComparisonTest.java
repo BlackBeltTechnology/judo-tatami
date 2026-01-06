@@ -109,7 +109,8 @@ class Esm2PsmEtlZetaComparisonTest {
         executeEsm2PsmTransformation(esm2PsmParameter()
                 .esmModel(esmModel)
                 .psmModel(zetaPsmModel)
-                .transformationMode(TransformationMode.ZETA));
+                .transformationMode(TransformationMode.ZETA)
+                .parallel(false));
         long zetaTime = System.currentTimeMillis() - zetaStart;
         log.info("Zeta transformation completed in {} ms", zetaTime);
 

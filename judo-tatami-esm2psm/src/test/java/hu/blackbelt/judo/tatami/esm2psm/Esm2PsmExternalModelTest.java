@@ -56,13 +56,13 @@ import static org.junit.jupiter.api.Assertions.fail;
  * <p>Configure external models in {@code src/test/resources/external-model-tests.properties}:
  * <pre>
  * # Simple format
- * rackinspect=../../../rackinspect/application/model/target/generated-resources/model
+ * rackinspect=../../../../rackinspect/application/model/target/generated-resources/model
  *
  * # Extended format with warmup and iterations
  * mymodel=/path/to/models;warmup=true;iterations=3;parallel=true
  * </pre>
  *
- * <p>Run with: {@code mvn test -pl judo-tatami-esm2psm -Dtest=Esm2PsmExternalModelTest -Pperformance}
+ * <p>Run with: {@code mvn test -pl judo-tatami-esm2psm -Dtest=Esm2PsmExternalModelTest -DexcludedGroups=}
  *
  * <p>Configuration via system properties:
  * <ul>

@@ -292,49 +292,135 @@ public class Esm2PsmZeta {
      */
     private void applyPendingXmiIds(TransformationContext ctx, Resource resource) {
         if (resource == null || !(resource instanceof XMIResource)) {
+            log.warn("Cannot apply pending XMI IDs: resource is null or not an XMIResource");
             return;
         }
 
         XMIResource xmiResource = (XMIResource) resource;
 
-        // Apply pending IDs to all elements in the resource recursively
-        for (EObject root : resource.getContents()) {
-            applyPendingIdsRecursively(ctx, root, xmiResource);
-        }
+        // Two-pass approach:
+        // Pass 1: Apply pending IDs to all elements that have them
+        // Pass 2: Derive IDs for elements without IDs from nearest ancestor
 
-        log.debug("Applied pending XMI IDs to {} root elements", resource.getContents().size());
+        int pendingCount = 0;
+        int derivedCount = 0;
+
+        // Pass 1: Apply all pending IDs
+        System.out.println("PASS 1: Applying pending XMI IDs...");
+        int sampleCount = 0;
+        org.eclipse.emf.common.util.TreeIterator<EObject> allContents = resource.getAllContents();
+        while (allContents.hasNext()) {
+            EObject element = allContents.next();
+            String pendingId = ctx.getPendingXmiId(element);
+            if (pendingId != null) {
+                xmiResource.setID(element, pendingId);
+                pendingCount++;
+                if (sampleCount < 5) {
+                    System.out.println("  SAMPLE: " + element.eClass().getName() + " -> " + pendingId +
+                            " (parent: " + (element.eContainer() != null ?
+                                    element.eContainer().getClass().getSimpleName() : "root") + ")");
+                    sampleCount++;
+                }
+            }
+        }
+        System.out.println("PASS 1: Applied " + pendingCount + " pending IDs");
+
+        // Pass 2: Replace auto-generated IDs with structured IDs
+        System.out.println("PASS 2: Deriving XMI IDs for elements without structured IDs...");
+        allContents = resource.getAllContents();
+        int derivedSamples = 0;
+        int needsReplacement = 0;
+        int cannotDerive = 0;
+        while (allContents.hasNext()) {
+            EObject element = allContents.next();
+            String currentId = xmiResource.getID(element);
+            if (currentId == null || !currentId.startsWith("(esm/")) {
+                needsReplacement++;
+                String derivedId = deriveStructuredIdFromAncestor(element, xmiResource);
+                if (derivedId != null) {
+                    xmiResource.setID(element, derivedId);
+                    derivedCount++;
+                } else {
+                    cannotDerive++;
+                    if (cannotDerive <= 5) {
+                        System.out.println("  CANNOT DERIVE for: " + element.eClass().getName() +
+                                " (container chain: " + getContainerChain(element) + ")");
+                    }
+                }
+            }
+        }
+        System.out.println("PASS 2: " + needsReplacement + " elements needed ID, derived " + derivedCount + ", cannot derive " + cannotDerive);
+
+        log.info("Applied XMI IDs: {} from pending, {} derived from parent", pendingCount, derivedCount);
     }
 
     /**
-     * Recursively apply pending XMI IDs to an element and its children.
-     * For elements without pending IDs (created with ctx.create()), derives an ID
-     * from the parent's ID and the containment reference name.
+     * Get the containment chain for debugging purposes.
      */
-    private void applyPendingIdsRecursively(TransformationContext ctx, EObject element, XMIResource xmiResource) {
-        // Apply pending ID to this element
-        String pendingId = ctx.getPendingXmiId(element);
-        if (pendingId != null) {
-            xmiResource.setID(element, pendingId);
-        }
-
-        // Recursively process children, deriving IDs if needed
-        for (EObject child : element.eContents()) {
-            String childPendingId = ctx.getPendingXmiId(child);
-            if (childPendingId == null) {
-                // Derive ID from parent's ID and containment reference
-                String parentId = xmiResource.getID(element);
-                if (parentId != null) {
-                    String containmentName = getContainmentName(element, child);
-                    String derivedId = parentId + "/" + containmentName;
-                    xmiResource.setID(child, derivedId);
-                }
-            } else {
-                xmiResource.setID(child, childPendingId);
+    private String getContainerChain(EObject element) {
+        StringBuilder chain = new StringBuilder();
+        EObject current = element;
+        while (current != null) {
+            if (chain.length() > 0) {
+                chain.insert(0, " -> ");
             }
-
-            // Recursively process grandchildren
-            applyPendingIdsRecursively(ctx, child, xmiResource);
+            chain.insert(0, current.eClass().getName());
+            current = current.eContainer();
         }
+        return chain.toString();
+    }
+
+    /**
+     * Derive a structured XMI ID for an element by finding the nearest ancestor with a structured
+     * ID and appending the containment path.
+     *
+     * <p>The derived ID follows the ETL pattern:
+     * {@code (esm/<source-id>)/<RuleName>/<FeatureName>/<index>}
+     *
+     * @param element the element to derive ID for
+     * @param xmiResource the XMI resource
+     * @return the derived ID, or null if no ancestor with structured ID exists
+     */
+    private String deriveStructuredIdFromAncestor(EObject element, XMIResource xmiResource) {
+        // Find nearest ancestor with a structured ID (starts with "(esm/")
+        EObject ancestor = element;
+        java.util.List<String> pathSegments = new java.util.ArrayList<>();
+        int checkedCount = 0;
+        String elementName = element.eClass().getName();
+
+        while (ancestor != null) {
+            String ancestorId = xmiResource.getID(ancestor);
+            checkedCount++;
+            if (ancestorId != null && ancestorId.startsWith("(esm/")) {
+                // Found the ancestor with structured ID
+                String baseId = ancestorId;
+
+                // Build containment path from ancestor to element
+                EObject current = element;
+                while (current != null && current != ancestor) {
+                    EObject parent = current.eContainer();
+                    if (parent != null) {
+                        String featureName = getContainmentName(parent, current);
+                        pathSegments.add(0, featureName);
+                    }
+                    current = parent;
+                }
+
+                // If we have path segments, append them to base ID
+                if (!pathSegments.isEmpty()) {
+                    String result = baseId + "/" + String.join("/", pathSegments);
+                    log.debug("Derived ID for {}: {} (ancestor: {}, path: {})",
+                            elementName, result, ancestor.eClass().getName(), pathSegments);
+                    return result;
+                }
+                log.debug("Element {} has ancestor with ID but no path segments", elementName);
+                return baseId;
+            }
+            ancestor = ancestor.eContainer();
+        }
+
+        log.debug("No ancestor with (esm/ ID found for {} (checked {} ancestors)", elementName, checkedCount);
+        return null;
     }
 
     /**
