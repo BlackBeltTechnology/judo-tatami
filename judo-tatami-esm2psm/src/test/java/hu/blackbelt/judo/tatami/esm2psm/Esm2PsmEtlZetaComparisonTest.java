@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
@@ -329,5 +330,299 @@ class Esm2PsmEtlZetaComparisonTest {
             counts.merge(typeName, 1, Integer::sum);
         }
         return counts;
+    }
+
+    @Test
+    @DisplayName("Analyze XMI ID rule name patterns between ETL and Zeta")
+    void analyzeXmiIdPatterns() throws Exception {
+        log.info("================================================================================");
+        log.info("XMI ID Pattern Analysis: ETL vs Zeta");
+        log.info("================================================================================");
+
+        // Run ETL transformation
+        PsmModel etlPsmModel = buildPsmModel().build();
+        executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(etlPsmModel)
+                .transformationMode(TransformationMode.ETL));
+
+        esmModel = NorthwindEsmModel.fullDemo();
+
+        // Run Zeta transformation
+        PsmModel zetaPsmModel = buildPsmModel().build();
+        executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(zetaPsmModel)
+                .transformationMode(TransformationMode.ZETA));
+
+        // Build XMI ID maps
+        Map<String, EObject> etlIds = ModelComparator.buildXmiIdMap(etlPsmModel.getResource());
+        Map<String, EObject> zetaIds = ModelComparator.buildXmiIdMap(zetaPsmModel.getResource());
+
+        log.info("ETL XMI IDs: {}", etlIds.size());
+        log.info("Zeta XMI IDs: {}", zetaIds.size());
+
+        // Extract rule suffixes
+        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("\\)/([^/]+)");
+
+        Map<String, Integer> etlRules = new TreeMap<>();
+        for (String id : etlIds.keySet()) {
+            java.util.regex.Matcher m = pattern.matcher(id);
+            if (m.find()) {
+                etlRules.merge(m.group(1), 1, Integer::sum);
+            }
+        }
+
+        Map<String, Integer> zetaRules = new TreeMap<>();
+        for (String id : zetaIds.keySet()) {
+            java.util.regex.Matcher m = pattern.matcher(id);
+            if (m.find()) {
+                zetaRules.merge(m.group(1), 1, Integer::sum);
+            }
+        }
+
+        log.info("\n=== ETL Rule Suffixes (top 30) ===");
+        etlRules.entrySet().stream()
+                .sorted((a, b) -> b.getValue() - a.getValue())
+                .limit(30)
+                .forEach(e -> log.info("{} {}", String.format("%5d", e.getValue()), e.getKey()));
+
+        log.info("\n=== Zeta Rule Suffixes (top 30) ===");
+        zetaRules.entrySet().stream()
+                .sorted((a, b) -> b.getValue() - a.getValue())
+                .limit(30)
+                .forEach(e -> log.info("{} {}", String.format("%5d", e.getValue()), e.getKey()));
+
+        log.info("\n=== Rules only in ETL (missing in Zeta) ===");
+        etlRules.keySet().stream()
+                .filter(r -> !zetaRules.containsKey(r))
+                .sorted()
+                .forEach(r -> log.info("{} {}", String.format("%5d", etlRules.get(r)), r));
+
+        log.info("\n=== Rules only in Zeta (extra) ===");
+        zetaRules.keySet().stream()
+                .filter(r -> !etlRules.containsKey(r))
+                .sorted()
+                .forEach(r -> log.info("{} {}", String.format("%5d", zetaRules.get(r)), r));
+
+        log.info("\n=== Rules in both with count differences ===");
+        Set<String> commonRules = new TreeSet<>(etlRules.keySet());
+        commonRules.retainAll(zetaRules.keySet());
+        commonRules.stream()
+                .filter(r -> !etlRules.get(r).equals(zetaRules.get(r)))
+                .forEach(r -> log.info("{} ETL={} Zeta={} diff={}",
+                        r, etlRules.get(r), zetaRules.get(r),
+                        zetaRules.get(r) - etlRules.get(r)));
+
+        log.info("================================================================================");
+    }
+
+    @Test
+    @DisplayName("Investigate source path mismatches between ETL and Zeta")
+    void investigateSourcePathMismatches() throws Exception {
+        log.info("================================================================================");
+        log.info("Source Path Mismatch Investigation");
+        log.info("================================================================================");
+
+        // Run ETL transformation
+        PsmModel etlPsmModel = buildPsmModel().build();
+        executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(etlPsmModel)
+                .transformationMode(TransformationMode.ETL));
+
+        esmModel = NorthwindEsmModel.fullDemo();
+
+        // Run Zeta transformation
+        PsmModel zetaPsmModel = buildPsmModel().build();
+        executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(zetaPsmModel)
+                .transformationMode(TransformationMode.ZETA));
+
+        // Build XMI ID maps
+        Map<String, EObject> etlIds = ModelComparator.buildXmiIdMap(etlPsmModel.getResource());
+        Map<String, EObject> zetaIds = ModelComparator.buildXmiIdMap(zetaPsmModel.getResource());
+
+        // Parse XMI IDs into components
+        java.util.regex.Pattern idPattern = java.util.regex.Pattern.compile("\\(esm/([^)]+)\\)/(.+)");
+
+        // Group by rule name suffix (normalized - strip "Create" prefix)
+        Map<String, List<String>> etlByRule = new HashMap<>();
+        Map<String, List<String>> zetaByRule = new HashMap<>();
+
+        for (String id : etlIds.keySet()) {
+            java.util.regex.Matcher m = idPattern.matcher(id);
+            if (m.find()) {
+                String ruleName = m.group(2).split("/")[0]; // Get first part of rule
+                etlByRule.computeIfAbsent(ruleName, k -> new ArrayList<>()).add(id);
+            }
+        }
+
+        for (String id : zetaIds.keySet()) {
+            java.util.regex.Matcher m = idPattern.matcher(id);
+            if (m.find()) {
+                String ruleName = m.group(2).split("/")[0];
+                // Normalize: strip "Create" prefix
+                if (ruleName.startsWith("Create") && ruleName.length() > 6) {
+                    ruleName = ruleName.substring(6);
+                }
+                zetaByRule.computeIfAbsent(ruleName, k -> new ArrayList<>()).add(id);
+            }
+        }
+
+        // Find rules where counts match but IDs differ (source path mismatch)
+        log.info("\n=== Analyzing source path mismatches ===");
+
+        Set<String> commonRules = new HashSet<>(etlByRule.keySet());
+        commonRules.retainAll(zetaByRule.keySet());
+
+        int totalMismatches = 0;
+        for (String rule : commonRules.stream().sorted().limit(10).collect(Collectors.toList())) {
+            List<String> etlList = etlByRule.get(rule);
+            List<String> zetaList = zetaByRule.get(rule);
+
+            if (etlList.size() == zetaList.size() && etlList.size() <= 5) {
+                // Extract source IDs
+                Set<String> etlSources = etlList.stream()
+                        .map(id -> {
+                            java.util.regex.Matcher m = idPattern.matcher(id);
+                            return m.find() ? m.group(1) : null;
+                        })
+                        .filter(s -> s != null)
+                        .collect(Collectors.toSet());
+
+                Set<String> zetaSources = zetaList.stream()
+                        .map(id -> {
+                            java.util.regex.Matcher m = idPattern.matcher(id);
+                            return m.find() ? m.group(1) : null;
+                        })
+                        .filter(s -> s != null)
+                        .collect(Collectors.toSet());
+
+                if (!etlSources.equals(zetaSources)) {
+                    log.info("\nRule: {} (count: {})", rule, etlList.size());
+                    log.info("  ETL IDs:");
+                    etlList.forEach(id -> {
+                        EObject obj = etlIds.get(id);
+                        String name = getElementName(obj);
+                        log.info("    {} -> {}", id, name);
+                    });
+                    log.info("  Zeta IDs:");
+                    zetaList.forEach(id -> {
+                        EObject obj = zetaIds.get(id);
+                        String name = getElementName(obj);
+                        log.info("    {} -> {}", id, name);
+                    });
+                    totalMismatches++;
+                }
+            }
+        }
+
+        // Show specific high-volume examples
+        log.info("\n=== High-volume rule examples (ExtensionPackage) ===");
+        List<String> etlExtPkg = etlByRule.getOrDefault("ExtensionPackage", Collections.emptyList());
+        List<String> zetaExtPkg = zetaByRule.getOrDefault("ExtensionPackage", Collections.emptyList());
+
+        log.info("ETL ExtensionPackage count: {}", etlExtPkg.size());
+        log.info("Zeta ExtensionPackage count: {}", zetaExtPkg.size());
+
+        log.info("ETL first 5 ExtensionPackage IDs:");
+        etlExtPkg.stream().limit(5).forEach(id -> {
+            EObject obj = etlIds.get(id);
+            log.info("  {} -> {}", id, getElementName(obj));
+        });
+
+        log.info("Zeta first 5 ExtensionPackage IDs:");
+        zetaExtPkg.stream().limit(5).forEach(id -> {
+            EObject obj = zetaIds.get(id);
+            log.info("  {} -> {}", id, getElementName(obj));
+        });
+
+        log.info("\n=== Total rules with source path mismatches: {} ===", totalMismatches);
+        log.info("================================================================================");
+    }
+
+    private String getElementName(EObject obj) {
+        if (obj == null) return "null";
+        try {
+            Object name = obj.eGet(obj.eClass().getEStructuralFeature("name"));
+            String typeName = obj.eClass().getName();
+            return typeName + ":" + (name != null ? name : "<unnamed>");
+        } catch (Exception e) {
+            return obj.eClass().getName() + ":<no name>";
+        }
+    }
+
+    @Test
+    @DisplayName("Compare specific element type XMI IDs between ETL and Zeta")
+    void compareElementTypeIds() throws Exception {
+        log.info("================================================================================");
+        log.info("Element Type XMI ID Comparison");
+        log.info("================================================================================");
+
+        // Run ETL transformation
+        PsmModel etlPsmModel = buildPsmModel().build();
+        executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(etlPsmModel)
+                .transformationMode(TransformationMode.ETL));
+
+        esmModel = NorthwindEsmModel.fullDemo();
+
+        // Run Zeta transformation
+        PsmModel zetaPsmModel = buildPsmModel().build();
+        executeEsm2PsmTransformation(esm2PsmParameter()
+                .esmModel(esmModel)
+                .psmModel(zetaPsmModel)
+                .transformationMode(TransformationMode.ZETA));
+
+        // Build XMI ID maps
+        Map<String, EObject> etlIds = ModelComparator.buildXmiIdMap(etlPsmModel.getResource());
+        Map<String, EObject> zetaIds = ModelComparator.buildXmiIdMap(zetaPsmModel.getResource());
+
+        // Group by element type
+        Map<String, List<Map.Entry<String, EObject>>> etlByType = new TreeMap<>();
+        Map<String, List<Map.Entry<String, EObject>>> zetaByType = new TreeMap<>();
+
+        for (Map.Entry<String, EObject> entry : etlIds.entrySet()) {
+            String type = entry.getValue().eClass().getName();
+            etlByType.computeIfAbsent(type, k -> new ArrayList<>()).add(entry);
+        }
+
+        for (Map.Entry<String, EObject> entry : zetaIds.entrySet()) {
+            String type = entry.getValue().eClass().getName();
+            zetaByType.computeIfAbsent(type, k -> new ArrayList<>()).add(entry);
+        }
+
+        // Show element types and their ID patterns
+        log.info("\n=== EnumerationType IDs ===");
+        log.info("ETL ({} elements):", etlByType.getOrDefault("EnumerationType", List.of()).size());
+        etlByType.getOrDefault("EnumerationType", List.of()).stream().limit(10).forEach(e ->
+            log.info("  {} -> {}", e.getKey(), getElementName(e.getValue())));
+
+        log.info("Zeta ({} elements):", zetaByType.getOrDefault("EnumerationType", List.of()).size());
+        zetaByType.getOrDefault("EnumerationType", List.of()).stream().limit(10).forEach(e ->
+            log.info("  {} -> {}", e.getKey(), getElementName(e.getValue())));
+
+        log.info("\n=== EnumerationMember IDs ===");
+        log.info("ETL ({} elements):", etlByType.getOrDefault("EnumerationMember", List.of()).size());
+        etlByType.getOrDefault("EnumerationMember", List.of()).stream().limit(10).forEach(e ->
+            log.info("  {} -> {}", e.getKey(), getElementName(e.getValue())));
+
+        log.info("Zeta ({} elements):", zetaByType.getOrDefault("EnumerationMember", List.of()).size());
+        zetaByType.getOrDefault("EnumerationMember", List.of()).stream().limit(10).forEach(e ->
+            log.info("  {} -> {}", e.getKey(), getElementName(e.getValue())));
+
+        log.info("\n=== Package IDs ===");
+        log.info("ETL ({} elements):", etlByType.getOrDefault("Package", List.of()).size());
+        etlByType.getOrDefault("Package", List.of()).stream().limit(10).forEach(e ->
+            log.info("  {} -> {}", e.getKey(), getElementName(e.getValue())));
+
+        log.info("Zeta ({} elements):", zetaByType.getOrDefault("Package", List.of()).size());
+        zetaByType.getOrDefault("Package", List.of()).stream().limit(10).forEach(e ->
+            log.info("  {} -> {}", e.getKey(), getElementName(e.getValue())));
+
+        log.info("================================================================================");
     }
 }

@@ -299,10 +299,14 @@ public class ActorRules {
 
             // Create security relation
             TransferObjectRelation security = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID
+            setElementId(security, source, SUFFIX_METADATA_TYPE_SECURITY, ctx);
             security.setName("security");
             security.setEmbedded(true);
 
             Cardinality securityCardinality = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID
+            setElementId(securityCardinality, source, SUFFIX_METADATA_TYPE_SECURITY_CARDINALITY, ctx);
             securityCardinality.setLower(0);
             securityCardinality.setUpper(-1);
             security.setCardinality(securityCardinality);

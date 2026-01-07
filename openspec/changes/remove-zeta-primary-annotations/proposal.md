@@ -241,3 +241,92 @@ Finalize with actor rules and expression types.
 - ETL transformation rules: `transformations/psm/modules/**/*.etl`
 - Existing Zeta rules: `judo-tatami-esm2psm/src/main/java/hu/blackbelt/judo/tatami/esm2psm/zeta/rules/`
 - Transformation rule names: `Esm2PsmTransformationRuleNames.java`
+
+---
+
+## Phase 2: XMI ID Parity (Follow-up Work)
+
+### Background
+
+After completing the @Primary annotation removal, XMI ID comparison tests revealed that ETL and Zeta generate different XMI IDs for the same model elements. ETL generates rule-based IDs like `(esm/<source-id>)/<RuleName>` for every element, while Zeta's `ctx.create()` calls produce derived IDs from parent containers.
+
+### Root Cause
+
+- **ETL Pattern**: Every element gets an explicit ID via `setId("(esm/" + s.getId() + ")/<RuleName>")`
+- **Zeta Pattern**: `ctx.create()` (315 calls) produces derived IDs; `ctx.createTarget()` (22 calls) sets proper IDs
+- Elements created with `ctx.create()` get IDs like `(esm/<parent-source>)/<ParentRule>/Elements/N` instead of the ETL pattern
+
+### Solution
+
+Add `TransformationHelper.setElementId(target, source, SUFFIX_*, ctx)` calls after each `ctx.create()` call to set ETL-compatible XMI IDs.
+
+### Progress (as of 2026-01-07)
+
+| Milestone | XMI ID Differences | Status |
+|-----------|-------------------|--------|
+| Initial state | 5,926 | Baseline |
+| After Phase 1 (@Primary removal) | 4,022 | 32% improvement |
+| After OperationRules.java fixes | 2,929 | 51% improvement |
+| **Current state** | **2,822** | **52% improvement** |
+
+### Completed Work
+
+#### OperationRules.java (~120 setElementId calls added)
+- ✅ Actor operations (GetMetadata, GetPrincipal)
+- ✅ Delete/Update/Refresh operations for TransferObjectType
+- ✅ Bound/Unbound transfer operations
+- ✅ List/Create/Validate operations for relations
+- ✅ Reference operations (Set/Unset/Add/Remove)
+- ✅ GetRange and GetTemplate operations
+- ✅ BoundOperation and OperationBody
+
+#### ActorRules.java
+- ✅ MetadataType security relation and cardinality
+
+### Next Steps (Remaining Work)
+
+#### 1. ServiceRules.java (~60 ctx.create() calls without setElementId)
+Priority rules to fix:
+- `createQueryCustomizerType` - nested relations/attributes
+- `createQuerySeekingType` - nested attributes
+- `createQueryOrderingType` - nested attributes
+- `createQueryFilterType` - filter attributes
+- `createTransferAttribute*` rules
+- `createTransferObjectRelation*` rules
+
+#### 2. ActorRules.java (~12 ctx.create() calls remaining)
+- Access relation creation
+- Claim creation
+- Navigation property creation
+- Static navigation creation
+
+#### 3. DataRules.java
+- Check for ctx.create() calls needing XMI IDs
+
+#### 4. TypeRules.java
+- Check for ctx.create() calls needing XMI IDs
+
+### Technical Pattern
+
+For each `ctx.create()` call, add:
+```java
+// After ctx.create():
+SomeType target = ctx.create(SomeType.class);
+// Set ETL-compatible XMI ID
+TransformationHelper.setElementId(target, source, SUFFIX_RULE_NAME, ctx);
+```
+
+SUFFIX constants are defined in `Esm2PsmTransformationRuleNames.java`.
+
+### Verification
+
+After each batch of fixes:
+1. Run `mvn test -Dtest=Esm2PsmEtlZetaComparisonTest#compareXmiIds -Djudo.test.comparison.xmiIds=true`
+2. Verify structural equivalence is maintained
+3. Check performance hasn't regressed (currently 19.21x faster than ETL)
+
+### Success Criteria for Phase 2
+
+1. XMI ID differences reduced to < 500 (preferably 0)
+2. All structural equivalence tests pass
+3. Performance remains > 15x faster than ETL

@@ -174,6 +174,7 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String SUFFIX_QUERY_CUSTOMIZER_ATTRIBUTE = "QueryCustomizerAttribute";
     public static final String SUFFIX_QUERY_SEEKING_TYPE = "QuerySeekingType";
     public static final String SUFFIX_QUERY_ORDERING_ENUMERATION = "QueryOrderingEnumeration";
+    public static final String SUFFIX_QUERY_ORDERING_ENUMERATION_MEMBER = "QueryOrderingEnumerationMember";
     public static final String SUFFIX_QUERY_ORDERING_TYPE = "QueryOrderingType";
     public static final String SUFFIX_DEFAULT_MAPPED_TRANSFER_OBJECT_TYPE = "DefaultMappedTransferObjectTypeForEntity";
 

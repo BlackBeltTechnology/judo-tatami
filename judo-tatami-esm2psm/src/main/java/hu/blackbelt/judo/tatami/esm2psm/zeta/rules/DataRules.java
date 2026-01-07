@@ -235,7 +235,7 @@ public class DataRules {
      * Lazy rule to create Cardinality for ReferenceTypedElement.
      */
     @TransformRule(
-        name = SUFFIX_CARDINALITY,
+        name = SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT,
         description = "Create Cardinality for reference typed elements"
     )
     @Lazy
@@ -268,7 +268,7 @@ public class DataRules {
             Containment target = createAndRegister(source, ctx, Containment.class, CREATE_NAMED_ELEMENT);
 
             // Set cardinality - use explicit rule name
-            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
 
             // Set target entity type
             if (source.getTarget() != null) {
@@ -321,7 +321,7 @@ public class DataRules {
             AssociationEnd target = createAndRegister(source, ctx, AssociationEnd.class, CREATE_NAMED_ELEMENT);
 
             // Set cardinality
-            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
 
             target.setReverseCascadeDelete(source.isReverseCascadeDelete());
 
@@ -377,7 +377,7 @@ public class DataRules {
                     CREATE_NAMED_ELEMENT, SUFFIX_ASSOCIATION_END);
 
             // Set cardinality
-            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
 
             target.setReverseCascadeDelete(source.isReverseCascadeDelete());
 
@@ -648,7 +648,7 @@ public class DataRules {
             target.setName(source.getName());
 
             // Set cardinality
-            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY, source));
+            target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
 
             // Set target entity type
             if (source.getTarget() != null) {

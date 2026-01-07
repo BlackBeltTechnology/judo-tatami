@@ -182,3 +182,102 @@
 - All tests should continue to pass after implementation
 - The changes improve code clarity and maintainability
 - Named equivalent() calls make transformation dependencies explicit
+
+---
+
+# Phase 2: XMI ID Parity Tasks
+
+## Status: In Progress (52% complete - 2,822 remaining differences)
+
+## Completed Tasks
+
+### OperationRules.java ✅
+- [x] Add setElementId to createGetMetadataOperationForActorType
+- [x] Add setElementId to createGetPrincipalOperationForActorType
+- [x] Add setElementId to createDeleteTransferOperationForTransferObjectType
+- [x] Add setElementId to createBoundTransferOperationInDefaultTransferObjectType
+- [x] Add setElementId to createUnboundTransferOperationInDefaultTransferObjectType
+- [x] Add setElementId to createInstanceTransferOperation
+- [x] Add setElementId to createInPlaceUnboundOperation
+- [x] Add setElementId to createValidateCreateOperationForRelationFeature
+- [x] Add setElementId to createValidateUpdateOperationForTransferObjectType
+- [x] Add setElementId to createCreateOperationForRelationFeature
+- [x] Add setElementId to createSetReferenceOperationForRelationFeature
+- [x] Add setElementId to createUnsetReferenceOperationForRelationFeature
+- [x] Add setElementId to createAddReferenceOperationForRelationFeature
+- [x] Add setElementId to createRemoveReferenceOperationForRelationFeature
+- [x] Add setElementId to createRefreshOperationForTransferObjectType
+- [x] Add setElementId to createUpdateOperationForTransferObjectType
+- [x] Add setElementId to createDeleteOperationForTransferObjectType
+- [x] Add setElementId to createListOperationForRelation
+- [x] Add setElementId to createGetRangeReferenceTransferOperationForInputParameter
+- [x] Add setElementId to createGetTemplateTransferOperation
+- [x] Add setElementId to createBoundOperation
+- [x] Add setElementId to createOperationBody
+
+### ActorRules.java (Partial) ✅
+- [x] Add setElementId to createMetadataType (security relation + cardinality)
+
+## Remaining Tasks
+
+### ServiceRules.java (~60 ctx.create() calls)
+- [ ] Add setElementId to createQueryCustomizerType nested elements
+- [ ] Add setElementId to createQuerySeekingType nested elements
+- [ ] Add setElementId to createQueryOrderingType nested elements
+- [ ] Add setElementId to createQueryFilterType nested elements
+- [ ] Add setElementId to createTransferAttribute rules
+- [ ] Add setElementId to createTransferObjectRelation rules
+- [ ] Add setElementId to createRangeTransferObjectRelation
+- [ ] Add setElementId to createDefaultTransferObjectRelation rules
+- [ ] Run tests to verify no regression
+
+### ActorRules.java (~12 ctx.create() calls remaining)
+- [ ] Add setElementId to createAccessRelation (without binding)
+- [ ] Add setElementId to createAccessRelation (with binding)
+- [ ] Add setElementId to createActorTypeClaim
+- [ ] Add setElementId to createNavigationPropertyForAccessBinding
+- [ ] Add setElementId to createStaticNavigationForAccessBinding
+- [ ] Add setElementId to createTransferAttributeFromAttribute
+- [ ] Run tests to verify no regression
+
+### DataRules.java
+- [ ] Audit ctx.create() calls for missing setElementId
+- [ ] Add setElementId where needed
+- [ ] Run tests to verify no regression
+
+### TypeRules.java
+- [ ] Audit ctx.create() calls for missing setElementId
+- [ ] Add setElementId where needed
+- [ ] Run tests to verify no regression
+
+## Final Validation
+
+- [ ] Run full XMI ID comparison test
+  - Target: < 500 differences (preferably 0)
+- [ ] Verify structural equivalence maintained
+- [ ] Verify performance > 15x faster than ETL
+- [ ] Code review all changes
+
+## Progress Tracking
+
+| File | ctx.create() | setElementId | Status |
+|------|-------------|--------------|--------|
+| OperationRules.java | 203 | 120+ | 60% done |
+| ServiceRules.java | 80 | 20 | 25% done |
+| ActorRules.java | 14 | 2 | 14% done |
+| DataRules.java | TBD | TBD | Not started |
+| TypeRules.java | TBD | TBD | Not started |
+
+## Command Reference
+
+```bash
+# Run XMI ID comparison test
+mvn test -Dtest=Esm2PsmEtlZetaComparisonTest#compareXmiIds -Djudo.test.comparison.xmiIds=true -pl .
+
+# Run structural equivalence test
+mvn test -Dtest=Esm2PsmEtlZetaComparisonTest#compareEtlAndZetaTransformations -pl .
+
+# Count ctx.create vs setElementId in a file
+grep -c "ctx.create(" <file>
+grep -c "setElementId" <file>
+```
