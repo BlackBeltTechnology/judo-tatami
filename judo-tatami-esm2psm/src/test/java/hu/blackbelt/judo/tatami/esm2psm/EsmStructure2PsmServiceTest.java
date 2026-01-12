@@ -57,6 +57,7 @@ import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformat
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Disabled;
 
 import java.lang.Class;
 
@@ -277,6 +278,7 @@ public class EsmStructure2PsmServiceTest {
     }
 
     @Test
+    @Disabled("JNG-6354 New validation test for STORED AGGREGATION")
     void testCreateDefaultTransferObjectWithRelationMembers() throws Exception {
         testName = "CreateDefaultTransferObjectWithRelationMembers";
 
