@@ -62,6 +62,7 @@ import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
 
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.createAndRegister;
+import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.createAndRegisterWithRuleName;
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.setXmiId;
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper.getEsmId;
 
@@ -823,6 +824,9 @@ public class ServiceRules {
             MappedTransferObjectType target =
                     ctx.create(MappedTransferObjectType.class);
 
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/DefaultMappedTransferObjectTypeForEntity
+            TransformationHelper.setElementId(target, source, "DefaultMappedTransferObjectTypeForEntity", ctx);
+
             // Cache immediately to prevent duplicate creation
             ctx.getElementResolutionCache().addMapping(source, "CreateDefaultMappedTransferObjectTypeForEntity", target, false);
 
@@ -879,7 +883,8 @@ public class ServiceRules {
     @Guard(method = "isTransientTransferAttribute")
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeFromAttribute() {
         return (source, ctx) -> {
-            TransferAttribute target = createAndRegister(source, ctx, TransferAttribute.class, CREATE_NAMED_ELEMENT);
+            TransferAttribute target = createAndRegisterWithRuleName(source, ctx, TransferAttribute.class,
+                    SUFFIX_TRANSFER_ATTRIBUTE_FROM_ATTRIBUTE_PLAIN, CREATE_NAMED_ELEMENT);
             setTransferAttributeBaseProperties(source, target, ctx);
 
             // No binding for TRANSIENT attributes
@@ -913,7 +918,8 @@ public class ServiceRules {
     @Guard(method = "isMappedTransferAttribute")
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeFromBound() {
         return (source, ctx) -> {
-            TransferAttribute target = createAndRegister(source, ctx, TransferAttribute.class, CREATE_NAMED_ELEMENT);
+            TransferAttribute target = createAndRegisterWithRuleName(source, ctx, TransferAttribute.class,
+                    SUFFIX_TRANSFER_ATTRIBUTE_FROM_BOUND, CREATE_NAMED_ELEMENT);
             setTransferAttributeBaseProperties(source, target, ctx);
 
             // Set binding based on binding's memberType
@@ -966,7 +972,8 @@ public class ServiceRules {
     @Guard(method = "isDerivedTransferAttribute")
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeFromProperty() {
         return (source, ctx) -> {
-            TransferAttribute target = createAndRegister(source, ctx, TransferAttribute.class, CREATE_NAMED_ELEMENT);
+            TransferAttribute target = createAndRegisterWithRuleName(source, ctx, TransferAttribute.class,
+                    SUFFIX_TRANSFER_ATTRIBUTE_FROM_PROPERTY_PLAIN, CREATE_NAMED_ELEMENT);
             setTransferAttributeBaseProperties(source, target, ctx);
 
             // Set binding based on whether parent is mapped
@@ -1014,6 +1021,8 @@ public class ServiceRules {
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeForDefaultValue() {
         return (source, ctx) -> {
             TransferAttribute target = ctx.create(TransferAttribute.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/TransferAttributeForDefaultValue
+            TransformationHelper.setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FOR_DEFAULT_VALUE, ctx);
 
             // Get the default equivalent (DataProperty or StaticData)
             Object defaultEquivalent = getDataMemberPSMDefaultEquivalent(source, ctx);
@@ -1185,7 +1194,8 @@ public class ServiceRules {
     @Guard(method = "isNonMappedTransferRelation")
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationFromRelationOrProperty() {
         return (source, ctx) -> {
-            TransferObjectRelation target = createAndRegister(source, ctx, TransferObjectRelation.class, CREATE_NAMED_ELEMENT);
+            TransferObjectRelation target = createAndRegisterWithRuleName(source, ctx, TransferObjectRelation.class,
+                    SUFFIX_TRANSFER_OBJECT_RELATION_FROM_RELATION_OR_PROPERTY, CREATE_NAMED_ELEMENT);
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding based on whether parent is mapped
@@ -1239,7 +1249,8 @@ public class ServiceRules {
     @Guard(method = "isMappedToStoredOneWayRelation")
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationFromBoundToStoredOneWayRelationMember() {
         return (source, ctx) -> {
-            TransferObjectRelation target = createAndRegister(source, ctx, TransferObjectRelation.class, CREATE_NAMED_ELEMENT);
+            TransferObjectRelation target = createAndRegisterWithRuleName(source, ctx, TransferObjectRelation.class,
+                    SUFFIX_TRANSFER_OBJECT_RELATION_FROM_STORED_ONE_WAY, CREATE_NAMED_ELEMENT);
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding based on whether the bound relation is a composition
@@ -1279,7 +1290,8 @@ public class ServiceRules {
     @Guard(method = "isMappedToDerivedOneWayRelation")
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationFromBoundToDerivedOneWayRelationMember() {
         return (source, ctx) -> {
-            TransferObjectRelation target = createAndRegister(source, ctx, TransferObjectRelation.class, CREATE_NAMED_ELEMENT);
+            TransferObjectRelation target = createAndRegisterWithRuleName(source, ctx, TransferObjectRelation.class,
+                    SUFFIX_TRANSFER_OBJECT_RELATION_FROM_DERIVED_ONE_WAY, CREATE_NAMED_ELEMENT);
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding to NavigationProperty
@@ -1312,7 +1324,8 @@ public class ServiceRules {
     @Guard(method = "isMappedToTwoWayRelation")
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationFromBoundToTwoWayRelationMember() {
         return (source, ctx) -> {
-            TransferObjectRelation target = createAndRegister(source, ctx, TransferObjectRelation.class, CREATE_NAMED_ELEMENT);
+            TransferObjectRelation target = createAndRegisterWithRuleName(source, ctx, TransferObjectRelation.class,
+                    SUFFIX_TRANSFER_OBJECT_RELATION_FROM_TWO_WAY, CREATE_NAMED_ELEMENT);
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding to AssociationEnd
@@ -1339,8 +1352,9 @@ public class ServiceRules {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         target.setName(source.getName());
 
-        // Set cardinality
+        // Set cardinality with ETL-compatible XMI ID
         Cardinality cardinality = ctx.create(Cardinality.class);
+        TransformationHelper.setElementId(cardinality, source, SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, ctx);
         cardinality.setLower(source.getLower());
         cardinality.setUpper(source.getUpper());
         target.setCardinality(cardinality);
@@ -1461,6 +1475,8 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, TransferObjectRelation> createRangeTransferObjectRelation() {
         return (source, ctx) -> {
             TransferObjectRelation target = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/RangeTransferObjectRelation
+            TransformationHelper.setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION, ctx);
 
             // Get the range binding to use its name
             Object rangeBinding = getPSMRangeEquivalent(source, ctx);
@@ -1474,6 +1490,8 @@ public class ServiceRules {
 
             // Set cardinality to 0..*
             Cardinality cardinality = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/RangeTransferObjectRelation/Cardinality
+            TransformationHelper.setElementId(cardinality, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION + "/Cardinality", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(-1);
             target.setCardinality(cardinality);
@@ -1494,10 +1512,6 @@ public class ServiceRules {
                     psmTO.getRelations().add(target);
                 }
             }
-
-            // Set IDs: (esm/<id>)/RangeTransferObjectRelation
-            String cardinalityId = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelation/Cardinality";
-            setXmiId(cardinality, cardinalityId, ctx);
 
             LOG.debug("Created RangeTransferObjectRelation: {}", target.getName());
             return target;
@@ -1547,6 +1561,8 @@ public class ServiceRules {
                     ((Operation) source.eContainer()).getName(),
                     source.eContainer().eContainer().getClass().getSimpleName());
             TransferObjectRelation target = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/RangeTransferObjectRelationForInput
+            TransformationHelper.setElementId(target, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION_FOR_INPUT, ctx);
 
             // Get the range binding to use its name
             Object rangeBinding = getParameterPSMRangeEquivalent(source, ctx);
@@ -1562,6 +1578,8 @@ public class ServiceRules {
 
             // Set cardinality to 0..*
             Cardinality cardinality = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/RangeTransferObjectRelationForInput/Cardinality
+            TransformationHelper.setElementId(cardinality, source, SUFFIX_RANGE_TRANSFER_OBJECT_RELATION_FOR_INPUT + "/Cardinality", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(-1);
             target.setCardinality(cardinality);
@@ -1598,10 +1616,6 @@ public class ServiceRules {
                             operation.eContainer().getClass().getSimpleName());
                 }
             }
-
-            // Set IDs
-            String cardinalityId = "(esm/" + getEsmId(source) + ")/RangeTransferObjectRelationForInput/Cardinality";
-            setXmiId(cardinality, cardinalityId, ctx);
 
             LOG.debug("Created RangeTransferObjectRelationForInputParameter: {}", target.getName());
             return target;
@@ -1674,6 +1688,8 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, TransferObjectRelation> createDefaultTransferObjectRelation() {
         return (source, ctx) -> {
             TransferObjectRelation target = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/DefaultTransferObjectRelation
+            TransformationHelper.setElementId(target, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_RELATION, ctx);
 
             // Get the default binding to use its name
             Object defaultBinding = getPSMDefaultEquivalent(source, ctx);
@@ -1687,6 +1703,8 @@ public class ServiceRules {
 
             // Set cardinality to 0..upper
             Cardinality cardinality = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/DefaultTransferObjectRelation/Cardinality
+            TransformationHelper.setElementId(cardinality, source, SUFFIX_DEFAULT_TRANSFER_OBJECT_RELATION + "/Cardinality", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
@@ -1707,10 +1725,6 @@ public class ServiceRules {
                     psmTO.getRelations().add(target);
                 }
             }
-
-            // Set IDs: (esm/<id>)/DefaultTransferObjectRelation
-            String cardinalityId = "(esm/" + getEsmId(source) + ")/DefaultTransferObjectRelation/Cardinality";
-            setXmiId(cardinality, cardinalityId, ctx);
 
             LOG.debug("Created DefaultTransferObjectRelation: {}", target.getName());
             return target;
@@ -1826,6 +1840,8 @@ public class ServiceRules {
     public TransformFunction<DataMember, DataProperty> createDataPropertyForTransferAttributeBinding() {
         return (source, ctx) -> {
             DataProperty target = ctx.create(DataProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/DataPropertyForTransferAttributeBinding
+            TransformationHelper.setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_TRANSFER_ATTRIBUTE_BINDING, ctx);
 
             // Set name in the pattern: "_" + name + "_" + fqName
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
@@ -1837,10 +1853,11 @@ public class ServiceRules {
                 target.setDataType(EsmTypeExtensions.getPSMEquivalent(source.getDataType(), ctx));
             }
 
-            // Set getter expression from source's getterExpression
+            // Set getter expression from source's getterExpression - ETL uses GetterExpressionForDataProperty
             if (source.getGetterExpression() != null && !source.getGetterExpression().trim().isEmpty()) {
                 hu.blackbelt.judo.meta.psm.derived.DataExpressionType expr =
                         ctx.create(hu.blackbelt.judo.meta.psm.derived.DataExpressionType.class);
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForDataProperty", ctx);
                 expr.setExpression(source.getGetterExpression());
                 // Set parameterType if input is defined
                 if (source.getInput() != null) {
@@ -1886,6 +1903,8 @@ public class ServiceRules {
     public TransformFunction<DataMember, hu.blackbelt.judo.meta.psm.derived.StaticData> createStaticDataForTransferAttributeBinding() {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.psm.derived.StaticData target = ctx.create(hu.blackbelt.judo.meta.psm.derived.StaticData.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/StaticDataForTransferAttributeBinding
+            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_DATA_FOR_TRANSFER_ATTRIBUTE_BINDING, ctx);
 
             // Set name in the pattern: "_" + name + "_binding_" + containerName
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
@@ -1897,10 +1916,11 @@ public class ServiceRules {
                 target.setDataType(EsmTypeExtensions.getPSMEquivalent(source.getDataType(), ctx));
             }
 
-            // Set getter expression
+            // Set getter expression - ETL uses GetterExpressionForStaticDataAsTransferAttributeBinding
             if (source.getGetterExpression() != null && !source.getGetterExpression().trim().isEmpty()) {
                 hu.blackbelt.judo.meta.psm.derived.DataExpressionType expr =
                         ctx.create(hu.blackbelt.judo.meta.psm.derived.DataExpressionType.class);
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForStaticDataAsTransferAttributeBinding", ctx);
                 expr.setExpression(source.getGetterExpression());
                 // Set parameterType if input is defined
                 if (source.getInput() != null) {
@@ -1939,13 +1959,16 @@ public class ServiceRules {
     public TransformFunction<OneWayRelationMember, NavigationProperty> createNavigationPropertyForTransferObjectRelationBinding() {
         return (source, ctx) -> {
             NavigationProperty target = ctx.create(NavigationProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationPropertyForTransferObjectRelationBinding
+            TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_BINDING, ctx);
 
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
                     (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.eContainer();
             target.setName("_" + source.getName() + "_" + getNamespaceElementFQName(parentTO).replace("::", "_"));
 
-            // Set cardinality
+            // Set cardinality - ETL uses separate rule with CardinalityForTransferObjectRelationBinding suffix
             Cardinality cardinality = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(cardinality, source, "CardinalityForTransferObjectRelationBinding", ctx);
             cardinality.setLower(source.getLower());
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
@@ -1961,9 +1984,10 @@ public class ServiceRules {
                 }
             }
 
-            // Set getter expression
+            // Set getter expression - ETL uses GetterExpressionForTransferObjectRelationBinding suffix
             if (source.getGetterExpression() != null && !source.getGetterExpression().trim().isEmpty()) {
                 ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferObjectRelationBinding", ctx);
                 expr.setExpression(source.getGetterExpression());
                 // Set parameterType if input is defined
                 if (source.getInput() != null) {
@@ -2007,13 +2031,17 @@ public class ServiceRules {
     public TransformFunction<OneWayRelationMember, StaticNavigation> createStaticNavigationForExposedGraph() {
         return (source, ctx) -> {
             StaticNavigation target = ctx.create(StaticNavigation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/StaticNavigationForExposedGraph
+            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_EXPOSED_GRAPH, ctx);
 
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
                     (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.eContainer();
             target.setName("_" + source.getName() + "_selector_" + parentTO.getName());
 
-            // Set cardinality
+            // Set cardinality with ETL-compatible XMI ID
             Cardinality cardinality = ctx.create(Cardinality.class);
+            // ETL uses separate CreateCardinalityForExposedGraphSelector rule
+            TransformationHelper.setElementId(cardinality, source, SUFFIX_CARDINALITY_FOR_EXPOSED_GRAPH_SELECTOR, ctx);
             cardinality.setLower(source.getLower());
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
@@ -2029,9 +2057,11 @@ public class ServiceRules {
                 }
             }
 
-            // Set getter expression
+            // Set getter expression with ETL-compatible XMI ID
             if (source.getGetterExpression() != null && !source.getGetterExpression().trim().isEmpty()) {
                 ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
+                // ETL uses separate CreateGetterExpressionForExposedGraphSelector rule
+                TransformationHelper.setElementId(expr, source, SUFFIX_GETTER_EXPRESSION_FOR_EXPOSED_GRAPH, ctx);
                 expr.setExpression(source.getGetterExpression());
                 // Set parameterType if input is defined
                 if (source.getInput() != null) {
@@ -2075,13 +2105,16 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, NavigationProperty> createNavigationPropertyForTransferObjectRelationRange() {
         return (source, ctx) -> {
             NavigationProperty target = ctx.create(NavigationProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationPropertyForTransferObjectRelationRange
+            TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_TRANSFER_OBJECT_RELATION_RANGE, ctx);
 
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
                     (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.eContainer();
             target.setName("_" + source.getName() + "_range_" + getNamespaceElementFQName(parentTO).replace("::", "_"));
 
-            // Set cardinality - range is always 0..*
+            // Set cardinality - range is always 0..* - ETL uses CardinalityForTransferObjectRelationRange
             Cardinality cardinality = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(cardinality, source, "CardinalityForTransferObjectRelationRange", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(-1);
             target.setCardinality(cardinality);
@@ -2097,9 +2130,11 @@ public class ServiceRules {
                 }
             }
 
-            // Set getter expression based on rangeType
+            // Set getter expression based on rangeType - ETL uses different suffixes per range type
             ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
             if (source.getRangeType() == RangeType.ANY) {
+                // ETL uses GetterExpressionForTransferObjectRelationAnyRange for ANY range type
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferObjectRelationAnyRange", ctx);
                 // For ANY range type, use the target entity's FQName
                 if (source.getTarget() != null && source.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
                     hu.blackbelt.judo.meta.esm.structure.TransferObjectType targetTO =
@@ -2109,6 +2144,8 @@ public class ServiceRules {
                     }
                 }
             } else {
+                // ETL uses GetterExpressionForTransferObjectRelationDerivedRange for DERIVED range type
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferObjectRelationDerivedRange", ctx);
                 // For DERIVED range type, use the rangeExpression
                 expr.setExpression(source.getRangeExpression());
             }
@@ -2147,13 +2184,16 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, StaticNavigation> createStaticNavigationForTransferObjectRelationRange() {
         return (source, ctx) -> {
             StaticNavigation target = ctx.create(StaticNavigation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/StaticNavigationForTransferObjectRelationRange
+            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_TRANSFER_OBJECT_RELATION_RANGE, ctx);
 
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
                     (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.eContainer();
             target.setName("_" + source.getName() + "_range_" + getNamespaceElementFQName(parentTO).replace("::", "_"));
 
-            // Set cardinality - range is always 0..*
+            // Set cardinality - range is always 0..* - ETL uses CardinalityForTransferObjectRelationRange
             Cardinality cardinality = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(cardinality, source, "CardinalityForTransferObjectRelationRange", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(-1);
             target.setCardinality(cardinality);
@@ -2169,9 +2209,11 @@ public class ServiceRules {
                 }
             }
 
-            // Set getter expression based on rangeType
+            // Set getter expression based on rangeType - ETL uses different suffixes per range type
             ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
             if (source.getRangeType() == RangeType.ANY) {
+                // ETL uses GetterExpressionForTransferObjectRelationAnyRange for ANY range type
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferObjectRelationAnyRange", ctx);
                 // For ANY range type, use the target entity's FQName
                 if (source.getTarget() != null && source.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
                     hu.blackbelt.judo.meta.esm.structure.TransferObjectType targetTO =
@@ -2181,6 +2223,8 @@ public class ServiceRules {
                     }
                 }
             } else {
+                // ETL uses GetterExpressionForTransferObjectRelationDerivedRange for DERIVED range type
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferObjectRelationDerivedRange", ctx);
                 // For DERIVED range type, use the rangeExpression
                 expr.setExpression(source.getRangeExpression());
             }
@@ -2235,6 +2279,8 @@ public class ServiceRules {
     public TransformFunction<hu.blackbelt.judo.meta.esm.operation.Parameter, NavigationProperty> createNavigationPropertyForInputParameterRange() {
         return (source, ctx) -> {
             NavigationProperty target = ctx.create(NavigationProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationPropertyForInputParameterRange
+            TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_INPUT_PARAMETER_RANGE, ctx);
 
             // Get parent hierarchy: Parameter -> Operation -> TransferObjectType
             Operation esmOperation = (Operation) source.eContainer();
@@ -2246,6 +2292,8 @@ public class ServiceRules {
 
             // Set cardinality - range is always 0..*
             Cardinality cardinality = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationPropertyForInputParameterRange/Cardinality
+            TransformationHelper.setElementId(cardinality, source, SUFFIX_NAVIGATION_PROPERTY_FOR_INPUT_PARAMETER_RANGE + "/Cardinality", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(-1);
             target.setCardinality(cardinality);
@@ -2333,6 +2381,8 @@ public class ServiceRules {
     public TransformFunction<hu.blackbelt.judo.meta.esm.operation.Parameter, StaticNavigation> createStaticNavigationForInputParameterRange() {
         return (source, ctx) -> {
             StaticNavigation target = ctx.create(StaticNavigation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/StaticNavigationForInputParameterRange
+            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_INPUT_PARAMETER_RANGE, ctx);
 
             // Get parent hierarchy: Parameter -> Operation -> TransferObjectType
             Operation esmOperation = (Operation) source.eContainer();
@@ -2344,6 +2394,8 @@ public class ServiceRules {
 
             // Set cardinality - range is always 0..*
             Cardinality cardinality = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/StaticNavigationForInputParameterRange/Cardinality
+            TransformationHelper.setElementId(cardinality, source, SUFFIX_STATIC_NAVIGATION_FOR_INPUT_PARAMETER_RANGE + "/Cardinality", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(-1);
             target.setCardinality(cardinality);
@@ -2431,13 +2483,16 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, NavigationProperty> createNavigationPropertyForTransferObjectRelationDefaultValue() {
         return (source, ctx) -> {
             NavigationProperty target = ctx.create(NavigationProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationPropertyForTransferObjectRelationDefaultValue
+            TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY_FOR_DEFAULT_VALUE, ctx);
 
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
                     (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.eContainer();
             target.setName("_" + source.getName() + "_default_" + getNamespaceElementFQName(parentTO).replace("::", "_"));
 
-            // Set cardinality - default is 0..upper
+            // Set cardinality - default is 0..upper - ETL uses CardinalityForTransferObjectRelationDefault
             Cardinality cardinality = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(cardinality, source, "CardinalityForTransferObjectRelationDefault", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
@@ -2453,8 +2508,9 @@ public class ServiceRules {
                 }
             }
 
-            // Set getter expression using defaultExpression
+            // Set getter expression using defaultExpression - ETL uses GetterExpressionForTransferObjectRelationDefault
             ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
+            TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferObjectRelationDefault", ctx);
             expr.setExpression(source.getDefaultExpression());
             target.setGetterExpression(expr);
 
@@ -2491,13 +2547,16 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, StaticNavigation> createStaticNavigationForTransferObjectRelationDefaultValue() {
         return (source, ctx) -> {
             StaticNavigation target = ctx.create(StaticNavigation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/StaticNavigationForTransferObjectRelationDefaultValue
+            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_DEFAULT_VALUE, ctx);
 
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
                     (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.eContainer();
             target.setName("_" + source.getName() + "_default_" + parentTO.getName());
 
-            // Set cardinality - default is 0..upper
+            // Set cardinality - default is 0..upper - ETL uses CardinalityForTransferObjectRelationDefault
             Cardinality cardinality = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(cardinality, source, "CardinalityForTransferObjectRelationDefault", ctx);
             cardinality.setLower(0);
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
@@ -2513,8 +2572,9 @@ public class ServiceRules {
                 }
             }
 
-            // Set getter expression using defaultExpression
+            // Set getter expression using defaultExpression - ETL uses GetterExpressionForTransferObjectRelationDefault
             ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
+            TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferObjectRelationDefault", ctx);
             expr.setExpression(source.getDefaultExpression());
             target.setGetterExpression(expr);
 
@@ -2844,6 +2904,8 @@ public class ServiceRules {
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeFromAttributeForDefaultTransferObjectType() {
         return (source, ctx) -> {
             TransferAttribute target = ctx.create(TransferAttribute.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/TransferAttributeFromAttributeForDefaultTransferObjectType
+            TransformationHelper.setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_ATTRIBUTE, ctx);
 
             target.setName(source.getName());
             target.setRequired(source.isRequired());
@@ -2894,6 +2956,8 @@ public class ServiceRules {
     public TransformFunction<DataMember, TransferAttribute> createTransferAttributeFromPropertyForDefaultTransferObjectType() {
         return (source, ctx) -> {
             TransferAttribute target = ctx.create(TransferAttribute.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/TransferAttributeFromPropertyForDefaultTransferObjectType
+            TransformationHelper.setElementId(target, source, SUFFIX_TRANSFER_ATTRIBUTE_FROM_PROPERTY, ctx);
 
             target.setName(source.getName());
             target.setRequired(source.isRequired());
@@ -2977,9 +3041,10 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, Cardinality> createCardinalityOfTransferObjectRelationForDefaultTransferObjectType() {
         return (source, ctx) -> {
             Cardinality target = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/CardinalityOfTransferObjectRelationForDefaultTransferObjectType
+            TransformationHelper.setElementId(target, source, SUFFIX_CARDINALITY_FOR_DEFAULT_TO, ctx);
             target.setLower(source.getLower());
             target.setUpper(source.getUpper());
-
 
             return target;
         };
@@ -3041,6 +3106,8 @@ public class ServiceRules {
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromContainment() {
         return (source, ctx) -> {
             TransferObjectRelation target = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberContainment
+            TransformationHelper.setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_CONTAINMENT, ctx);
             setDefaultTORelationBaseProperties(source, target, ctx);
 
             target.setEmbedded(source.isComposition());
@@ -3080,6 +3147,8 @@ public class ServiceRules {
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromAssociation() {
         return (source, ctx) -> {
             TransferObjectRelation target = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberNotContainment
+            TransformationHelper.setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_NOT_CONTAINMENT, ctx);
             setDefaultTORelationBaseProperties(source, target, ctx);
 
             // Set binding to AssociationEnd
@@ -3117,6 +3186,8 @@ public class ServiceRules {
     public TransformFunction<OneWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromProperty() {
         return (source, ctx) -> {
             TransferObjectRelation target = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/TransferObjectRelationForDefaultTransferObjectTypeFromOneWayRelationMemberProperty
+            TransformationHelper.setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_PROPERTY, ctx);
             setDefaultTORelationBaseProperties(source, target, ctx);
 
             // Set binding to NavigationProperty
@@ -3154,6 +3225,8 @@ public class ServiceRules {
     public TransformFunction<TwoWayRelationMember, TransferObjectRelation> createTransferObjectRelationForDefaultTOFromTwoWay() {
         return (source, ctx) -> {
             TransferObjectRelation target = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/TransferObjectRelationForDefaultTransferObjectTypeFromTwoWayRelationMember
+            TransformationHelper.setElementId(target, source, SUFFIX_RELATION_FOR_DEFAULT_TO_TWO_WAY, ctx);
 
             // Use helper to set common properties including embedded flags
             setDefaultTORelationBasePropertiesForTwoWay(source, target, ctx);
@@ -3187,8 +3260,10 @@ public class ServiceRules {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         target.setName(source.getName());
 
-        // Set cardinality
+        // Set cardinality - ETL extends CreateTransferObjectRelationForDefaultTransferObjectType which uses
+        // CardinalityOfTransferObjectRelationForDefaultTransferObjectType suffix for all relation types
         Cardinality cardinality = ctx.create(Cardinality.class);
+        TransformationHelper.setElementId(cardinality, source, SUFFIX_CARDINALITY_FOR_DEFAULT_TO, ctx);
         cardinality.setLower(source.getLower());
         cardinality.setUpper(source.getUpper());
         target.setCardinality(cardinality);
@@ -3315,6 +3390,8 @@ public class ServiceRules {
     public TransformFunction<RelationFeature, UnmappedTransferObjectType> createGetRangeInputType() {
         return (source, ctx) -> {
             UnmappedTransferObjectType target = ctx.create(UnmappedTransferObjectType.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputType
+            TransformationHelper.setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE, ctx);
 
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType container =
                     (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.eContainer();
@@ -3322,10 +3399,14 @@ public class ServiceRules {
 
             // Create owner relation
             TransferObjectRelation owner = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputType/Owner
+            TransformationHelper.setElementId(owner, source, SUFFIX_GET_RANGE_INPUT_TYPE + "/Owner", ctx);
             owner.setName("owner");
             owner.setTarget(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx));
             owner.setEmbedded(true);
             Cardinality ownerCard = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputType/Owner/Cardinality
+            TransformationHelper.setElementId(ownerCard, source, SUFFIX_GET_RANGE_INPUT_TYPE + "/Owner/Cardinality", ctx);
             ownerCard.setLower(0);
             ownerCard.setUpper(1);
             owner.setCardinality(ownerCard);
@@ -3337,11 +3418,15 @@ public class ServiceRules {
                         (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.getTarget();
                 if (targetTO.getMapping() != null) {
                     TransferObjectRelation queryCustomizer = ctx.create(TransferObjectRelation.class);
+                    // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputType/QueryCustomizer
+                    TransformationHelper.setElementId(queryCustomizer, source, SUFFIX_GET_RANGE_INPUT_TYPE + "/QueryCustomizer", ctx);
                     queryCustomizer.setName("queryCustomizer");
                     UnmappedTransferObjectType qcType = ctx.executeParentRule(CREATE_QUERY_CUSTOMIZER_TYPE, targetTO);
                     queryCustomizer.setTarget(qcType);
                     queryCustomizer.setEmbedded(true);
                     Cardinality qcCard = ctx.create(Cardinality.class);
+                    // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputType/QueryCustomizer/Cardinality
+                    TransformationHelper.setElementId(qcCard, source, SUFFIX_GET_RANGE_INPUT_TYPE + "/QueryCustomizer/Cardinality", ctx);
                     qcCard.setLower(0);
                     qcCard.setUpper(1);
                     queryCustomizer.setCardinality(qcCard);
@@ -3386,6 +3471,8 @@ public class ServiceRules {
     public TransformFunction<hu.blackbelt.judo.meta.esm.operation.Parameter, UnmappedTransferObjectType> createGetRangeInputTypeForInputParameter() {
         return (source, ctx) -> {
             UnmappedTransferObjectType target = ctx.create(UnmappedTransferObjectType.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputTypeForInputParameter
+            TransformationHelper.setElementId(target, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER, ctx);
 
             // Get parent hierarchy: Parameter -> Operation -> TransferObjectType
             Operation esmOperation = (Operation) source.eContainer();
@@ -3397,10 +3484,14 @@ public class ServiceRules {
 
             // Create owner relation
             TransferObjectRelation owner = ctx.create(TransferObjectRelation.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputTypeForInputParameter/Owner
+            TransformationHelper.setElementId(owner, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER + "/Owner", ctx);
             owner.setName("owner");
             owner.setTarget(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(parentTO, ctx));
             owner.setEmbedded(true);
             Cardinality ownerCard = ctx.create(Cardinality.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputTypeForInputParameter/Owner/Cardinality
+            TransformationHelper.setElementId(ownerCard, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER + "/Owner/Cardinality", ctx);
             ownerCard.setLower(0);
             ownerCard.setUpper(1);
             owner.setCardinality(ownerCard);
@@ -3412,11 +3503,15 @@ public class ServiceRules {
                         (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source.getTarget();
                 if (targetTO.getMapping() != null) {
                     TransferObjectRelation queryCustomizer = ctx.create(TransferObjectRelation.class);
+                    // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputTypeForInputParameter/QueryCustomizer
+                    TransformationHelper.setElementId(queryCustomizer, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER + "/QueryCustomizer", ctx);
                     queryCustomizer.setName("queryCustomizer");
                     UnmappedTransferObjectType qcType = ctx.executeParentRule(CREATE_QUERY_CUSTOMIZER_TYPE, targetTO);
                     queryCustomizer.setTarget(qcType);
                     queryCustomizer.setEmbedded(true);
                     Cardinality qcCard = ctx.create(Cardinality.class);
+                    // Set ETL-compatible XMI ID: (esm/<source-id>)/GetRangeInputTypeForInputParameter/QueryCustomizer/Cardinality
+                    TransformationHelper.setElementId(qcCard, source, SUFFIX_GET_RANGE_INPUT_TYPE_FOR_INPUT_PARAMETER + "/QueryCustomizer/Cardinality", ctx);
                     qcCard.setLower(0);
                     qcCard.setUpper(1);
                     queryCustomizer.setCardinality(qcCard);
@@ -3466,6 +3561,8 @@ public class ServiceRules {
     public TransformFunction<DataMember, DataProperty> createDataPropertyForTransferAttributeDefaultValue() {
         return (source, ctx) -> {
             DataProperty target = ctx.create(DataProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/DataPropertyForTransferAttributeDefaultValue
+            TransformationHelper.setElementId(target, source, SUFFIX_DATA_PROPERTY_FOR_DEFAULT_VALUE, ctx);
 
             // Set name in the pattern: "_" + name + "_default_" + fqName
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
@@ -3477,10 +3574,11 @@ public class ServiceRules {
                 target.setDataType(EsmTypeExtensions.getPSMEquivalent(source.getDataType(), ctx));
             }
 
-            // Set getter expression from source's defaultExpression
+            // Set getter expression from source's defaultExpression - ETL uses GetterExpressionForTransferAttributeDefaultValue
             if (source.getDefaultExpression() != null && !source.getDefaultExpression().trim().isEmpty()) {
                 hu.blackbelt.judo.meta.psm.derived.DataExpressionType expr =
                         ctx.create(hu.blackbelt.judo.meta.psm.derived.DataExpressionType.class);
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferAttributeDefaultValue", ctx);
                 expr.setExpression(source.getDefaultExpression());
                 target.setGetterExpression(expr);
             }
@@ -3518,6 +3616,8 @@ public class ServiceRules {
     public TransformFunction<DataMember, hu.blackbelt.judo.meta.psm.derived.StaticData> createStaticDataForTransferAttributeDefaultValue() {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.psm.derived.StaticData target = ctx.create(hu.blackbelt.judo.meta.psm.derived.StaticData.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/StaticDataForTransferAttributeDefaultValue
+            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_DATA_FOR_DEFAULT_VALUE, ctx);
 
             // Set name in the pattern: "_" + name + "_default_" + containerName
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType parentTO =
@@ -3529,10 +3629,11 @@ public class ServiceRules {
                 target.setDataType(EsmTypeExtensions.getPSMEquivalent(source.getDataType(), ctx));
             }
 
-            // Set getter expression from source's defaultExpression
+            // Set getter expression from source's defaultExpression - ETL uses GetterExpressionForTransferAttributeDefaultValue
             if (source.getDefaultExpression() != null && !source.getDefaultExpression().trim().isEmpty()) {
                 hu.blackbelt.judo.meta.psm.derived.DataExpressionType expr =
                         ctx.create(hu.blackbelt.judo.meta.psm.derived.DataExpressionType.class);
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForTransferAttributeDefaultValue", ctx);
                 expr.setExpression(source.getDefaultExpression());
                 target.setGetterExpression(expr);
             }

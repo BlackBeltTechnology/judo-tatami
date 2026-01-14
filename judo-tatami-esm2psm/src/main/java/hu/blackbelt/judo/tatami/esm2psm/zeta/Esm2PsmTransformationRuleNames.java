@@ -150,6 +150,12 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String SUFFIX_QUERY_FILTER_TYPE = "QueryFilterType";
     public static final String SUFFIX_UPLOAD_TOKEN_TYPE = "UploadTokenType";
 
+    // GetUploadTokenTransferOperation suffixes
+    public static final String SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION = "GetUploadTokenTransferOperation";
+    public static final String SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION_BEHAVIOUR = "GetUploadTokenTransferOperation/Behaviour";
+    public static final String SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION_OUTPUT = "GetUploadTokenTransferOperation/Output";
+    public static final String SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION_OUTPUT_CARDINALITY = "GetUploadTokenTransferOperation/Output/Cardinality";
+
     // Data suffixes
     public static final String SUFFIX_ENTITY_TYPE = "EntityType";
     public static final String SUFFIX_ATTRIBUTE = "Attribute";
@@ -434,6 +440,14 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS_OUTPUT = "ValidateCreateUnboundOperationForAccess/Output";
     public static final String SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS_OUTPUT_CARDINALITY = "ValidateCreateUnboundOperationForAccess/Output/Cardinality";
 
+    // CreateValidateUnboundOperationForOperation suffixes (ETL uses Create prefix in XMI ID)
+    public static final String SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP = "CreateValidateUnboundOperationForOperation";
+    public static final String SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_BEHAVIOUR = "CreateValidateUnboundOperationForOperation/Behaviour";
+    public static final String SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_INPUT = "CreateValidateUnboundOperationForOperation/Input";
+    public static final String SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_INPUT_CARDINALITY = "CreateValidateUnboundOperationForOperation/Input/Cardinality";
+    public static final String SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_OUTPUT = "CreateValidateUnboundOperationForOperation/Output";
+    public static final String SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_OUTPUT_CARDINALITY = "CreateValidateUnboundOperationForOperation/Output/Cardinality";
+
     // ExportUnboundOperation suffixes
     public static final String SUFFIX_EXPORT_UNBOUND_OPERATION = "ExportUnboundOperation";
     public static final String SUFFIX_EXPORT_UNBOUND_OPERATION_BEHAVIOUR = "ExportUnboundOperation/Behaviour";
@@ -526,6 +540,7 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String SUFFIX_GETTER_EXPRESSION_FOR_INPUT_PARAM_ANY_RANGE = "GetterExpressionForInputParameterAnyRange";
     public static final String SUFFIX_GETTER_EXPRESSION_FOR_ACCESS_BINDING = "GetterExpressionForAccessTransferObjectRelationWithBinding";
     public static final String SUFFIX_GETTER_EXPRESSION_FOR_EXPOSED_GRAPH = "GetterExpressionForExposedGraphSelector";
+    public static final String SUFFIX_CARDINALITY_FOR_EXPOSED_GRAPH_SELECTOR = "CardinalityForExposedGraphSelector";
     public static final String SUFFIX_GETTER_EXPRESSION_FOR_STATIC_DATA_BINDING = "GetterExpressionForStaticDataAsTransferAttributeBinding";
     public static final String SUFFIX_FILTER_EXPRESSION_FOR_MAPPED_ACTOR = "FilterExpressionForMappedActorType";
 }

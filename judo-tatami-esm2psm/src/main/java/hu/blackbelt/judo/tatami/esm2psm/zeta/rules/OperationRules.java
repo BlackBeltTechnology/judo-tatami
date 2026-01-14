@@ -232,15 +232,18 @@ public class OperationRules {
 
             // Handle input parameter (equivalent to CreateParameter rule in ETL)
             if (source.getInput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmInput = source.getInput();
                 Parameter input = ctx.create(Parameter.class);
-                input.setName(source.getInput().getName());
-                if (source.getInput().getTarget() instanceof TransferObjectType) {
+                TransformationHelper.setElementId(input, esmInput, "Parameter", ctx);
+                input.setName(esmInput.getName());
+                if (esmInput.getTarget() instanceof TransferObjectType) {
                     input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getInput().getTarget(), ctx));
+                            (TransferObjectType) esmInput.getTarget(), ctx));
                 }
                 Cardinality inputCard = ctx.create(Cardinality.class);
-                inputCard.setLower(source.getInput().getLower());
-                inputCard.setUpper(source.getInput().getUpper());
+                TransformationHelper.setElementId(inputCard, esmInput, "CardinalityForParameter", ctx);
+                inputCard.setLower(esmInput.getLower());
+                inputCard.setUpper(esmInput.getUpper());
                 input.setCardinality(inputCard);
                 input.setWrapAsOptional(false);
                 target.setInput(input);
@@ -248,15 +251,18 @@ public class OperationRules {
 
             // Handle output parameter
             if (source.getOutput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
                 Parameter output = ctx.create(Parameter.class);
-                output.setName(source.getOutput().getName());
-                if (source.getOutput().getTarget() instanceof TransferObjectType) {
+                TransformationHelper.setElementId(output, esmOutput, "Parameter", ctx);
+                output.setName(esmOutput.getName());
+                if (esmOutput.getTarget() instanceof TransferObjectType) {
                     output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getOutput().getTarget(), ctx));
+                            (TransferObjectType) esmOutput.getTarget(), ctx));
                 }
                 Cardinality outputCard = ctx.create(Cardinality.class);
-                outputCard.setLower(source.getOutput().getLower());
-                outputCard.setUpper(source.getOutput().getUpper());
+                TransformationHelper.setElementId(outputCard, esmOutput, "CardinalityForParameter", ctx);
+                outputCard.setLower(esmOutput.getLower());
+                outputCard.setUpper(esmOutput.getUpper());
                 output.setCardinality(outputCard);
                 output.setWrapAsOptional(false);
                 target.setOutput(output);
@@ -265,12 +271,14 @@ public class OperationRules {
             // Handle faults
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
+                TransformationHelper.setElementId(psmFault, fault, "Parameter", ctx);
                 psmFault.setName(fault.getName());
                 if (fault.getTarget() instanceof TransferObjectType) {
                     psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
                             (TransferObjectType) fault.getTarget(), ctx));
                 }
                 Cardinality faultCard = ctx.create(Cardinality.class);
+                TransformationHelper.setElementId(faultCard, fault, "CardinalityForParameter", ctx);
                 faultCard.setLower(fault.getLower());
                 faultCard.setUpper(fault.getUpper());
                 psmFault.setCardinality(faultCard);
@@ -393,9 +401,13 @@ public class OperationRules {
                 target.setOutput(output);
             }
 
-            // Handle faults - NOTE: No SUFFIX constants for faults yet
+            // Handle faults - set XMI IDs matching ETL pattern: BoundTransferOperationInDefaultTransferObjectType/Fault/{faultName}
+            String sourceId = TransformationHelper.getEsmId(source);
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
+                // Set XMI ID for fault parameter
+                String faultXmiId = "(esm/" + sourceId + ")/BoundTransferOperationInDefaultTransferObjectType/Fault/" + fault.getName();
+                ctx.setElementId(psmFault, faultXmiId);
                 // Get name directly from ESM parameter
                 psmFault.setName(fault.getName());
                 // Get type from target's PSM equivalent
@@ -404,6 +416,8 @@ public class OperationRules {
                             (TransferObjectType) fault.getTarget(), ctx));
                 }
                 Cardinality faultCard = ctx.create(Cardinality.class);
+                // Set XMI ID for fault cardinality
+                ctx.setElementId(faultCard, faultXmiId + "/Cardinality");
                 faultCard.setLower(1);
                 faultCard.setUpper(1);
                 psmFault.setCardinality(faultCard);
@@ -441,6 +455,8 @@ public class OperationRules {
     public TransformFunction<Operation, BoundTransferOperation> createBoundTransferOperation() {
         return (source, ctx) -> {
             BoundTransferOperation target = ctx.create(BoundTransferOperation.class);
+            // Set ETL-compatible XMI ID
+            TransformationHelper.setElementId(target, source, "BoundTransferOperation", ctx);
             target.setName(source.getName());
 
             // Resolve the binding operation
@@ -456,15 +472,19 @@ public class OperationRules {
 
             // Handle input parameter
             if (source.getInput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmInput = source.getInput();
                 Parameter input = ctx.create(Parameter.class);
-                input.setName(source.getInput().getName());
-                if (source.getInput().getTarget() instanceof TransferObjectType) {
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(input, esmInput, "Parameter", ctx);
+                input.setName(esmInput.getName());
+                if (esmInput.getTarget() instanceof TransferObjectType) {
                     input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getInput().getTarget(), ctx));
+                            (TransferObjectType) esmInput.getTarget(), ctx));
                 }
                 Cardinality inputCard = ctx.create(Cardinality.class);
-                inputCard.setLower(source.getInput().getLower());
-                inputCard.setUpper(source.getInput().getUpper());
+                TransformationHelper.setElementId(inputCard, esmInput, "CardinalityForParameter", ctx);
+                inputCard.setLower(esmInput.getLower());
+                inputCard.setUpper(esmInput.getUpper());
                 input.setCardinality(inputCard);
                 // For MAPPED operations on TransferObjectType, always set wrapAsOptional=false
                 // ETL's CreateParameter rule always sets wrapAsOptional=false (line 240)
@@ -475,15 +495,19 @@ public class OperationRules {
 
             // Handle output parameter
             if (source.getOutput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
                 Parameter output = ctx.create(Parameter.class);
-                output.setName(source.getOutput().getName());
-                if (source.getOutput().getTarget() instanceof TransferObjectType) {
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(output, esmOutput, "Parameter", ctx);
+                output.setName(esmOutput.getName());
+                if (esmOutput.getTarget() instanceof TransferObjectType) {
                     output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getOutput().getTarget(), ctx));
+                            (TransferObjectType) esmOutput.getTarget(), ctx));
                 }
                 Cardinality outputCard = ctx.create(Cardinality.class);
-                outputCard.setLower(source.getOutput().getLower());
-                outputCard.setUpper(source.getOutput().getUpper());
+                TransformationHelper.setElementId(outputCard, esmOutput, "CardinalityForParameter", ctx);
+                outputCard.setLower(esmOutput.getLower());
+                outputCard.setUpper(esmOutput.getUpper());
                 output.setCardinality(outputCard);
                 output.setWrapAsOptional(false);
                 target.setOutput(output);
@@ -492,12 +516,15 @@ public class OperationRules {
             // Handle faults
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(psmFault, fault, "Parameter", ctx);
                 psmFault.setName(fault.getName());
                 if (fault.getTarget() instanceof TransferObjectType) {
                     psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
                             (TransferObjectType) fault.getTarget(), ctx));
                 }
                 Cardinality faultCard = ctx.create(Cardinality.class);
+                TransformationHelper.setElementId(faultCard, fault, "CardinalityForParameter", ctx);
                 faultCard.setLower(fault.getLower());
                 faultCard.setUpper(fault.getUpper());
                 psmFault.setCardinality(faultCard);
@@ -551,6 +578,8 @@ public class OperationRules {
     public TransformFunction<Operation, BoundOperation> createInstanceOperation() {
         return (source, ctx) -> {
             BoundOperation target = ctx.create(BoundOperation.class);
+            // Set ETL-compatible XMI ID
+            TransformationHelper.setElementId(target, source, "InstanceOperation", ctx);
 
             TransferObjectType container = (TransferObjectType) source.eContainer();
             String fqName = getNamespaceElementFQName(container).replace("::", "_");
@@ -571,15 +600,19 @@ public class OperationRules {
             // Handle input parameter - must match CreateInstanceTransferOperation's parameters
             // ETL's CreateInstanceTransferOperationParameter sets wrapAsOptional = false
             if (source.getInput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmInput = source.getInput();
                 Parameter input = ctx.create(Parameter.class);
-                input.setName(source.getInput().getName());
-                if (source.getInput().getTarget() instanceof TransferObjectType) {
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(input, esmInput, "Parameter", ctx);
+                input.setName(esmInput.getName());
+                if (esmInput.getTarget() instanceof TransferObjectType) {
                     input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getInput().getTarget(), ctx));
+                            (TransferObjectType) esmInput.getTarget(), ctx));
                 }
                 Cardinality inputCard = ctx.create(Cardinality.class);
-                inputCard.setLower(source.getInput().getLower());
-                inputCard.setUpper(source.getInput().getUpper());
+                TransformationHelper.setElementId(inputCard, esmInput, "CardinalityForParameter", ctx);
+                inputCard.setLower(esmInput.getLower());
+                inputCard.setUpper(esmInput.getUpper());
                 input.setCardinality(inputCard);
                 input.setWrapAsOptional(false);
                 target.setInput(input);
@@ -587,15 +620,19 @@ public class OperationRules {
 
             // Handle output parameter
             if (source.getOutput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
                 Parameter output = ctx.create(Parameter.class);
-                output.setName(source.getOutput().getName());
-                if (source.getOutput().getTarget() instanceof TransferObjectType) {
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(output, esmOutput, "Parameter", ctx);
+                output.setName(esmOutput.getName());
+                if (esmOutput.getTarget() instanceof TransferObjectType) {
                     output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getOutput().getTarget(), ctx));
+                            (TransferObjectType) esmOutput.getTarget(), ctx));
                 }
                 Cardinality outputCard = ctx.create(Cardinality.class);
-                outputCard.setLower(source.getOutput().getLower());
-                outputCard.setUpper(source.getOutput().getUpper());
+                TransformationHelper.setElementId(outputCard, esmOutput, "CardinalityForParameter", ctx);
+                outputCard.setLower(esmOutput.getLower());
+                outputCard.setUpper(esmOutput.getUpper());
                 output.setCardinality(outputCard);
                 output.setWrapAsOptional(false);
                 target.setOutput(output);
@@ -604,12 +641,15 @@ public class OperationRules {
             // Handle faults
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(psmFault, fault, "Parameter", ctx);
                 psmFault.setName(fault.getName());
                 if (fault.getTarget() instanceof TransferObjectType) {
                     psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
                             (TransferObjectType) fault.getTarget(), ctx));
                 }
                 Cardinality faultCard = ctx.create(Cardinality.class);
+                TransformationHelper.setElementId(faultCard, fault, "CardinalityForParameter", ctx);
                 faultCard.setLower(1);
                 faultCard.setUpper(1);
                 psmFault.setCardinality(faultCard);
@@ -688,15 +728,19 @@ public class OperationRules {
 
             // Handle output parameter
             if (source.getOutput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
                 Parameter output = ctx.create(Parameter.class);
-                output.setName(source.getOutput().getName());
-                if (source.getOutput().getTarget() instanceof TransferObjectType) {
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(output, esmOutput, "Parameter", ctx);
+                output.setName(esmOutput.getName());
+                if (esmOutput.getTarget() instanceof TransferObjectType) {
                     output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getOutput().getTarget(), ctx));
+                            (TransferObjectType) esmOutput.getTarget(), ctx));
                 }
                 Cardinality outputCard = ctx.create(Cardinality.class);
-                outputCard.setLower(source.getOutput().getLower());
-                outputCard.setUpper(source.getOutput().getUpper());
+                TransformationHelper.setElementId(outputCard, esmOutput, "CardinalityForParameter", ctx);
+                outputCard.setLower(esmOutput.getLower());
+                outputCard.setUpper(esmOutput.getUpper());
                 output.setCardinality(outputCard);
                 output.setWrapAsOptional(false);
                 target.setOutput(output);
@@ -705,12 +749,15 @@ public class OperationRules {
             // Handle faults
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(psmFault, fault, "Parameter", ctx);
                 psmFault.setName(fault.getName());
                 if (fault.getTarget() instanceof TransferObjectType) {
                     psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
                             (TransferObjectType) fault.getTarget(), ctx));
                 }
                 Cardinality faultCard = ctx.create(Cardinality.class);
+                TransformationHelper.setElementId(faultCard, fault, "CardinalityForParameter", ctx);
                 faultCard.setLower(1);
                 faultCard.setUpper(1);
                 psmFault.setCardinality(faultCard);
@@ -759,15 +806,19 @@ public class OperationRules {
 
             // Handle input parameter
             if (source.getInput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmInput = source.getInput();
                 Parameter input = ctx.create(Parameter.class);
-                input.setName(source.getInput().getName());
-                if (source.getInput().getTarget() instanceof TransferObjectType) {
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(input, esmInput, "Parameter", ctx);
+                input.setName(esmInput.getName());
+                if (esmInput.getTarget() instanceof TransferObjectType) {
                     input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getInput().getTarget(), ctx));
+                            (TransferObjectType) esmInput.getTarget(), ctx));
                 }
                 Cardinality inputCard = ctx.create(Cardinality.class);
-                inputCard.setLower(source.getInput().getLower());
-                inputCard.setUpper(source.getInput().getUpper());
+                TransformationHelper.setElementId(inputCard, esmInput, "CardinalityForParameter", ctx);
+                inputCard.setLower(esmInput.getLower());
+                inputCard.setUpper(esmInput.getUpper());
                 input.setCardinality(inputCard);
                 input.setWrapAsOptional(false);
                 target.setInput(input);
@@ -775,15 +826,19 @@ public class OperationRules {
 
             // Handle output parameter
             if (source.getOutput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
                 Parameter output = ctx.create(Parameter.class);
-                output.setName(source.getOutput().getName());
-                if (source.getOutput().getTarget() instanceof TransferObjectType) {
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(output, esmOutput, "Parameter", ctx);
+                output.setName(esmOutput.getName());
+                if (esmOutput.getTarget() instanceof TransferObjectType) {
                     output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getOutput().getTarget(), ctx));
+                            (TransferObjectType) esmOutput.getTarget(), ctx));
                 }
                 Cardinality outputCard = ctx.create(Cardinality.class);
-                outputCard.setLower(source.getOutput().getLower());
-                outputCard.setUpper(source.getOutput().getUpper());
+                TransformationHelper.setElementId(outputCard, esmOutput, "CardinalityForParameter", ctx);
+                outputCard.setLower(esmOutput.getLower());
+                outputCard.setUpper(esmOutput.getUpper());
                 output.setCardinality(outputCard);
                 output.setWrapAsOptional(false);
                 target.setOutput(output);
@@ -792,12 +847,15 @@ public class OperationRules {
             // Handle faults
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
+                // Set ETL-compatible XMI ID based on ESM Parameter ID
+                TransformationHelper.setElementId(psmFault, fault, "Parameter", ctx);
                 psmFault.setName(fault.getName());
                 if (fault.getTarget() instanceof TransferObjectType) {
                     psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
                             (TransferObjectType) fault.getTarget(), ctx));
                 }
                 Cardinality faultCard = ctx.create(Cardinality.class);
+                TransformationHelper.setElementId(faultCard, fault, "CardinalityForParameter", ctx);
                 faultCard.setLower(1);
                 faultCard.setUpper(1);
                 psmFault.setCardinality(faultCard);
@@ -837,10 +895,13 @@ public class OperationRules {
     public TransformFunction<Operation, UnboundOperation> createValidateUnboundOperationForOperation() {
         return (source, ctx) -> {
             UnboundOperation target = ctx.create(UnboundOperation.class);
+            // Set ETL-compatible XMI ID (ETL uses CreateValidateUnboundOperationForOperation)
+            TransformationHelper.setElementId(target, source, SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP, ctx);
             target.setName("_validateOperationInputFor" + capitalize(source.getName()));
 
             // Create behaviour
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.VALIDATE_OPERATION_INPUT);
             // Owner is the PSM transfer operation equivalent based on operation type and container
             EObject owner = getPSMTransferOperationEquivalent(source, ctx);
@@ -851,6 +912,7 @@ public class OperationRules {
 
             // Create input parameter
             Parameter input = ctx.create(Parameter.class);
+            TransformationHelper.setElementId(input, source, SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_INPUT, ctx);
             input.setName("input");
             if (source.getInput().getTarget() instanceof TransferObjectType) {
                 input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -858,6 +920,7 @@ public class OperationRules {
             }
             input.setWrapAsOptional(false);
             Cardinality inputCard = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_INPUT_CARDINALITY, ctx);
             inputCard.setLower(1);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -865,6 +928,7 @@ public class OperationRules {
 
             // Create output parameter
             Parameter output = ctx.create(Parameter.class);
+            TransformationHelper.setElementId(output, source, SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_OUTPUT, ctx);
             output.setName("output");
             if (source.getInput().getTarget() instanceof TransferObjectType) {
                 output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -872,6 +936,7 @@ public class OperationRules {
             }
             output.setWrapAsOptional(false);
             Cardinality outputCard = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(outputCard, source, SUFFIX_CREATE_VALIDATE_UNBOUND_OPERATION_FOR_OP_OUTPUT_CARDINALITY, ctx);
             outputCard.setLower(1);
             outputCard.setUpper(1);
             output.setCardinality(outputCard);
@@ -1003,10 +1068,12 @@ public class OperationRules {
     public TransformFunction<Access, UnboundOperation> createListUnboundOperation() {
         return (source, ctx) -> {
             UnboundOperation target = ctx.create(UnboundOperation.class);
+            ctx.setElementId(target, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_LIST_UNBOUND_OPERATION);
             target.setName("_list" + capitalize(source.getName()));
 
             // Create behaviour
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
+            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_LIST_UNBOUND_OPERATION_BEHAVIOUR);
             behaviour.setBehaviourType(TransferOperationBehaviourType.LIST);
 
             // Get PSM relation for the access
@@ -1021,6 +1088,7 @@ public class OperationRules {
 
             // Create input parameter
             Parameter input = ctx.create(Parameter.class);
+            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_LIST_UNBOUND_OPERATION_INPUT);
             input.setName("input");
             input.setWrapAsOptional(false);
             // Set input type to QueryCustomizer for the target TransferObjectType
@@ -1030,6 +1098,7 @@ public class OperationRules {
                 input.setType(qcType);
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_LIST_UNBOUND_OPERATION_INPUT_CARDINALITY);
             inputCard.setLower(0);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -1037,6 +1106,7 @@ public class OperationRules {
 
             // Create output parameter
             Parameter output = ctx.create(Parameter.class);
+            ctx.setElementId(output, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_LIST_UNBOUND_OPERATION_OUTPUT);
             output.setName("output");
             output.setWrapAsOptional(false);
             if (source.getTarget() != null && source.getTarget() instanceof TransferObjectType) {
@@ -1044,6 +1114,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality outputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(outputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_LIST_UNBOUND_OPERATION_OUTPUT_CARDINALITY);
             outputCard.setLower(source.getLower());
             outputCard.setUpper(source.getUpper());
             output.setCardinality(outputCard);
@@ -1077,10 +1148,12 @@ public class OperationRules {
     public TransformFunction<Access, UnboundOperation> createCreateUnboundOperationForAccess() {
         return (source, ctx) -> {
             UnboundOperation target = ctx.create(UnboundOperation.class);
+            ctx.setElementId(target, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_CREATE_UNBOUND_OPERATION_FOR_ACCESS);
             target.setName("_createInstance" + capitalize(source.getName()));
 
             // Create behaviour
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
+            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_CREATE_UNBOUND_OPERATION_FOR_ACCESS_BEHAVIOUR);
             behaviour.setBehaviourType(TransferOperationBehaviourType.CREATE_INSTANCE);
 
             // Get PSM relation for the access
@@ -1095,6 +1168,7 @@ public class OperationRules {
 
             // Create input parameter
             Parameter input = ctx.create(Parameter.class);
+            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_CREATE_UNBOUND_OPERATION_FOR_ACCESS_INPUT);
             input.setName("input");
             input.setWrapAsOptional(false);
             if (source.getTarget() != null && source.getTarget() instanceof TransferObjectType) {
@@ -1102,6 +1176,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_CREATE_UNBOUND_OPERATION_FOR_ACCESS_INPUT_CARDINALITY);
             inputCard.setLower(1);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -1109,6 +1184,7 @@ public class OperationRules {
 
             // Create output parameter
             Parameter output = ctx.create(Parameter.class);
+            ctx.setElementId(output, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_CREATE_UNBOUND_OPERATION_FOR_ACCESS_OUTPUT);
             output.setName("output");
             output.setWrapAsOptional(false);
             if (source.getTarget() != null && source.getTarget() instanceof TransferObjectType) {
@@ -1116,6 +1192,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality outputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(outputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_CREATE_UNBOUND_OPERATION_FOR_ACCESS_OUTPUT_CARDINALITY);
             outputCard.setLower(1);
             outputCard.setUpper(1);
             output.setCardinality(outputCard);
@@ -1149,10 +1226,12 @@ public class OperationRules {
     public TransformFunction<Access, UnboundOperation> createValidateCreateUnboundOperationForAccess() {
         return (source, ctx) -> {
             UnboundOperation target = ctx.create(UnboundOperation.class);
+            ctx.setElementId(target, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS);
             target.setName("_validateCreateInstance" + capitalize(source.getName()));
 
             // Create behaviour
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
+            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS_BEHAVIOUR);
             behaviour.setBehaviourType(TransferOperationBehaviourType.VALIDATE_CREATE);
 
             // Get PSM relation for the access
@@ -1165,6 +1244,7 @@ public class OperationRules {
 
             // Create input parameter
             Parameter input = ctx.create(Parameter.class);
+            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS_INPUT);
             input.setName("input");
             input.setWrapAsOptional(false);
             if (source.getTarget() != null && source.getTarget() instanceof TransferObjectType) {
@@ -1172,6 +1252,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS_INPUT_CARDINALITY);
             inputCard.setLower(1);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -1179,6 +1260,7 @@ public class OperationRules {
 
             // Create output parameter
             Parameter output = ctx.create(Parameter.class);
+            ctx.setElementId(output, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS_OUTPUT);
             output.setName("output");
             output.setWrapAsOptional(false);
             if (source.getTarget() != null && source.getTarget() instanceof TransferObjectType) {
@@ -1186,6 +1268,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality outputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(outputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_VALIDATE_CREATE_UNBOUND_OPERATION_FOR_ACCESS_OUTPUT_CARDINALITY);
             outputCard.setLower(1);
             outputCard.setUpper(1);
             output.setCardinality(outputCard);
@@ -1219,10 +1302,12 @@ public class OperationRules {
     public TransformFunction<Access, UnboundOperation> createExportUnboundOperation() {
         return (source, ctx) -> {
             UnboundOperation target = ctx.create(UnboundOperation.class);
+            ctx.setElementId(target, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_EXPORT_UNBOUND_OPERATION);
             target.setName("_export" + capitalize(source.getName()));
 
             // Create behaviour
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
+            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_EXPORT_UNBOUND_OPERATION_BEHAVIOUR);
             behaviour.setBehaviourType(TransferOperationBehaviourType.EXPORT);
 
             // Get PSM relation for the access
@@ -1237,6 +1322,7 @@ public class OperationRules {
 
             // Create input parameter
             Parameter input = ctx.create(Parameter.class);
+            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_EXPORT_UNBOUND_OPERATION_INPUT);
             input.setName("input");
             input.setWrapAsOptional(false);
             // Set input type to QueryCustomizer for the target TransferObjectType
@@ -1246,6 +1332,7 @@ public class OperationRules {
                 input.setType(qcType);
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_EXPORT_UNBOUND_OPERATION_INPUT_CARDINALITY);
             inputCard.setLower(0);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -1253,6 +1340,7 @@ public class OperationRules {
 
             // Create output parameter
             Parameter output = ctx.create(Parameter.class);
+            ctx.setElementId(output, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_EXPORT_UNBOUND_OPERATION_OUTPUT);
             output.setName("output");
             output.setWrapAsOptional(false);
             if (source.getTarget() != null && source.getTarget() instanceof TransferObjectType) {
@@ -1260,6 +1348,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality outputCard = ctx.create(Cardinality.class);
+            ctx.setElementId(outputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/" + SUFFIX_EXPORT_UNBOUND_OPERATION_OUTPUT_CARDINALITY);
             outputCard.setLower(source.getLower());
             outputCard.setUpper(source.getUpper());
             output.setCardinality(outputCard);
@@ -1547,6 +1636,9 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
+            // NOTE: ETL has a bug where it uses ValidateUpdateTransferOperationForTransferObjectType/Input/Cardinality
+            // instead of SetReferenceOperationForRelationFeature/Input/Cardinality. We replicate this for compatibility.
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_VALIDATE_UPDATE_TRANSFER_OPERATION_FOR_TO_INPUT_CARDINALITY, ctx);
             if (source.getUpper() != 1) {
                 inputCard.setLower(source.getLower());
                 inputCard.setUpper(source.getUpper());
@@ -1891,13 +1983,13 @@ public class OperationRules {
     public TransformFunction<RelationFeature, BoundTransferOperation> createCreateTransferOperationForRelationFeature() {
         return (source, ctx) -> {
             BoundTransferOperation target = TransformationHelper.createAndRegisterWithRuleName(
-                    source, ctx, BoundTransferOperation.class, "CreateCreateTransferOperationForRelationFeature", "CreateCreateTransferOperationForRelationFeature");
+                    source, ctx, BoundTransferOperation.class, SUFFIX_CREATE_TRANSFER_OPERATION_FOR_RELATION, SUFFIX_CREATE_TRANSFER_OPERATION_FOR_RELATION);
 
             target.setName("_createInstance" + capitalize(source.getName()));
 
-            // Create behaviour with structured ID
+            // Create behaviour with structured ID - ETL uses CreateTransferOperationForRelationFeature (not CreateCreate)
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
-            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateCreateTransferOperationForRelationFeature/Behaviour");
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_CREATE_TRANSFER_OPERATION_FOR_RELATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.CREATE_INSTANCE);
             TransferObjectRelation psmRelation = getPSMTransferObjectRelationEquivalent(source, ctx);
             behaviour.setOwner(psmRelation);
@@ -1909,7 +2001,7 @@ public class OperationRules {
 
             // Create input parameter with structured ID
             Parameter input = ctx.create(Parameter.class);
-            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateCreateTransferOperationForRelationFeature/Input");
+            TransformationHelper.setElementId(input, source, SUFFIX_CREATE_TRANSFER_OPERATION_FOR_RELATION_INPUT, ctx);
             input.setName("input");
             input.setWrapAsOptional(false);
             if (source.getTarget() instanceof TransferObjectType) {
@@ -1917,7 +2009,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateCreateTransferOperationForRelationFeature/Input/Cardinality");
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_CREATE_TRANSFER_OPERATION_FOR_RELATION_INPUT_CARDINALITY, ctx);
             inputCard.setLower(1);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -1925,7 +2017,7 @@ public class OperationRules {
 
             // Create output parameter with structured ID
             Parameter output = ctx.create(Parameter.class);
-            ctx.setElementId(output, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateCreateTransferOperationForRelationFeature/Output");
+            TransformationHelper.setElementId(output, source, SUFFIX_CREATE_TRANSFER_OPERATION_FOR_RELATION_OUTPUT, ctx);
             output.setName("output");
             output.setWrapAsOptional(false);
             if (source.getTarget() instanceof TransferObjectType) {
@@ -1933,7 +2025,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality outputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(outputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateCreateTransferOperationForRelationFeature/Output/Cardinality");
+            TransformationHelper.setElementId(outputCard, source, SUFFIX_CREATE_TRANSFER_OPERATION_FOR_RELATION_OUTPUT_CARDINALITY, ctx);
             outputCard.setLower(1);
             outputCard.setUpper(1);
             output.setCardinality(outputCard);
@@ -1969,13 +2061,13 @@ public class OperationRules {
     public TransformFunction<RelationFeature, BoundTransferOperation> createValidateCreateTransferOperationForRelationFeature() {
         return (source, ctx) -> {
             BoundTransferOperation target = TransformationHelper.createAndRegisterWithRuleName(
-                    source, ctx, BoundTransferOperation.class, "CreateValidateCreateTransferOperationForRelationFeature", "CreateValidateCreateTransferOperationForRelationFeature");
+                    source, ctx, BoundTransferOperation.class, SUFFIX_VALIDATE_CREATE_TRANSFER_OPERATION_FOR_RELATION, SUFFIX_VALIDATE_CREATE_TRANSFER_OPERATION_FOR_RELATION);
 
             target.setName("_validateCreateInstance" + capitalize(source.getName()));
 
-            // Create behaviour with structured ID
+            // Create behaviour with structured ID - ETL uses ValidateCreateTransferOperationForRelationFeature (not CreateValidateCreate)
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
-            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateValidateCreateTransferOperationForRelationFeature/Behaviour");
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_VALIDATE_CREATE_TRANSFER_OPERATION_FOR_RELATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.VALIDATE_CREATE);
             TransferObjectRelation psmRelation = getPSMTransferObjectRelationEquivalent(source, ctx);
             behaviour.setOwner(psmRelation);
@@ -1984,7 +2076,7 @@ public class OperationRules {
             // Create input parameter with structured ID
             // Note: ETL does NOT set wrapAsOptional for input, so default is true
             Parameter input = ctx.create(Parameter.class);
-            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateValidateCreateTransferOperationForRelationFeature/Input");
+            TransformationHelper.setElementId(input, source, SUFFIX_VALIDATE_CREATE_TRANSFER_OPERATION_FOR_RELATION_INPUT, ctx);
             input.setName("input");
             // wrapAsOptional defaults to true in PSM, matching ETL behavior
             if (source.getTarget() instanceof TransferObjectType) {
@@ -1992,7 +2084,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateValidateCreateTransferOperationForRelationFeature/Input/Cardinality");
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_VALIDATE_CREATE_TRANSFER_OPERATION_FOR_RELATION_INPUT_CARDINALITY, ctx);
             inputCard.setLower(1);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -2000,7 +2092,7 @@ public class OperationRules {
 
             // Create output parameter with structured ID
             Parameter output = ctx.create(Parameter.class);
-            ctx.setElementId(output, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateValidateCreateTransferOperationForRelationFeature/Output");
+            TransformationHelper.setElementId(output, source, SUFFIX_VALIDATE_CREATE_TRANSFER_OPERATION_FOR_RELATION_OUTPUT, ctx);
             output.setName("output");
             output.setWrapAsOptional(false);
             if (source.getTarget() instanceof TransferObjectType) {
@@ -2008,7 +2100,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality outputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(outputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateValidateCreateTransferOperationForRelationFeature/Output/Cardinality");
+            TransformationHelper.setElementId(outputCard, source, SUFFIX_VALIDATE_CREATE_TRANSFER_OPERATION_FOR_RELATION_OUTPUT_CARDINALITY, ctx);
             outputCard.setLower(1);
             outputCard.setUpper(1);
             output.setCardinality(outputCard);
@@ -2044,13 +2136,13 @@ public class OperationRules {
     public TransformFunction<RelationFeature, BoundTransferOperation> createSetReferenceTransferOperationForRelationFeature() {
         return (source, ctx) -> {
             BoundTransferOperation target = TransformationHelper.createAndRegisterWithRuleName(
-                    source, ctx, BoundTransferOperation.class, "CreateSetReferenceTransferOperationForRelationFeature", "CreateSetReferenceTransferOperationForRelationFeature");
+                    source, ctx, BoundTransferOperation.class, SUFFIX_SET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION, SUFFIX_SET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION);
 
             target.setName("_setReference" + capitalize(source.getName()));
 
-            // Create behaviour with structured ID
+            // Create behaviour with structured ID - ETL uses SetReferenceTransferOperationForRelationFeature (no Create prefix)
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
-            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateSetReferenceTransferOperationForRelationFeature/Behaviour");
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_SET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.SET_REFERENCE);
             TransferObjectRelation psmRelation = getPSMTransferObjectRelationEquivalent(source, ctx);
             behaviour.setOwner(psmRelation);
@@ -2058,7 +2150,7 @@ public class OperationRules {
 
             // Create input parameter with structured ID
             Parameter input = ctx.create(Parameter.class);
-            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateSetReferenceTransferOperationForRelationFeature/Input");
+            TransformationHelper.setElementId(input, source, SUFFIX_SET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT, ctx);
             input.setName("input");
             input.setWrapAsOptional(false);
             if (source.getTarget() instanceof TransferObjectType) {
@@ -2066,7 +2158,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateSetReferenceTransferOperationForRelationFeature/Input/Cardinality");
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_SET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT_CARDINALITY, ctx);
             if (source.getUpper() != 1) {
                 inputCard.setLower(source.getLower());
                 inputCard.setUpper(source.getUpper());
@@ -2107,13 +2199,13 @@ public class OperationRules {
     public TransformFunction<RelationFeature, BoundTransferOperation> createUnsetReferenceTransferOperationForRelationFeature() {
         return (source, ctx) -> {
             BoundTransferOperation target = TransformationHelper.createAndRegisterWithRuleName(
-                    source, ctx, BoundTransferOperation.class, "CreateUnsetReferenceTransferOperationForRelationFeature", "CreateUnsetReferenceTransferOperationForRelationFeature");
+                    source, ctx, BoundTransferOperation.class, SUFFIX_UNSET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION, SUFFIX_UNSET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION);
 
             target.setName("_unsetReference" + capitalize(source.getName()));
 
-            // Create behaviour with structured ID
+            // Create behaviour with structured ID - ETL uses UnsetReferenceTransferOperationForRelationFeature (no Create prefix)
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
-            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateUnsetReferenceTransferOperationForRelationFeature/Behaviour");
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_UNSET_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.UNSET_REFERENCE);
             TransferObjectRelation psmRelation = getPSMTransferObjectRelationEquivalent(source, ctx);
             behaviour.setOwner(psmRelation);
@@ -2149,13 +2241,13 @@ public class OperationRules {
     public TransformFunction<RelationFeature, BoundTransferOperation> createAddReferenceTransferOperationForRelationFeature() {
         return (source, ctx) -> {
             BoundTransferOperation target = TransformationHelper.createAndRegisterWithRuleName(
-                    source, ctx, BoundTransferOperation.class, "CreateAddReferenceTransferOperationForRelationFeature", "CreateAddReferenceTransferOperationForRelationFeature");
+                    source, ctx, BoundTransferOperation.class, SUFFIX_ADD_REFERENCE_TRANSFER_OPERATION_FOR_RELATION, SUFFIX_ADD_REFERENCE_TRANSFER_OPERATION_FOR_RELATION);
 
             target.setName("_addReference" + capitalize(source.getName()));
 
-            // Create behaviour with structured ID
+            // Create behaviour with structured ID - ETL uses AddReferenceTransferOperationForRelationFeature (no Create prefix)
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
-            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateAddReferenceTransferOperationForRelationFeature/Behaviour");
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_ADD_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.ADD_REFERENCE);
             TransferObjectRelation psmRelation = getPSMTransferObjectRelationEquivalent(source, ctx);
             behaviour.setOwner(psmRelation);
@@ -2163,7 +2255,7 @@ public class OperationRules {
 
             // Create input parameter with structured ID
             Parameter input = ctx.create(Parameter.class);
-            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateAddReferenceTransferOperationForRelationFeature/Input");
+            TransformationHelper.setElementId(input, source, SUFFIX_ADD_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT, ctx);
             input.setName("input");
             input.setWrapAsOptional(false);
             if (source.getTarget() instanceof TransferObjectType) {
@@ -2171,7 +2263,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateAddReferenceTransferOperationForRelationFeature/Input/Cardinality");
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_ADD_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT_CARDINALITY, ctx);
             inputCard.setLower(1);
             inputCard.setUpper(source.getUpper());
             input.setCardinality(inputCard);
@@ -2207,13 +2299,13 @@ public class OperationRules {
     public TransformFunction<RelationFeature, BoundTransferOperation> createRemoveReferenceTransferOperationForRelationFeature() {
         return (source, ctx) -> {
             BoundTransferOperation target = TransformationHelper.createAndRegisterWithRuleName(
-                    source, ctx, BoundTransferOperation.class, "CreateRemoveReferenceTransferOperationForRelationFeature", "CreateRemoveReferenceTransferOperationForRelationFeature");
+                    source, ctx, BoundTransferOperation.class, SUFFIX_REMOVE_REFERENCE_TRANSFER_OPERATION_FOR_RELATION, SUFFIX_REMOVE_REFERENCE_TRANSFER_OPERATION_FOR_RELATION);
 
             target.setName("_removeReference" + capitalize(source.getName()));
 
-            // Create behaviour with structured ID
+            // Create behaviour with structured ID - ETL uses RemoveReferenceTransferOperationForRelationFeature (no Create prefix)
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
-            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateRemoveReferenceTransferOperationForRelationFeature/Behaviour");
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_REMOVE_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.REMOVE_REFERENCE);
             TransferObjectRelation psmRelation = getPSMTransferObjectRelationEquivalent(source, ctx);
             behaviour.setOwner(psmRelation);
@@ -2221,7 +2313,7 @@ public class OperationRules {
 
             // Create input parameter with structured ID
             Parameter input = ctx.create(Parameter.class);
-            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateRemoveReferenceTransferOperationForRelationFeature/Input");
+            TransformationHelper.setElementId(input, source, SUFFIX_REMOVE_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT, ctx);
             input.setName("input");
             input.setWrapAsOptional(false);
             if (source.getTarget() instanceof TransferObjectType) {
@@ -2229,7 +2321,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality inputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateRemoveReferenceTransferOperationForRelationFeature/Input/Cardinality");
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_REMOVE_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT_CARDINALITY, ctx);
             inputCard.setLower(1);
             inputCard.setUpper(-1);
             input.setCardinality(inputCard);
@@ -2342,14 +2434,14 @@ public class OperationRules {
     public TransformFunction<RelationFeature, UnboundOperation> createGetRangeReferenceTransferOperationForRelationFeature() {
         return (source, ctx) -> {
             UnboundOperation target = TransformationHelper.createAndRegisterWithRuleName(
-                    source, ctx, UnboundOperation.class, "CreateGetRangeReferenceTransferOperationForRelationFeature", "CreateGetRangeReferenceTransferOperationForRelationFeature");
+                    source, ctx, UnboundOperation.class, SUFFIX_GET_RANGE_REFERENCE_FOR_RELATION, SUFFIX_GET_RANGE_REFERENCE_FOR_RELATION);
 
             target.setName("_getRangeReference" + capitalize(source.getName()));
             target.setImmutable(true);
 
-            // Create behaviour with structured ID
+            // Create behaviour with structured ID - ETL uses GetRangeReferenceTransferOperationForRelationFeature (no Create prefix)
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
-            ctx.setElementId(behaviour, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateGetRangeReferenceTransferOperationForRelationFeature/Behaviour");
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_GET_RANGE_REFERENCE_FOR_RELATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.GET_RANGE);
             TransferObjectRelation psmRelation = getPSMTransferObjectRelationEquivalent(source, ctx);
             behaviour.setOwner(psmRelation);
@@ -2357,14 +2449,14 @@ public class OperationRules {
 
             // Create input parameter with structured ID
             Parameter input = ctx.create(Parameter.class);
-            ctx.setElementId(input, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateGetRangeReferenceTransferOperationForRelationFeature/Input");
+            TransformationHelper.setElementId(input, source, SUFFIX_GET_RANGE_REFERENCE_FOR_RELATION_INPUT, ctx);
             input.setName("input");
             input.setWrapAsOptional(false);
             // Get GetRangeInputType from lazy rule
             UnmappedTransferObjectType inputType = ctx.executeParentRule("CreateGetRangeInputType", source);
             input.setType(inputType);
             Cardinality inputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(inputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateGetRangeReferenceTransferOperationForRelationFeature/Input/Cardinality");
+            TransformationHelper.setElementId(inputCard, source, SUFFIX_GET_RANGE_REFERENCE_FOR_RELATION_INPUT_CARDINALITY, ctx);
             inputCard.setLower(0);
             inputCard.setUpper(1);
             input.setCardinality(inputCard);
@@ -2372,7 +2464,7 @@ public class OperationRules {
 
             // Create output parameter with structured ID
             Parameter output = ctx.create(Parameter.class);
-            ctx.setElementId(output, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateGetRangeReferenceTransferOperationForRelationFeature/Output");
+            TransformationHelper.setElementId(output, source, SUFFIX_GET_RANGE_REFERENCE_FOR_RELATION_OUTPUT, ctx);
             output.setName("output");
             output.setWrapAsOptional(false);
             if (source.getTarget() instanceof TransferObjectType) {
@@ -2380,7 +2472,7 @@ public class OperationRules {
                         (TransferObjectType) source.getTarget(), ctx));
             }
             Cardinality outputCard = ctx.create(Cardinality.class);
-            ctx.setElementId(outputCard, "(esm/" + TransformationHelper.getEsmId(source) + ")/CreateGetRangeReferenceTransferOperationForRelationFeature/Output/Cardinality");
+            TransformationHelper.setElementId(outputCard, source, SUFFIX_GET_RANGE_REFERENCE_FOR_RELATION_OUTPUT_CARDINALITY, ctx);
             outputCard.setLower(0);
             outputCard.setUpper(-1);
             output.setCardinality(outputCard);
@@ -3523,10 +3615,13 @@ public class OperationRules {
     public TransformFunction<DataMember, UnboundOperation> createGetUploadTokenOperation() {
         return (source, ctx) -> {
             UnboundOperation target = ctx.create(UnboundOperation.class);
+            // Set ETL-compatible XMI ID
+            TransformationHelper.setElementId(target, source, SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION, ctx);
             target.setName("_getUploadTokenFor" + capitalize(source.getName()));
 
             // Create behaviour
             TransferOperationBehaviour behaviour = ctx.create(TransferOperationBehaviour.class);
+            TransformationHelper.setElementId(behaviour, source, SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION_BEHAVIOUR, ctx);
             behaviour.setBehaviourType(TransferOperationBehaviourType.GET_UPLOAD_TOKEN);
 
             // Get PSM TransferAttribute for this DataMember
@@ -3539,6 +3634,7 @@ public class OperationRules {
 
             // Create output parameter
             Parameter output = ctx.create(Parameter.class);
+            TransformationHelper.setElementId(output, source, SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION_OUTPUT, ctx);
             output.setName("output");
             output.setWrapAsOptional(false);
 
@@ -3551,6 +3647,7 @@ public class OperationRules {
             }
 
             Cardinality outputCard = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(outputCard, source, SUFFIX_GET_UPLOAD_TOKEN_TRANSFER_OPERATION_OUTPUT_CARDINALITY, ctx);
             outputCard.setLower(1);
             outputCard.setUpper(1);
             output.setCardinality(outputCard);

@@ -33,6 +33,7 @@ import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.psm.derived.DataExpressionType;
 import hu.blackbelt.judo.meta.psm.derived.LogicalExpressionType;
 import hu.blackbelt.judo.meta.psm.derived.ReferenceExpressionType;
+import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmNamespaceElementExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTransferObjectTypeExtensions;
 import hu.blackbelt.judo.zeta.annotation.*;
@@ -103,12 +104,14 @@ public class ExpressionTypeRules {
 
     /**
      * Create a DataExpressionType with the given expression and optional parameterType.
-     * Uses ctx.createTarget() for automatic ID generation.
+     * Sets ETL-compatible XMI ID using the idSuffix parameter.
      */
     private DataExpressionType createDataExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression,
             TransferObjectType inputType, String idSuffix) {
         DataExpressionType target = ctx.createTarget(DataExpressionType.class);
+        // Set ETL-compatible XMI ID
+        TransformationHelper.setElementId(target, source, idSuffix, ctx);
         target.setExpression(expression);
 
         if (inputType != null) {
@@ -121,12 +124,14 @@ public class ExpressionTypeRules {
 
     /**
      * Create a ReferenceExpressionType with the given expression and optional parameterType.
-     * Uses ctx.createTarget() for automatic ID generation.
+     * Sets ETL-compatible XMI ID using the idSuffix parameter.
      */
     private ReferenceExpressionType createReferenceExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression,
             TransferObjectType inputType, String idSuffix) {
         ReferenceExpressionType target = ctx.createTarget(ReferenceExpressionType.class);
+        // Set ETL-compatible XMI ID
+        TransformationHelper.setElementId(target, source, idSuffix, ctx);
         target.setExpression(expression);
 
         if (inputType != null) {
@@ -139,11 +144,13 @@ public class ExpressionTypeRules {
 
     /**
      * Create a LogicalExpressionType with the given expression.
-     * Uses ctx.createTarget() for automatic ID generation.
+     * Sets ETL-compatible XMI ID using the idSuffix parameter.
      */
     private LogicalExpressionType createLogicalExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression, String idSuffix) {
         LogicalExpressionType target = ctx.createTarget(LogicalExpressionType.class);
+        // Set ETL-compatible XMI ID
+        TransformationHelper.setElementId(target, source, idSuffix, ctx);
         target.setExpression(expression);
 
         LOG.debug("Created LogicalExpressionType: {}", idSuffix);

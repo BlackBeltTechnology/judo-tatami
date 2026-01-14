@@ -37,6 +37,7 @@ import hu.blackbelt.judo.meta.psm.service.TransferObjectRelation;
 import hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType;
 import hu.blackbelt.judo.meta.psm.type.Cardinality;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmEntityTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmModelExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmNamespaceElementExtensions;
@@ -292,10 +293,16 @@ public class ActorRules {
     @Guard(method = "isActorForMetadata")
     public TransformFunction<ActorType, UnmappedTransferObjectType> createMetadataType() {
         return (source, ctx) -> {
-            UnmappedTransferObjectType target =
-                    createForNamespaceElement(source, ctx, UnmappedTransferObjectType.class);
+            UnmappedTransferObjectType target = ctx.create(UnmappedTransferObjectType.class);
+            // Set ETL-compatible XMI ID: (esm/<actor_id>)/MetadataType (NOT CreateMetadataType)
+            TransformationHelper.setElementId(target, source, SUFFIX_METADATA_TYPE, ctx);
 
             target.setName("_MetadataFor" + source.getName());
+
+            // Add to parent namespace
+            hu.blackbelt.judo.meta.psm.namespace.Namespace parentNamespace =
+                    EsmNamespaceElementExtensions.getParentPSMNamespace(source, ctx);
+            TransformationHelper.addToNamespace(parentNamespace, target);
 
             // Create security relation
             TransferObjectRelation security = ctx.create(TransferObjectRelation.class);
@@ -348,22 +355,25 @@ public class ActorRules {
         return (source, ctx) -> {
             UnmappedTransferObjectType target =
                     createForNamespaceElement(source, ctx, UnmappedTransferObjectType.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/MetadataSecurityType
+            setElementId(target, source, "MetadataSecurityType", ctx);
 
             target.setName("_MetadataSecurityFor" + source.getName());
 
             // Get the Model for auto-generated string type
             Model esmModel = getContainingModel(source);
 
-            // Create attributes
-            addSecurityAttribute(target, "name", esmModel, ctx, true);
-            addSecurityAttribute(target, "openIdConfigurationUrl", esmModel, ctx, false);
-            addSecurityAttribute(target, "issuer", esmModel, ctx, false);
-            addSecurityAttribute(target, "authEndpoint", esmModel, ctx, false);
-            addSecurityAttribute(target, "tokenEndpoint", esmModel, ctx, false);
-            addSecurityAttribute(target, "logoutEndpoint", esmModel, ctx, false);
-            addSecurityAttribute(target, "clientId", esmModel, ctx, true);
-            addSecurityAttribute(target, "clientBaseUrl", esmModel, ctx, false);
-            addSecurityAttribute(target, "defaultScopes", esmModel, ctx, true);
+            // Create attributes with ETL-compatible XMI IDs
+            // Most use (esm/ID)/MetadataSecurityType/<Suffix>, but issuer uses (esm/ID)/<ActorName>/Issuer
+            addSecurityAttribute(target, "name", "MetadataSecurityType/Name", source, esmModel, ctx, true);
+            addSecurityAttribute(target, "openIdConfigurationUrl", "MetadataSecurityType/OpenIdConfigurationUrl", source, esmModel, ctx, false);
+            addSecurityAttribute(target, "issuer", source.getName() + "/Issuer", source, esmModel, ctx, false);
+            addSecurityAttribute(target, "authEndpoint", "MetadataSecurityType/AuthEndpoint", source, esmModel, ctx, false);
+            addSecurityAttribute(target, "tokenEndpoint", "MetadataSecurityType/TokenEndpoint", source, esmModel, ctx, false);
+            addSecurityAttribute(target, "logoutEndpoint", "MetadataSecurityType/LogoutEndpoint", source, esmModel, ctx, false);
+            addSecurityAttribute(target, "clientId", "MetadataSecurityType/ClientId", source, esmModel, ctx, true);
+            addSecurityAttribute(target, "clientBaseUrl", "MetadataSecurityType/ClientBaseUrl", source, esmModel, ctx, false);
+            addSecurityAttribute(target, "defaultScopes", "MetadataSecurityType/DefaultScopes", source, esmModel, ctx, true);
 
             LOG.debug("Created MetadataSecurityType: {}", target.getName());
 
@@ -371,9 +381,12 @@ public class ActorRules {
         };
     }
 
-    private void addSecurityAttribute(UnmappedTransferObjectType target, String name, Model esmModel,
-                                       hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, boolean required) {
+    private void addSecurityAttribute(UnmappedTransferObjectType target, String name, String idSuffix, ActorType source,
+                                       Model esmModel, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
+                                       boolean required) {
         TransferAttribute attr = ctx.create(TransferAttribute.class);
+        // Set ETL-compatible XMI ID: (esm/<source-id>)/<idSuffix>
+        ctx.setElementId(attr, "(esm/" + getEsmId(source) + ")/" + idSuffix);
         attr.setName(name);
         attr.setRequired(required);
         attr.setDataType(ctx.executeParentRule("CreateAutoGeneratedStringType", esmModel));
@@ -399,6 +412,7 @@ public class ActorRules {
 
             // Set cardinality
             Cardinality cardinality = ctx.create(Cardinality.class);
+            setElementId(cardinality, source, SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, ctx);
             cardinality.setLower(source.getLower());
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
@@ -472,6 +486,7 @@ public class ActorRules {
 
             // Set cardinality
             Cardinality cardinality = ctx.create(Cardinality.class);
+            setElementId(cardinality, source, SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, ctx);
             cardinality.setLower(source.getLower());
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
@@ -673,6 +688,8 @@ public class ActorRules {
     public TransformFunction<Access, StaticNavigation> createStaticNavigationForAccessTransferObjectRelationWithBinding() {
         return (source, ctx) -> {
             StaticNavigation target = ctx.create(StaticNavigation.class);
+            // Set ETL-compatible XMI ID
+            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_ACCESS_BINDING, ctx);
 
             ActorType actor = (ActorType) source.eContainer();
 
@@ -692,15 +709,17 @@ public class ActorRules {
                 }
             }
 
-            // Set cardinality
+            // Set cardinality with ETL-compatible XMI ID
             Cardinality cardinality = ctx.create(Cardinality.class);
+            TransformationHelper.setElementId(cardinality, source, SUFFIX_CARDINALITY_FOR_TRANSFER_OBJECT_RELATION_BINDING, ctx);
             cardinality.setLower(source.getLower());
             cardinality.setUpper(source.getUpper());
             target.setCardinality(cardinality);
 
-            // Set getter expression
+            // Set getter expression with ETL-compatible XMI ID
             if (source.getGetterExpression() != null && !source.getGetterExpression().trim().isEmpty()) {
                 ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
+                TransformationHelper.setElementId(expr, source, SUFFIX_GETTER_EXPRESSION_FOR_ACCESS_BINDING, ctx);
                 expr.setExpression(source.getGetterExpression());
                 // Set parameterType if input is defined
                 if (source.getInput() != null) {
@@ -777,6 +796,8 @@ public class ActorRules {
     public TransformFunction<Claim, TransferAttribute> createActorTypeClaim() {
         return (source, ctx) -> {
             TransferAttribute target = ctx.create(TransferAttribute.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/Claim
+            setElementId(target, source, "Claim", ctx);
 
             // Set name from the referenced attribute
             if (source.getAttribute() != null) {

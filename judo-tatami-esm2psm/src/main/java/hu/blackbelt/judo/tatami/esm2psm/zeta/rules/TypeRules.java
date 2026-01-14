@@ -689,22 +689,24 @@ public class TypeRules {
             }
 
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+            // Set ETL-compatible XMI ID: (esm/<model_id>)/StringOperationEnumeration (NOT CreateStringOperationEnumeration)
+            TransformationHelper.setElementId(target, source, SUFFIX_STRING_OPERATION_ENUMERATION, ctx);
 
             // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
             ctx.getElementResolutionCache().addMapping(source, "CreateStringOperationEnumeration", target, false);
 
             target.setName("_StringOperation");
 
-            // Add members: lessThan, greaterThan, lessOrEqual, greaterOrEqual, equal, notEqual, matches, like
-            addEnumMember(ctx, target, "lessThan", 0);
-            addEnumMember(ctx, target, "greaterThan", 1);
-            addEnumMember(ctx, target, "lessOrEqual", 2);
-            addEnumMember(ctx, target, "greaterOrEqual", 3);
-            addEnumMember(ctx, target, "equal", 4);
-            addEnumMember(ctx, target, "notEqual", 5);
-            addEnumMember(ctx, target, "matches", 6);
-            addEnumMember(ctx, target, "like", 7);
+            // Add members with ETL-compatible XMI IDs
+            addEnumMember(ctx, source, target, "lessThan", 0, SUFFIX_STRING_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "greaterThan", 1, SUFFIX_STRING_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "lessOrEqual", 2, SUFFIX_STRING_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "greaterOrEqual", 3, SUFFIX_STRING_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "equal", 4, SUFFIX_STRING_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "notEqual", 5, SUFFIX_STRING_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "matches", 6, SUFFIX_STRING_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "like", 7, SUFFIX_STRING_OPERATION_ENUMERATION);
 
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
@@ -736,20 +738,22 @@ public class TypeRules {
             }
 
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+            // Set ETL-compatible XMI ID: (esm/<model_id>)/NumericOperationEnumeration (NOT CreateNumericOperationEnumeration)
+            TransformationHelper.setElementId(target, source, SUFFIX_NUMERIC_OPERATION_ENUMERATION, ctx);
 
             // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
             ctx.getElementResolutionCache().addMapping(source, "CreateNumericOperationEnumeration", target, false);
 
             target.setName("_NumericOperation");
 
-            // Add members: lessThan, greaterThan, lessOrEqual, greaterOrEqual, equal, notEqual
-            addEnumMember(ctx, target, "lessThan", 0);
-            addEnumMember(ctx, target, "greaterThan", 1);
-            addEnumMember(ctx, target, "lessOrEqual", 2);
-            addEnumMember(ctx, target, "greaterOrEqual", 3);
-            addEnumMember(ctx, target, "equal", 4);
-            addEnumMember(ctx, target, "notEqual", 5);
+            // Add members with ETL-compatible XMI IDs
+            addEnumMember(ctx, source, target, "lessThan", 0, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "greaterThan", 1, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "lessOrEqual", 2, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "greaterOrEqual", 3, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "equal", 4, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "notEqual", 5, SUFFIX_NUMERIC_OPERATION_ENUMERATION);
 
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
@@ -781,15 +785,17 @@ public class TypeRules {
             }
 
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+            // Set ETL-compatible XMI ID: (esm/<model_id>)/BooleanOperationEnumeration (NOT CreateBooleanOperationEnumeration)
+            TransformationHelper.setElementId(target, source, SUFFIX_BOOLEAN_OPERATION_ENUMERATION, ctx);
 
             // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
             ctx.getElementResolutionCache().addMapping(source, "CreateBooleanOperationEnumeration", target, false);
 
             target.setName("_BooleanOperation");
 
-            // Add member: equals
-            addEnumMember(ctx, target, "equals", 0);
+            // Add member with ETL-compatible XMI ID
+            addEnumMember(ctx, source, target, "equals", 0, SUFFIX_BOOLEAN_OPERATION_ENUMERATION);
 
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
@@ -821,16 +827,18 @@ public class TypeRules {
             }
 
             hu.blackbelt.judo.meta.psm.type.EnumerationType target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+                    ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationType.class);
+            // Set ETL-compatible XMI ID: (esm/<model_id>)/EnumerationOperationEnumeration (NOT CreateEnumerationOperationEnumeration)
+            TransformationHelper.setElementId(target, source, SUFFIX_ENUMERATION_OPERATION_ENUMERATION, ctx);
 
             // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
             ctx.getElementResolutionCache().addMapping(source, "CreateEnumerationOperationEnumeration", target, false);
 
             target.setName("_EnumerationOperation");
 
-            // Add members: equals, notEquals
-            addEnumMember(ctx, target, "equals", 0);
-            addEnumMember(ctx, target, "notEquals", 1);
+            // Add members with ETL-compatible XMI IDs
+            addEnumMember(ctx, source, target, "equals", 0, SUFFIX_ENUMERATION_OPERATION_ENUMERATION);
+            addEnumMember(ctx, source, target, "notEquals", 1, SUFFIX_ENUMERATION_OPERATION_ENUMERATION);
 
             // Add to extension package (must be done before setting ID)
             hu.blackbelt.judo.meta.psm.namespace.Package extensionPkg =
@@ -844,13 +852,25 @@ public class TypeRules {
     }
 
     /**
-     * Helper method to add enumeration member.
+     * Helper method to add enumeration member with ETL-compatible XMI ID.
+     * @param ctx transformation context
+     * @param source the source ESM Model for ID generation
+     * @param enumType the target enumeration type
+     * @param name the member name (e.g., "lessThan")
+     * @param ordinal the ordinal value
+     * @param enumSuffix the enumeration rule suffix (e.g., "StringOperationEnumeration")
      */
     private void addEnumMember(hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
+                                EObject source,
                                 hu.blackbelt.judo.meta.psm.type.EnumerationType enumType,
-                                String name, int ordinal) {
+                                String name, int ordinal, String enumSuffix) {
         hu.blackbelt.judo.meta.psm.type.EnumerationMember member =
                 ctx.create(hu.blackbelt.judo.meta.psm.type.EnumerationMember.class);
+        // Set ETL-compatible XMI ID: (esm/<model_id>)/<EnumSuffix>/<MemberName>
+        // Member name should be PascalCase (e.g., LessThan, GreaterOrEqual)
+        String pascalName = name.substring(0, 1).toUpperCase() + name.substring(1);
+        String memberId = "(esm/" + TransformationHelper.getEsmId(source) + ")/" + enumSuffix + "/" + pascalName;
+        ctx.setElementId(member, memberId);
         member.setName(name);
         member.setOrdinal(ordinal);
         enumType.getMembers().add(member);
@@ -875,7 +895,10 @@ public class TypeRules {
     public TransformFunction<Primitive, hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType> createQueryFilterType() {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
+                    ctx.create(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
+            // Set ETL-compatible XMI ID: (esm/<primitive_id>)/QueryFilterType (NOT CreateQueryFilterType)
+            String sourceId = TransformationHelper.getEsmId(source);
+            ctx.setElementId(target, "(esm/" + sourceId + ")/QueryFilterType");
 
             target.setName("_FilterBy" + source.getName());
             target.setQueryCustomizer(true);
@@ -883,9 +906,11 @@ public class TypeRules {
             // Get model for operation enumeration lookups
             Model model = EsmModelExtensions.getModel(source);
 
-            // Create operator attribute
+            // Create operator attribute with ETL-compatible XMI ID
             hu.blackbelt.judo.meta.psm.service.TransferAttribute operator =
                     ctx.create(hu.blackbelt.judo.meta.psm.service.TransferAttribute.class);
+            // Set XMI ID: (esm/<primitive_id>)/QueryFilterType/Operator
+            ctx.setElementId(operator, "(esm/" + sourceId + ")/QueryFilterType/Operator");
             operator.setName("operator");
             operator.setRequired(true);
 
@@ -907,9 +932,11 @@ public class TypeRules {
             }
             target.getAttributes().add(operator);
 
-            // Create value attribute
+            // Create value attribute with ETL-compatible XMI ID
             hu.blackbelt.judo.meta.psm.service.TransferAttribute value =
                     ctx.create(hu.blackbelt.judo.meta.psm.service.TransferAttribute.class);
+            // Set XMI ID: (esm/<primitive_id>)/QueryFilterType/Value
+            ctx.setElementId(value, "(esm/" + sourceId + ")/QueryFilterType/Value");
             value.setName("value");
             value.setRequired(true);
 
@@ -970,16 +997,21 @@ public class TypeRules {
             }
 
             hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
+                    ctx.create(hu.blackbelt.judo.meta.psm.service.UnmappedTransferObjectType.class);
+            // Set ETL-compatible XMI ID: (esm/<model_id>)/UploadTokenType (NOT CreateUploadTokenType)
+            String sourceId = TransformationHelper.getEsmId(source);
+            ctx.setElementId(target, "(esm/" + sourceId + ")/UploadTokenType");
 
             // Add to cache IMMEDIATELY to prevent race conditions during re-entrant calls
             ctx.getElementResolutionCache().addMapping(source, "CreateUploadTokenType", target, false);
 
             target.setName("_UploadToken");
 
-            // Create token attribute (use ctx.create() for nested element to get derived ID)
+            // Create token attribute with ETL-compatible XMI ID
             hu.blackbelt.judo.meta.psm.service.TransferAttribute token =
                     ctx.create(hu.blackbelt.judo.meta.psm.service.TransferAttribute.class);
+            // Set XMI ID: (esm/<model_id>)/UploadTokenType/token
+            ctx.setElementId(token, "(esm/" + sourceId + ")/UploadTokenType/token");
             token.setName("token");
             token.setRequired(true);
             token.setDataType(ctx.executeParentRule("CreateAutoGeneratedStringType", source));

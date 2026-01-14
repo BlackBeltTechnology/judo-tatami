@@ -98,6 +98,9 @@ public class DataRules {
             hu.blackbelt.judo.meta.psm.data.EntityType target =
                     ctx.create(hu.blackbelt.judo.meta.psm.data.EntityType.class);
 
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/EntityType
+            setElementId(target, source, SUFFIX_ENTITY_TYPE, ctx);
+
             // Pre-register in cache for parent rules to find
             ctx.getElementResolutionCache().addMapping(source, CREATE_NAMED_ELEMENT, target, false);
             ctx.getElementResolutionCache().addMapping(source, CREATE_NAMESPACE_ELEMENT, target, false);
@@ -244,6 +247,7 @@ public class DataRules {
         return (source, ctx) -> {
             // Use create() to avoid adding to resource root
             Cardinality target = ctx.create(Cardinality.class);
+            setElementId(target, source, SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, ctx);
 
             target.setUpper(source.getUpper());
             target.setLower(source.getLower());
@@ -581,6 +585,8 @@ public class DataRules {
     public TransformFunction<DataMember, DataProperty> createDataProperty() {
         return (source, ctx) -> {
             DataProperty target = ctx.create(DataProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/DataProperty
+            TransformationHelper.setElementId(target, source, SUFFIX_DATA_PROPERTY, ctx);
 
             // Set name
             target.setName(source.getName());
@@ -591,9 +597,10 @@ public class DataRules {
                 target.setDataType(EsmTypeExtensions.getPSMEquivalent(source.getDataType(), ctx));
             }
 
-            // Set getter expression
+            // Set getter expression - ETL uses GetterExpressionForDataProperty
             if (source.getGetterExpression() != null && !source.getGetterExpression().trim().isEmpty()) {
                 DataExpressionType expr = ctx.create(DataExpressionType.class);
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForDataProperty", ctx);
                 expr.setExpression(source.getGetterExpression());
                 target.setGetterExpression(expr);
             }
@@ -643,6 +650,8 @@ public class DataRules {
     public TransformFunction<OneWayRelationMember, NavigationProperty> createNavigationProperty() {
         return (source, ctx) -> {
             NavigationProperty target = ctx.create(NavigationProperty.class);
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationProperty
+            TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY, ctx);
 
             // Set name
             target.setName(source.getName());
@@ -659,9 +668,10 @@ public class DataRules {
                 }
             }
 
-            // Set getter expression
+            // Set getter expression - ETL uses GetterExpressionForNavigationProperty
             if (source.getGetterExpression() != null && !source.getGetterExpression().trim().isEmpty()) {
                 ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
+                TransformationHelper.setElementId(expr, source, "GetterExpressionForNavigationProperty", ctx);
                 expr.setExpression(source.getGetterExpression());
                 target.setGetterExpression(expr);
             }
