@@ -23,7 +23,9 @@ package hu.blackbelt.judo.tatami.esm2psm;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.core.TransformationMode;
+import hu.blackbelt.judo.tatami.test.profiler.Profile;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -37,14 +39,67 @@ import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 /**
  * Performance comparison test between Epsilon ETL and Zeta transformation modes.
  *
- * This test measures and compares the execution time of ESM to PSM transformations
- * using ETL, ZETA Sequential, and ZETA Parallel modes.
+ * <p>This test measures and compares the execution time of ESM to PSM transformations
+ * using ETL, ZETA Sequential, and ZETA Parallel modes.</p>
+ *
+ * <p>JVM Profiling improvements based on Zeta framework best practices:</p>
+ * <ul>
+ *   <li>Configurable warmup and measurement iterations via system properties</li>
+ *   <li>Nanosecond precision timing for accurate measurements</li>
+ *   <li>Standard deviation calculation for statistical significance</li>
+ *   <li>Tagged with "performance" for selective test execution</li>
+ * </ul>
+ *
+ * <p>Configuration via system properties:</p>
+ * <ul>
+ *   <li>{@code esm2psm.test.warmup} - Warmup iterations (default: 3)</li>
+ *   <li>{@code esm2psm.test.iterations} - Measurement iterations (default: 5)</li>
+ * </ul>
+ *
+ * <p>Run with: {@code mvn test -Dtest=Esm2PsmPerformanceComparisonTest -Dgroups=performance}</p>
+ *
+ * <h3>JVM Profiler Support</h3>
+ * <p>This test class is annotated with {@code @Profile} to enable JVM profiling using async-profiler.
+ * The profiling is configured with:</p>
+ * <ul>
+ *   <li>{@code thresholdMs = 100} - Only profile tests taking longer than 100ms</li>
+ *   <li>{@code format = "collapsed"} - Output in collapsed stack format for flame graph generation</li>
+ *   <li>{@code event = "cpu"} - Profile CPU usage</li>
+ * </ul>
+ *
+ * <p>Override profiler settings via system properties:</p>
+ * <ul>
+ *   <li>{@code -Djudo.test.profiler.enabled=true} - Enable profiling</li>
+ *   <li>{@code -Djudo.test.profiler.outputPath=target/profiler-output/} - Output directory</li>
+ *   <li>{@code -Djudo.test.profiler.format=collapsed} - Output format (collapsed, flamegraph, jfr)</li>
+ *   <li>{@code -Djudo.test.profiler.event=cpu} - Profiling event (cpu, wall, alloc, lock)</li>
+ *   <li>{@code -Djudo.test.profiler.thresholdMs=100} - Minimum test duration to profile</li>
+ * </ul>
+ *
+ * <p>Run with profiling: {@code mvn test -pl judo-tatami-esm2psm -Pperformance-profiled}</p>
  */
 @Slf4j
+@Tag("performance")
+@Profile(thresholdMs = 100, format = "collapsed", event = "cpu")
 public class Esm2PsmPerformanceComparisonTest {
 
-    private static final int WARMUP_RUNS = 2;
-    private static final int BENCHMARK_RUNS = 3;
+    /** System property for warmup iterations */
+    public static final String PROP_WARMUP = "esm2psm.test.warmup";
+
+    /** System property for measurement iterations */
+    public static final String PROP_ITERATIONS = "esm2psm.test.iterations";
+
+    /** Default warmup iterations (allows JIT compilation to stabilize) */
+    private static final int DEFAULT_WARMUP_RUNS = 3;
+
+    /** Default measurement iterations */
+    private static final int DEFAULT_BENCHMARK_RUNS = 5;
+
+    /** Configured warmup iterations */
+    private static final int WARMUP_RUNS = Integer.getInteger(PROP_WARMUP, DEFAULT_WARMUP_RUNS);
+
+    /** Configured measurement iterations */
+    private static final int BENCHMARK_RUNS = Integer.getInteger(PROP_ITERATIONS, DEFAULT_BENCHMARK_RUNS);
 
     @Test
     void compareAllTransformationModes() throws Exception {
@@ -78,9 +133,9 @@ public class Esm2PsmPerformanceComparisonTest {
         log.info("Benchmarking ETL engine...");
         List<Long> etlTimes = new ArrayList<>();
         for (int i = 0; i < BENCHMARK_RUNS; i++) {
-            long time = runTransformation(TransformationMode.ETL, false);
-            etlTimes.add(time);
-            log.info("  Run {}: {} ms", i + 1, time);
+            long timeNanos = runTransformation(TransformationMode.ETL, false);
+            etlTimes.add(timeNanos);
+            log.info("  Run {}: {:.2f} ms", i + 1, timeNanos / 1_000_000.0);
         }
 
         // Benchmark ZETA Sequential
@@ -88,9 +143,9 @@ public class Esm2PsmPerformanceComparisonTest {
         log.info("Benchmarking ZETA Sequential engine...");
         List<Long> zetaSeqTimes = new ArrayList<>();
         for (int i = 0; i < BENCHMARK_RUNS; i++) {
-            long time = runTransformation(TransformationMode.ZETA, false);
-            zetaSeqTimes.add(time);
-            log.info("  Run {}: {} ms", i + 1, time);
+            long timeNanos = runTransformation(TransformationMode.ZETA, false);
+            zetaSeqTimes.add(timeNanos);
+            log.info("  Run {}: {:.2f} ms", i + 1, timeNanos / 1_000_000.0);
         }
 
         // Benchmark ZETA Parallel
@@ -98,9 +153,9 @@ public class Esm2PsmPerformanceComparisonTest {
         log.info("Benchmarking ZETA Parallel engine...");
         List<Long> zetaParTimes = new ArrayList<>();
         for (int i = 0; i < BENCHMARK_RUNS; i++) {
-            long time = runTransformation(TransformationMode.ZETA, true);
-            zetaParTimes.add(time);
-            log.info("  Run {}: {} ms", i + 1, time);
+            long timeNanos = runTransformation(TransformationMode.ZETA, true);
+            zetaParTimes.add(timeNanos);
+            log.info("  Run {}: {:.2f} ms", i + 1, timeNanos / 1_000_000.0);
         }
 
         // Calculate statistics
@@ -114,22 +169,32 @@ public class Esm2PsmPerformanceComparisonTest {
         log.info("RESULTS - Northwind Demo Model");
         log.info("================================================================================");
         log.info("");
-        log.info("                        ETL          ZETA Seq      ZETA Par");
-        log.info("----------------------------------------------------------------");
-        log.info("Average:       {} ms      {} ms      {} ms",
-                String.format("%6.0f", etlStats.avg),
-                String.format("%6.0f", zetaSeqStats.avg),
-                String.format("%6.0f", zetaParStats.avg));
-        log.info("Min:           {} ms      {} ms      {} ms",
-                String.format("%6.0f", etlStats.min),
-                String.format("%6.0f", zetaSeqStats.min),
-                String.format("%6.0f", zetaParStats.min));
-        log.info("Max:           {} ms      {} ms      {} ms",
-                String.format("%6.0f", etlStats.max),
-                String.format("%6.0f", zetaSeqStats.max),
-                String.format("%6.0f", zetaParStats.max));
+        log.info("                          ETL            ZETA Seq        ZETA Par");
+        log.info("------------------------------------------------------------------------");
+        log.info("Average:        {} ms     {} ms     {} ms",
+                String.format("%8.2f", etlStats.avg),
+                String.format("%8.2f", zetaSeqStats.avg),
+                String.format("%8.2f", zetaParStats.avg));
+        log.info("Std Dev:        {} ms     {} ms     {} ms",
+                String.format("%8.2f", etlStats.stdDev),
+                String.format("%8.2f", zetaSeqStats.stdDev),
+                String.format("%8.2f", zetaParStats.stdDev));
+        log.info("Min:            {} ms     {} ms     {} ms",
+                String.format("%8.2f", etlStats.min),
+                String.format("%8.2f", zetaSeqStats.min),
+                String.format("%8.2f", zetaParStats.min));
+        log.info("Max:            {} ms     {} ms     {} ms",
+                String.format("%8.2f", etlStats.max),
+                String.format("%8.2f", zetaSeqStats.max),
+                String.format("%8.2f", zetaParStats.max));
         log.info("");
-        log.info("----------------------------------------------------------------");
+        log.info("------------------------------------------------------------------------");
+        log.info("SUMMARY:");
+        log.info("  ETL:           {}", etlStats.format());
+        log.info("  ZETA Seq:      {}", zetaSeqStats.format());
+        log.info("  ZETA Par:      {}", zetaParStats.format());
+        log.info("");
+        log.info("------------------------------------------------------------------------");
         log.info("SPEEDUP vs ETL:");
         log.info("  ZETA Sequential: {}x", String.format("%6.2f", etlStats.avg / zetaSeqStats.avg));
         log.info("  ZETA Parallel:   {}x", String.format("%6.2f", etlStats.avg / zetaParStats.avg));
@@ -138,6 +203,13 @@ public class Esm2PsmPerformanceComparisonTest {
         log.info("================================================================================");
     }
 
+    /**
+     * Run a single transformation and return execution time in nanoseconds.
+     *
+     * @param mode transformation mode (ETL or ZETA)
+     * @param parallel whether to use parallel execution (ZETA only)
+     * @return execution time in nanoseconds
+     */
     private long runTransformation(TransformationMode mode, boolean parallel) throws Exception {
         // Reload ESM model for each run to ensure fair comparison
         EsmModel freshEsmModel = NorthwindEsmModel.fullDemo();
@@ -145,7 +217,8 @@ public class Esm2PsmPerformanceComparisonTest {
         // Create fresh PSM model
         PsmModel psmModel = buildPsmModel().build();
 
-        long startTime = System.currentTimeMillis();
+        // Use nanosecond precision for more accurate measurements
+        long startTime = System.nanoTime();
 
         executeEsm2PsmTransformation(esm2PsmParameter()
                 .esmModel(freshEsmModel)
@@ -154,22 +227,61 @@ public class Esm2PsmPerformanceComparisonTest {
                 .parallel(parallel)
                 .createTrace(false));
 
-        long endTime = System.currentTimeMillis();
+        long endTime = System.nanoTime();
 
         return endTime - startTime;
     }
 
-    private BenchmarkStats calculateStats(List<Long> times) {
+    /**
+     * Calculate benchmark statistics from timing data.
+     *
+     * @param timesNanos list of execution times in nanoseconds
+     * @return statistics including average, min, max, and standard deviation
+     */
+    private BenchmarkStats calculateStats(List<Long> timesNanos) {
         BenchmarkStats stats = new BenchmarkStats();
-        stats.avg = times.stream().mapToLong(Long::longValue).average().orElse(0);
-        stats.min = times.stream().mapToLong(Long::longValue).min().orElse(0);
-        stats.max = times.stream().mapToLong(Long::longValue).max().orElse(0);
+
+        // Convert to milliseconds for reporting
+        List<Double> timesMs = timesNanos.stream()
+                .map(ns -> ns / 1_000_000.0)
+                .toList();
+
+        stats.avg = timesMs.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+        stats.min = timesMs.stream().mapToDouble(Double::doubleValue).min().orElse(0);
+        stats.max = timesMs.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+
+        // Calculate standard deviation
+        if (timesMs.size() > 1) {
+            double sumSquaredDiff = timesMs.stream()
+                    .mapToDouble(t -> Math.pow(t - stats.avg, 2))
+                    .sum();
+            stats.stdDev = Math.sqrt(sumSquaredDiff / (timesMs.size() - 1));
+        } else {
+            stats.stdDev = 0;
+        }
+
         return stats;
     }
 
+    /**
+     * Benchmark statistics container.
+     */
     private static class BenchmarkStats {
+        /** Average execution time in milliseconds */
         double avg;
+        /** Minimum execution time in milliseconds */
         double min;
+        /** Maximum execution time in milliseconds */
         double max;
+        /** Standard deviation in milliseconds */
+        double stdDev;
+
+        /**
+         * Format statistics as a summary string.
+         */
+        String format() {
+            return String.format("%.2f ± %.2f ms (min: %.2f, max: %.2f)",
+                    avg, stdDev, min, max);
+        }
     }
 }

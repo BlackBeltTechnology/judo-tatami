@@ -154,17 +154,19 @@ public class Esm2PsmPostProcessor {
             if (psmQueryCustomizer != null && generateBehaviours && esmSubClass.getMapping() != null) {
                 UnmappedTransferObjectType psmQueryCustomizerSubClass =
                         ctx.executeParentRule("CreateQueryCustomizerType", esmSubClass);
-                // Only get QueryOrderingEnum if subclass has sortable attributes (matches ETL guard behavior)
-                EnumerationType psmQueryOrderingEnumSubClass = null;
-                if (hasSortableAttributes(esmSubClass)) {
-                    psmQueryOrderingEnumSubClass =
-                            ctx.executeParentRule("CreateQueryOrderingEnumeration", esmSubClass);
+
+                // Copy QueryCustomizer relations independently of QueryOrderingEnum (matches ETL behavior)
+                if (psmQueryCustomizerSubClass != null) {
+                    copyQueryCustomizerRelations(psmQueryCustomizer, psmQueryCustomizerSubClass);
                 }
 
-                if (psmQueryCustomizerSubClass != null && psmQueryOrderingEnumSubClass != null &&
-                        psmQueryOrderingEnum != null) {
-                    copyQueryOrderingMembers(psmQueryOrderingEnum, psmQueryOrderingEnumSubClass);
-                    copyQueryCustomizerRelations(psmQueryCustomizer, psmQueryCustomizerSubClass);
+                // Copy QueryOrdering members only if both parent and subclass have sortable attributes
+                if (psmQueryOrderingEnum != null && hasSortableAttributes(esmSubClass)) {
+                    EnumerationType psmQueryOrderingEnumSubClass =
+                            ctx.executeParentRule("CreateQueryOrderingEnumeration", esmSubClass);
+                    if (psmQueryOrderingEnumSubClass != null) {
+                        copyQueryOrderingMembers(psmQueryOrderingEnum, psmQueryOrderingEnumSubClass);
+                    }
                 }
             }
         }
@@ -192,6 +194,14 @@ public class Esm2PsmPostProcessor {
             if (!existingNames.contains(attr.getName())) {
                 TransferAttribute copy = EcoreUtil.copy(attr);
                 psmSubClass.getAttributes().add(copy);
+
+                // Set compound XMI ID: (ORIGINAL_ID)_(SUBCLASS_ID)
+                String attrId = getElementId(attr);
+                String subClassId = getElementId(psmSubClass);
+                if (attrId != null && subClassId != null) {
+                    setElementIdDirectly(copy, "(" + attrId + ")_(" + subClassId + ")");
+                }
+
                 log.debug("Added attribute: [{}] to subclass [{}] from [{}]",
                         attr.getName(), psmSubClass.getName(), psmParent.getName());
 
@@ -249,6 +259,21 @@ public class Esm2PsmPostProcessor {
             if (!existingNames.contains(rel.getName())) {
                 TransferObjectRelation copy = EcoreUtil.copy(rel);
                 psmSubClass.getRelations().add(copy);
+
+                // Set compound XMI IDs: (ORIGINAL_ID)_(SUBCLASS_ID)
+                String relId = getElementId(rel);
+                String subClassId = getElementId(psmSubClass);
+                if (relId != null && subClassId != null) {
+                    setElementIdDirectly(copy, "(" + relId + ")_(" + subClassId + ")");
+                    // Also set compound ID for cardinality
+                    if (rel.getCardinality() != null && copy.getCardinality() != null) {
+                        String cardId = getElementId(rel.getCardinality());
+                        if (cardId != null) {
+                            setElementIdDirectly(copy.getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
+                        }
+                    }
+                }
+
                 log.debug("Added relation: [{}] to subclass [{}] from [{}]",
                         rel.getName(), psmSubClass.getName(), psmParent.getName());
 
@@ -303,6 +328,9 @@ public class Esm2PsmPostProcessor {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
+        String subClassId = getElementId(psmSubClass);
+        int copiedCount = 0;
+
         for (TransferOperation op : psmParent.getOperations()) {
             // Check if this operation should be cloned
             if (op.getBehaviour() != null &&
@@ -314,9 +342,6 @@ public class Esm2PsmPostProcessor {
             if (opName != null && !existingNames.contains(opName)) {
                 TransferOperation copy = EcoreUtil.copy(op);
 
-                // Set structured XMI IDs for the copied operation and its nested elements
-                setXmiIdsForCopiedOperation(copy, op);
-
                 // If it's an UnboundOperation with initializer=true, set to false in copy
                 if (copy instanceof UnboundOperation) {
                     UnboundOperation unbound = (UnboundOperation) copy;
@@ -325,240 +350,163 @@ public class Esm2PsmPostProcessor {
                     }
                 }
 
+                // Add to container FIRST so the copy has a resource
                 psmSubClass.getOperations().add(copy);
+
+                // Now set compound XMI IDs for the copied operation and its nested elements
+                setCompoundXmiIdsForCopiedOperation(copy, op, subClassId);
+
+                copiedCount++;
                 log.debug("Added operation: [{}] to subclass [{}] from [{}]",
                         opName, psmSubClass.getName(), psmParent.getName());
             }
         }
+        if (copiedCount > 0) {
+            log.debug("Copied {} operations from [{}] to [{}]",
+                    copiedCount, psmParent.getName(), psmSubClass.getName());
+        }
     }
 
     /**
-     * Sets structured XMI IDs on a copied operation and its nested elements.
-     * This ensures ETL-compatible IDs like:
-     * - Operation: (esm/<id>)/<OperationRuleName>
-     * - Parameter: (esm/<id>)/<OperationRuleName>/Input or /Output
-     * - Cardinality: (esm/<id>)/<OperationRuleName>/Input/Cardinality or /Output/Cardinality
-     * - Behaviour: (esm/<id>)/<OperationRuleName>/Behaviour
+     * Sets compound XMI IDs on a copied operation and its nested elements.
+     * Uses ETL-compatible compound format: (ORIGINAL_ID)_(SUBCLASS_ID)
      *
      * @param copy the copied operation
-     * @param original the original operation (source for ESM ID)
+     * @param original the original operation (source for ID)
+     * @param subClassId the XMI ID of the target subclass
      */
-    private void setXmiIdsForCopiedOperation(TransferOperation copy, TransferOperation original) {
-        // Get the ESM ID from the original operation's source element
-        // We need to find the ESM element that corresponds to this operation
-        String esmId = getEsmIdFromOperation(original);
-        if (esmId == null) {
-            log.debug("Cannot set XMI ID for copied operation: no ESM ID found");
+    private void setCompoundXmiIdsForCopiedOperation(TransferOperation copy, TransferOperation original, String subClassId) {
+        if (subClassId == null) {
+            log.warn("PP: subClassId is null when copying operation, cannot set compound ID");
             return;
         }
 
-        // Determine the rule name based on operation type and behavior
-        String ruleName = getOperationRuleName(copy);
-        if (ruleName == null) {
-            return;
+        // Get original operation's ID
+        String opId = getElementId(original);
+        if (opId != null) {
+            String compoundId = "(" + opId + ")_(" + subClassId + ")";
+            setElementIdDirectly(copy, compoundId);
+        } else {
+            log.warn("subClassId is null for operation {}, cannot set compound ID", original.getName());
         }
 
-        String baseId = "(esm/" + esmId + ")/" + ruleName;
+        // Set compound IDs on input/output parameters and their cardinalities
+        if (copy instanceof BoundTransferOperation && original instanceof BoundTransferOperation) {
+            BoundTransferOperation boundCopy = (BoundTransferOperation) copy;
+            BoundTransferOperation boundOrig = (BoundTransferOperation) original;
 
-        // Set ID on the operation itself
-        ctx.setElementId(copy, baseId);
-
-        // Set IDs on input/output parameters and their cardinalities
-        if (copy instanceof BoundTransferOperation) {
-            BoundTransferOperation boundOp = (BoundTransferOperation) copy;
             // Input parameter
-            if (boundOp.getInput() != null) {
-                Parameter input = boundOp.getInput();
-                ctx.setElementId(input, baseId + "/Input");
-                if (input.getCardinality() != null) {
-                    ctx.setElementId(input.getCardinality(), baseId + "/Input/Cardinality");
+            if (boundCopy.getInput() != null && boundOrig.getInput() != null) {
+                String inputId = getElementId(boundOrig.getInput());
+                if (inputId != null) {
+                    setElementIdDirectly(boundCopy.getInput(), "(" + inputId + ")_(" + subClassId + ")");
                 }
-            }
-            // Output parameter
-            if (boundOp.getOutput() != null) {
-                Parameter output = boundOp.getOutput();
-                ctx.setElementId(output, baseId + "/Output");
-                if (output.getCardinality() != null) {
-                    ctx.setElementId(output.getCardinality(), baseId + "/Output/Cardinality");
-                }
-            }
-            // Behaviour
-            if (boundOp.getBehaviour() != null) {
-                ctx.setElementId(boundOp.getBehaviour(), baseId + "/Behaviour");
-            }
-        } else if (copy instanceof UnboundOperation) {
-            UnboundOperation unboundOp = (UnboundOperation) copy;
-            // Input parameter
-            if (unboundOp.getInput() != null) {
-                Parameter input = unboundOp.getInput();
-                ctx.setElementId(input, baseId + "/Input");
-                if (input.getCardinality() != null) {
-                    ctx.setElementId(input.getCardinality(), baseId + "/Input/Cardinality");
-                }
-            }
-            // Output parameter
-            if (unboundOp.getOutput() != null) {
-                Parameter output = unboundOp.getOutput();
-                ctx.setElementId(output, baseId + "/Output");
-                if (output.getCardinality() != null) {
-                    ctx.setElementId(output.getCardinality(), baseId + "/Output/Cardinality");
-                }
-            }
-            // Behaviour
-            if (unboundOp.getBehaviour() != null) {
-                ctx.setElementId(unboundOp.getBehaviour(), baseId + "/Behaviour");
-            }
-        }
-    }
-
-    /**
-     * Gets the ESM ID from an operation by tracing to its source element.
-     */
-    private String getEsmIdFromOperation(TransferOperation op) {
-        // Try to get ID from the operation's behaviour owner (which should be the relation or operation)
-        if (op.getBehaviour() != null && op.getBehaviour().getOwner() != null) {
-            EObject owner = op.getBehaviour().getOwner();
-            if (owner instanceof TransferObjectRelation) {
-                // Get the ESM relation this TO relation was created from
-                TransferObjectRelation toRel = (TransferObjectRelation) owner;
-                if (toRel.getBinding() != null) {
-                    return getEsmIdFromBinding(toRel.getBinding());
-                }
-            } else if (owner instanceof TransferOperation) {
-                // Owner is another operation (for VALIDATE_OPERATION_INPUT)
-                TransferOperation ownerOp = (TransferOperation) owner;
-                String opName = getOperationName(ownerOp);
-                if (opName != null) {
-                    // Look up the ESM element for this operation
-                    return findEsmIdForOperationName(opName);
-                }
-            }
-        }
-
-        // Fallback: try to get ID from the operation's container (TransferObjectType)
-        EObject container = op.eContainer();
-        if (container instanceof hu.blackbelt.judo.meta.psm.service.TransferObjectType) {
-            hu.blackbelt.judo.meta.psm.service.TransferObjectType to =
-                    (hu.blackbelt.judo.meta.psm.service.TransferObjectType) container;
-            // Get the ESM TO this was created from
-            // This is a simplified approach - ideally we should track the source
-        }
-
-        log.debug("Could not determine ESM ID for operation");
-        return null;
-    }
-
-    /**
-     * Gets ESM ID from a binding element.
-     */
-    private String getEsmIdFromBinding(EObject binding) {
-        if (binding == null) {
-            return null;
-        }
-
-        // Try to get ID directly from the binding if it's in the ESM resource
-        if (binding.eResource() != null && binding.eResource().getURI() != null) {
-            String uri = binding.eResource().getURI().toString();
-            if (uri.contains("esm")) {
-                // Get the XMI ID if available
-                if (binding.eResource() instanceof org.eclipse.emf.ecore.xmi.XMLResource) {
-                    String id = ((org.eclipse.emf.ecore.xmi.XMLResource) binding.eResource()).getID(binding);
-                    if (id != null) {
-                        return id;
+                if (boundCopy.getInput().getCardinality() != null && boundOrig.getInput().getCardinality() != null) {
+                    String cardId = getElementId(boundOrig.getInput().getCardinality());
+                    if (cardId != null) {
+                        setElementIdDirectly(boundCopy.getInput().getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
                     }
                 }
             }
-        }
-
-        return null;
-    }
-
-    /**
-     * Finds ESM ID for an operation by its name.
-     */
-    private String findEsmIdForOperationName(String opName) {
-        // Search for the operation in ESM model by name
-        // This is a simplified approach
-        return null;
-    }
-
-    /**
-     * Gets the operation rule name based on operation type and behavior.
-     */
-    private String getOperationRuleName(TransferOperation op) {
-        if (op instanceof BoundTransferOperation) {
-            BoundTransferOperation bound = (BoundTransferOperation) op;
-            if (bound.getBehaviour() != null) {
-                TransferOperationBehaviourType behaviorType = bound.getBehaviour().getBehaviourType();
-                switch (behaviorType) {
-                    case CREATE_INSTANCE:
-                        return "CreateTransferOperationForRelationFeature";
-                    case UPDATE_INSTANCE:
-                        return "UpdateTransferOperationForRelationFeature";
-                    case DELETE_INSTANCE:
-                        return "DeleteTransferOperationForRelationFeature";
-                    case VALIDATE_CREATE:
-                        return "ValidateCreateTransferOperationForRelationFeature";
-                    case VALIDATE_UPDATE:
-                        return "ValidateUpdateTransferOperationForTransferObjectType";
-                    case LIST:
-                        return "ListTransferOperationForRelation";
-                    case EXPORT:
-                        return "ExportTransferOperationForRelation";
-                    case REFRESH:
-                        return "RefreshTransferOperationForTransferObjectType";
-                    case SET_REFERENCE:
-                        return "SetReferenceTransferOperationForRelationFeature";
-                    case ADD_REFERENCE:
-                        return "AddReferenceTransferOperationForRelationFeature";
-                    case REMOVE_REFERENCE:
-                        return "RemoveReferenceTransferOperationForRelationFeature";
-                    case UNSET_REFERENCE:
-                        return "UnsetReferenceTransferOperationForRelationFeature";
-                    case GET_RANGE:
-                        return "GetRangeReferenceTransferOperationForRelationFeature";
-                    default:
-                        return "BoundTransferOperation";
+            // Output parameter
+            if (boundCopy.getOutput() != null && boundOrig.getOutput() != null) {
+                String outputId = getElementId(boundOrig.getOutput());
+                if (outputId != null) {
+                    setElementIdDirectly(boundCopy.getOutput(), "(" + outputId + ")_(" + subClassId + ")");
+                }
+                if (boundCopy.getOutput().getCardinality() != null && boundOrig.getOutput().getCardinality() != null) {
+                    String cardId = getElementId(boundOrig.getOutput().getCardinality());
+                    if (cardId != null) {
+                        setElementIdDirectly(boundCopy.getOutput().getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
+                    }
                 }
             }
-        } else if (op instanceof UnboundOperation) {
-            UnboundOperation unbound = (UnboundOperation) op;
-            if (unbound.getBehaviour() != null) {
-                TransferOperationBehaviourType behaviorType = unbound.getBehaviour().getBehaviourType();
-                switch (behaviorType) {
-                    case CREATE_INSTANCE:
-                        return "CreateUnboundOperationForAccess";
-                    case UPDATE_INSTANCE:
-                        return "UpdateUnboundOperation";
-                    case DELETE_INSTANCE:
-                        return "DeleteUnboundOperation";
-                    case LIST:
-                        return "ListUnboundOperation";
-                    case EXPORT:
-                        return "ExportUnboundOperation";
-                    case VALIDATE_CREATE:
-                        return "ValidateCreateUnboundOperationForAccess";
-                    case VALIDATE_UPDATE:
-                        return "ValidateUnboundOperationForOperation";
-                    case GET_PRINCIPAL:
-                        return "GetPrincipalOperationForActorType";
-                    case GET_METADATA:
-                        return "GetMetadataOperationForActorType";
-                    case GET_TEMPLATE:
-                        return "GetTemplateTransferOperation";
-                    default:
-                        return "UnboundOperation";
+            // Behaviour
+            if (boundCopy.getBehaviour() != null && boundOrig.getBehaviour() != null) {
+                String behId = getElementId(boundOrig.getBehaviour());
+                if (behId != null) {
+                    setElementIdDirectly(boundCopy.getBehaviour(), "(" + behId + ")_(" + subClassId + ")");
+                }
+            }
+            // Faults
+            if (boundCopy.getFaults() != null && boundOrig.getFaults() != null) {
+                for (int i = 0; i < boundCopy.getFaults().size() && i < boundOrig.getFaults().size(); i++) {
+                    Parameter faultCopy = boundCopy.getFaults().get(i);
+                    Parameter faultOrig = boundOrig.getFaults().get(i);
+                    String faultId = getElementId(faultOrig);
+                    if (faultId != null) {
+                        setElementIdDirectly(faultCopy, "(" + faultId + ")_(" + subClassId + ")");
+                    }
+                    if (faultCopy.getCardinality() != null && faultOrig.getCardinality() != null) {
+                        String cardId = getElementId(faultOrig.getCardinality());
+                        if (cardId != null) {
+                            setElementIdDirectly(faultCopy.getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
+                        }
+                    }
+                }
+            }
+        } else if (copy instanceof UnboundOperation && original instanceof UnboundOperation) {
+            UnboundOperation unboundCopy = (UnboundOperation) copy;
+            UnboundOperation unboundOrig = (UnboundOperation) original;
+
+            // Input parameter
+            if (unboundCopy.getInput() != null && unboundOrig.getInput() != null) {
+                String inputId = getElementId(unboundOrig.getInput());
+                if (inputId != null) {
+                    setElementIdDirectly(unboundCopy.getInput(), "(" + inputId + ")_(" + subClassId + ")");
+                }
+                if (unboundCopy.getInput().getCardinality() != null && unboundOrig.getInput().getCardinality() != null) {
+                    String cardId = getElementId(unboundOrig.getInput().getCardinality());
+                    if (cardId != null) {
+                        setElementIdDirectly(unboundCopy.getInput().getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
+                    }
+                }
+            }
+            // Output parameter
+            if (unboundCopy.getOutput() != null && unboundOrig.getOutput() != null) {
+                String outputId = getElementId(unboundOrig.getOutput());
+                if (outputId != null) {
+                    setElementIdDirectly(unboundCopy.getOutput(), "(" + outputId + ")_(" + subClassId + ")");
+                }
+                if (unboundCopy.getOutput().getCardinality() != null && unboundOrig.getOutput().getCardinality() != null) {
+                    String cardId = getElementId(unboundOrig.getOutput().getCardinality());
+                    if (cardId != null) {
+                        setElementIdDirectly(unboundCopy.getOutput().getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
+                    }
+                }
+            }
+            // Behaviour
+            if (unboundCopy.getBehaviour() != null && unboundOrig.getBehaviour() != null) {
+                String behId = getElementId(unboundOrig.getBehaviour());
+                if (behId != null) {
+                    setElementIdDirectly(unboundCopy.getBehaviour(), "(" + behId + ")_(" + subClassId + ")");
+                }
+            }
+            // Faults
+            if (unboundCopy.getFaults() != null && unboundOrig.getFaults() != null) {
+                for (int i = 0; i < unboundCopy.getFaults().size() && i < unboundOrig.getFaults().size(); i++) {
+                    Parameter faultCopy = unboundCopy.getFaults().get(i);
+                    Parameter faultOrig = unboundOrig.getFaults().get(i);
+                    String faultId = getElementId(faultOrig);
+                    if (faultId != null) {
+                        setElementIdDirectly(faultCopy, "(" + faultId + ")_(" + subClassId + ")");
+                    }
+                    if (faultCopy.getCardinality() != null && faultOrig.getCardinality() != null) {
+                        String cardId = getElementId(faultOrig.getCardinality());
+                        if (cardId != null) {
+                            setElementIdDirectly(faultCopy.getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
+                        }
+                    }
+                }
+            }
+            // Implementation (OperationBody) - only UnboundOperation has persistent implementation field
+            if (unboundCopy.getImplementation() != null && unboundOrig.getImplementation() != null) {
+                String implId = getElementId(unboundOrig.getImplementation());
+                if (implId != null) {
+                    setElementIdDirectly(unboundCopy.getImplementation(), "(" + implId + ")_(" + subClassId + ")");
                 }
             }
         }
-        return null;
-    }
-
-    private String capitalize(String str) {
-        if (str == null || str.isEmpty()) {
-            return str;
-        }
-        return Character.toUpperCase(str.charAt(0)) + str.substring(1);
     }
 
     private String getOperationName(TransferOperation op) {
@@ -575,11 +523,18 @@ public class Esm2PsmPostProcessor {
                 .map(EnumerationMember::getName)
                 .collect(Collectors.toSet());
 
+        String subClassId = getElementId(psmSubClass);
         // Add parent members at the END (child's own members come first with lower ordinals)
         for (EnumerationMember member : psmParent.getMembers()) {
             if (!existingNames.contains(member.getName())) {
                 EnumerationMember copy = EcoreUtil.copy(member);
+                // Add to container first so it has a resource
                 psmSubClass.getMembers().add(copy);
+                // Set compound XMI ID: (ORIGINAL_ID)_(SUBCLASS_ID)
+                String memberId = getElementId(member);
+                if (memberId != null && subClassId != null) {
+                    setElementIdDirectly(copy, "(" + memberId + ")_(" + subClassId + ")");
+                }
             }
         }
 
@@ -596,10 +551,24 @@ public class Esm2PsmPostProcessor {
                 .map(TransferObjectRelation::getName)
                 .collect(Collectors.toSet());
 
+        String subClassId = getElementId(psmSubClass);
         for (TransferObjectRelation rel : psmParent.getRelations()) {
             if (!existingNames.contains(rel.getName())) {
                 TransferObjectRelation copy = EcoreUtil.copy(rel);
+                // Add to container first so it has a resource
                 psmSubClass.getRelations().add(copy);
+                // Set compound XMI ID: (ORIGINAL_ID)_(SUBCLASS_ID)
+                String relId = getElementId(rel);
+                if (relId != null && subClassId != null) {
+                    setElementIdDirectly(copy, "(" + relId + ")_(" + subClassId + ")");
+                    // Also set compound ID for cardinality (ETL pattern)
+                    if (rel.getCardinality() != null && copy.getCardinality() != null) {
+                        String cardId = getElementId(rel.getCardinality());
+                        if (cardId != null) {
+                            setElementIdDirectly(copy.getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
+                        }
+                    }
+                }
             }
         }
     }
@@ -712,5 +681,32 @@ public class Esm2PsmPostProcessor {
                dataType instanceof hu.blackbelt.judo.meta.esm.type.TimeType ||
                dataType instanceof hu.blackbelt.judo.meta.esm.type.BooleanType ||
                dataType instanceof hu.blackbelt.judo.meta.esm.type.EnumerationType;
+    }
+
+    /**
+     * Gets the XMI ID of an EObject from its resource.
+     */
+    private String getElementId(EObject obj) {
+        if (obj == null || obj.eResource() == null) {
+            return null;
+        }
+        if (obj.eResource() instanceof org.eclipse.emf.ecore.xmi.XMLResource) {
+            return ((org.eclipse.emf.ecore.xmi.XMLResource) obj.eResource()).getID(obj);
+        }
+        return null;
+    }
+
+    /**
+     * Sets the XMI ID of an EObject directly on its resource.
+     * This is needed because applyPendingXmiIds() runs before post-processing,
+     * so we cannot use ctx.setElementId() in the post-processor.
+     */
+    private void setElementIdDirectly(EObject obj, String id) {
+        if (obj == null || obj.eResource() == null || id == null) {
+            return;
+        }
+        if (obj.eResource() instanceof org.eclipse.emf.ecore.xmi.XMLResource) {
+            ((org.eclipse.emf.ecore.xmi.XMLResource) obj.eResource()).setID(obj, id);
+        }
     }
 }

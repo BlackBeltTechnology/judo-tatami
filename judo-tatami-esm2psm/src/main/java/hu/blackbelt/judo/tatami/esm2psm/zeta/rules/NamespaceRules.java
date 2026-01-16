@@ -139,6 +139,9 @@ public class NamespaceRules {
             hu.blackbelt.judo.meta.psm.namespace.Model target =
                     createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.namespace.Model.class);
 
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/Model
+            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/Model");
+
             // Add to resource explicitly (Model is a root element)
             ctx.addToResource(target);
 
@@ -177,6 +180,9 @@ public class NamespaceRules {
             // Create target, set name/docs (NamedElement properties)
             hu.blackbelt.judo.meta.psm.namespace.Package target =
                     createForNamedElement(source, ctx, hu.blackbelt.judo.meta.psm.namespace.Package.class);
+
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/Package
+            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/Package");
 
             // Add to parent namespace
             EObject container = source.eContainer();
@@ -223,6 +229,9 @@ public class NamespaceRules {
             hu.blackbelt.judo.meta.psm.namespace.Package target =
                     ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/_generated_navigations
+            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/_generated_navigations");
+
             target.setName("_generated_navigations");
 
             // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
@@ -263,6 +272,9 @@ public class NamespaceRules {
             // @Lazy rules are idempotent - framework handles caching
             hu.blackbelt.judo.meta.psm.namespace.Package target =
                     ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
+
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/_default_transferobjecttypes
+            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/_default_transferobjecttypes");
 
             target.setName("_default_transferobjecttypes");
 
@@ -305,6 +317,9 @@ public class NamespaceRules {
             hu.blackbelt.judo.meta.psm.namespace.Package target =
                     ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/ExtensionPackage
+            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/ExtensionPackage");
+
             target.setName("_extension");
 
             // Add to PSM Model (ETL: s.equivalent("CreateModel").packages.add(t))
@@ -346,6 +361,9 @@ public class NamespaceRules {
             hu.blackbelt.judo.meta.psm.namespace.Package target =
                     ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
 
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/DefaultTransferObjectTypePackage
+            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/DefaultTransferObjectTypePackage");
+
             target.setName(source.getName());
 
             // Add to parent's default TO namespace
@@ -386,6 +404,9 @@ public class NamespaceRules {
             // @Lazy rules are idempotent - framework handles caching
             hu.blackbelt.judo.meta.psm.namespace.Package target =
                     ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
+
+            // Set ETL-compatible XMI ID: (esm/<source-id>)/ExtensionPackage
+            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/ExtensionPackage");
 
             target.setName(source.getName());
 

@@ -172,6 +172,8 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String SUFFIX_INVARIANT_CONSTRAINT = "InvariantConstraint";
     public static final String SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT = "CardinalityForReferenceTypedElement";
     public static final String SUFFIX_CARDINALITY = "Cardinality";
+    public static final String SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY = "InstanceTransferOperationCardinality";
+    public static final String SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER = "CreateInstanceTransferOperationParameter";
 
     // Service - Transfer Object suffixes
     public static final String SUFFIX_MAPPED_TRANSFER_OBJECT_TYPE = "MappedTransferObjectType";
@@ -459,7 +461,6 @@ public final class Esm2PsmTransformationRuleNames {
     // InstanceTransferOperation suffixes
     public static final String SUFFIX_INSTANCE_TRANSFER_OPERATION = "InstanceTransferOperation";
     public static final String SUFFIX_INSTANCE_TRANSFER_OPERATION_INPUT = "CreateInstanceTransferOperationInput";
-    public static final String SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY = "InstanceTransferOperationCardinality";
 
     // BoundTransferOperationInDefaultTransferObjectType suffixes
     public static final String SUFFIX_BOUND_TRANSFER_OPERATION_IN_DEFAULT_TO = "BoundTransferOperationInDefaultTransferObjectType";

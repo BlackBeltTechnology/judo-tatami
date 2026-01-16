@@ -322,7 +322,9 @@ public class DataRules {
     public TransformFunction<OneWayRelationMember, AssociationEnd> createAssociationEndWithoutPartner() {
         return (source, ctx) -> {
             // Create concrete target first and pre-register for parent rules
-            AssociationEnd target = createAndRegister(source, ctx, AssociationEnd.class, CREATE_NAMED_ELEMENT);
+            // Use specific suffix for ETL XMI ID parity: AssociationEndWithoutPartner
+            AssociationEnd target = createAndRegisterWithRuleName(source, ctx, AssociationEnd.class,
+                    SUFFIX_ASSOCIATION_END_WITHOUT_PARTNER, CREATE_NAMED_ELEMENT);
 
             // Set cardinality
             target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
@@ -377,8 +379,9 @@ public class DataRules {
     public TransformFunction<TwoWayRelationMember, AssociationEnd> createAssociationEndWithPartner() {
         return (source, ctx) -> {
             // Create concrete target first and pre-register for parent and this rule
-            AssociationEnd target = createAndRegister(source, ctx, AssociationEnd.class,
-                    CREATE_NAMED_ELEMENT, SUFFIX_ASSOCIATION_END);
+            // Use specific suffix for ETL XMI ID parity: AssociationEndWithPartner
+            AssociationEnd target = createAndRegisterWithRuleName(source, ctx, AssociationEnd.class,
+                    SUFFIX_ASSOCIATION_END_WITH_PARTNER, CREATE_NAMED_ELEMENT, SUFFIX_ASSOCIATION_END);
 
             // Set cardinality
             target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
@@ -389,7 +392,11 @@ public class DataRules {
             // This works for the second relation in a bidirectional pair
             // ZETA: Use named equivalent for explicit rule resolution
             if (source.getPartner() != null) {
-                AssociationEnd partner = ctx.equivalent(source.getPartner(), SUFFIX_ASSOCIATION_END);
+                // Try both the specific suffix and the generic suffix for partner lookup
+                AssociationEnd partner = ctx.equivalent(source.getPartner(), SUFFIX_ASSOCIATION_END_WITH_PARTNER);
+                if (partner == null) {
+                    partner = ctx.equivalent(source.getPartner(), SUFFIX_ASSOCIATION_END);
+                }
                 if (partner != null) {
                     target.setPartner(partner);
                     // Also set the reverse partner

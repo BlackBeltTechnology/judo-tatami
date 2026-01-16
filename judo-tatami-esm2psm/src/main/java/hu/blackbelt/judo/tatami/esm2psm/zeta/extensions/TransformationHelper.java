@@ -189,6 +189,31 @@ public final class TransformationHelper {
     }
 
     /**
+     * Sets the XMI ID on a target element with a discriminated pattern.
+     * Pattern: "(esm/<source-id>)/<rule-name>/(discriminator_<source-id>)"
+     *
+     * <p>This matches the ETL equivalentDiscriminated() pattern used for
+     * parameter transformations where the same rule may be applied multiple
+     * times to different source elements.</p>
+     *
+     * @param target the target PSM element
+     * @param source the source ESM element
+     * @param ruleName the rule name (e.g., "CreateInstanceTransferOperationParameter")
+     * @param ctx the transformation context (for storing pending IDs)
+     */
+    public static void setDiscriminatedElementId(EObject target, EObject source, String ruleName,
+                                                   hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        String sourceId = getEsmId(source);
+        // ETL pattern uses slash before the ID: (discriminator/_xxx)
+        String id = "(esm/" + sourceId + ")/" + ruleName + "/(discriminator/" + sourceId + ")";
+        if (ctx != null) {
+            ctx.setElementId(target, id);
+        } else {
+            setXmiId(target, id);
+        }
+    }
+
+    /**
      * Sets the raw XMI ID on an element using the TransformationContext.
      *
      * <p>This version stores the ID in pendingXmiIds for later application.</p>
