@@ -706,7 +706,7 @@ public class EsmOperation2PsmOperationTest {
                         .withTarget(entityTypeE)
                         .withLower(LOWER)
                         .withUpper(UPPER)
-                        .withRelationKind(RelationKind.ASSOCIATION)
+                        .withRelationKind(RelationKind.AGGREGATION)
                         .withCreateable(true).withUpdateable(true).withDeleteable(true)
                         .withExportable(true)
                         .withRangeExpression(MODEL_NAME + EsmUtils.NAMESPACE_SEPARATOR + ENTITY_TYPE_E_NAME)
