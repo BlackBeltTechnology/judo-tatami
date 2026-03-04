@@ -1,0 +1,48 @@
+# JUDO Tatami
+
+> Model transformation pipeline engine for the JUDO platform, converting high-level source models (ESM/PSM) into deployable application artifacts such as database schemas, API operations, and security configurations.
+
+Key facts:
+- Java 21, Maven 3.9.4 multi-module project (11 modules)
+- Transformations implemented with Eclipse Epsilon EOL scripts
+- Pipeline flows through three abstraction layers: PSM (Platform Specific Model) -> ASM (Architecture Specific Model) -> LSM (Logical Storage Model)
+- OSGi bundles deployed in Apache Karaf containers; Maven plugin for standalone build-time use
+- Core dependencies: Google Guice, Java Embedded Compiler, Apache CXF, Jackson
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [README.md](README.md): Project overview with pipeline diagrams and module summary
+- [AGENTS.md](AGENTS.md): Full developer guide with build commands, architecture, and coding conventions
+- [CONTRIBUTING.md](CONTRIBUTING.md): Development environment setup and contribution guidelines
+- [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD branching strategy and GitHub Actions workflows
+
+## Modules — Transformation
+
+- [judo-tatami-esm2psm/pom.xml](judo-tatami-esm2psm/pom.xml): ESM to PSM transformation using Epsilon EOL scripts (type mapping, actors, constraints, operations, derived properties)
+- [judo-tatami-asm2script/pom.xml](judo-tatami-asm2script/pom.xml): ASM to Script transformation, extracts JCL code from ASM models
+- [judo-tatami-script2operation/pom.xml](judo-tatami-script2operation/pom.xml): Generates and compiles Java operation classes from Script model, packages as OSGi bundle
+
+## Modules — Validation
+
+- [judo-tatami-esm-validation/pom.xml](judo-tatami-esm-validation/pom.xml): ESM model structural validation
+- [judo-tatami-expression-esm-validation/pom.xml](judo-tatami-expression-esm-validation/pom.xml): Expression-level validation for ESM models
+
+## Modules — Workflow & Orchestration
+
+- [judo-tatami-workflow/pom.xml](judo-tatami-workflow/pom.xml): Core workflow engine orchestrating the full transformation pipeline with sequential/parallel execution
+- [judo-tatami-workflow-osgi/pom.xml](judo-tatami-workflow-osgi/pom.xml): OSGi service adapter for deploying the workflow engine in Karaf
+- [judo-tatami-workflow-maven-plugin/pom.xml](judo-tatami-workflow-maven-plugin/pom.xml): Maven plugin with goals for running ESM, PSM, and default workflows
+- [judo-tatami-workflow-maven-plugin-docs/pom.xml](judo-tatami-workflow-maven-plugin-docs/pom.xml): AsciiDoc documentation for the Maven plugin
+- [judo-tatami-workflow-maven-plugin-test/pom.xml](judo-tatami-workflow-maven-plugin-test/pom.xml): Integration tests for the Maven plugin
+
+## Modules — Deployment
+
+- [judo-tatami-karaf-features/src/main/feature/feature.xml](judo-tatami-karaf-features/src/main/feature/feature.xml): Karaf feature descriptors defining 30+ OSGi features for the transformation pipeline
+
+## Optional
+
+- [pom.xml](pom.xml): Parent POM with all dependency management, plugin configuration, and Maven profiles
+- [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD pipeline (build, test, deploy, release)
+- [LICENSE.txt](LICENSE.txt): Eclipse Public License 2.0 text
+- [logback-test.xml](logback-test.xml): Shared Logback test configuration for all modules
