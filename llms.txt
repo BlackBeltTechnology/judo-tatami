@@ -40,6 +40,46 @@ Key facts:
 
 - [judo-tatami-karaf-features/src/main/feature/feature.xml](judo-tatami-karaf-features/src/main/feature/feature.xml): Karaf feature descriptors defining 30+ OSGi features for the transformation pipeline
 
+## Depends on
+
+- [judo-meta-asm](../../models/judo-meta-asm): models/judo-meta-asm
+- [judo-meta-esm](../../models/judo-meta-esm): models/judo-meta-esm
+- [judo-meta-expression](../../models/judo-meta-expression): models/judo-meta-expression
+- [judo-meta-expression-asm](../../models/judo-meta-expression-asm): models/judo-meta-expression-asm
+- [judo-meta-expression-esm](../../models/judo-meta-expression-esm): models/judo-meta-expression-esm
+- [judo-meta-expression-psm](../../models/judo-meta-expression-psm): models/judo-meta-expression-psm
+- [judo-meta-jcl](../../models/judo-meta-jcl): models/judo-meta-jcl
+- [judo-meta-jql](../../models/judo-meta-jql): models/judo-meta-jql
+- [judo-meta-keycloak](../../models/judo-meta-keycloak): models/judo-meta-keycloak
+- [judo-meta-liquibase](../../models/judo-meta-liquibase): models/judo-meta-liquibase
+- [judo-meta-measure](../../models/judo-meta-measure): models/judo-meta-measure
+- [judo-meta-psm](../../models/judo-meta-psm): models/judo-meta-psm
+- [judo-meta-rdbms](../../models/judo-meta-rdbms): models/judo-meta-rdbms
+- [judo-meta-script](../../models/judo-meta-script): models/judo-meta-script
+- [karaf-features](../../packages/karaf-features): packages/karaf-features
+- [osgi-repackaged-bundles](../../packages/osgi-repackaged-bundles): packages/osgi-repackaged-bundles
+- [judo-dao-api](../judo-dao-api): runtime/judo-dao-api
+- [judo-dispatcher-api](../judo-dispatcher-api): runtime/judo-dispatcher-api
+- [judo-operation-utils](../judo-operation-utils): runtime/judo-operation-utils
+- [judo-script-codegen](../judo-script-codegen): runtime/judo-script-codegen
+- [judo-sdk-common](../judo-sdk-common): runtime/judo-sdk-common
+- [judo-tatami-base](../judo-tatami-base): runtime/judo-tatami-base
+- [judo-tatami-core](../judo-tatami-core): runtime/judo-tatami-core
+- [judo-tatami-util](../judo-tatami-util): runtime/judo-tatami-util
+- [osgi-utils](../osgi-utils): runtime/osgi-utils
+- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+- [java-embedded-compiler](../../tools/java-embedded-compiler): tools/java-embedded-compiler
+
+## Used by
+
+- [judo-model-cli](../judo-model-cli): runtime/judo-model-cli
+- [judo-platform](../judo-platform): runtime/judo-platform
+- [judo-rdbms-schema](../judo-rdbms-schema): runtime/judo-rdbms-schema
+- [judo-runtime-core-esm-itest](../judo-runtime-core-esm-itest): runtime/judo-runtime-core-esm-itest
+- [judo-services](../judo-services): runtime/judo-services
+- [judo-tatami-base](../judo-tatami-base): runtime/judo-tatami-base
+- [judo-tatami-tests](../judo-tatami-tests): runtime/judo-tatami-tests
+
 ## Optional
 
 - [pom.xml](pom.xml): Parent POM with all dependency management, plugin configuration, and Maven profiles
