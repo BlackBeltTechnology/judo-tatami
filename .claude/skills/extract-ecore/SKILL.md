@@ -39,7 +39,7 @@ Key attributes:
 
 ### Attribute Definition (EAttribute)
 ```xml
-<eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" 
+<eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1"
     eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
 ```
 
@@ -52,7 +52,7 @@ Key attributes:
 
 ### Reference Definition (EReference)
 ```xml
-<eStructuralFeatures xsi:type="ecore:EReference" name="elements" upperBound="-1" 
+<eStructuralFeatures xsi:type="ecore:EReference" name="elements" upperBound="-1"
     eType="#//namespace/NamespaceElement" containment="true"/>
 ```
 
@@ -141,17 +141,17 @@ The ESM metamodel contains these packages:
    - Package: structure
    - Abstract: false
    - Extends: TransferObjectType
-   
+
    **Attributes:**
    | Name | Type | Required | Default |
    |------|------|----------|---------|
    | abstract | EBoolean | yes | - |
-   
+
    **References:**
    | Name | Target | Cardinality | Containment |
    |------|--------|-------------|-------------|
    | constraints | InvariantConstraint | 0..* | yes |
-   
+
    **Operations:**
    | Name | Return Type | Parameters |
    |------|-------------|------------|

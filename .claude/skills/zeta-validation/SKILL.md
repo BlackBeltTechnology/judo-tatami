@@ -1,3 +1,8 @@
+---
+name: zeta-validation
+description: Create validation rules and tests for the Judo Zeta Validation Framework using annotations like @Constraint, @Critique, @Satisfies
+---
+
 # Zeta Validation Framework Skill
 
 This skill helps create and describe proper validation rules and tests for the Judo Zeta Validation Framework.
@@ -60,7 +65,7 @@ public class YourElementTypeValidations {
     public ValidationRule constraintName() {
         return (element, context) -> {
             YourElementType self = (YourElementType) element;
-            
+
             if (/* validation fails */) {
                 return ValidationResult.fail(
                     CONSTRAINT_NAME,
@@ -349,7 +354,7 @@ public ValidationRule scaleIsLowerThanPrecision() {
         if (self.getScale() >= self.getPrecision()) {
             return ValidationResult.fail(
                 SCALE_IS_LOWER_THAN_PRECISION,
-                "Numeric type " + self.getName() + " scale (" + self.getScale() + 
+                "Numeric type " + self.getName() + " scale (" + self.getScale() +
                 ") must be lower than precision (" + self.getPrecision() + ")",
                 Severity.ERROR,
                 self
@@ -394,15 +399,15 @@ class YourValidationsTest {
         EntityType entity = newEntityTypeBuilder()
             .withName("TestEntity")
             .build();
-        
+
         psmModel.addContent(entity);
-        
+
         // Validate
         List<ValidationResult> results = validator.validate(psmModel);
-        
+
         // Assert specific constraint failed
         assertTrue(results.stream()
-            .anyMatch(r -> r.getName().equals("YourConstraintName") 
+            .anyMatch(r -> r.getName().equals("YourConstraintName")
                 && r.getSeverity() == Severity.ERROR));
     }
 
@@ -414,15 +419,15 @@ class YourValidationsTest {
             .withName("ValidEntity")
             .withValidProperty(validValue)
             .build();
-        
+
         psmModel.addContent(entity);
-        
+
         // Validate
         List<ValidationResult> results = validator.validate(psmModel);
-        
+
         // Assert constraint passed
         assertTrue(results.stream()
-            .noneMatch(r -> r.getName().equals("YourConstraintName") 
+            .noneMatch(r -> r.getName().equals("YourConstraintName")
                 && !r.isValid()));
     }
 }
@@ -437,22 +442,22 @@ class YourValidationsTest {
 void testEvlJavaConsistency(String constraintName, String evlFile) throws Exception {
     // Load test model
     PsmModel model = loadTestModel();
-    
+
     // Run EVL validation
     List<UnsatisfiedConstraint> evlResults = runEvlValidation(model, evlFile);
-    
+
     // Run Java validation
     List<ValidationResult> javaResults = validator.validate(model);
-    
+
     // Compare results for this constraint
     long evlViolations = evlResults.stream()
         .filter(c -> c.getConstraint().getName().equals(constraintName))
         .count();
-    
+
     long javaViolations = javaResults.stream()
         .filter(r -> r.getName().equals(constraintName) && !r.isValid())
         .count();
-    
+
     assertEquals(evlViolations, javaViolations,
         "Constraint " + constraintName + " should have same violation count");
 }
