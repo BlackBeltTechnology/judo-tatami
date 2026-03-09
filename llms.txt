@@ -1,0 +1,88 @@
+# JUDO Tatami
+
+> Model transformation pipeline engine for the JUDO platform, converting high-level source models (ESM/PSM) into deployable application artifacts such as database schemas, API operations, and security configurations.
+
+Key facts:
+- Java 21, Maven 3.9.4 multi-module project (11 modules)
+- Transformations implemented with Eclipse Epsilon EOL scripts
+- Pipeline flows through three abstraction layers: PSM (Platform Specific Model) -> ASM (Architecture Specific Model) -> LSM (Logical Storage Model)
+- OSGi bundles deployed in Apache Karaf containers; Maven plugin for standalone build-time use
+- Core dependencies: Google Guice, Java Embedded Compiler, Apache CXF, Jackson
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [README.md](README.md): Project overview with pipeline diagrams and module summary
+- [AGENTS.md](AGENTS.md): Full developer guide with build commands, architecture, and coding conventions
+- [CONTRIBUTING.md](CONTRIBUTING.md): Development environment setup and contribution guidelines
+- [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD branching strategy and GitHub Actions workflows
+
+## Modules — Transformation
+
+- [judo-tatami-esm2psm/pom.xml](judo-tatami-esm2psm/pom.xml): ESM to PSM transformation using Epsilon EOL scripts (type mapping, actors, constraints, operations, derived properties)
+- [judo-tatami-asm2script/pom.xml](judo-tatami-asm2script/pom.xml): ASM to Script transformation, extracts JCL code from ASM models
+- [judo-tatami-script2operation/pom.xml](judo-tatami-script2operation/pom.xml): Generates and compiles Java operation classes from Script model, packages as OSGi bundle
+
+## Modules — Validation
+
+- [judo-tatami-esm-validation/pom.xml](judo-tatami-esm-validation/pom.xml): ESM model structural validation
+- [judo-tatami-expression-esm-validation/pom.xml](judo-tatami-expression-esm-validation/pom.xml): Expression-level validation for ESM models
+
+## Modules — Workflow & Orchestration
+
+- [judo-tatami-workflow/pom.xml](judo-tatami-workflow/pom.xml): Core workflow engine orchestrating the full transformation pipeline with sequential/parallel execution
+- [judo-tatami-workflow-osgi/pom.xml](judo-tatami-workflow-osgi/pom.xml): OSGi service adapter for deploying the workflow engine in Karaf
+- [judo-tatami-workflow-maven-plugin/pom.xml](judo-tatami-workflow-maven-plugin/pom.xml): Maven plugin with goals for running ESM, PSM, and default workflows
+- [judo-tatami-workflow-maven-plugin-docs/pom.xml](judo-tatami-workflow-maven-plugin-docs/pom.xml): AsciiDoc documentation for the Maven plugin
+- [judo-tatami-workflow-maven-plugin-test/pom.xml](judo-tatami-workflow-maven-plugin-test/pom.xml): Integration tests for the Maven plugin
+
+## Modules — Deployment
+
+- [judo-tatami-karaf-features/src/main/feature/feature.xml](judo-tatami-karaf-features/src/main/feature/feature.xml): Karaf feature descriptors defining 30+ OSGi features for the transformation pipeline
+
+## Depends on
+
+- [judo-meta-asm](../../models/judo-meta-asm): ASM metamodel — Ecore-based architecture model with builders and validation
+- [judo-meta-esm](../../models/judo-meta-esm): ESM metamodel — business entities, operations, access points, and UI structures
+- [judo-meta-expression](../../models/judo-meta-expression): Expression metamodel — type-safe numeric, string, temporal, and collection expressions
+- [judo-meta-expression-asm](../../models/judo-meta-expression-asm): Bridges Expression metamodel with ASM for symbolic reference resolution
+- [judo-meta-expression-esm](../../models/judo-meta-expression-esm): Bridges Expression metamodel with ESM for expression evaluation and validation
+- [judo-meta-expression-psm](../../models/judo-meta-expression-psm): Bridges Expression metamodel with PSM for type resolution and measurement support
+- [judo-meta-jcl](../../models/judo-meta-jcl): JCL metamodel — typed expression and statement DSL extending JQL
+- [judo-meta-jql](../../models/judo-meta-jql): JQL metamodel — Xtext-based declarative query language
+- [judo-meta-keycloak](../../models/judo-meta-keycloak): Keycloak IAM configuration metamodel
+- [judo-meta-liquibase](../../models/judo-meta-liquibase): Liquibase database change management metamodel
+- [judo-meta-measure](../../models/judo-meta-measure): SI units metamodel — measures, units, and conversion rates
+- [judo-meta-psm](../../models/judo-meta-psm): PSM metamodel — foundational platform-specific data model
+- [judo-meta-rdbms](../../models/judo-meta-rdbms): RDBMS schema metamodel with incremental evolution tracking
+- [judo-meta-script](../../models/judo-meta-script): Script metamodel — typed scripting language with ASM/ESM adapters
+- [karaf-features](../../packages/karaf-features): Apache Karaf feature descriptors for 20+ third-party libraries
+- [osgi-repackaged-bundles](../../packages/osgi-repackaged-bundles): Third-party libraries repackaged as OSGi bundles for Karaf
+- [judo-dao-api](../judo-dao-api): Core DAO interfaces for CRUD, query, navigation, and validation
+- [judo-dispatcher-api](../judo-dispatcher-api): Dispatcher API contracts for routing API calls to runtime actions
+- [judo-operation-utils](../judo-operation-utils): Base classes and collection operations for generated operation scripts
+- [judo-script-codegen](../judo-script-codegen): Transpiles JCL scripts into executable Java source code
+- [judo-sdk-common](../judo-sdk-common): Base classes for generated SDK — entity identity, DAO base, and query filters
+- [judo-tatami-base](../judo-tatami-base): PSM transformation pipeline — models to schemas, expressions, and configurations
+- [judo-tatami-core](../judo-tatami-core): EMF transformation trace tracking and composable workflow engine
+- [judo-tatami-util](../judo-tatami-util): Utility facade for EMF model transformation traces
+- [osgi-utils](../osgi-utils): OSGi utility library — lifecycle tracking, config monitoring, ranked services
+- [epsilon-runtime](../../tools/epsilon-runtime): Eclipse Epsilon runtime for Maven and OSGi environments
+- [java-embedded-compiler](../../tools/java-embedded-compiler): Runtime Java compilation with JDK javac and Eclipse ECJ backends
+
+## Used by
+
+- [judo-model-cli](../judo-model-cli): CLI for querying and transforming JUDO models via GraphQL
+- [judo-platform](../judo-platform): Model-driven OSGi runtime platform with REST APIs and Karaf deployment
+- [judo-rdbms-schema](../judo-rdbms-schema): Incremental database schema migration via RDBMS model comparison
+- [judo-runtime-core-esm-itest](../judo-runtime-core-esm-itest): Integration tests for ESM-to-RDBMS transformation pipeline
+- [judo-services](../judo-services): OSGi runtime services enabling multiple data models in a single Karaf container
+- [judo-tatami-base](../judo-tatami-base): PSM transformation pipeline — models to schemas, expressions, and configurations
+- [judo-tatami-tests](../judo-tatami-tests): Integration test suite demonstrating platform capabilities
+
+## Optional
+
+- [pom.xml](pom.xml): Parent POM with all dependency management, plugin configuration, and Maven profiles
+- [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD pipeline (build, test, deploy, release)
+- [LICENSE.txt](LICENSE.txt): Eclipse Public License 2.0 text
+- [logback-test.xml](logback-test.xml): Shared Logback test configuration for all modules
