@@ -1254,7 +1254,7 @@ public class ServiceRules {
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding based on whether the bound relation is a composition
-            // ZETA: Use named equivalent for explicit rule resolution
+            // ETL: s.binding.equivalent("CreateContainment") or s.binding.equivalent("CreateAssociationEndWithoutPartner")
             if (source.getBinding() != null && source.getBinding() instanceof OneWayRelationMember) {
                 OneWayRelationMember boundRel = (OneWayRelationMember) source.getBinding();
                 if (boundRel.isComposition()) {
@@ -1263,7 +1263,7 @@ public class ServiceRules {
                         target.setBinding(containment);
                     }
                 } else {
-                    AssociationEnd assocEnd = ctx.equivalent(boundRel, SUFFIX_ASSOCIATION_END);
+                    AssociationEnd assocEnd = ctx.equivalent(boundRel, SUFFIX_ASSOCIATION_END_WITHOUT_PARTNER);
                     if (assocEnd != null) {
                         target.setBinding(assocEnd);
                     }
@@ -1329,10 +1329,10 @@ public class ServiceRules {
             setTransferObjectRelationBaseProperties(source, target, ctx);
 
             // Set binding to AssociationEnd
-            // ZETA: Use named equivalent for explicit rule resolution
+            // ETL: s.binding.equivalent("CreateAssociationEndWithPartner")
             if (source.getBinding() != null && source.getBinding() instanceof TwoWayRelationMember) {
                 TwoWayRelationMember boundRel = (TwoWayRelationMember) source.getBinding();
-                AssociationEnd assocEnd = ctx.equivalent(boundRel, SUFFIX_ASSOCIATION_END);
+                AssociationEnd assocEnd = ctx.equivalent(boundRel, SUFFIX_ASSOCIATION_END_WITH_PARTNER);
                 if (assocEnd != null) {
                     target.setBinding(assocEnd);
                 }
@@ -1532,11 +1532,8 @@ public class ServiceRules {
         }
         RelationFeature rf = (RelationFeature) eObject;
         EObject container = rf.eContainer();
+        // ETL guard: s.eContainer.isKindOf(ESM!TransferObjectType) - includes EntityType
         if (!(container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType)) {
-            return false;
-        }
-        // Exclude EntityTypes - only TransferObjectTypes
-        if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
             return false;
         }
         return EsmUtils.isGetRangeSupported(rf);
@@ -2673,6 +2670,30 @@ public class ServiceRules {
     }
 
     /**
+     * Get PSM range equivalent for Default TO relation.
+     * For EntityType containers, always returns NavigationProperty (EntityType is always "mapped").
+     * ETL equivalent: getPSMRangeEquivalent() operation on RelationFeature
+     */
+    private Object getDefaultTOPSMRangeEquivalent(RelationFeature source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        EObject container = source.eContainer();
+        // For EntityType containers, always use NavigationProperty (EntityType is always "mapped")
+        if (container instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
+            return ctx.executeParentRule("CreateNavigationPropertyForTransferObjectRelationRange", source);
+        }
+        // For TransferObjectType containers, check if mapped
+        if (container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot =
+                    (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) container;
+            if (tot.getMapping() != null) {
+                return ctx.executeParentRule("CreateNavigationPropertyForTransferObjectRelationRange", source);
+            } else {
+                return ctx.executeParentRule("CreateStaticNavigationForTransferObjectRelationRange", source);
+            }
+        }
+        return null;
+    }
+
+    /**
      * Check if a RelationFeature supports default expression.
      * ETL equivalent: isNotDerived() and self.target.isMapped() and self.defaultExpression.isDefined() and self.defaultExpression.trim().length() > 0
      */
@@ -3081,6 +3102,17 @@ public class ServiceRules {
             target.setEmbeddedDelete(true);
         }
 
+        // Set range if getRange is supported
+        // ETL equivalent: if (s.isGetRangeSupported()) { t.range = s.getPSMRangeEquivalent(); }
+        if (EsmUtils.isGetRangeSupported(source)) {
+            Object rangeEquivalent = getDefaultTOPSMRangeEquivalent(source, ctx);
+            if (rangeEquivalent instanceof NavigationProperty) {
+                target.setRange((NavigationProperty) rangeEquivalent);
+            } else if (rangeEquivalent instanceof StaticNavigation) {
+                target.setRange((StaticNavigation) rangeEquivalent);
+            }
+        }
+
         // Set default value if default expression is supported
         // ETL equivalent: if (s.isDefaultExpressionSupported()) { t.defaultValue = s.getPSMDefaultEquivalent(); }
         if (isDefaultExpressionSupported(source)) {
@@ -3153,7 +3185,7 @@ public class ServiceRules {
 
             // Set binding to AssociationEnd
             // ZETA: Use named equivalent for explicit rule resolution
-            AssociationEnd assocEnd = ctx.equivalent(source, SUFFIX_ASSOCIATION_END);
+            AssociationEnd assocEnd = ctx.equivalent(source, SUFFIX_ASSOCIATION_END_WITHOUT_PARTNER);
             if (assocEnd != null) {
                 target.setBinding(assocEnd);
             }
@@ -3233,7 +3265,7 @@ public class ServiceRules {
 
             // Set binding to AssociationEnd
             // ZETA: Use named equivalent for explicit rule resolution
-            AssociationEnd assocEnd = ctx.equivalent(source, SUFFIX_ASSOCIATION_END);
+            AssociationEnd assocEnd = ctx.equivalent(source, SUFFIX_ASSOCIATION_END_WITH_PARTNER);
             if (assocEnd != null) {
                 target.setBinding(assocEnd);
             }
@@ -3287,6 +3319,17 @@ public class ServiceRules {
             target.setEmbeddedDelete(true);
         }
 
+        // Set range if getRange is supported
+        // ETL equivalent: if (s.isGetRangeSupported()) { t.range = s.getPSMRangeEquivalent(); }
+        if (EsmUtils.isGetRangeSupported(source)) {
+            Object rangeEquivalent = getDefaultTOPSMRangeEquivalent(source, ctx);
+            if (rangeEquivalent instanceof NavigationProperty) {
+                target.setRange((NavigationProperty) rangeEquivalent);
+            } else if (rangeEquivalent instanceof StaticNavigation) {
+                target.setRange((StaticNavigation) rangeEquivalent);
+            }
+        }
+
         // Set default value if default expression is supported
         // ETL equivalent: if (s.isDefaultExpressionSupported()) { t.defaultValue = s.getPSMDefaultEquivalent(); }
         if (isDefaultExpressionSupported(source)) {
@@ -3309,7 +3352,7 @@ public class ServiceRules {
         if (generateDefaultTOs != null && !generateDefaultTOs) {
             return false;
         }
-        if (!(eObject instanceof OneWayRelationMember)) {
+        if (!(eObject instanceof OneWayRelationMember) || eObject instanceof TwoWayRelationMember) {
             return false;
         }
         OneWayRelationMember rm = (OneWayRelationMember) eObject;
@@ -3328,7 +3371,7 @@ public class ServiceRules {
         if (generateDefaultTOs != null && !generateDefaultTOs) {
             return false;
         }
-        if (!(eObject instanceof OneWayRelationMember)) {
+        if (!(eObject instanceof OneWayRelationMember) || eObject instanceof TwoWayRelationMember) {
             return false;
         }
         OneWayRelationMember rm = (OneWayRelationMember) eObject;
@@ -3347,7 +3390,7 @@ public class ServiceRules {
         if (generateDefaultTOs != null && !generateDefaultTOs) {
             return false;
         }
-        if (!(eObject instanceof OneWayRelationMember)) {
+        if (!(eObject instanceof OneWayRelationMember) || eObject instanceof TwoWayRelationMember) {
             return false;
         }
         OneWayRelationMember rm = (OneWayRelationMember) eObject;

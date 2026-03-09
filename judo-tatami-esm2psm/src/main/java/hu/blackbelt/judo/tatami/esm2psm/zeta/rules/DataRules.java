@@ -93,6 +93,19 @@ public class DataRules {
     @Guard(method = "isEntityType")
     public TransformFunction<hu.blackbelt.judo.meta.esm.structure.EntityType, hu.blackbelt.judo.meta.psm.data.EntityType> createEntityType() {
         return (source, ctx) -> {
+            // Check if already created (fast path for parallel execution)
+            EObject existing = ctx.getElementResolutionCache().getByRule(source, SUFFIX_ENTITY_TYPE);
+            if (existing instanceof hu.blackbelt.judo.meta.psm.data.EntityType) {
+                return (hu.blackbelt.judo.meta.psm.data.EntityType) existing;
+            }
+
+            // Synchronize on source to prevent parallel duplicates (double-checked locking)
+            synchronized (source) {
+                existing = ctx.getElementResolutionCache().getByRule(source, SUFFIX_ENTITY_TYPE);
+                if (existing instanceof hu.blackbelt.judo.meta.psm.data.EntityType) {
+                    return (hu.blackbelt.judo.meta.psm.data.EntityType) existing;
+                }
+
             // Use create() to avoid adding to resource root
             // EntityType will be added to its parent namespace's containment reference
             hu.blackbelt.judo.meta.psm.data.EntityType target =
@@ -101,7 +114,8 @@ public class DataRules {
             // Set ETL-compatible XMI ID: (esm/<source-id>)/EntityType
             setElementId(target, source, SUFFIX_ENTITY_TYPE, ctx);
 
-            // Pre-register in cache for parent rules to find
+            // Pre-register in cache for parent rules AND own rule name to find
+            ctx.getElementResolutionCache().addMapping(source, SUFFIX_ENTITY_TYPE, target, false);
             ctx.getElementResolutionCache().addMapping(source, CREATE_NAMED_ELEMENT, target, false);
             ctx.getElementResolutionCache().addMapping(source, CREATE_NAMESPACE_ELEMENT, target, false);
 
@@ -152,6 +166,7 @@ public class DataRules {
             LOG.debug("Created EntityType: {}", target.getName());
 
             return target;
+            } // synchronized
         };
     }
 
@@ -269,7 +284,7 @@ public class DataRules {
     public TransformFunction<OneWayRelationMember, Containment> createContainment() {
         return (source, ctx) -> {
             // Create concrete target first and pre-register for parent rules
-            Containment target = createAndRegister(source, ctx, Containment.class, CREATE_NAMED_ELEMENT);
+            Containment target = createAndRegister(source, ctx, Containment.class, CREATE_NAMED_ELEMENT, SUFFIX_CONTAINMENT);
 
             // Set cardinality - use explicit rule name
             target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
@@ -302,7 +317,7 @@ public class DataRules {
      * Guard for stored containment relation.
      */
     public boolean isStoredContainment(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (!(eObject instanceof OneWayRelationMember)) {
+        if (!(eObject instanceof OneWayRelationMember) || eObject instanceof TwoWayRelationMember) {
             return false;
         }
         OneWayRelationMember relation = (OneWayRelationMember) eObject;
@@ -313,7 +328,7 @@ public class DataRules {
      * Transform ESM OneWayRelationMember (association) to PSM AssociationEnd without partner.
      */
     @TransformRule(
-        name = SUFFIX_ASSOCIATION_END,
+        name = SUFFIX_ASSOCIATION_END_WITHOUT_PARTNER,
         description = "Transform ESM one-way association to PSM AssociationEnd"
     )
     @Extends(CREATE_NAMED_ELEMENT)
@@ -321,10 +336,10 @@ public class DataRules {
     @Guard(method = "isStoredAssociation")
     public TransformFunction<OneWayRelationMember, AssociationEnd> createAssociationEndWithoutPartner() {
         return (source, ctx) -> {
-            // Create concrete target first and pre-register for parent rules
-            // Use specific suffix for ETL XMI ID parity: AssociationEndWithoutPartner
+            // Create concrete target first and pre-register for parent, this rule, and generic suffix
+            // Use WithRuleName to set XMI ID suffix to "AssociationEndWithoutPartner" (matches ETL convention)
             AssociationEnd target = createAndRegisterWithRuleName(source, ctx, AssociationEnd.class,
-                    SUFFIX_ASSOCIATION_END_WITHOUT_PARTNER, CREATE_NAMED_ELEMENT);
+                    SUFFIX_ASSOCIATION_END_WITHOUT_PARTNER, CREATE_NAMED_ELEMENT, SUFFIX_ASSOCIATION_END_WITHOUT_PARTNER, SUFFIX_ASSOCIATION_END);
 
             // Set cardinality
             target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
@@ -359,7 +374,7 @@ public class DataRules {
      * Guard for stored association (not containment).
      */
     public boolean isStoredAssociation(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (!(eObject instanceof OneWayRelationMember)) {
+        if (!(eObject instanceof OneWayRelationMember) || eObject instanceof TwoWayRelationMember) {
             return false;
         }
         OneWayRelationMember relation = (OneWayRelationMember) eObject;
@@ -370,7 +385,7 @@ public class DataRules {
      * Transform ESM TwoWayRelationMember to PSM AssociationEnd with partner.
      */
     @TransformRule(
-        name = SUFFIX_ASSOCIATION_END,
+        name = SUFFIX_ASSOCIATION_END_WITH_PARTNER,
         description = "Transform ESM two-way association to PSM AssociationEnd with partner"
     )
     @Extends(CREATE_NAMED_ELEMENT)
@@ -378,10 +393,10 @@ public class DataRules {
     @Guard(method = "isTwoWayRelationMember")
     public TransformFunction<TwoWayRelationMember, AssociationEnd> createAssociationEndWithPartner() {
         return (source, ctx) -> {
-            // Create concrete target first and pre-register for parent and this rule
-            // Use specific suffix for ETL XMI ID parity: AssociationEndWithPartner
+            // Create concrete target first and pre-register for parent, this rule, and generic suffix
+            // Use WithRuleName to set XMI ID suffix to "AssociationEndWithPartner" (matches ETL convention)
             AssociationEnd target = createAndRegisterWithRuleName(source, ctx, AssociationEnd.class,
-                    SUFFIX_ASSOCIATION_END_WITH_PARTNER, CREATE_NAMED_ELEMENT, SUFFIX_ASSOCIATION_END);
+                    SUFFIX_ASSOCIATION_END_WITH_PARTNER, CREATE_NAMED_ELEMENT, SUFFIX_ASSOCIATION_END_WITH_PARTNER, SUFFIX_ASSOCIATION_END);
 
             // Set cardinality
             target.setCardinality(ctx.executeParentRule(SUFFIX_CARDINALITY_FOR_REFERENCE_TYPED_ELEMENT, source));
@@ -591,9 +606,25 @@ public class DataRules {
     @Guard(method = "isDerivedDataMemberOnEntityType")
     public TransformFunction<DataMember, DataProperty> createDataProperty() {
         return (source, ctx) -> {
+            // Check if already created (fast path for parallel execution)
+            EObject existing = ctx.getElementResolutionCache().getByRule(source, SUFFIX_DATA_PROPERTY);
+            if (existing instanceof DataProperty) {
+                return (DataProperty) existing;
+            }
+
+            // Synchronize on source to prevent parallel duplicates (double-checked locking)
+            synchronized (source) {
+                existing = ctx.getElementResolutionCache().getByRule(source, SUFFIX_DATA_PROPERTY);
+                if (existing instanceof DataProperty) {
+                    return (DataProperty) existing;
+                }
+
             DataProperty target = ctx.create(DataProperty.class);
             // Set ETL-compatible XMI ID: (esm/<source-id>)/DataProperty
             TransformationHelper.setElementId(target, source, SUFFIX_DATA_PROPERTY, ctx);
+
+            // Pre-register in cache so ctx.equivalent(source, SUFFIX_DATA_PROPERTY) finds it
+            ctx.getElementResolutionCache().addMapping(source, SUFFIX_DATA_PROPERTY, target, false);
 
             // Set name
             target.setName(source.getName());
@@ -625,6 +656,7 @@ public class DataRules {
 
             LOG.debug("Created DataProperty: {}", target.getName());
             return target;
+            } // synchronized
         };
     }
 
@@ -656,9 +688,25 @@ public class DataRules {
     @Guard(method = "isDerivedRelationOnEntityType")
     public TransformFunction<OneWayRelationMember, NavigationProperty> createNavigationProperty() {
         return (source, ctx) -> {
+            // Check if already created (fast path for parallel execution)
+            EObject existing = ctx.getElementResolutionCache().getByRule(source, SUFFIX_NAVIGATION_PROPERTY);
+            if (existing instanceof NavigationProperty) {
+                return (NavigationProperty) existing;
+            }
+
+            // Synchronize on source to prevent parallel duplicates (double-checked locking)
+            synchronized (source) {
+                existing = ctx.getElementResolutionCache().getByRule(source, SUFFIX_NAVIGATION_PROPERTY);
+                if (existing instanceof NavigationProperty) {
+                    return (NavigationProperty) existing;
+                }
+
             NavigationProperty target = ctx.create(NavigationProperty.class);
             // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationProperty
             TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY, ctx);
+
+            // Pre-register in cache so ctx.equivalent(source, SUFFIX_NAVIGATION_PROPERTY) finds it
+            ctx.getElementResolutionCache().addMapping(source, SUFFIX_NAVIGATION_PROPERTY, target, false);
 
             // Set name
             target.setName(source.getName());
@@ -696,6 +744,7 @@ public class DataRules {
 
             LOG.debug("Created NavigationProperty: {}", target.getName());
             return target;
+            } // synchronized
         };
     }
 
@@ -703,7 +752,7 @@ public class DataRules {
      * Guard for DERIVED OneWayRelationMember on EntityType.
      */
     public boolean isDerivedRelationOnEntityType(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (!(eObject instanceof OneWayRelationMember)) {
+        if (!(eObject instanceof OneWayRelationMember) || eObject instanceof TwoWayRelationMember) {
             return false;
         }
         OneWayRelationMember rm = (OneWayRelationMember) eObject;

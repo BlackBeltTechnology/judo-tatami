@@ -40,6 +40,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -57,10 +58,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 /**
  * Parametrized external model test for ESM2PSM transformation.
  *
- * <p>Configure external models in {@code src/test/resources/external-model-tests.properties}:
- * <pre>
- * # Simple format
- * rackinspect=../../../../rackinspect/application/model/target/generated-resources/model
+ * <p>Model sources (merged, properties override discovered):
+ * <ol>
+ *   <li><b>Auto-discovery</b>: scans {@code ../../judo-tatami-tests/models/} by convention
+ *       ({@code {name}/application/model/target/generated-resources/model/{name}-esm.model})</li>
+ *   <li><b>Properties file</b>: {@code src/test/resources/external-model-tests.properties} for
+ *       additional models (e.g., rackinspect) or parameter overrides (warmup, iterations, parallel)</li>
+ * </ol>
  *
  * # Extended format with warmup and iterations
  * mymodel=/path/to/models;warmup=true;iterations=3;parallel=true
@@ -289,7 +293,21 @@ public class Esm2PsmExternalModelTest extends AbstractExternalModelTest {
     }
 
     static Stream<ExternalModelConfig> externalModels() {
-        return loadModelConfigs(Esm2PsmExternalModelTest.class);
+        // Auto-discover models from tatami-tests
+        Stream<ExternalModelConfig> discovered = discoverModels(
+                Paths.get("../../judo-tatami-tests/models"),
+                "esm",
+                "application/model/target/generated-resources/model"
+        );
+
+        // Also load from properties file (for additional models like rackinspect, or parameter overrides)
+        Stream<ExternalModelConfig> configured = loadModelConfigs(Esm2PsmExternalModelTest.class);
+
+        // Merge: properties-based configs override discovered ones by name
+        Map<String, ExternalModelConfig> merged = new java.util.LinkedHashMap<>();
+        discovered.forEach(c -> merged.put(c.modelName(), c));
+        configured.forEach(c -> merged.put(c.modelName(), c));
+        return merged.values().stream();
     }
 
     private EsmModel loadEsmModel(Path modelFile) throws Exception {

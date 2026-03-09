@@ -308,33 +308,52 @@ public final class TransformationHelper {
             String actualRuleName,
             String... parentRuleNames) {
 
-        // Use create() to avoid cache pollution where the framework
-        // might return an existing object based on type hierarchy.
-        T target = ctx.create(targetType);
-
-        // Set structured XMI ID for ETL compatibility
-        // This is needed because create() doesn't automatically set structured IDs
-        if (source instanceof NamedElement) {
-            String sourceId = getEsmId(source);
-            String xmiId = "(esm/" + sourceId + ")/" + actualRuleName;
-            ctx.setElementId(target, xmiId);
+        // Check if already created (fast path for parallel execution)
+        EObject existing = ctx.getElementResolutionCache().getByRule(source, actualRuleName);
+        if (existing != null && targetType.isInstance(existing)) {
+            return targetType.cast(existing);
         }
 
-        // Set name and documentation directly (since executeParentRule doesn't work with caching)
-        if (source instanceof NamedElement && target instanceof hu.blackbelt.judo.meta.psm.namespace.NamedElement) {
-            NamedElement srcNamed = (NamedElement) source;
-            hu.blackbelt.judo.meta.psm.namespace.NamedElement tgtNamed =
-                    (hu.blackbelt.judo.meta.psm.namespace.NamedElement) target;
-            tgtNamed.setName(srcNamed.getName());
-            tgtNamed.setDocumentation(srcNamed.getDocumentation());
-        }
+        // Synchronize on source to prevent parallel duplicates (double-checked locking)
+        synchronized (source) {
+            // Double-check after acquiring lock
+            existing = ctx.getElementResolutionCache().getByRule(source, actualRuleName);
+            if (existing != null && targetType.isInstance(existing)) {
+                return targetType.cast(existing);
+            }
 
-        // Pre-register for all parent rules
-        for (String ruleName : parentRuleNames) {
-            ctx.getElementResolutionCache().addMapping(source, ruleName, target, false);
-        }
+            // Use create() to avoid cache pollution where the framework
+            // might return an existing object based on type hierarchy.
+            T target = ctx.create(targetType);
 
-        return target;
+            // Register under the actual rule name immediately (so ctx.equivalent finds it)
+            ctx.getElementResolutionCache().addMapping(source, actualRuleName, target, false);
+
+            // Set structured XMI ID for ETL compatibility
+            if (source instanceof NamedElement) {
+                String sourceId = getEsmId(source);
+                String xmiId = "(esm/" + sourceId + ")/" + actualRuleName;
+                ctx.setElementId(target, xmiId);
+            }
+
+            // Set name and documentation directly
+            if (source instanceof NamedElement && target instanceof hu.blackbelt.judo.meta.psm.namespace.NamedElement) {
+                NamedElement srcNamed = (NamedElement) source;
+                hu.blackbelt.judo.meta.psm.namespace.NamedElement tgtNamed =
+                        (hu.blackbelt.judo.meta.psm.namespace.NamedElement) target;
+                tgtNamed.setName(srcNamed.getName());
+                tgtNamed.setDocumentation(srcNamed.getDocumentation());
+            }
+
+            // Pre-register for all parent rules
+            for (String ruleName : parentRuleNames) {
+                if (!ruleName.equals(actualRuleName)) {
+                    ctx.getElementResolutionCache().addMapping(source, ruleName, target, false);
+                }
+            }
+
+            return target;
+        }
     }
 
     /**

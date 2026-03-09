@@ -587,6 +587,7 @@ public class OperationRules {
             TransferObjectType container = (TransferObjectType) source.eContainer();
             String fqName = getNamespaceElementFQName(container).replace("::", "_");
             target.setName("_instanceOperation" + capitalize(source.getName()) + "For" + capitalize(fqName));
+            target.setDocumentation(source.getDocumentation());
 
             target.setAbstract(false);
 
@@ -692,6 +693,7 @@ public class OperationRules {
             // Set ETL-compatible XMI ID
             TransformationHelper.setElementId(target, source, SUFFIX_INSTANCE_TRANSFER_OPERATION, ctx);
             target.setName(source.getName());
+            target.setDocumentation(source.getDocumentation());
 
             // Set binding to the BoundOperation from CreateInstanceOperation
             BoundOperation boundOp = ctx.executeParentRule("CreateInstanceOperation", source);
@@ -2519,6 +2521,24 @@ public class OperationRules {
                 }
             } else if (source instanceof TwoWayRelationMember) {
                 return ctx.executeParentRule("CreateTransferObjectRelationForDefaultTransferObjectTypeFromTwoWayRelationMember", source);
+            }
+        }
+        // For TransferObjectType relations (not EntityType), try the TO-specific relation rules
+        // ETL equivalent: transferObjectRelation.eol - getPSMTransferObjectRelationEquivalent()
+        if (source.eContainer() instanceof TransferObjectType
+                && !(source.eContainer() instanceof EntityType)
+                && source instanceof OneWayRelationMember) {
+            OneWayRelationMember orm = (OneWayRelationMember) source;
+            if (orm.getMemberType() != MemberType.MAPPED) {
+                return ctx.executeParentRule("CreateTransferObjectRelationFromRelationOrProperty", source);
+            } else if (orm.getBinding() instanceof OneWayRelationMember
+                    && ((OneWayRelationMember) orm.getBinding()).getMemberType() == MemberType.STORED) {
+                return ctx.executeParentRule("CreateTransferObjectRelationFromBoundToStoredOneWayRelationMember", source);
+            } else if (orm.getBinding() instanceof OneWayRelationMember
+                    && ((OneWayRelationMember) orm.getBinding()).getMemberType() == MemberType.DERIVED) {
+                return ctx.executeParentRule("CreateTransferObjectRelationFromBoundToDerivedOneWayRelationMember", source);
+            } else if (orm.getBinding() instanceof TwoWayRelationMember) {
+                return ctx.executeParentRule("CreateTransferObjectRelationFromBoundToTwoWayRelationMember", source);
             }
         }
         return null;
