@@ -106,10 +106,10 @@ public class DataRules {
                     return (hu.blackbelt.judo.meta.psm.data.EntityType) existing;
                 }
 
-            // Use create() to avoid adding to resource root
-            // EntityType will be added to its parent namespace's containment reference
+            // Use createTarget() so @Extends inheritance returns the pre-created target
+            // instead of creating a second object with the same XMI ID (collision)
             hu.blackbelt.judo.meta.psm.data.EntityType target =
-                    ctx.create(hu.blackbelt.judo.meta.psm.data.EntityType.class);
+                    ctx.createTarget(hu.blackbelt.judo.meta.psm.data.EntityType.class);
 
             // Set ETL-compatible XMI ID: (esm/<source-id>)/EntityType
             setElementId(target, source, SUFFIX_ENTITY_TYPE, ctx);
@@ -619,7 +619,7 @@ public class DataRules {
                     return (DataProperty) existing;
                 }
 
-            DataProperty target = ctx.create(DataProperty.class);
+            DataProperty target = ctx.createTarget(DataProperty.class);
             // Set ETL-compatible XMI ID: (esm/<source-id>)/DataProperty
             TransformationHelper.setElementId(target, source, SUFFIX_DATA_PROPERTY, ctx);
 
@@ -701,7 +701,7 @@ public class DataRules {
                     return (NavigationProperty) existing;
                 }
 
-            NavigationProperty target = ctx.create(NavigationProperty.class);
+            NavigationProperty target = ctx.createTarget(NavigationProperty.class);
             // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationProperty
             TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY, ctx);
 

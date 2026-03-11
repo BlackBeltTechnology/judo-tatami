@@ -101,6 +101,8 @@ public class ActorRules {
             // Now create the ActorType
             hu.blackbelt.judo.meta.psm.accesspoint.ActorType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class);
+            // Override XMI ID: ctx.createTarget() uses rule name "CreateActorType", ETL uses "ActorType"
+            TransformationHelper.setElementId(target, source, SUFFIX_ACTOR_TYPE, ctx);
             LOG.debug("CreateActorType: Created ActorType '{}'", target.getName());
 
             // Set transfer object type reference and back-reference
@@ -169,6 +171,8 @@ public class ActorRules {
             // Now create the MappedActorType
             MappedActorType target =
                     createForNamespaceElement(source, ctx, MappedActorType.class);
+            // Override XMI ID: ctx.createTarget() uses rule name "CreateMappedActorType", ETL uses "MappedActorType"
+            TransformationHelper.setElementId(target, source, SUFFIX_MAPPED_ACTOR_TYPE, ctx);
             LOG.debug("CreateMappedActorType: Created MappedActorType '{}'", target.getName());
 
             // Set transfer object type reference and back-reference
@@ -248,6 +252,8 @@ public class ActorRules {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.psm.accesspoint.ActorType target =
                     createForNamespaceElement(source, ctx, hu.blackbelt.judo.meta.psm.accesspoint.ActorType.class);
+            // Override XMI ID: ctx.createTarget() uses rule name "CreateActorTypeWithoutPrincipal", ETL uses "ActorTypeWithoutPrincipal"
+            TransformationHelper.setElementId(target, source, SUFFIX_ACTOR_TYPE_WITHOUT_PRINCIPAL, ctx);
 
             // Set realm if not anonymous
             if (!isEffectiveAnonymous(source)) {
@@ -293,7 +299,7 @@ public class ActorRules {
     @Guard(method = "isActorForMetadata")
     public TransformFunction<ActorType, UnmappedTransferObjectType> createMetadataType() {
         return (source, ctx) -> {
-            UnmappedTransferObjectType target = ctx.create(UnmappedTransferObjectType.class);
+            UnmappedTransferObjectType target = ctx.createTarget(UnmappedTransferObjectType.class);
             // Set ETL-compatible XMI ID: (esm/<actor_id>)/MetadataType (NOT CreateMetadataType)
             TransformationHelper.setElementId(target, source, SUFFIX_METADATA_TYPE, ctx);
 
@@ -409,6 +415,8 @@ public class ActorRules {
     public TransformFunction<Access, TransferObjectRelation> createAccessTransferObjectRelationWithoutBinding() {
         return (source, ctx) -> {
             TransferObjectRelation target = createForNamedElement(source, ctx, TransferObjectRelation.class);
+            // Override XMI ID: ctx.createTarget() uses "CreateAccessTransferObjectRelationWithoutBinding", ETL uses "AccessTransferObjectRelationWithoutBinding"
+            TransformationHelper.setElementId(target, source, SUFFIX_ACCESS_RELATION_WITHOUT_BINDING, ctx);
 
             // Set cardinality
             Cardinality cardinality = ctx.create(Cardinality.class);
@@ -483,6 +491,8 @@ public class ActorRules {
     public TransformFunction<Access, TransferObjectRelation> createAccessTransferObjectRelationWithBinding() {
         return (source, ctx) -> {
             TransferObjectRelation target = createForNamedElement(source, ctx, TransferObjectRelation.class);
+            // Override XMI ID: ctx.createTarget() uses "CreateAccessTransferObjectRelationWithBinding", ETL uses "AccessTransferObjectRelationWithBinding"
+            TransformationHelper.setElementId(target, source, SUFFIX_ACCESS_RELATION_WITH_BINDING, ctx);
 
             // Set cardinality
             Cardinality cardinality = ctx.create(Cardinality.class);
@@ -577,7 +587,7 @@ public class ActorRules {
     @Guard(method = "isAccessWithMappedPrincipalAndDerived")
     public TransformFunction<Access, NavigationProperty> createNavigationPropertyForAccessTransferObjectRelationWithBinding() {
         return (source, ctx) -> {
-            NavigationProperty target = ctx.create(NavigationProperty.class);
+            NavigationProperty target = ctx.createTarget(NavigationProperty.class);
 
             ActorType actor = (ActorType) source.eContainer();
 
@@ -687,7 +697,7 @@ public class ActorRules {
     @Guard(method = "isAccessWithUnmappedPrincipalAndDerived")
     public TransformFunction<Access, StaticNavigation> createStaticNavigationForAccessTransferObjectRelationWithBinding() {
         return (source, ctx) -> {
-            StaticNavigation target = ctx.create(StaticNavigation.class);
+            StaticNavigation target = ctx.createTarget(StaticNavigation.class);
             // Set ETL-compatible XMI ID
             TransformationHelper.setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_ACCESS_BINDING, ctx);
 

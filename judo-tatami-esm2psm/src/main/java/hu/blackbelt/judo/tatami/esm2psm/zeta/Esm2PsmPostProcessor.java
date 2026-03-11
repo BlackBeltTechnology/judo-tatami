@@ -133,8 +133,13 @@ public class Esm2PsmPostProcessor {
             }
         }
 
-        // Process each descendant
-        Collection<TransferObjectType> descendants = esmUtils.getAllDescendantsOfTransferObjectType(esmTO);
+        // Process each descendant (sorted by XMI ID for deterministic compound ID generation,
+        // since getAllDescendantsOfTransferObjectType returns a Set with non-deterministic order)
+        List<TransferObjectType> descendants = new ArrayList<>(esmUtils.getAllDescendantsOfTransferObjectType(esmTO));
+        descendants.sort(Comparator.comparing(t -> {
+            String id = getElementId(t);
+            return id != null ? id : "";
+        }));
         for (TransferObjectType esmSubClass : descendants) {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmSubClass = getPSMTransferObjectTypeEquivalent(esmSubClass);
 
@@ -428,21 +433,14 @@ public class Esm2PsmPostProcessor {
                     setElementIdDirectly(boundCopy.getBehaviour(), "(" + behId + ")_(" + subClassId + ")");
                 }
             }
-            // Faults
-            if (boundCopy.getFaults() != null && boundOrig.getFaults() != null) {
-                for (int i = 0; i < boundCopy.getFaults().size() && i < boundOrig.getFaults().size(); i++) {
-                    Parameter faultCopy = boundCopy.getFaults().get(i);
-                    Parameter faultOrig = boundOrig.getFaults().get(i);
-                    String faultId = getElementId(faultOrig);
-                    if (faultId != null) {
-                        setElementIdDirectly(faultCopy, "(" + faultId + ")_(" + subClassId + ")");
-                    }
-                    if (faultCopy.getCardinality() != null && faultOrig.getCardinality() != null) {
-                        String cardId = getElementId(faultOrig.getCardinality());
-                        if (cardId != null) {
-                            setElementIdDirectly(faultCopy.getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
-                        }
-                    }
+            // Faults: ETL does NOT set compound IDs on fault parameters when cloning
+            // operations to subclasses. The ecoreUtil.copy() generates new auto-assigned
+            // IDs for faults, so we skip fault ID overwriting to match ETL behavior.
+            // Implementation (OperationBody) - BoundTransferOperation may have implementation
+            if (boundCopy.getImplementation() != null && boundOrig.getImplementation() != null) {
+                String implId = getElementId(boundOrig.getImplementation());
+                if (implId != null) {
+                    setElementIdDirectly(boundCopy.getImplementation(), "(" + implId + ")_(" + subClassId + ")");
                 }
             }
         } else if (copy instanceof UnboundOperation && original instanceof UnboundOperation) {
@@ -482,23 +480,8 @@ public class Esm2PsmPostProcessor {
                     setElementIdDirectly(unboundCopy.getBehaviour(), "(" + behId + ")_(" + subClassId + ")");
                 }
             }
-            // Faults
-            if (unboundCopy.getFaults() != null && unboundOrig.getFaults() != null) {
-                for (int i = 0; i < unboundCopy.getFaults().size() && i < unboundOrig.getFaults().size(); i++) {
-                    Parameter faultCopy = unboundCopy.getFaults().get(i);
-                    Parameter faultOrig = unboundOrig.getFaults().get(i);
-                    String faultId = getElementId(faultOrig);
-                    if (faultId != null) {
-                        setElementIdDirectly(faultCopy, "(" + faultId + ")_(" + subClassId + ")");
-                    }
-                    if (faultCopy.getCardinality() != null && faultOrig.getCardinality() != null) {
-                        String cardId = getElementId(faultOrig.getCardinality());
-                        if (cardId != null) {
-                            setElementIdDirectly(faultCopy.getCardinality(), "(" + cardId + ")_(" + subClassId + ")");
-                        }
-                    }
-                }
-            }
+            // Faults: ETL does NOT set compound IDs on fault parameters when cloning
+            // operations to subclasses. Same as BoundTransferOperation above.
             // Implementation (OperationBody) - only UnboundOperation has persistent implementation field
             if (unboundCopy.getImplementation() != null && unboundOrig.getImplementation() != null) {
                 String implId = getElementId(unboundOrig.getImplementation());

@@ -322,9 +322,11 @@ public final class TransformationHelper {
                 return targetType.cast(existing);
             }
 
-            // Use create() to avoid cache pollution where the framework
-            // might return an existing object based on type hierarchy.
-            T target = ctx.create(targetType);
+            // Use createTarget() so that @Extends inheritance works correctly.
+            // When in inheritance mode, createTarget() returns the pre-created target
+            // from the framework's executeWithInheritance(), preventing XMI ID collisions
+            // where two different objects get the same ID.
+            T target = ctx.createTarget(targetType);
 
             // Register under the actual rule name immediately (so ctx.equivalent finds it)
             ctx.getElementResolutionCache().addMapping(source, actualRuleName, target, false);
