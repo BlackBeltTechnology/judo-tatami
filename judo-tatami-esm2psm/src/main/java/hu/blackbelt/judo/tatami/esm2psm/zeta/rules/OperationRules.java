@@ -508,65 +508,9 @@ public class OperationRules {
             target.setInstanceRepresentation((MappedTransferObjectType)
                     EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(container, ctx));
 
-            // Handle input parameter - must match CreateInstanceTransferOperation's parameters
-            // ETL's CreateInstanceTransferOperationParameter sets wrapAsOptional = false
-            if (source.getInput() != null) {
-                hu.blackbelt.judo.meta.esm.operation.Parameter esmInput = source.getInput();
-                Parameter input = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(input, esmInput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
-                input.setName(esmInput.getName());
-                if (esmInput.getTarget() instanceof TransferObjectType) {
-                    input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) esmInput.getTarget(), ctx));
-                }
-                Cardinality inputCard = ctx.create(Cardinality.class);
-                TransformationHelper.setElementId(inputCard, esmInput, SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY, ctx);
-                inputCard.setLower(esmInput.getLower());
-                inputCard.setUpper(esmInput.getUpper());
-                input.setCardinality(inputCard);
-                input.setWrapAsOptional(false);
-                target.setInput(input);
-            }
-
-            // Handle output parameter
-            if (source.getOutput() != null) {
-                hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
-                Parameter output = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(output, esmOutput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
-                output.setName(esmOutput.getName());
-                if (esmOutput.getTarget() instanceof TransferObjectType) {
-                    output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) esmOutput.getTarget(), ctx));
-                }
-                Cardinality outputCard = ctx.create(Cardinality.class);
-                TransformationHelper.setElementId(outputCard, esmOutput, SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY, ctx);
-                outputCard.setLower(esmOutput.getLower());
-                outputCard.setUpper(esmOutput.getUpper());
-                output.setCardinality(outputCard);
-                output.setWrapAsOptional(false);
-                target.setOutput(output);
-            }
-
-            // Handle faults
-            for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
-                Parameter psmFault = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(psmFault, fault, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
-                psmFault.setName(fault.getName());
-                if (fault.getTarget() instanceof TransferObjectType) {
-                    psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) fault.getTarget(), ctx));
-                }
-                Cardinality faultCard = ctx.create(Cardinality.class);
-                TransformationHelper.setElementId(faultCard, fault, SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY, ctx);
-                faultCard.setLower(1);
-                faultCard.setUpper(1);
-                psmFault.setCardinality(faultCard);
-                psmFault.setWrapAsOptional(false);
-                target.getFaults().add(psmFault);
-            }
+            // ETL's CreateInstanceOperation does NOT create parameters inline.
+            // Parameters are created by CreateInstanceTransferOperation (via CreateInstanceTransferOperationParameter).
+            // Do not create duplicate parameters here.
 
             // Add to entity's operations
             if (container.getMapping() != null && container.getMapping().getTarget() instanceof EntityType) {
@@ -609,29 +553,32 @@ public class OperationRules {
             }
 
             // Handle input parameter
+            // ETL: s.input.equivalentDiscriminated("CreateInstanceTransferOperationParameter", s.input.getId())
+            // ETL rule sets ID: (esm/<param-id>)/CreateInstanceTransferOperationInput
             if (source.getInput() != null) {
+                hu.blackbelt.judo.meta.esm.operation.Parameter esmInput = source.getInput();
                 Parameter input = ctx.create(Parameter.class);
-                // Set ETL-compatible XMI ID
-                TransformationHelper.setElementId(input, source, SUFFIX_INSTANCE_TRANSFER_OPERATION_INPUT, ctx);
-                input.setName(source.getInput().getName());
-                if (source.getInput().getTarget() instanceof TransferObjectType) {
+                // ETL uses plain ID based on ESM Parameter, not Operation
+                TransformationHelper.setElementId(input, esmInput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
+                input.setName(esmInput.getName());
+                if (esmInput.getTarget() instanceof TransferObjectType) {
                     input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
-                            (TransferObjectType) source.getInput().getTarget(), ctx));
+                            (TransferObjectType) esmInput.getTarget(), ctx));
                 }
                 Cardinality inputCard = ctx.create(Cardinality.class);
-                // Set ETL-compatible XMI ID
-                TransformationHelper.setElementId(inputCard, source, SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY, ctx);
-                inputCard.setLower(source.getInput().getLower());
-                inputCard.setUpper(source.getInput().getUpper());
+                // ETL: (esm/<param-id>)/InstanceTransferOperationCardinality
+                TransformationHelper.setElementId(inputCard, esmInput, SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY, ctx);
+                inputCard.setLower(esmInput.getLower());
+                inputCard.setUpper(esmInput.getUpper());
                 input.setCardinality(inputCard);
                 // wrapAsOptional depends on whether target is mapped
                 boolean isUnmappedTarget = false;
-                if (source.getInput().getTarget() instanceof TransferObjectType) {
-                    TransferObjectType targetTO = (TransferObjectType) source.getInput().getTarget();
+                if (esmInput.getTarget() instanceof TransferObjectType) {
+                    TransferObjectType targetTO = (TransferObjectType) esmInput.getTarget();
                     isUnmappedTarget = targetTO.getMapping() == null;
                 }
                 if (isUnmappedTarget) {
-                    input.setWrapAsOptional(source.getInput().isWrapAsOptional());
+                    input.setWrapAsOptional(esmInput.isWrapAsOptional());
                 } else {
                     input.setWrapAsOptional(false);
                 }
@@ -642,8 +589,8 @@ public class OperationRules {
             if (source.getOutput() != null) {
                 hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
                 Parameter output = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(output, esmOutput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
+                // ETL uses plain ID based on ESM Parameter
+                TransformationHelper.setElementId(output, esmOutput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
                 output.setName(esmOutput.getName());
                 if (esmOutput.getTarget() instanceof TransferObjectType) {
                     output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -661,8 +608,8 @@ public class OperationRules {
             // Handle faults
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(psmFault, fault, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
+                // ETL uses plain ID based on ESM Parameter
+                TransformationHelper.setElementId(psmFault, fault, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
                 psmFault.setName(fault.getName());
                 if (fault.getTarget() instanceof TransferObjectType) {
                     psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -717,11 +664,15 @@ public class OperationRules {
             }
 
             // Handle input parameter
+            // ETL's CreateUnboundTransferOperationInDefaultTransferObjectType does NOT create
+            // parameters inline — it relies on the standalone CreateParameter rule.
+            // But we create them here for structural completeness, using unique suffixes
+            // to avoid colliding with the standalone CreateParameter rule.
             if (source.getInput() != null) {
                 hu.blackbelt.judo.meta.esm.operation.Parameter esmInput = source.getInput();
                 Parameter input = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(input, esmInput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
+                // ETL uses plain ID based on ESM Parameter
+                TransformationHelper.setElementId(input, esmInput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
                 input.setName(esmInput.getName());
                 if (esmInput.getTarget() instanceof TransferObjectType) {
                     input.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -740,8 +691,8 @@ public class OperationRules {
             if (source.getOutput() != null) {
                 hu.blackbelt.judo.meta.esm.operation.Parameter esmOutput = source.getOutput();
                 Parameter output = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(output, esmOutput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
+                // ETL uses plain ID based on ESM Parameter
+                TransformationHelper.setElementId(output, esmOutput, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
                 output.setName(esmOutput.getName());
                 if (esmOutput.getTarget() instanceof TransferObjectType) {
                     output.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -759,8 +710,8 @@ public class OperationRules {
             // Handle faults
             for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : source.getFaults()) {
                 Parameter psmFault = ctx.create(Parameter.class);
-                // ETL uses discriminated pattern for parameters
-                TransformationHelper.setDiscriminatedElementId(psmFault, fault, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
+                // ETL uses plain ID based on ESM Parameter
+                TransformationHelper.setElementId(psmFault, fault, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
                 psmFault.setName(fault.getName());
                 if (fault.getTarget() instanceof TransferObjectType) {
                     psmFault.setType(EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(
@@ -3638,7 +3589,7 @@ public class OperationRules {
     public TransformFunction<hu.blackbelt.judo.meta.esm.operation.Parameter, Cardinality> createCardinalityForParameter() {
         return (source, ctx) -> {
             Cardinality target = ctx.create(Cardinality.class);
-            TransformationHelper.setElementId(target, source, SUFFIX_INSTANCE_TRANSFER_OPERATION_CARDINALITY, ctx);
+            TransformationHelper.setElementId(target, source, SUFFIX_CARDINALITY_FOR_PARAMETER, ctx);
             target.setUpper(source.getUpper());
             target.setLower(source.getLower());
 
@@ -3667,7 +3618,7 @@ public class OperationRules {
         return (source, ctx) -> {
             Parameter target = ctx.createTarget(Parameter.class);
             // Set ETL-compatible XMI ID: (esm/<param-id>)/Parameter
-            TransformationHelper.setElementId(target, source, SUFFIX_CREATE_INSTANCE_TRANSFER_OPERATION_PARAMETER, ctx);
+            TransformationHelper.setElementId(target, source, SUFFIX_PARAMETER, ctx);
 
             target.setName(source.getName());
 
@@ -3724,9 +3675,14 @@ public class OperationRules {
             if (psmOp != null) {
                 assignParamToBoundTransferOperation(psmParam, esmParam, parentOp, psmOp);
             }
+        } else if (parentOp.getOperationType() == OperationType.INSTANCE
+                && !(parentOp.eContainer() instanceof EntityType)) {
+            // INSTANCE on non-EntityType → CreateInstanceOperation (BoundOperation)
+            BoundOperation psmOp = ctx.executeParentRule("CreateInstanceOperation", parentOp);
+            if (psmOp != null) {
+                assignParamToOperation(psmParam, esmParam, parentOp, psmOp);
+            }
         }
-        // NOTE: INSTANCE on non-EntityType is NOT handled here because
-        // CreateInstanceOperation already creates parameters inline.
     }
 
     private void assignParamToOperation(
