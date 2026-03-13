@@ -157,7 +157,7 @@ class Esm2PsmEtlZetaComparisonTest {
         ComparisonResult result = ModelComparator.compare(
                 etlPsmModel.getResource().getContents().get(0),
                 zetaPsmModel.getResource().getContents().get(0),
-                ComparisonMode.STRUCTURAL
+                ComparisonMode.STRICT
         );
 
         if (result.isEquivalent()) {
@@ -312,7 +312,7 @@ class Esm2PsmEtlZetaComparisonTest {
         ComparisonResult structuralResult = ModelComparator.compare(
                 etlPsmModel.getResource().getContents().get(0),
                 zetaPsmModel.getResource().getContents().get(0),
-                ComparisonMode.STRUCTURAL
+                ComparisonMode.STRICT
         );
         assertTrue(structuralResult.isEquivalent(),
                 "Models should be structurally equivalent:\n" + structuralResult.getDetailedReport());
