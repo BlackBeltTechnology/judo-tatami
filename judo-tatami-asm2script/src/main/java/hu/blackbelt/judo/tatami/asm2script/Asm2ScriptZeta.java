@@ -23,25 +23,56 @@ package hu.blackbelt.judo.tatami.asm2script;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Zeta-based ASM to Script transformation executor.
  * This class provides a Java-based transformation as an alternative to the existing implementation.
  */
-@Slf4j
 public class Asm2ScriptZeta {
 
-    @Builder(builderMethodName = "asm2ScriptZetaParameter")
-    @Getter
+    private static final Logger log = LoggerFactory.getLogger(Asm2ScriptZeta.class);
+
     public static final class Asm2ScriptZetaParameter {
-        private AsmModel asmModel;
-        private MeasureModel measureModel;
-        private ScriptModel scriptModel;
-        private Logger log;
+        AsmModel asmModel;
+        MeasureModel measureModel;
+        ScriptModel scriptModel;
+        Logger log;
+
+        private Asm2ScriptZetaParameter() {}
+
+        public static Asm2ScriptZetaParameterBuilder asm2ScriptZetaParameter() {
+            return new Asm2ScriptZetaParameterBuilder();
+        }
+
+        public static class Asm2ScriptZetaParameterBuilder {
+            private final Asm2ScriptZetaParameter param = new Asm2ScriptZetaParameter();
+
+            public Asm2ScriptZetaParameterBuilder asmModel(AsmModel asmModel) {
+                param.asmModel = asmModel;
+                return this;
+            }
+
+            public Asm2ScriptZetaParameterBuilder measureModel(MeasureModel measureModel) {
+                param.measureModel = measureModel;
+                return this;
+            }
+
+            public Asm2ScriptZetaParameterBuilder scriptModel(ScriptModel scriptModel) {
+                param.scriptModel = scriptModel;
+                return this;
+            }
+
+            public Asm2ScriptZetaParameterBuilder log(Logger log) {
+                param.log = log;
+                return this;
+            }
+
+            public Asm2ScriptZetaParameter build() {
+                return param;
+            }
+        }
     }
 
     /**
@@ -51,18 +82,11 @@ public class Asm2ScriptZeta {
      * @throws Exception if transformation fails
      */
     public static void executeAsm2ScriptTransformation(Asm2ScriptZetaParameter parameter) throws Exception {
-        Logger logger = parameter.getLog() != null ? parameter.getLog() : log;
-        
+        Logger logger = parameter.log != null ? parameter.log : log;
         logger.info("Starting Zeta ASM to Script transformation");
-        logger.info("  ASM Model: {}", parameter.getAsmModel().getName());
-        
+        logger.info("  ASM Model: {}", parameter.asmModel.getName());
+
         // TODO: Implement actual Zeta transformation when dependencies are available
-        // The transformation will convert ASM model elements to Script model elements
-        // using Java-based transformation rules.
-        //
-        // For now, this is a placeholder that will be implemented when the Zeta
-        // framework dependencies are available.
-        
         throw new UnsupportedOperationException(
             "Zeta ASM to Script transformation not yet implemented. " +
             "Waiting for judo-zeta dependencies to be available."

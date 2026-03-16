@@ -101,7 +101,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 @Slf4j
 @Tag("performance")
 @ExtendWith(ProfilingExtension.class)
-@Profile(thresholdMs = 100, format = "collapsed", event = "cpu")
+@Profile(thresholdMs = 100)
 public class Esm2PsmExternalModelTest extends AbstractExternalModelTest {
 
     private static final String TARGET_TEST_CLASSES = "target/test-classes";

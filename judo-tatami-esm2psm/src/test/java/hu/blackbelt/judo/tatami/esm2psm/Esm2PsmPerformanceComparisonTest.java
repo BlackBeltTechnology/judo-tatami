@@ -80,7 +80,7 @@ import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
  */
 @Slf4j
 @Tag("performance")
-@Profile(thresholdMs = 100, format = "collapsed", event = "cpu")
+@Profile(thresholdMs = 100)
 public class Esm2PsmPerformanceComparisonTest {
 
     /** System property for warmup iterations */
