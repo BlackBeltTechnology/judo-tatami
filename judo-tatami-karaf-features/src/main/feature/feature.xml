@@ -28,6 +28,10 @@
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- ASM meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.asm.osgi/${judo-meta-asm-version}</bundle>
     </feature>
 
@@ -42,6 +46,10 @@
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- PSM meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.psm.osgi/${judo-meta-psm-version}</bundle>
    </feature>
 
@@ -83,6 +91,10 @@
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- Measure meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.measure.osgi/${judo-meta-measure-version}</bundle>
     </feature>
 
@@ -90,6 +102,10 @@
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- RDBMS meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.rdbms.osgi/${judo-meta-rdbms-version}</bundle>
     </feature>
 
@@ -98,6 +114,10 @@
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- Keycloak meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.keycloak.osgi/${judo-meta-keycloak-version}</bundle>
     </feature>
 
@@ -122,6 +142,10 @@
         <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- Script meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.script.osgi/${judo-meta-script-version}</bundle>
     </feature>
 
@@ -189,6 +213,11 @@
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2asm/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -198,6 +227,11 @@
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2measure/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -243,6 +277,11 @@
         <feature>judo-tatami-meta-rdbms</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2rdbms/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -252,6 +291,11 @@
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-meta-keycloak</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2keycloak/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -260,6 +304,11 @@
         <feature>judo-tatami-meta-rdbms</feature>
         <feature>judo-tatami-meta-liquibase</feature>
         <feature>judo-tatami-core</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-rdbms2liquibase/${judo-tatami-base-version}</bundle>
     </feature>
 

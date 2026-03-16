@@ -150,9 +150,9 @@ class Esm2PsmEtlZetaComparisonTest {
             log.info("  All {} element types match exactly", allTypes.size());
         }
 
-        // Perform structural comparison using ModelComparator
+        // Perform strict comparison using ModelComparator
         log.info("--------------------------------------------------------------------------------");
-        log.info("Performing structural comparison...");
+        log.info("Performing strict comparison...");
 
         ComparisonResult result = ModelComparator.compare(
                 etlPsmModel.getResource().getContents().get(0),
@@ -308,7 +308,7 @@ class Esm2PsmEtlZetaComparisonTest {
 
         log.info("================================================================================");
 
-        // STRICT mode may find annotation differences, so we use STRUCTURAL for actual assertion
+        // Use STRICT mode for actual assertion
         ComparisonResult structuralResult = ModelComparator.compare(
                 etlPsmModel.getResource().getContents().get(0),
                 zetaPsmModel.getResource().getContents().get(0),

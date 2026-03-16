@@ -96,11 +96,11 @@ public class Esm2PsmPostProcessor {
      * Execute post-processing after the main transformation.
      */
     public void execute() {
-        log.info("Starting post-processing for TO inheritance");
+        log.debug("Starting post-processing for TO inheritance");
 
         // Process all TransferObjectTypes
         Collection<TransferObjectType> allTOs = getAllOfType(TransferObjectType.class);
-        log.info("Found {} ESM TransferObjectTypes to process", allTOs.size());
+        log.debug("Found {} ESM TransferObjectTypes to process", allTOs.size());
         for (TransferObjectType esmTO : allTOs) {
             processTransferObjectType(esmTO);
         }
@@ -111,7 +111,7 @@ public class Esm2PsmPostProcessor {
         // Fix enumeration ordinals
         fixEnumerationOrdinals();
 
-        log.info("Post-processing completed");
+        log.debug("Post-processing completed");
     }
 
     private void processTransferObjectType(TransferObjectType esmTO) {

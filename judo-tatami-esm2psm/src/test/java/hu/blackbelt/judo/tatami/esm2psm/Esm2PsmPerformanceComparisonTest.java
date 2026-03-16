@@ -135,7 +135,7 @@ public class Esm2PsmPerformanceComparisonTest {
         for (int i = 0; i < BENCHMARK_RUNS; i++) {
             long timeNanos = runTransformation(TransformationMode.ETL, false);
             etlTimes.add(timeNanos);
-            log.info("  Run {}: {:.2f} ms", i + 1, timeNanos / 1_000_000.0);
+            log.info("  Run {}: {} ms", i + 1, String.format("%.2f", timeNanos / 1_000_000.0));
         }
 
         // Benchmark ZETA Sequential
@@ -145,7 +145,7 @@ public class Esm2PsmPerformanceComparisonTest {
         for (int i = 0; i < BENCHMARK_RUNS; i++) {
             long timeNanos = runTransformation(TransformationMode.ZETA, false);
             zetaSeqTimes.add(timeNanos);
-            log.info("  Run {}: {:.2f} ms", i + 1, timeNanos / 1_000_000.0);
+            log.info("  Run {}: {} ms", i + 1, String.format("%.2f", timeNanos / 1_000_000.0));
         }
 
         // Benchmark ZETA Parallel
@@ -155,7 +155,7 @@ public class Esm2PsmPerformanceComparisonTest {
         for (int i = 0; i < BENCHMARK_RUNS; i++) {
             long timeNanos = runTransformation(TransformationMode.ZETA, true);
             zetaParTimes.add(timeNanos);
-            log.info("  Run {}: {:.2f} ms", i + 1, timeNanos / 1_000_000.0);
+            log.info("  Run {}: {} ms", i + 1, String.format("%.2f", timeNanos / 1_000_000.0));
         }
 
         // Calculate statistics

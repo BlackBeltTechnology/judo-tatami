@@ -163,13 +163,13 @@ public class Esm2PsmZeta {
         Logger logger = parameter.getLog() != null ? parameter.getLog() : log;
 
         logger.info("Starting Zeta ESM to PSM transformation");
-        logger.info("  ESM Model: {}", parameter.getEsmModel().getName());
-        logger.info("  String Max Length: {}", parameter.getStringMaxLength());
-        logger.info("  Generate Actors: {}", parameter.isGenerateActors());
-        logger.info("  Generate Operations: {}", parameter.isGenerateOperations());
-        logger.info("  Generate Behaviours: {}", parameter.isGenerateBehaviours());
-        logger.info("  Generate Transfer Object Types: {}", parameter.isGenerateTransferObjectTypes());
-        logger.info("  Generate Default Transfer Object Types: {}", parameter.isGenerateDefaultTransferObjectTypes());
+        logger.debug("  ESM Model: {}", parameter.getEsmModel().getName());
+        logger.debug("  String Max Length: {}", parameter.getStringMaxLength());
+        logger.debug("  Generate Actors: {}", parameter.isGenerateActors());
+        logger.debug("  Generate Operations: {}", parameter.isGenerateOperations());
+        logger.debug("  Generate Behaviours: {}", parameter.isGenerateBehaviours());
+        logger.debug("  Generate Transfer Object Types: {}", parameter.isGenerateTransferObjectTypes());
+        logger.debug("  Generate Default Transfer Object Types: {}", parameter.isGenerateDefaultTransferObjectTypes());
 
         // Create fresh transformation registry for this run (prevents state leakage)
         TransformationRegistry registry = new TransformationRegistry();
@@ -238,7 +238,7 @@ public class Esm2PsmZeta {
         Collection<EObject> sourceElements =
                 modelProvider.getAllContents(parameter.getEsmModel().getResourceSet(), EObject.class);
 
-        logger.info("Transforming {} source elements{}", sourceElements.size(),
+        logger.debug("Transforming {} source elements{}", sourceElements.size(),
                 parameter.getParallel() ? " (parallel)" : "");
 
         // Execute transformation
@@ -247,7 +247,7 @@ public class Esm2PsmZeta {
         // Apply all pending XMI IDs (needed especially for sequential mode)
         applyPendingXmiIds(ctx, parameter.getPsmModel().getResource());
 
-        logger.info("Zeta ESM to PSM main transformation completed, starting post-processing");
+        logger.debug("Zeta ESM to PSM main transformation completed, starting post-processing");
 
         // Execute post-processing for TO inheritance
         Esm2PsmPostProcessor postProcessor = new Esm2PsmPostProcessor(
@@ -306,7 +306,7 @@ public class Esm2PsmZeta {
         int derivedCount = 0;
 
         // Pass 1: Apply all pending IDs
-        System.out.println("PASS 1: Applying pending XMI IDs...");
+        log.debug("PASS 1: Applying pending XMI IDs...");
         int sampleCount = 0;
         org.eclipse.emf.common.util.TreeIterator<EObject> allContents = resource.getAllContents();
         while (allContents.hasNext()) {
@@ -316,17 +316,16 @@ public class Esm2PsmZeta {
                 xmiResource.setID(element, pendingId);
                 pendingCount++;
                 if (sampleCount < 5) {
-                    System.out.println("  SAMPLE: " + element.eClass().getName() + " -> " + pendingId +
-                            " (parent: " + (element.eContainer() != null ?
-                                    element.eContainer().getClass().getSimpleName() : "root") + ")");
+                    log.debug("  SAMPLE: {} -> {} (parent: {})", element.eClass().getName(), pendingId,
+                            element.eContainer() != null ? element.eContainer().getClass().getSimpleName() : "root");
                     sampleCount++;
                 }
             }
         }
-        System.out.println("PASS 1: Applied " + pendingCount + " pending IDs");
+        log.debug("PASS 1: Applied {} pending IDs", pendingCount);
 
         // Pass 2: Replace auto-generated IDs with structured IDs
-        System.out.println("PASS 2: Deriving XMI IDs for elements without structured IDs...");
+        log.debug("PASS 2: Deriving XMI IDs for elements without structured IDs...");
         allContents = resource.getAllContents();
         int derivedSamples = 0;
         int needsReplacement = 0;
@@ -343,13 +342,13 @@ public class Esm2PsmZeta {
                 } else {
                     cannotDerive++;
                     if (cannotDerive <= 5) {
-                        System.out.println("  CANNOT DERIVE for: " + element.eClass().getName() +
-                                " (container chain: " + getContainerChain(element) + ")");
+                        log.debug("  CANNOT DERIVE for: {} (container chain: {})",
+                                element.eClass().getName(), getContainerChain(element));
                     }
                 }
             }
         }
-        System.out.println("PASS 2: " + needsReplacement + " elements needed ID, derived " + derivedCount + ", cannot derive " + cannotDerive);
+        log.debug("PASS 2: {} elements needed ID, derived {}, cannot derive {}", needsReplacement, derivedCount, cannotDerive);
 
         log.info("Applied XMI IDs: {} from pending, {} derived from parent", pendingCount, derivedCount);
     }
