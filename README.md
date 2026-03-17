@@ -4,97 +4,175 @@
 
 ## Introduction
 
-This project contains the transformation steps which are used to make the full transformation pipeline to create application models from source models for the JUDO platform. This project contains pipeline steps only which can be utilized in workflows defined in other projects (for example [judo-tatami-jsl](https://github.com/BlackBeltTechnology/judo-tatami-jsl))
+JUDO Tatami is the transformation pipeline engine for the [JUDO platform](https://github.com/BlackBeltTechnology/judo-community). It takes source models (ESM or PSM) and transforms them through a multi-stage pipeline into concrete application artifacts: database schemas, API operations, security configurations, and more.
 
-The orders of steps show the relation between transformation steps source / destination model and how the steps can be chained.
+This repository contains the **pipeline steps** themselves. These steps are assembled into workflows that can be invoked programmatically, via Maven plugin, or within an OSGi/Karaf container. Higher-level projects such as [judo-tatami-jsl](https://github.com/BlackBeltTechnology/judo-tatami-jsl) define complete workflows using these steps.
 
-### Model Processing Pipeline
+## Model Processing Pipeline
+
+The transformation pipeline processes models through three layers — PSM (Platform Specific Model), ASM (Architecture Specific Model), and LSM (Logical Storage Model) — progressively lowering abstraction into deployable artifacts.
 
 ```mermaid
 flowchart TD
-    subgraph PSM
-        A[judo-meta-psm]
-    end
-    
-    subgraph ASM
-        B[judo-meta-asm]
-        C[judo-meta-measure]
-        D{more unprocessed expression?}
-        E[judo-meta-jql]
-        F[judo-meta-jql-extract]
-        G[judo-meta-expression]
-    end
-    
-    subgraph LSM
-        H{more dialect?}
-        I[judo-meta-rdbms]
-        J[judo-meta-liquibase]
-        K[judo-meta-openapi]
-    end
-    
-    Start((Start)) --> A
-    A --> B
-    A --> C
-    A --> D
-    D -->|Yes| E
-    E --> D
-    D -->|No| F
-    B --> G
-    C --> G
-    F --> G
-    G --> H
-    G --> K
-    H -->|Yes| I
-    I --> J
-    J --> H
-    H -->|No| Stop((Stop))
-    K --> Stop
-```
-
-### Model Dependencies
-
-```mermaid
-graph TB
-    subgraph PSM
+    subgraph PSM ["PSM Layer"]
         psm[judo-meta-psm]
     end
-    
-    subgraph ASM
-        asm[judo-meta-asm] -->|psm2asm| psm
-        measure[judo-meta-measure] -->|psm2measure| psm
-        psmjql[judo-meta-psm-jql] -->|psm2jql| psm
-        psmjqlext[judo-meta-psm-jql-extract] --> psmjql
-        psmjqlext -->|psm2jql| psm
-        expression[judo-meta-expression] -->|jql2expression| asm
-        expression --> measure
-        expression --> psmjqlext
-        evaluation[judo-meta-evaluation] --> expression
-        query[judo-meta-query] --> evaluation
+
+    subgraph ASM ["ASM Layer"]
+        asm[judo-meta-asm]
+        measure[judo-meta-measure]
+        jql[judo-meta-jql]
+        jql_extract[judo-meta-jql-extract]
+        expression[judo-meta-expression]
     end
-    
+
+    subgraph LSM ["LSM Layer"]
+        rdbms[judo-meta-rdbms]
+        liquibase[judo-meta-liquibase]
+        openapi[judo-meta-openapi]
+    end
+
+    psm --> asm
+    psm --> measure
+    psm --> jql
+    jql --> jql_extract
+    asm --> expression
+    measure --> expression
+    jql_extract --> expression
+    asm --> rdbms
+    rdbms --> liquibase
+    asm --> openapi
+```
+
+## Model Dependencies
+
+Each model is produced by a specific transformation step. The arrows below show which transformation creates each model and what inputs it requires.
+
+```mermaid
+graph TD
+    subgraph PSM
+        meta_psm[judo-meta-psm]
+    end
+
+    subgraph ASM
+        meta_asm[judo-meta-asm] -->|psm2asm| meta_psm
+        meta_measure[judo-meta-measure] -->|psm2measure| meta_psm
+        meta_jql[judo-meta-psm-jql] -->|psm2jql| meta_psm
+        meta_jql_extract[judo-meta-psm-jql-extract] -->|psm2jql| meta_jql
+        meta_jql_extract -->|psm2jql| meta_psm
+        meta_expression[judo-meta-expression] -->|jql2expression| meta_asm
+        meta_expression -->|jql2expression| meta_measure
+        meta_expression -->|jql2expression| meta_jql_extract
+    end
+
     subgraph LSM
-        rdbms[judo-meta-rdbms] -->|asm2rdbms| asm
-        liquibase[judo-meta-liquibase] -->|asm2liquibase| rdbms
+        meta_rdbms[judo-meta-rdbms] -->|asm2rdbms| meta_asm
+        meta_liquibase[judo-meta-liquibase] -->|asm2liquibase| meta_rdbms
     end
 ```
 
-## Transformation Modes
+## Module Overview
 
-This project supports dual-mode transformation execution:
+| Module | Purpose |
+|--------|---------|
+| `judo-tatami-esm2psm` | ESM to PSM transformation (Epsilon scripts) |
+| `judo-tatami-esm-validation` | ESM model validation |
+| `judo-tatami-expression-esm-validation` | Expression validation for ESM |
+| `judo-tatami-asm2script` | ASM to Script transformation |
+| `judo-tatami-script2operation` | Script to Operation API generation (compiles + bundles as OSGi JAR) |
+| `judo-tatami-workflow` | Core workflow engine orchestrating the full pipeline |
+| `judo-tatami-workflow-osgi` | OSGi adapter for the workflow engine |
+| `judo-tatami-workflow-maven-plugin` | Maven plugin for executing workflows |
+| `judo-tatami-karaf-features` | Apache Karaf feature descriptors |
 
-- **EPSILON**: Execute using Epsilon ETL engine only (legacy mode)
-- **ZETA**: Execute using Zeta Java engine only (default, high-performance)
-- **DUAL**: Execute both engines and compare results (for validation and testing)
+## Workflow Architecture
 
-The transformation mode can be configured per-workflow and defaults to ZETA for optimal performance.
+The workflow engine coordinates transformations through a `WorkFlowEngine` that executes `Work` items in sequential or parallel flows, sharing state via a `TransformationContext`.
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Workflow as AbstractTatamiPipelineWorkflow
+    participant Helper as WorkflowHelper
+    participant Engine as WorkFlowEngine
+    participant Context as TransformationContext
+
+    Client->>Workflow: startDefaultWorkflow()
+    Workflow->>Helper: loadModels()
+    Helper->>Context: put(EsmModel / PsmModel)
+    Workflow->>Helper: createEsm2PsmWork(), createPsm2AsmWork(), ...
+    Workflow->>Engine: run(SequentialFlow / ParallelFlow)
+    Engine->>Context: Work items read/write models
+    Engine-->>Workflow: WorkReport (COMPLETED / FAILED)
+    Workflow-->>Client: WorkReport
+```
+
+```mermaid
+classDiagram
+    class WorkFlowEngine {
+        +run(WorkFlow) WorkReport
+    }
+    class WorkFlow {
+        <<interface>>
+    }
+    class SequentialFlow {
+        +execute() WorkReport
+    }
+    class ParallelFlow {
+        +execute() WorkReport
+    }
+    class ConditionalFlow {
+        +execute() WorkReport
+    }
+    class Work {
+        <<interface>>
+        +call() WorkReport
+        +getName() String
+    }
+    class AbstractTransformationWork {
+        +execute()* void
+        +withMetricsCollector(WorkflowMetrics)
+    }
+    class TransformationContext {
+        +put(Object value)
+        +get(Class~T~) T
+        +getByClass(Class~T~) T
+    }
+
+    WorkFlow <|.. SequentialFlow
+    WorkFlow <|.. ParallelFlow
+    WorkFlow <|.. ConditionalFlow
+    Work <|.. AbstractTransformationWork
+    WorkFlowEngine --> WorkFlow
+    AbstractTransformationWork --> TransformationContext
+```
+
+## External Dependencies
+
+```mermaid
+graph LR
+    subgraph External
+        Epsilon[Eclipse Epsilon Runtime]
+        Guice[Google Guice]
+        OSGi[OSGi / Apache Karaf]
+        Compiler[Java Embedded Compiler]
+    end
+
+    subgraph Tatami
+        Transforms[Transformation Modules] --> Epsilon
+        Workflow[Workflow Engine] --> Guice
+        Bundles[OSGi Bundles] --> OSGi
+        Script2Op[Script2Operation] --> Compiler
+    end
+```
 
 ## Context
 
-This project is a building block of the [judo-community](https://github.com/BlackBeltTechnology/judo-community) aggregator project. In order to better understand how this module fits into our ecosystem, please check the corresponding documentation!
+This project is a building block of the [judo-community](https://github.com/BlackBeltTechnology/judo-community) aggregator project. Check the corresponding documentation to understand how this module fits into the broader ecosystem.
 
-## Contributing to the project
+## Contributing
 
-Everyone is welcome to contribute to JUDO! As a starter, please read the corresponding [CONTRIBUTING](CONTRIBUTING.md) guide for details!
+Everyone is welcome to contribute to JUDO! Please read the [CONTRIBUTING](CONTRIBUTING.md) guide for details.
 
 ## License
 
