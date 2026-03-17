@@ -66,7 +66,7 @@
         <java-embedded-compiler-version>1.1.0.20251022_091344_89e2d765_develop</java-embedded-compiler-version>
 
         <judo-tatami-core-version>1.1.4-SNAPSHOT</judo-tatami-core-version>
-        <judo-tatami-util-version>1.0.0.20251205_154449_952712c1_develop</judo-tatami-util-version>
+        <judo-tatami-util-version>1.0.0-SNAPSHOT</judo-tatami-util-version>
         <judo-tatami-base-version>1.1.6-SNAPSHOT</judo-tatami-base-version>
 
         <!-- Zeta framework version - using SNAPSHOT for local development -->
