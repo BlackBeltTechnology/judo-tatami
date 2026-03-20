@@ -262,13 +262,19 @@ public class Esm2PsmZeta {
         logger.info("Zeta ESM to PSM transformation completed");
 
         // Create transformation trace
-        Map<EObject, java.util.List<EObject>> traceMap = new HashMap<>();
-        // TODO: Populate trace map from transformation context
+        if (parameter.getCreateTrace()) {
+            hu.blackbelt.judo.zeta.transformation.core.TransformationTrace zetaTrace =
+                    new hu.blackbelt.judo.zeta.transformation.core.TransformationTrace(ctx.getElementResolutionCache());
+            return Esm2PsmTransformationTrace.esm2PsmTransformationTraceBuilder()
+                    .esmModel(parameter.getEsmModel())
+                    .psmModel(parameter.getPsmModel())
+                    .zetaTrace(zetaTrace)
+                    .build();
+        }
 
         return Esm2PsmTransformationTrace.esm2PsmTransformationTraceBuilder()
                 .esmModel(parameter.getEsmModel())
                 .psmModel(parameter.getPsmModel())
-                .trace(traceMap)
                 .build();
     }
 
