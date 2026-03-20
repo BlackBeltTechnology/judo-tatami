@@ -299,9 +299,7 @@ public class ActorRules {
     @Guard(method = "isActorForMetadata")
     public TransformFunction<ActorType, UnmappedTransferObjectType> createMetadataType() {
         return (source, ctx) -> {
-            UnmappedTransferObjectType target = ctx.createTarget(UnmappedTransferObjectType.class);
-            // Set ETL-compatible XMI ID: (esm/<actor_id>)/MetadataType (NOT CreateMetadataType)
-            TransformationHelper.setElementId(target, source, SUFFIX_METADATA_TYPE, ctx);
+            UnmappedTransferObjectType target = TransformationHelper.createTargetWithId(ctx, UnmappedTransferObjectType.class, source, SUFFIX_METADATA_TYPE);
 
             target.setName("_MetadataFor" + source.getName());
 
@@ -697,9 +695,7 @@ public class ActorRules {
     @Guard(method = "isAccessWithUnmappedPrincipalAndDerived")
     public TransformFunction<Access, StaticNavigation> createStaticNavigationForAccessTransferObjectRelationWithBinding() {
         return (source, ctx) -> {
-            StaticNavigation target = ctx.createTarget(StaticNavigation.class);
-            // Set ETL-compatible XMI ID
-            TransformationHelper.setElementId(target, source, SUFFIX_STATIC_NAVIGATION_FOR_ACCESS_BINDING, ctx);
+            StaticNavigation target = TransformationHelper.createTargetWithId(ctx, StaticNavigation.class, source, SUFFIX_STATIC_NAVIGATION_FOR_ACCESS_BINDING);
 
             ActorType actor = (ActorType) source.eContainer();
 

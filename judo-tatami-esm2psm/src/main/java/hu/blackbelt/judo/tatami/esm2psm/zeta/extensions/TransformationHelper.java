@@ -29,6 +29,10 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import static hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmTransformationRuleNames.*;
 
 /**
@@ -87,6 +91,60 @@ public final class TransformationHelper {
 
     private TransformationHelper() {
         // Utility class
+    }
+
+    // ==================== Compound ID Normalization ====================
+
+    /**
+     * Normalizes a compound OperationBody implementation ID so it is order-independent.
+     *
+     * <p>When an OperationBody is inherited through multiple subclass levels, the resulting
+     * compound ID depends on which parent TO is processed first (e.g. ETL vs Zeta ordering).
+     * This method collects all paren-wrapped segments, adds the new subClassId, sorts them
+     * alphabetically, and joins them — producing the same ID regardless of traversal order.</p>
+     *
+     * <p>Example: {@code normalizeCompoundImplId("((A)/D)_((B)/D)", "(C)/D")}
+     * → {@code "((A)/D)_((B)/D)_((C)/D)"} (sorted)</p>
+     *
+     * <p>Called by EOL via {@code Native("hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper")}.</p>
+     *
+     * @param baseId the current compound ID (may itself be a flat normalized ID from a previous copy)
+     * @param subClassId the ID of the subclass being copied to (not yet paren-wrapped)
+     * @return the normalized compound ID with all segments sorted
+     */
+    public static String normalizeCompoundImplId(String baseId, String subClassId) {
+        List<String> rawSegments = splitCompoundId(baseId);
+        List<String> segments = new ArrayList<>();
+        for (String seg : rawSegments) {
+            segments.add(seg.startsWith("(") && seg.endsWith(")") ? seg : "(" + seg + ")");
+        }
+        segments.add("(" + subClassId + ")");
+        segments.sort(Comparator.naturalOrder());
+        return String.join("_", segments);
+    }
+
+    /**
+     * Splits a compound ID into its top-level paren-wrapped segments.
+     * The delimiter is {@code _(} at depth 0 (underscore immediately before an opening paren at
+     * the top level). A simple ID like {@code (esm/_abc)/OperationBody} is a single segment.
+     */
+    static List<String> splitCompoundId(String id) {
+        List<String> segments = new ArrayList<>();
+        int start = 0;
+        int depth = 0;
+        for (int i = 0; i < id.length(); i++) {
+            char ch = id.charAt(i);
+            if (ch == '(') {
+                depth++;
+            } else if (ch == ')') {
+                depth--;
+            } else if (ch == '_' && depth == 0 && i + 1 < id.length() && id.charAt(i + 1) == '(') {
+                segments.add(id.substring(start, i));
+                start = i + 1;
+            }
+        }
+        segments.add(id.substring(start));
+        return segments;
     }
 
     // ==================== ID Handling ====================
@@ -356,6 +414,42 @@ public final class TransformationHelper {
 
             return target;
         }
+    }
+
+    /**
+     * Creates a target element with its XMI ID set atomically using the standard suffix pattern.
+     * Delegates to {@code ctx.createTarget(type, id)} which sets the ID at creation time,
+     * eliminating the race window that exists when using separate {@code createTarget()} +
+     * {@code setElementId()} calls.
+     *
+     * @param ctx the transformation context
+     * @param targetType the target type to create
+     * @param source the source ESM element (for ID generation)
+     * @param suffix the ID suffix (e.g., "EntityType")
+     * @param <T> the target type
+     * @return the created target element with ID set to {@code (esm/<source-id>)/<suffix>}
+     */
+    public static <T extends EObject> T createTargetWithId(
+            TransformationContext ctx, Class<T> targetType, EObject source, String suffix) {
+        String id = "(esm/" + getEsmId(source) + ")/" + suffix;
+        return ctx.createTarget(targetType, id);
+    }
+
+    /**
+     * Creates a target element with its XMI ID set atomically to the given raw string.
+     * Delegates to {@code ctx.createTarget(type, rawId)} which sets the ID at creation time,
+     * eliminating the race window that exists when using separate {@code createTarget()} +
+     * {@code setElementId()} calls.
+     *
+     * @param ctx the transformation context
+     * @param targetType the target type to create
+     * @param rawId the complete XMI ID string to assign
+     * @param <T> the target type
+     * @return the created target element with ID set to {@code rawId}
+     */
+    public static <T extends EObject> T createTargetWithRawId(
+            TransformationContext ctx, Class<T> targetType, String rawId) {
+        return ctx.createTarget(targetType, rawId);
     }
 
     /**

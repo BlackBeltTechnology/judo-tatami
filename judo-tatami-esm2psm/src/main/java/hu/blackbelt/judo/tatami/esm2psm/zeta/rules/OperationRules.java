@@ -3616,9 +3616,7 @@ public class OperationRules {
     @Guard(method = "isParameterWithGenerateOperations")
     public TransformFunction<hu.blackbelt.judo.meta.esm.operation.Parameter, Parameter> createParameter() {
         return (source, ctx) -> {
-            Parameter target = ctx.createTarget(Parameter.class);
-            // Set ETL-compatible XMI ID: (esm/<param-id>)/Parameter
-            TransformationHelper.setElementId(target, source, SUFFIX_PARAMETER, ctx);
+            Parameter target = TransformationHelper.createTargetWithId(ctx, Parameter.class, source, SUFFIX_PARAMETER);
 
             target.setName(source.getName());
 

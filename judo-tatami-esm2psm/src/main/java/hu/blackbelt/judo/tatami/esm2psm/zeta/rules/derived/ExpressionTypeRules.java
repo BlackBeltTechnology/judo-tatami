@@ -109,9 +109,7 @@ public class ExpressionTypeRules {
     private DataExpressionType createDataExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression,
             TransferObjectType inputType, String idSuffix) {
-        DataExpressionType target = ctx.createTarget(DataExpressionType.class);
-        // Set ETL-compatible XMI ID
-        TransformationHelper.setElementId(target, source, idSuffix, ctx);
+        DataExpressionType target = TransformationHelper.createTargetWithId(ctx, DataExpressionType.class, source, idSuffix);
         target.setExpression(expression);
 
         if (inputType != null) {
@@ -129,9 +127,7 @@ public class ExpressionTypeRules {
     private ReferenceExpressionType createReferenceExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression,
             TransferObjectType inputType, String idSuffix) {
-        ReferenceExpressionType target = ctx.createTarget(ReferenceExpressionType.class);
-        // Set ETL-compatible XMI ID
-        TransformationHelper.setElementId(target, source, idSuffix, ctx);
+        ReferenceExpressionType target = TransformationHelper.createTargetWithId(ctx, ReferenceExpressionType.class, source, idSuffix);
         target.setExpression(expression);
 
         if (inputType != null) {
@@ -148,9 +144,7 @@ public class ExpressionTypeRules {
      */
     private LogicalExpressionType createLogicalExpression(
             EObject source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, String expression, String idSuffix) {
-        LogicalExpressionType target = ctx.createTarget(LogicalExpressionType.class);
-        // Set ETL-compatible XMI ID
-        TransformationHelper.setElementId(target, source, idSuffix, ctx);
+        LogicalExpressionType target = TransformationHelper.createTargetWithId(ctx, LogicalExpressionType.class, source, idSuffix);
         target.setExpression(expression);
 
         LOG.debug("Created LogicalExpressionType: {}", idSuffix);

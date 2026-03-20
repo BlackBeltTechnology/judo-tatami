@@ -31,6 +31,7 @@ import hu.blackbelt.judo.meta.psm.service.*;
 import hu.blackbelt.judo.meta.psm.service.TransferOperationBehaviourType;
 import hu.blackbelt.judo.meta.psm.type.EnumerationMember;
 import hu.blackbelt.judo.meta.psm.type.EnumerationType;
+import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.EList;
@@ -98,11 +99,11 @@ public class Esm2PsmPostProcessor {
     public void execute() {
         log.debug("Starting post-processing for TO inheritance");
 
-        // Process all TransferObjectTypes
-        Collection<TransferObjectType> allTOs = getAllOfType(TransferObjectType.class);
+        // Keep document order (getAllContents traversal) to match ETL's allInstances() order.
+        List<TransferObjectType> allTOs = new ArrayList<>(getAllOfType(TransferObjectType.class));
         log.debug("Found {} ESM TransferObjectTypes to process", allTOs.size());
         for (TransferObjectType esmTO : allTOs) {
-            processTransferObjectType(esmTO);
+            processTransferObjectType(esmTO, allTOs);
         }
 
         // Fix operation behaviour owners
@@ -114,7 +115,7 @@ public class Esm2PsmPostProcessor {
         log.debug("Post-processing completed");
     }
 
-    private void processTransferObjectType(TransferObjectType esmTO) {
+    private void processTransferObjectType(TransferObjectType esmTO, List<TransferObjectType> allTOs) {
         // Get PSM equivalents for inheritance copying
         // Note: Always try to get PSM equivalent - the getPSMTransferObjectTypeEquivalent method
         // handles the logic of whether to use default TOs for entities
@@ -133,13 +134,10 @@ public class Esm2PsmPostProcessor {
             }
         }
 
-        // Process each descendant (sorted by XMI ID for deterministic compound ID generation,
-        // since getAllDescendantsOfTransferObjectType returns a Set with non-deterministic order)
+        // Sort descendants by document order (index in allTOs) to match ETL's allInstances() order.
+        // getAllDescendantsOfTransferObjectType returns a Set with non-deterministic order.
         List<TransferObjectType> descendants = new ArrayList<>(esmUtils.getAllDescendantsOfTransferObjectType(esmTO));
-        descendants.sort(Comparator.comparing(t -> {
-            String id = getElementId(t);
-            return id != null ? id : "";
-        }));
+        descendants.sort(Comparator.comparingInt(allTOs::indexOf));
         for (TransferObjectType esmSubClass : descendants) {
             hu.blackbelt.judo.meta.psm.service.TransferObjectType psmSubClass = getPSMTransferObjectTypeEquivalent(esmSubClass);
 
@@ -244,6 +242,17 @@ public class Esm2PsmPostProcessor {
                             newProperty.setGetterExpression(EcoreUtil.copy(staticData.getGetterExpression()));
                         }
                         psmEntityType.getDataProperties().add(newProperty);
+                        // Set compound IDs matching ETL: (transferAttrId)_(subClassId)/Binding
+                        String copyAttrId = getElementId(copy); // copy already has compound ID set above
+                        if (copyAttrId != null) {
+                            setElementIdDirectly(newProperty, "(" + copyAttrId + ")_(" + subClassId + ")/Binding");
+                            if (newProperty.getGetterExpression() != null && staticData.getGetterExpression() != null) {
+                                String origGetterId = getElementId(staticData.getGetterExpression());
+                                if (origGetterId != null) {
+                                    setElementIdDirectly(newProperty.getGetterExpression(), "(" + origGetterId + ")_(" + subClassId + ")");
+                                }
+                            }
+                        }
                         copy.setBinding(newProperty);
                         log.debug("Created DataProperty binding: [{}] for inherited attribute in mapped TO", bindingName);
                     }
@@ -318,6 +327,23 @@ public class Esm2PsmPostProcessor {
                             newProperty.setCardinality(EcoreUtil.copy(staticNav.getCardinality()));
                         }
                         psmEntityType.getNavigationProperties().add(newProperty);
+                        // Set compound IDs matching ETL: (relBindingId)_(subClassId)
+                        String origNavId = getElementId(staticNav);
+                        if (origNavId != null) {
+                            setElementIdDirectly(newProperty, "(" + origNavId + ")_(" + subClassId + ")");
+                            if (newProperty.getGetterExpression() != null && staticNav.getGetterExpression() != null) {
+                                String origGetterId = getElementId(staticNav.getGetterExpression());
+                                if (origGetterId != null) {
+                                    setElementIdDirectly(newProperty.getGetterExpression(), "(" + origGetterId + ")_(" + subClassId + ")");
+                                }
+                            }
+                            if (newProperty.getCardinality() != null && staticNav.getCardinality() != null) {
+                                String origCardId = getElementId(staticNav.getCardinality());
+                                if (origCardId != null) {
+                                    setElementIdDirectly(newProperty.getCardinality(), "(" + origCardId + ")_(" + subClassId + ")");
+                                }
+                            }
+                        }
                         copy.setBinding(newProperty);
                         log.debug("Created NavigationProperty binding: [{}] for inherited relation in mapped TO", bindingName);
                     }
@@ -433,14 +459,28 @@ public class Esm2PsmPostProcessor {
                     setElementIdDirectly(boundCopy.getBehaviour(), "(" + behId + ")_(" + subClassId + ")");
                 }
             }
-            // Faults: ETL does NOT set compound IDs on fault parameters when cloning
-            // operations to subclasses. The ecoreUtil.copy() generates new auto-assigned
-            // IDs for faults, so we skip fault ID overwriting to match ETL behavior.
-            // Implementation (OperationBody) - BoundTransferOperation may have implementation
+            // Faults: set compound IDs on each fault parameter and its cardinality
+            for (int fi = 0; fi < boundOrig.getFaults().size() && fi < boundCopy.getFaults().size(); fi++) {
+                String faultId = getElementId(boundOrig.getFaults().get(fi));
+                if (faultId != null) {
+                    setElementIdDirectly(boundCopy.getFaults().get(fi), "(" + faultId + ")_(" + subClassId + ")");
+                    if (boundCopy.getFaults().get(fi).getCardinality() != null
+                            && boundOrig.getFaults().get(fi).getCardinality() != null) {
+                        String faultCardId = getElementId(boundOrig.getFaults().get(fi).getCardinality());
+                        if (faultCardId != null) {
+                            setElementIdDirectly(boundCopy.getFaults().get(fi).getCardinality(),
+                                    "(" + faultCardId + ")_(" + subClassId + ")");
+                        }
+                    }
+                }
+            }
+            // Implementation (OperationBody) - normalize to sort discriminators so the ID
+            // is order-independent across multiple inheritance levels
             if (boundCopy.getImplementation() != null && boundOrig.getImplementation() != null) {
                 String implId = getElementId(boundOrig.getImplementation());
                 if (implId != null) {
-                    setElementIdDirectly(boundCopy.getImplementation(), "(" + implId + ")_(" + subClassId + ")");
+                    setElementIdDirectly(boundCopy.getImplementation(),
+                            TransformationHelper.normalizeCompoundImplId(implId, subClassId));
                 }
             }
         } else if (copy instanceof UnboundOperation && original instanceof UnboundOperation) {
@@ -480,8 +520,21 @@ public class Esm2PsmPostProcessor {
                     setElementIdDirectly(unboundCopy.getBehaviour(), "(" + behId + ")_(" + subClassId + ")");
                 }
             }
-            // Faults: ETL does NOT set compound IDs on fault parameters when cloning
-            // operations to subclasses. Same as BoundTransferOperation above.
+            // Faults: set compound IDs on each fault parameter and its cardinality
+            for (int fi = 0; fi < unboundOrig.getFaults().size() && fi < unboundCopy.getFaults().size(); fi++) {
+                String faultId = getElementId(unboundOrig.getFaults().get(fi));
+                if (faultId != null) {
+                    setElementIdDirectly(unboundCopy.getFaults().get(fi), "(" + faultId + ")_(" + subClassId + ")");
+                    if (unboundCopy.getFaults().get(fi).getCardinality() != null
+                            && unboundOrig.getFaults().get(fi).getCardinality() != null) {
+                        String faultCardId = getElementId(unboundOrig.getFaults().get(fi).getCardinality());
+                        if (faultCardId != null) {
+                            setElementIdDirectly(unboundCopy.getFaults().get(fi).getCardinality(),
+                                    "(" + faultCardId + ")_(" + subClassId + ")");
+                        }
+                    }
+                }
+            }
             // Implementation (OperationBody) - only UnboundOperation has persistent implementation field
             if (unboundCopy.getImplementation() != null && unboundOrig.getImplementation() != null) {
                 String implId = getElementId(unboundOrig.getImplementation());

@@ -144,10 +144,17 @@ post {
                             clone.output.cardinality.setId("(" + o.output.cardinality.getId() +  ")_(" + psmSubClass.getId() + ")");
                         }
                         if (o.implementation.isDefined()) {
-                            clone.implementation.setId("(" + o.implementation.getId() +  ")_(" + psmSubClass.getId() + ")");
+                            // Normalize: sort discriminator segments so order is independent of traversal
+                            clone.implementation.setId(normalizeCompoundImplId(o.implementation.getId(), psmSubClass.getId()));
                         }
                         if (o.behaviour.isDefined()) {
                             clone.behaviour.setId("(" + o.behaviour.getId() +  ")_(" + psmSubClass.getId() + ")");
+                        }
+                        if (o.faults.size() > 0) {
+                            for (i in Sequence{0..o.faults.size()-1}) {
+                                clone.faults.get(i).setId("(" + o.faults.get(i).getId() + ")_(" + psmSubClass.getId() + ")");
+                                clone.faults.get(i).cardinality.setId("(" + o.faults.get(i).cardinality.getId() + ")_(" + psmSubClass.getId() + ")");
+                            }
                         }
                         log.debug("Added operation: [" + o.name + "] to subclass [" + psmSubClass.name + "] from [" + psmTransferObject.name + "]");
                     }

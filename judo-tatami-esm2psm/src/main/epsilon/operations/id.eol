@@ -1,3 +1,12 @@
+/**
+ * Normalizes a compound OperationBody implementation ID by sorting its segments.
+ * Delegates to the Java TransformationHelper for reliable string manipulation.
+ */
+operation normalizeCompoundImplId(baseId: String, subClassId: String): String {
+    var helper = Native("hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper");
+    return helper.normalizeCompoundImplId(baseId, subClassId);
+}
+
 operation Any setId(id: String) {
  	if (id.isUndefined()) {
  		throw "ID is not defined" + self;

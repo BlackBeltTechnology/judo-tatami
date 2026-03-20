@@ -226,11 +226,9 @@ public class NamespaceRules {
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Package> createGeneratedNavigationRootPackage() {
         return (source, ctx) -> {
             // @Lazy rules are idempotent - framework handles caching
-            hu.blackbelt.judo.meta.psm.namespace.Package target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
-
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/_generated_navigations
-            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/_generated_navigations");
+            hu.blackbelt.judo.meta.psm.namespace.Package target = TransformationHelper.createTargetWithRawId(
+                    ctx, hu.blackbelt.judo.meta.psm.namespace.Package.class,
+                    "(esm/" + getEsmId(source) + ")/_generated_navigations");
 
             target.setName("_generated_navigations");
 
@@ -270,11 +268,9 @@ public class NamespaceRules {
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Package> createGeneratedDefaultTransferObjectTypeRootPackage() {
         return (source, ctx) -> {
             // @Lazy rules are idempotent - framework handles caching
-            hu.blackbelt.judo.meta.psm.namespace.Package target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
-
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/_default_transferobjecttypes
-            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/_default_transferobjecttypes");
+            hu.blackbelt.judo.meta.psm.namespace.Package target = TransformationHelper.createTargetWithRawId(
+                    ctx, hu.blackbelt.judo.meta.psm.namespace.Package.class,
+                    "(esm/" + getEsmId(source) + ")/_default_transferobjecttypes");
 
             target.setName("_default_transferobjecttypes");
 
@@ -314,11 +310,9 @@ public class NamespaceRules {
     public TransformFunction<Model, hu.blackbelt.judo.meta.psm.namespace.Package> createExtensionRootPackage() {
         return (source, ctx) -> {
             // @Lazy rules are idempotent - framework handles caching
-            hu.blackbelt.judo.meta.psm.namespace.Package target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
-
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/ExtensionPackage
-            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/ExtensionPackage");
+            hu.blackbelt.judo.meta.psm.namespace.Package target = TransformationHelper.createTargetWithRawId(
+                    ctx, hu.blackbelt.judo.meta.psm.namespace.Package.class,
+                    "(esm/" + getEsmId(source) + ")/ExtensionPackage");
 
             target.setName("_extension");
 
@@ -358,11 +352,9 @@ public class NamespaceRules {
     public TransformFunction<Package, hu.blackbelt.judo.meta.psm.namespace.Package> createGeneratedDefaultTransferObjectTypePackage() {
         return (source, ctx) -> {
             // @Lazy rules are idempotent - framework handles caching
-            hu.blackbelt.judo.meta.psm.namespace.Package target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
-
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/DefaultTransferObjectTypePackage
-            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/DefaultTransferObjectTypePackage");
+            hu.blackbelt.judo.meta.psm.namespace.Package target = TransformationHelper.createTargetWithRawId(
+                    ctx, hu.blackbelt.judo.meta.psm.namespace.Package.class,
+                    "(esm/" + getEsmId(source) + ")/DefaultTransferObjectTypePackage");
 
             target.setName(source.getName());
 
@@ -402,11 +394,9 @@ public class NamespaceRules {
     public TransformFunction<Package, hu.blackbelt.judo.meta.psm.namespace.Package> createExtensionPackage() {
         return (source, ctx) -> {
             // @Lazy rules are idempotent - framework handles caching
-            hu.blackbelt.judo.meta.psm.namespace.Package target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.namespace.Package.class);
-
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/ExtensionPackage
-            ctx.setElementId(target, "(esm/" + getEsmId(source) + ")/ExtensionPackage");
+            hu.blackbelt.judo.meta.psm.namespace.Package target = TransformationHelper.createTargetWithRawId(
+                    ctx, hu.blackbelt.judo.meta.psm.namespace.Package.class,
+                    "(esm/" + getEsmId(source) + ")/ExtensionPackage");
 
             target.setName(source.getName());
 

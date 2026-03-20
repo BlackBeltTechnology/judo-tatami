@@ -109,10 +109,7 @@ public class DataRules {
             // Use createTarget() so @Extends inheritance returns the pre-created target
             // instead of creating a second object with the same XMI ID (collision)
             hu.blackbelt.judo.meta.psm.data.EntityType target =
-                    ctx.createTarget(hu.blackbelt.judo.meta.psm.data.EntityType.class);
-
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/EntityType
-            setElementId(target, source, SUFFIX_ENTITY_TYPE, ctx);
+                    TransformationHelper.createTargetWithId(ctx, hu.blackbelt.judo.meta.psm.data.EntityType.class, source, SUFFIX_ENTITY_TYPE);
 
             // Pre-register in cache for parent rules AND own rule name to find
             ctx.getElementResolutionCache().addMapping(source, SUFFIX_ENTITY_TYPE, target, false);
@@ -619,9 +616,7 @@ public class DataRules {
                     return (DataProperty) existing;
                 }
 
-            DataProperty target = ctx.createTarget(DataProperty.class);
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/DataProperty
-            TransformationHelper.setElementId(target, source, SUFFIX_DATA_PROPERTY, ctx);
+            DataProperty target = TransformationHelper.createTargetWithId(ctx, DataProperty.class, source, SUFFIX_DATA_PROPERTY);
 
             // Pre-register in cache so ctx.equivalent(source, SUFFIX_DATA_PROPERTY) finds it
             ctx.getElementResolutionCache().addMapping(source, SUFFIX_DATA_PROPERTY, target, false);
@@ -701,9 +696,7 @@ public class DataRules {
                     return (NavigationProperty) existing;
                 }
 
-            NavigationProperty target = ctx.createTarget(NavigationProperty.class);
-            // Set ETL-compatible XMI ID: (esm/<source-id>)/NavigationProperty
-            TransformationHelper.setElementId(target, source, SUFFIX_NAVIGATION_PROPERTY, ctx);
+            NavigationProperty target = TransformationHelper.createTargetWithId(ctx, NavigationProperty.class, source, SUFFIX_NAVIGATION_PROPERTY);
 
             // Pre-register in cache so ctx.equivalent(source, SUFFIX_NAVIGATION_PROPERTY) finds it
             ctx.getElementResolutionCache().addMapping(source, SUFFIX_NAVIGATION_PROPERTY, target, false);
