@@ -1,0 +1,15 @@
+# AGENTS.md — `hu.blackbelt.judo.tatami.workflow.osgi`
+
+Declarative-Services wiring that turns a published `PsmModel` service into a running PSM
+transformation workflow and publishes every produced model/trace/operation bundle back into the
+OSGi registry.
+
+| File | Purpose |
+|---|---|
+| `AbstractTransformationContextRegistrationService.java` | Base for OSGi publication of workflow output. Exports `activate(BundleContext)`, `registerModel`/`unregisterModel`, `registerTrace`/`unregisterTrace` (props `modelName`, `traceName`), `registerTransformationContext`/`unregisterTransformationContext`, `registerInputStreamAsBundle` (installs + starts the stream, keyed by the stream) and `ungisterInputStream`. Keeps `serviceRegistrationMap` and `bundleRegistrationMap` concurrent maps keyed by the object itself, so unregister of a never-registered object fails `checkState`. `activate` must run first or `bundleContext` is null. Leaves the dialect-aware `registerTransformationContext(ctx, sqlDialect)` pair abstract. |
+| `DefaultTransformationContextRegistrationService.java` | `@Component(property="implementation=default", immediate=true)` publishing `TransformationContextRegistrationService`. → see `DefaultTransformationContextRegistrationService.AGENTS.md` |
+| `PsmWorkflowDefaultPsmModelTracker.java` | `AbstractModelTracker<PsmModel>`, `ConfigurationPolicy.REQUIRE`. → see `PsmWorkflowDefaultPsmModelTracker.AGENTS.md` |
+| `PsmWorkflowDefaultPsmModelTrackerConfiguration.java` | Metatype OCD "PSM Transformation Workflow Model Tracker configuration" read by `PsmWorkflowDefaultPsmModelTracker`. Declares `transformationContextRegistrationServiceFilter()` (default `(implementation=default)`, becomes the `transformationContextRegistrationService.target` of each spawned process), `sqlDialect()` (`hsqldb`), `validateModels`, `saveCompletedModels`, `saveFailedModels`, `outputDirectory`, plus `ignorePsm2Asm`/`ignorePsm2Measure`/`ignoreAsm2Expression`/`ignoreAsm2Rdbms`/`ignoreAsm2Script`/`ignoreRdbms2Liquibase`/`ignoreScript2Operation`. Has no `enableMetrics` or `stringMaxLength` — those exist only on the process OCD. |
+| `PsmWorkflowProcess.java` | One workflow run per tracked PSM model. → see `PsmWorkflowProcess.AGENTS.md` |
+| `PsmWorkflowProcessConfiguration.java` | Metatype OCD "PSM Transformation Workflow Process configurations" bound to `PsmWorkflowProcess`. Superset of the tracker OCD: adds `enableMetrics()` (default true), `stringMaxLength()` (65536) and `ignoreAsm2Keycloak()`, and drops `transformationContextRegistrationServiceFilter` (the tracker injects that as a service target property instead). `sqlDialect()` defaults to `hsqldb` and selects the single dialect the run produces. |
+| `TransformationContextRegistrationService.java` | Service contract the workflow process depends on: `registerTransformationContext(TransformationContext, String sqlDialect)` and its `unregister` counterpart. The `sqlDialect` argument selects which RDBMS/Liquibase variant of the context gets published; implementations must accept the same dialect string on both calls or the unregister misses. |
