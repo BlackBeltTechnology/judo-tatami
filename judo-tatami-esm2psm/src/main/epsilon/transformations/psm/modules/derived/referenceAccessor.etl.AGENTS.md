@@ -1,0 +1,4 @@
+# `referenceAccessor.etl`
+
+Transforms derived ESM relations, static navigations, ranges, and access bindings into JUDOPSM `NavigationProperty`, `StaticNavigation`, and `Cardinality`. Exports rules `CreateNavigationProperty`, `CreateStaticNavigation`, `CreateStaticNavigationForTransferObjectRelationDefaultValue`, `CreateNavigationPropertyForTransferObjectRelationDefaultValue`, `CreateNavigationPropertyForTransferObjectRelationRange`, `CreateStaticNavigationForTransferObjectRelationRange`, `CreateNavigationPropertyForInputParameterRange`, `CreateStaticNavigationForInputParameterRange`, `CreateStaticNavigationForExposedGraph`, `CreateNavigationPropertyForAccessTransferObjectRelationWithBinding`, and `CreateStaticNavigationForAccessTransferObjectRelationWithBinding`.
+Extends `CreateNamedElement`; requires mapped target entities or generated navigation root packages.

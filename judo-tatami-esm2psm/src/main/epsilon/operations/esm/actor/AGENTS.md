@@ -6,4 +6,4 @@ the PSM counterpart of an `ActorType` or one of its `Access` members.
 | File | Purpose |
 |---|---|
 | `_importActor.eol` | Entry import of the actor operation library; imports `actorType.eol` only. `esm/_importAll.eol` loads this file, so a new actor operation file must be added here to be visible. |
-| `actorType.eol` | Maps ESM actor elements to their PSM equivalents by rule name. Exports `@cached` `ESM!ActorType.getPSMEquivalent()` → `CreateActorType` / `CreateMappedActorType` / `CreateActorTypeWithoutPrincipal` depending on whether `principal` is defined and mapped; `ESM!Access.getPSMTransferObjectRelationEquivalent()` branching on `accessType == DERIVED`; and `ESM!Access.getPSMTransferObjectRelationBindingEquivalent()` choosing navigation-property vs static-navigation binding from the containing actor's principal. Rule names must match the ETL module or `equivalent` yields undefined. |
+| `actorType.eol` | Maps ESM actor elements to PSM equivalents by rule name; `ESM!ActorType.getPSMEquivalent()` branches on defined/mapped `principal`; rule names must match the ETL module or `equivalent` yields undefined. → see `actorType.eol.AGENTS.md` |
