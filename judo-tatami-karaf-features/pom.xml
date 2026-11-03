@@ -123,6 +123,19 @@
                                         <feature>judo-tatami-validation-expression-psm</feature>
                                         <feature>judo-tatami-validation-expression-esm</feature>
                                         <feature>judo-tatami-workflow</feature>
+                                        <feature>judo-tatami-psm2asm-etl</feature>
+                                        <feature>judo-tatami-psm2measure-etl</feature>
+                                        <feature>judo-tatami-asm2rdbms-etl</feature>
+                                        <feature>judo-tatami-asm2keycloak-etl</feature>
+                                        <feature>judo-tatami-rdbms2liquibase-etl</feature>
+                                        <feature>judo-tatami-validation-psm-etl</feature>
+                                        <feature>judo-tatami-validation-asm-etl</feature>
+                                        <feature>judo-tatami-validation-esm-etl</feature>
+                                        <feature>judo-tatami-validation-expression-asm-etl</feature>
+                                        <feature>judo-tatami-validation-expression-psm-etl</feature>
+                                        <feature>judo-tatami-validation-expression-esm-etl</feature>
+                                        <feature>judo-tatami-esm2psm-etl</feature>
+                                        <feature>judo-tatami-etl</feature>
                                         <feature>judo-tatami-example-northwind-psm</feature>
                                         <feature>judo-tatami-example-northwind-esm</feature>
                                         <feature>judo-tatami-example-northwind-esm-sdk</feature>

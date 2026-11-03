@@ -1,7 +1,7 @@
 # AGENTS.md — `judo-tatami-expression-esm-validation/src/test/java/hu/blackbelt/judo/tatami/expression/esm/validation`
 
-Workflow validation tests verifying expression models against ESM structures across engines.
+Core (Epsilon-free) tests of expression-on-ESM validation. The parameterized EPSILON/ZETA workflow test lives in `judo-tatami-expression-esm-validation-etl`.
 
 | File | Purpose |
 | --- | --- |
-| `ExpressionValidationOnEsmWorkTest.java` | Parameterized test evaluating `ExpressionValidationOnEsmWork` with EPSILON and ZETA validation engines on generated expressions. Exports `validationModes()`, `@BeforeEach` setup, parameterized test method. Requires loaded ESM, PSM, ASM, Measure, and Expression models inside `TransformationContext`; asserts `WorkStatus.COMPLETED`. |
+| `ExpressionValidationOnEsmWorkEtlMissingTest.java` | Without add-on `judo-tatami-expression-esm-validation-etl`: `EPSILON` mode fails with `EtlEngineMissingException` naming `hu.blackbelt.judo.tatami:judo-tatami-expression-esm-validation-etl`; `ZETA` runs. See change: split-etl-artifacts. |

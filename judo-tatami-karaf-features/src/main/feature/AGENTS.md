@@ -4,4 +4,4 @@ Apache Karaf feature descriptor packaging judo-tatami meta, engine, transformati
 
 | File | Purpose |
 | --- | --- |
-| `feature.xml` | Declares Karaf feature repositories and bundle sets for `judo-tatami-meta-asm`, `judo-tatami-meta-esm`, `judo-tatami-core`, `judo-tatami-esm2psm`, validation suites, and script-to-operation adapters. Configures transitive feature dependencies on `epsilon-runtime`, `osgi-utils`, and `guava-30` alongside required Zeta bundle versions. |
+| `feature.xml` | Karaf features for meta, core, transformation, validation, script-to-operation bundles. Core/meta features Epsilon-free (except `judo-tatami-meta-script-asm`). Separate `-etl` add-on features + umbrella `judo-tatami-etl`; `pom.xml` verify list covers them. → see `feature.xml.AGENTS.md` See change: split-etl-artifacts. |

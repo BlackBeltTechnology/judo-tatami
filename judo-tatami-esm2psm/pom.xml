@@ -20,66 +20,6 @@
             </plugin>
 
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>copy-scripts</id>
-                        <!-- here the phase you need -->
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${basedir}/target/classes/tatami/esm2psm</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>src/main/epsilon</directory>
-                                    <filtering>false</filtering>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-
-                    <execution>
-                        <id>copy-models</id>
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${basedir}/target/classes/tatami/esm2psm/model</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>model</directory>
-                                    <filtering>false</filtering>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-			<plugin>
-			   <groupId>org.codehaus.mojo</groupId>
-			   <artifactId>build-helper-maven-plugin</artifactId>
-			   <executions>
-			       <execution>
-			           <id>add-source</id>
-			           <phase>generate-sources</phase>
-			           <goals>
-			               <goal>add-source</goal>
-			           </goals>
-			           <configuration>
-			               <sources>
-			                   <source>${project.basedir}/src/main/epsilon/</source>
-			               </sources>
-			           </configuration>
-			       </execution>
-			   </executions>
-			</plugin>
-
-            <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
                 <extensions>true</extensions>
@@ -87,19 +27,12 @@
                     <obrRepository>NONE</obrRepository>
                     <instructions>
                         <Export-Package>
-                            tatami/esm2psm;version=${project.version},
                             hu.blackbelt.judo.tatami.esm2psm.*;version=${project.version}
                         </Export-Package>
-                        <Include-Resource>
-                            {maven-resources},
-                            tatami=target/classes/tatami
-                        </Include-Resource>
                         <Import-Package>
                             ${osgi-default-import},
                             *
                         </Import-Package>
-                        <Esm2Psm-Transformation-ModelRoot>tatami/esm2psm/model</Esm2Psm-Transformation-ModelRoot>
-                        <Esm2Psm-Transformation-ScriptRoot>tatami/esm2psm/transformations/psm</Esm2Psm-Transformation-ScriptRoot>
                     </instructions>
                 </configuration>
             </plugin>
@@ -114,14 +47,6 @@
     </build>
 
     <dependencies>
-        <dependency>
-            <groupId>hu.blackbelt.epsilon</groupId>
-            <artifactId>epsilon-runtime-execution</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>hu.blackbelt.epsilon</groupId>
-            <artifactId>epsilon-runtime-osgi</artifactId>
-        </dependency>
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.esm.model</artifactId>

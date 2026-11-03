@@ -20,11 +20,8 @@ package hu.blackbelt.judo.tatami.esm2psm;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionException;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
-import hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator;
 import hu.blackbelt.judo.tatami.core.TransformationMode;
+import hu.blackbelt.judo.tatami.core.etl.EtlEngineRegistry;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
@@ -45,12 +42,14 @@ import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.buildPsmModel;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Optional;
 
-import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.*;
 
+/**
+ * ESM to PSM work. Zeta runs in this (Epsilon-free) artifact; ETL, and the fallback when a Zeta rule is unsupported,
+ * delegate to the optional {@link Esm2PsmEtlEngine} add-on ({@code judo-tatami-esm2psm-etl}).
+ * See change: split-etl-artifacts.
+ */
 @Slf4j
 public class Esm2PsmWork extends AbstractTransformationWork {
 
@@ -79,23 +78,15 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         boolean generateDefaultTransferObjectTypes = true;
     }
 
-    final URI transformationScriptRoot;
     final Esm2PsmWorkParameter workParameter;
 
-    public Esm2PsmWork(TransformationContext transformationContext, URI transformationScriptRoot) {
-        super(transformationContext);
-        this.transformationScriptRoot = transformationScriptRoot;
-        this.workParameter = null;
-    }
-
-    public Esm2PsmWork(TransformationContext transformationContext, URI transformationScriptRoot, Esm2PsmWorkParameter workParameter) {
-        super(transformationContext);
-        this.transformationScriptRoot = transformationScriptRoot;
-        this.workParameter = workParameter;
-    }
-
     public Esm2PsmWork(TransformationContext transformationContext) {
-        this(transformationContext, calculateEsm2PsmTransformationScriptURI());
+        this(transformationContext, null);
+    }
+
+    public Esm2PsmWork(TransformationContext transformationContext, Esm2PsmWorkParameter workParameter) {
+        super(transformationContext);
+        this.workParameter = workParameter;
     }
 
     @Override
@@ -130,25 +121,10 @@ public class Esm2PsmWork extends AbstractTransformationWork {
     }
 
     private void executeEtl(EsmModel esmModel, PsmModel psmModel, Esm2PsmWorkParameter workParam) throws Exception {
-        try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
-            Esm2PsmTransformationTrace esm2PsmTransformationTrace = executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
-                    .esmModel(esmModel)
-                    .psmModel(psmModel)
-                    .stringMaxLength(workParam.stringMaxLength)
-                    .log(getTransformationContext().getByClass(Logger.class).orElseGet(() -> logger))
-                    .scriptUri(transformationScriptRoot)
-                    .createTrace(workParam.createTrace)
-                    .useCache(workParam.useCache)
-                    .parallel(workParam.parallel)
-                    .generateActors(workParam.generateActors)
-                    .generateOperations(workParam.generateOperations)
-                    .generateBehaviours(workParam.generateBehaviours)
-                    .generateTransferObjectTypes(workParam.generateTransferObjectTypes)
-                    .generateDefaultTransferObjectTypes(workParam.generateDefaultTransferObjectTypes)
-            );
-
-            getTransformationContext().put(esm2PsmTransformationTrace);
-        }
+        Esm2PsmTransformationTrace esm2PsmTransformationTrace =
+                EtlEngineRegistry.require(Esm2PsmEtlEngine.class, Esm2PsmEtlEngine.ARTIFACT_COORDINATES)
+                        .execute(esmModel, psmModel, getTransformationContext().getByClass(Logger.class).orElse(null), workParam);
+        getTransformationContext().put(esm2PsmTransformationTrace);
     }
 
     private void executeZeta(EsmModel esmModel, PsmModel psmModel, Esm2PsmWorkParameter workParam) throws Exception {
@@ -196,16 +172,15 @@ public class Esm2PsmWork extends AbstractTransformationWork {
         EsmModel esmModel = EsmModel.loadEsmModel(
                 esmLoadArgumentsBuilder().file(esmModelFile));
 
-        if (validate) {
-            try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-                EsmEpsilonValidator.validateEsm(bufferedLog, esmModel, EsmEpsilonValidator.calculateEsmValidationScriptURI());
-            }
+        // EMF validation (was EVL EsmEpsilonValidator; Epsilon-free core, see change: split-etl-artifacts)
+        if (validate && !esmModel.isValid()) {
+            throw new IllegalStateException("Invalid ESM model: " + esmModelFile);
         }
 
         transformationContext = new TransformationContext(modelName);
         transformationContext.put(esmModel);
 
-        esm2PsmWork = new Esm2PsmWork(transformationContext, Esm2Psm.calculateEsm2PsmTransformationScriptURI());
+        esm2PsmWork = new Esm2PsmWork(transformationContext);
 
         WorkFlow workflow = aNewSequentialFlow().execute(esm2PsmWork).build();
         WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();

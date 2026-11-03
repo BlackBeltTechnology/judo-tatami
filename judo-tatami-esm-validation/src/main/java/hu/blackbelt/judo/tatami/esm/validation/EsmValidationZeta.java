@@ -21,6 +21,7 @@ package hu.blackbelt.judo.tatami.esm.validation;
  */
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.esm.validation.EsmValidator;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -52,16 +53,9 @@ public class EsmValidationZeta {
         logger.info("Starting Zeta ESM validation");
         logger.info("  ESM Model: {}", parameter.getEsmModel().getName());
         
-        // TODO: Implement actual Zeta validation when dependencies are available
-        // The validation will use @Constraint and @Critique annotated methods
-        // to validate ESM model elements.
-        //
-        // For now, this is a placeholder that will be implemented when the Zeta
-        // framework dependencies are available.
-        
-        throw new UnsupportedOperationException(
-            "Zeta ESM validation not yet implemented. " +
-            "Waiting for judo-zeta dependencies to be available."
-        );
+        // Java (Zeta) rules from judo-meta-esm instead of EVL; throws EsmModel.EsmValidationException on errors.
+        // Replaces the former UnsupportedOperation stub (which forced the EVL fallback). See change: split-etl-artifacts.
+        EsmValidator.validateEsm(logger, parameter.getEsmModel());
+        logger.info("Zeta ESM validation completed successfully");
     }
 }

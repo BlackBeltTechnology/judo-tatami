@@ -22,6 +22,8 @@ package hu.blackbelt.judo.tatami.expression.esm.validation;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
+import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
+import hu.blackbelt.judo.meta.expression.validation.ExpressionZetaValidator;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -55,16 +57,13 @@ public class ExpressionValidationOnEsmZeta {
         logger.info("  ESM Model: {}", parameter.getEsmModel().getName());
         logger.info("  Expression Model: {}", parameter.getExpressionModel().getName());
         
-        // TODO: Implement actual Zeta validation when dependencies are available
-        // The validation will use @Constraint and @Critique annotated methods
-        // to validate Expression model elements against the ESM model.
-        //
-        // For now, this is a placeholder that will be implemented when the Zeta
-        // framework dependencies are available.
-        
-        throw new UnsupportedOperationException(
-            "Zeta Expression ESM validation not yet implemented. " +
-            "Waiting for judo-zeta dependencies to be available."
-        );
+        // Java (Zeta) expression rules from judo-meta-expression, ESM adapter as in ExpressionValidationOnAsmZetaWork;
+        // throws ExpressionValidationException on errors. Replaces the former UnsupportedOperation stub (which forced
+        // the EVL fallback). See change: split-etl-artifacts.
+        EsmModelAdapter modelAdapter = new EsmModelAdapter(
+                parameter.getEsmModel().getResourceSet(),
+                parameter.getEsmModel().getResourceSet());
+        ExpressionZetaValidator.validateExpression(logger, parameter.getExpressionModel(), modelAdapter);
+        logger.info("Zeta Expression ESM validation completed successfully");
     }
 }

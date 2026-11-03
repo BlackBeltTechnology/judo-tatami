@@ -20,11 +20,8 @@ package hu.blackbelt.judo.tatami.esm.validation;
  * #L%
  */
 
-import org.slf4j.Logger;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
-import hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.tatami.core.etl.EtlEngineRegistry;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.Builder;
@@ -33,6 +30,11 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
 
+/**
+ * ESM validation work. ValidationMode ZETA (default) runs in this (Epsilon-free) artifact; EPSILON, DUAL and the
+ * Zeta-to-Epsilon fallback delegate to the optional {@link EsmValidationEtlEngine} add-on ({@code judo-tatami-esm-validation-etl}).
+ * See change: split-etl-artifacts.
+ */
 @Slf4j
 public class EsmValidationWork extends AbstractTransformationWork {
 
@@ -83,9 +85,8 @@ public class EsmValidationWork extends AbstractTransformationWork {
     }
 
     private void executeEpsilon(EsmModel esmModel) throws Exception {
-        try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
-            EsmEpsilonValidator.validateEsm(logger, esmModel, EsmEpsilonValidator.calculateEsmValidationScriptURI());
-        }
+        // EVL lives in the optional judo-tatami-esm-validation-etl add-on (split-etl-artifacts)
+        EtlEngineRegistry.require(EsmValidationEtlEngine.class, EsmValidationEtlEngine.ARTIFACT_COORDINATES).validate(esmModel, log);
     }
 
     private void executeZeta(EsmModel esmModel) throws Exception {
