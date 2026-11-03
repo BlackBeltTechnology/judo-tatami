@@ -44,6 +44,7 @@ import hu.blackbelt.judo.meta.psm.derived.ReferenceExpressionType;
 import hu.blackbelt.judo.meta.psm.type.Cardinality;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmEntityTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmNamespaceElementExtensions;
+import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTransferObjectTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.EsmTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper;
 import hu.blackbelt.judo.zeta.annotation.*;
@@ -635,6 +636,15 @@ public class DataRules {
                 DataExpressionType expr = ctx.create(DataExpressionType.class);
                 TransformationHelper.setElementId(expr, source, "GetterExpressionForDataProperty", ctx);
                 expr.setExpression(source.getGetterExpression());
+                // Query input -> parameterType (ETL expressionType.etl: t.parameterType = s.input.getPSMTransferObjectTypeEquivalent()).
+                // Without it asm2expression cannot resolve "input". See change: split-etl-artifacts.
+                if (source.getInput() != null) {
+                    hu.blackbelt.judo.meta.psm.service.TransferObjectType inputTO =
+                            EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getInput(), ctx);
+                    if (inputTO != null) {
+                        expr.setParameterType(inputTO);
+                    }
+                }
                 target.setGetterExpression(expr);
             }
 
@@ -721,6 +731,15 @@ public class DataRules {
                 ReferenceExpressionType expr = ctx.create(ReferenceExpressionType.class);
                 TransformationHelper.setElementId(expr, source, "GetterExpressionForNavigationProperty", ctx);
                 expr.setExpression(source.getGetterExpression());
+                // Query input -> parameterType (ETL expressionType.etl: t.parameterType = s.input.getPSMTransferObjectTypeEquivalent()).
+                // Without it asm2expression cannot resolve "input". See change: split-etl-artifacts.
+                if (source.getInput() != null) {
+                    hu.blackbelt.judo.meta.psm.service.TransferObjectType inputTO =
+                            EsmTransferObjectTypeExtensions.getPSMTransferObjectTypeEquivalent(source.getInput(), ctx);
+                    if (inputTO != null) {
+                        expr.setParameterType(inputTO);
+                    }
+                }
                 target.setGetterExpression(expr);
             }
 
