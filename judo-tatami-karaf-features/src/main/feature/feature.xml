@@ -163,9 +163,8 @@
     </feature>
 
     <feature name="judo-tatami-meta-script-asm" version="${project.version}" description="JUDO Tatami, Script Model for ASM" install="false">
-        <!-- Released judo-meta-script <= 1.0.2 (develop): script.model.adapter.asm imports hu.blackbelt.epsilon.runtime.execution
-             as MANDATORY. The Zeta-branch judo-meta-script has no Epsilon in main code; drop once it is used. split-etl-artifacts -->
-        <feature>epsilon-runtime</feature>
+        <!-- No Epsilon: script.model.adapter.asm imports none since judo-meta-script feature/JNG-6349 (unused Epsilon
+             imports removed from its MANIFEST.MF). See change: split-etl-artifacts. -->
         <feature>judo-tatami-meta-script</feature>
         <feature>judo-tatami-meta-measure</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.script.model.adapter.asm/${judo-meta-script-version}</bundle>

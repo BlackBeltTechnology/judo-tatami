@@ -6,8 +6,10 @@ Declares Karaf feature repositories and bundle sets for `judo-tatami-meta-*`, `j
 
 - `epsilon-runtime` removed from `judo-tatami-core` and all `judo-tatami-meta-*` (incl. `judo-tatami-meta-psm`, 3-space indent).
 - Explicit prerequisites replace what `epsilon-runtime` pulled transitively: meta features `eclipse-emf` + `guava-30` (`meta-keycloak` also `jackson-core`); core `eclipse-emf`, `guava-30`, `jackson-core`, `apache-commons-io`, `apache-commons-lang3`.
-- `epsilon-runtime` kept on `judo-tatami-meta-script-asm` (released judo-meta-script <= 1.0.2 imports Epsilon MANDATORY) and on the `-etl` features.
-- Closure: `judo-tatami-psm2asm`, `-core`, `-esm2psm` have no Epsilon.
+- `judo-tatami-meta-script-asm` no longer requires `epsilon-runtime`: judo-meta-script adapter-script-asm/-esm manifests dropped 6 unused Epsilon Import-Package entries; built bundles import no Epsilon. Needs judo-meta-script build with that fix (released 1.0.2.20260511 develop still imports Epsilon mandatory).
+- `epsilon-runtime` remains only on the `-etl` features.
+- Closure: `judo-tatami-psm2asm`, `-core`, `-esm2psm`, `-workflow`, `-meta-script-asm` have no Epsilon; only `-etl` features / `judo-tatami-etl` umbrella bring it.
+- Verified: `karaf:verify` 42/42; `TransformationModeKarafITest` 2/2.
 
 ## ETL add-on features
 
