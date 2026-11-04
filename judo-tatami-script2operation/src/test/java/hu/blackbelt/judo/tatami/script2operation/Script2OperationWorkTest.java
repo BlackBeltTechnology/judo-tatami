@@ -24,6 +24,7 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -32,23 +33,34 @@ import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.model.northwind.Demo;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.Asm2ScriptParameter.asm2ScriptParameter;
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
-import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
-import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.executePsm2MeasureTransformation;
+import static hu.blackbelt.judo.tatami.psm2asm.etl.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
+import static hu.blackbelt.judo.tatami.psm2asm.etl.Psm2Asm.executePsm2AsmTransformation;
+import static hu.blackbelt.judo.tatami.psm2measure.etl.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
+import static hu.blackbelt.judo.tatami.psm2measure.etl.Psm2Measure.executePsm2MeasureTransformation;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 @Slf4j
 public class Script2OperationWorkTest {
-    Script2OperationWork script2OperationWork;
     TransformationContext transformationContext;
+    ScriptModel scriptModel;
+
+    static Stream<Arguments> transformationModes() {
+        return Stream.of(
+                Arguments.of(TransformationMode.ETL),
+                Arguments.of(TransformationMode.ZETA)
+        );
+    }
 
     @BeforeEach
     void setUp() throws Exception {
@@ -68,7 +80,7 @@ public class Script2OperationWorkTest {
                 .build();
 
         // Create empty Script model
-        ScriptModel scriptModel = ScriptModel.buildScriptModel()
+        scriptModel = ScriptModel.buildScriptModel()
                 .name(asmModel.getName())
                 .build();
 
@@ -83,12 +95,16 @@ public class Script2OperationWorkTest {
 
         transformationContext = new TransformationContext(asmModel.getName());
         transformationContext.put(scriptModel);
-
-        script2OperationWork = new Script2OperationWork(transformationContext);
     }
 
-    @Test
-    void testSimpleWorkflow() {
+    @ParameterizedTest(name = "testSimpleWorkflow with {0} mode")
+    @MethodSource("transformationModes")
+    void testSimpleWorkflow(TransformationMode mode) {
+        Script2OperationWork script2OperationWork = new Script2OperationWork(transformationContext,
+                Script2OperationWork.Script2OperationWorkParameter.script2OperationWorkParameter()
+                        .transformationMode(mode)
+                        .build());
+
         WorkFlow workflow = aNewSequentialFlow().execute(script2OperationWork).build();
 
         WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();

@@ -20,66 +20,6 @@
             </plugin>
 
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>copy-scripts</id>
-                        <!-- here the phase you need -->
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${basedir}/target/classes/tatami/esm2psm</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>src/main/epsilon</directory>
-                                    <filtering>false</filtering>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-
-                    <execution>
-                        <id>copy-models</id>
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${basedir}/target/classes/tatami/esm2psm/model</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>model</directory>
-                                    <filtering>false</filtering>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-			<plugin>
-			   <groupId>org.codehaus.mojo</groupId>
-			   <artifactId>build-helper-maven-plugin</artifactId>
-			   <executions>
-			       <execution>
-			           <id>add-source</id>
-			           <phase>generate-sources</phase>
-			           <goals>
-			               <goal>add-source</goal>
-			           </goals>
-			           <configuration>
-			               <sources>
-			                   <source>${project.basedir}/src/main/epsilon/</source>
-			               </sources>
-			           </configuration>
-			       </execution>
-			   </executions>
-			</plugin>
-
-            <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
                 <extensions>true</extensions>
@@ -87,35 +27,26 @@
                     <obrRepository>NONE</obrRepository>
                     <instructions>
                         <Export-Package>
-                            tatami/esm2psm;version=${project.version},
                             hu.blackbelt.judo.tatami.esm2psm.*;version=${project.version}
                         </Export-Package>
-                        <Include-Resource>
-                            {maven-resources},
-                            tatami=target/classes/tatami
-                        </Include-Resource>
                         <Import-Package>
                             ${osgi-default-import},
                             *
                         </Import-Package>
-                        <Esm2Psm-Transformation-ModelRoot>tatami/esm2psm/model</Esm2Psm-Transformation-ModelRoot>
-                        <Esm2Psm-Transformation-ScriptRoot>tatami/esm2psm/transformations/psm</Esm2Psm-Transformation-ScriptRoot>
                     </instructions>
                 </configuration>
             </plugin>
 
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${surefire.excludedGroups}</excludedGroups>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
     <dependencies>
-        <dependency>
-            <groupId>hu.blackbelt.epsilon</groupId>
-            <artifactId>epsilon-runtime-execution</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>hu.blackbelt.epsilon</groupId>
-            <artifactId>epsilon-runtime-osgi</artifactId>
-        </dependency>
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.esm.model</artifactId>
@@ -137,5 +68,93 @@
             <artifactId>judo-tatami-util</artifactId>
         </dependency>
 
+        <!-- Zeta transformation framework -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.transformation-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
+        </dependency>
+
+        <!-- Test utilities for model comparison -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-test-utils</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
+
+    <profiles>
+        <!-- Performance testing profile with JVM optimizations -->
+        <profile>
+            <id>performance</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <!-- Include performance tests (override parent exclusion) -->
+                            <groups>performance</groups>
+                            <!-- Clear parent's excludedGroups to allow performance tests -->
+                            <excludedGroups combine.self="override"></excludedGroups>
+                            <systemPropertyVariables>
+                                <!-- Enable performance test mode -->
+                                <judo.test.performance>true</judo.test.performance>
+                                <!-- Configure warmup iterations (default: 3) -->
+                                <esm2psm.test.warmup>3</esm2psm.test.warmup>
+                                <!-- Configure measurement iterations (default: 5) -->
+                                <esm2psm.test.iterations>5</esm2psm.test.iterations>
+                            </systemPropertyVariables>
+                            <!-- JVM arguments for performance testing -->
+                            <argLine>-Xms1g -Xmx2g -XX:+UseG1GC</argLine>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Performance testing with JVM profiler enabled -->
+        <profile>
+            <id>performance-profiled</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <!-- Include performance tests (override parent exclusion) -->
+                            <groups>performance</groups>
+                            <!-- Clear parent's excludedGroups to allow performance tests -->
+                            <excludedGroups combine.self="override"></excludedGroups>
+                            <systemPropertyVariables>
+                                <!-- Enable performance test mode -->
+                                <judo.test.performance>true</judo.test.performance>
+                                <!-- Configure warmup iterations (default: 3) -->
+                                <esm2psm.test.warmup>3</esm2psm.test.warmup>
+                                <!-- Configure measurement iterations (default: 5) -->
+                                <esm2psm.test.iterations>5</esm2psm.test.iterations>
+                                <!-- JVM Profiler configuration -->
+                                <judo.test.profiler.enabled>true</judo.test.profiler.enabled>
+                                <judo.test.profiler.outputPath>target/profiler-output/</judo.test.profiler.outputPath>
+                                <judo.test.profiler.format>collapsed</judo.test.profiler.format>
+                                <judo.test.profiler.event>cpu</judo.test.profiler.event>
+                                <judo.test.profiler.thresholdMs>100</judo.test.profiler.thresholdMs>
+                            </systemPropertyVariables>
+                            <!-- JVM arguments for profiled performance testing -->
+                            <!-- Note: Set ASYNC_PROFILER_HOME or add -Djava.library.path to point to async-profiler lib -->
+                            <argLine>-Xms1g -Xmx2g -XX:+UseG1GC -XX:+UnlockDiagnosticVMOptions -XX:+DebugNonSafepoints -Djava.library.path=${env.ASYNC_PROFILER_HOME}/lib</argLine>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

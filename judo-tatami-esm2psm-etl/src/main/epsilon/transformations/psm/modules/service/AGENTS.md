@@ -1,0 +1,8 @@
+# AGENTS.md — esm2psm ETL service module
+
+| File | Purpose |
+|---|---|
+| `operation.etl` | Largest ETL unit (1408 lines): derives PSM operations from ESM. Covers `CreateBoundOperation`, `CreateInstanceOperation`, `CreateInPlaceUnboundOperation`, `CreateParameter`/`CreateCardinalityForParameter`, and `@greedy` behaviour rules generating `List`, `Create`, `ValidateCreate`, `Refresh`, `Update`, `ValidateUpdate`, `Delete`, `GetMetadata`, `GetPrincipal` operations plus their transfer-operation twins. Behaviour rules guard on `generateBehaviours`. → see `operation.etl.AGENTS.md` |
+| `transferAttribute.etl` | Builds `JUDOPSM!TransferAttribute` from ESM `DataMember` split by `memberType`: `CreateTransferAttributeFromAttribute`/`FromBound`/`FromProperty`/`ForDefaultValue` (+ default transfer object type variants). Guard `generateTransferObjectTypes`. → see `transferAttribute.etl.AGENTS.md` |
+| `transferObjectRelation.etl` | Builds `JUDOPSM!TransferObjectRelation`. `@abstract CreateTransferObjectRelation` sets cardinality, target, `embedded*` flags from `isAggregation()`/`isCreateAllowed()`/`isUpdateAllowed()`/`isDeleteAllowed()`. Concrete rules cover stored/derived one-way, two-way and property bindings; `@greedy` range rules emit 0..-1 cardinality relations bound to `getPSMRangeEquivalent()`. |
+| `transferObjectType.etl` | Builds mapped/unmapped transfer object types and the query API around them: `CreateMappedTransferObjectType` (links `entityType` + filter), `CreateUnmappedTransferObjectType`, `CreateDefaultMappedTransferObjectTypeForEntity`, and `@lazy` generators for `QueryCustomizerType`, ordering/filter/seeking types, operator enumerations, `GetRangeInputType`, `UploadTokenType`. → see `transferObjectType.etl.AGENTS.md` |

@@ -21,14 +21,13 @@ package hu.blackbelt.judo.tatami.esm2psm.osgi;
  */
 
 import com.google.common.collect.Maps;
-import hu.blackbelt.epsilon.runtime.execution.impl.LogLevel;
 import org.slf4j.Logger;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.tatami.core.TransformationTrace;
-import hu.blackbelt.judo.tatami.esm2psm.Esm2Psm;
 import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmTransformationTrace;
+import hu.blackbelt.judo.tatami.esm2psm.Esm2PsmWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.osgi.framework.BundleContext;
@@ -39,9 +38,7 @@ import org.osgi.service.component.annotations.Component;
 import java.util.Hashtable;
 import java.util.Map;
 
-import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static hu.blackbelt.judo.tatami.core.AnsiColor.red;
-import static hu.blackbelt.judo.tatami.core.AnsiColor.yellow;
 
 @Component(immediate = true, service = Esm2PsmTransformationService.class)
 @Slf4j
@@ -60,27 +57,21 @@ public class Esm2PsmTransformationService {
         PsmModel psmModel = PsmModel.buildPsmModel()
                 .build();
 
-        StringBuilderLogger logger = new StringBuilderLogger(LogLevel.determinateLogLevel(log));
-
-        java.net.URI scriptUri =
-                bundleContext.getBundle()
-                        .getEntry("/tatami/esm2psm/transformations/psm/esmToPsm.etl")
-                        .toURI()
-                        .resolve(".");
+        // Delegates to Esm2PsmWork: Zeta by default; ETL needs the judo-tatami-esm2psm-etl bundle.
+        // See change: split-etl-artifacts.
+        TransformationContext context = new TransformationContext(esmModel.getName());
+        context.put(esmModel);
+        context.put(psmModel);
+        context.put(Logger.class, log);
         try {
-            Esm2PsmTransformationTrace transformationTrace = executeEsm2PsmTransformation(Esm2Psm.Esm2PsmParameter.esm2PsmParameter()
-                .esmModel(esmModel)
-                .psmModel(psmModel)
-                .log(logger)
-                .scriptUri(scriptUri));
-
-            esm2PsmTransformationTraceRegistration.put(esmModel,
-                    bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>()));
-            log.info(yellow("{}"), logger.getBuffer());
+            new Esm2PsmWork(context).execute();
         } catch (Exception e) {
-            log.info(red("{}"), logger.getBuffer());
+            log.error(red("ESM to PSM transformation failed for model {}"), esmModel.getName(), e);
             throw e;
         }
+        context.getByClass(Esm2PsmTransformationTrace.class).ifPresent(transformationTrace ->
+                esm2PsmTransformationTraceRegistration.put(esmModel,
+                        bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>())));
         return psmModel;
     }
 
