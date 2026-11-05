@@ -25,37 +25,50 @@
     xsi:schemaLocation="http://karaf.apache.org/xmlns/features/v1.5.0 http://karaf.apache.org/xmlns/features/v1.5.0">
 
     <feature name="judo-tatami-meta-asm" version="${project.version}" description="JUDO Tatami, Architecture Specific Model " install="false">
-        <feature>epsilon-runtime</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- ASM meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.asm.osgi/${judo-meta-asm-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-esm" version="${project.version}" description="JUDO Tatami, Editor Model " install="false">
-        <feature>epsilon-runtime</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.esm.osgi/${judo-meta-esm-version}</bundle>
     </feature>
 
    <feature name="judo-tatami-meta-psm" version="${project.version}" description="JUDO Tatami, Platform Specific Model " install="false">
-        <feature>epsilon-runtime</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- PSM meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.psm.osgi/${judo-meta-psm-version}</bundle>
    </feature>
 
     <feature name="judo-tatami-meta-jql" version="${project.version}" description="JUDO Tatami, JUDO Query Language Model" install="false">
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>guice</feature>
         <feature>eclipse-xtext</feature>
-        <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.jql.osgi/${judo-meta-jql-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-expression" version="${project.version}" description="JUDO Tatami, Expression Model " install="false">
-        <feature>epsilon-runtime</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.osgi/${judo-meta-expression-version}</bundle>
@@ -80,52 +93,78 @@
     </feature>
 
     <feature name="judo-tatami-meta-measure" version="${project.version}" description="JUDO Tatami, Measure Model " install="false">
-        <feature>epsilon-runtime</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- Measure meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.measure.osgi/${judo-meta-measure-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-rdbms" version="${project.version}" description="JUDO Tatami, RDBMS Model " install="false">
-        <feature>epsilon-runtime</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- RDBMS meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.rdbms.osgi/${judo-meta-rdbms-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-keycloak" version="${project.version}" description="JUDO Tatami, Keycloak Model " install="false">
+        <feature>jackson-core</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>cxf-jackson</feature>
-        <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- Keycloak meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.keycloak.osgi/${judo-meta-keycloak-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-liquibase" version="${project.version}" description="JUDO Tatami, Liquibase Model " install="false">
-        <feature>epsilon-runtime</feature>
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.liquibase.osgi/${judo-meta-liquibase-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-jcl" version="${project.version}" description="JUDO Tatami, JCL Model " install="false">
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
+        <feature>guava-30</feature>
         <feature>judo-tatami-meta-jql</feature>
         <feature>guava</feature>
         <feature>guice</feature>
-        <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.jcl.osgi/${judo-meta-jcl-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-script" version="${project.version}" description="JUDO Tatami, Script Model " install="false">
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>eclipse-emf</feature>
         <feature>judo-tatami-meta-expression</feature>
-        <feature>epsilon-runtime</feature>
         <feature>osgi-utils</feature>
         <feature>guava-30</feature>
+        <!-- Script meta bundle imports hu.blackbelt.judo.zeta.* -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.script.osgi/${judo-meta-script-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-script-asm" version="${project.version}" description="JUDO Tatami, Script Model for ASM" install="false">
+        <!-- No Epsilon: script.model.adapter.asm imports none since judo-meta-script feature/JNG-6349 (unused Epsilon
+             imports removed from its MANIFEST.MF). See change: split-etl-artifacts. -->
         <feature>judo-tatami-meta-script</feature>
         <feature>judo-tatami-meta-measure</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.script.model.adapter.asm/${judo-meta-script-version}</bundle>
@@ -149,10 +188,13 @@
 
 
     <feature name="judo-tatami-core" version="${project.version}" description="JUDO Tatami, Core" install="false">
+        <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
+        <feature>jackson-core</feature>
+        <feature>apache-commons-io</feature>
+        <feature>apache-commons-lang3</feature>
         <feature>guava</feature>
         <feature>guava-30</feature>
         <feature>eclipse-emf</feature>
-        <feature>epsilon-runtime</feature>
         <feature>gson</feature>
         <feature>judo-tatami-meta-asm</feature>
         <feature>cxf-jackson</feature>
@@ -169,13 +211,125 @@
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-util/${judo-tatami-util-version}</bundle>
     </feature>
 
+    <!-- ETL trace extraction, split out of judo-tatami-util (split-etl-artifacts) -->
+    <feature name="judo-tatami-util-etl" version="${project.version}" description="JUDO Tatami, Util, ETL add-on" install="false">
+        <feature>judo-tatami-util</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-util-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
     <feature name="judo-tatami-esm2psm" version="${project.version}" description="JUDO Tatami, ESM to PSM Transformation" install="false">
         <capability>osgi.service;effective:=active;objectClass=hu.blackbelt.judo.meta.psm.runtime.PsmModel</capability>
         <feature>judo-tatami-meta-esm</feature>
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-esm2psm/${project.version}</bundle>
+    </feature>
+
+    <!-- ETL add-on for esm2psm (split-etl-artifacts): Epsilon + scripts + Esm2PsmEtlEngine DS component -->
+    <feature name="judo-tatami-esm2psm-etl" version="${project.version}" description="JUDO Tatami, ESM to PSM Transformation, ETL add-on" install="false">
+        <feature>judo-tatami-esm2psm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-esm2psm-etl/${project.version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-psm2asm-etl" version="${project.version}" description="JUDO Tatami, PSM to ASM - ETL add-on" install="false">
+        <feature>judo-tatami-psm2asm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2asm-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-psm2measure-etl" version="${project.version}" description="JUDO Tatami, PSM to Measure - ETL add-on" install="false">
+        <feature>judo-tatami-psm2measure</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2measure-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-asm2rdbms-etl" version="${project.version}" description="JUDO Tatami, ASM to RDBMS - ETL add-on" install="false">
+        <feature>judo-tatami-asm2rdbms</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2rdbms-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-asm2keycloak-etl" version="${project.version}" description="JUDO Tatami, ASM to Keycloak - ETL add-on" install="false">
+        <feature>judo-tatami-asm2keycloak</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2keycloak-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-rdbms2liquibase-etl" version="${project.version}" description="JUDO Tatami, RDBMS to Liquibase - ETL add-on" install="false">
+        <feature>judo-tatami-rdbms2liquibase</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-rdbms2liquibase-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-validation-psm-etl" version="${project.version}" description="JUDO Tatami, PSM EVL validation - ETL add-on" install="false">
+        <feature>judo-tatami-validation-psm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm-validation-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-validation-asm-etl" version="${project.version}" description="JUDO Tatami, ASM EVL validation - ETL add-on" install="false">
+        <feature>judo-tatami-validation-asm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm-validation-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-validation-esm-etl" version="${project.version}" description="JUDO Tatami, ESM EVL validation - ETL add-on" install="false">
+        <feature>judo-tatami-validation-esm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-esm-validation-etl/${project.version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-validation-expression-asm-etl" version="${project.version}" description="JUDO Tatami, Expression on ASM EVL validation - ETL add-on" install="false">
+        <feature>judo-tatami-validation-expression-asm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-expression-asm-validation-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-validation-expression-psm-etl" version="${project.version}" description="JUDO Tatami, Expression on PSM EVL validation - ETL add-on" install="false">
+        <feature>judo-tatami-validation-expression-psm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-expression-psm-validation-etl/${judo-tatami-base-version}</bundle>
+    </feature>
+
+    <feature name="judo-tatami-validation-expression-esm-etl" version="${project.version}" description="JUDO Tatami, Expression on ESM EVL validation - ETL add-on" install="false">
+        <feature>judo-tatami-validation-expression-esm</feature>
+        <feature>judo-tatami-util-etl</feature>
+        <feature>epsilon-runtime</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-expression-esm-validation-etl/${project.version}</bundle>
+    </feature>
+
+    <!-- All optional ETL/EVL engines; ETL mode: -Djudo.transformation.mode=ETL or etc/hu.blackbelt.judo.tatami.transformation.cfg (mode = ETL). -->
+    <feature name="judo-tatami-etl" version="${project.version}" description="JUDO Tatami, all ETL/EVL (Epsilon) add-ons" install="false">
+        <feature>judo-tatami-esm2psm-etl</feature>
+        <feature>judo-tatami-psm2asm-etl</feature>
+        <feature>judo-tatami-psm2measure-etl</feature>
+        <feature>judo-tatami-asm2rdbms-etl</feature>
+        <feature>judo-tatami-asm2keycloak-etl</feature>
+        <feature>judo-tatami-rdbms2liquibase-etl</feature>
+        <feature>judo-tatami-validation-psm-etl</feature>
+        <feature>judo-tatami-validation-asm-etl</feature>
+        <feature>judo-tatami-validation-esm-etl</feature>
+        <feature>judo-tatami-validation-expression-asm-etl</feature>
+        <feature>judo-tatami-validation-expression-psm-etl</feature>
+        <feature>judo-tatami-validation-expression-esm-etl</feature>
     </feature>
 
     <feature name="judo-tatami-psm2asm" version="${project.version}" description="JUDO Tatami, PSM to ASM Transformation" install="false">
@@ -184,6 +338,11 @@
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2asm/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -193,6 +352,11 @@
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-psm2measure/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -238,6 +402,11 @@
         <feature>judo-tatami-meta-rdbms</feature>
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2rdbms/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -247,6 +416,11 @@
         <feature>judo-tatami-core</feature>
         <feature>judo-tatami-meta-keycloak</feature>
         <feature>judo-tatami-util</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2keycloak/${judo-tatami-base-version}</bundle>
     </feature>
 
@@ -255,6 +429,11 @@
         <feature>judo-tatami-meta-rdbms</feature>
         <feature>judo-tatami-meta-liquibase</feature>
         <feature>judo-tatami-core</feature>
+        <!-- Zeta transformation framework -->
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.transformation-core/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-rdbms2liquibase/${judo-tatami-base-version}</bundle>
     </feature>
 

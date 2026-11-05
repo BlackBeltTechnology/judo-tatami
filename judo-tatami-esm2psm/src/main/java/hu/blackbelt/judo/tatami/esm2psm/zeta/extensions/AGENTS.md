@@ -1,0 +1,17 @@
+# AGENTS.md — `judo-tatami-esm2psm/src/main/java/hu/blackbelt/judo/tatami/esm2psm/zeta/extensions`
+
+Java replacements for the ETL `operations/esm/**.eol` operation libraries. Each class
+is annotated `@ExtensionMethod(<EsmType>.class)`, so Zeta binds its `static` methods as
+instance operations on that ESM metaclass during ESM → PSM transformation. `@Cached`
+methods are memoised per source element for the whole run.
+
+| File | Purpose |
+|---|---|
+| `EsmEntityTypeExtensions.java` | Binds inheritance navigation onto ESM `EntityType`. Exports `getAncestorTypes` (recursive closure over `getGeneralizations()`), `getDirectSupertypes`, `getAllAttributes`/`getAllRelations` (own + inherited, unioned into a `HashSet`), `isAbstractEntity`, `getDefaultTransferObjectType` (rule `CreateDefaultMappedTransferObjectTypeForEntity`). `HashSet` results are unordered; sort before emitting. |
+| `EsmModelExtensions.java` | Binds root-namespace lookup onto ESM `Model`. Exports `getPSMEquivalent` (`SUFFIX_MODEL`), `getPSMGeneratedDefaultTransferObjectNamespaceEquivalent`, `getPSMExtensionNamespaceEquivalent` (`CREATE_EXTENSION_ROOT_PACKAGE`), `getPSMGeneratedNavigationNamespaceEquivalent`, `getModel(EObject)`. Lookups use `ctx.executeParentRule`, never `ctx.equivalent()`; null is only logged. |
+| `EsmNamespaceElementExtensions.java` | Binds container navigation onto ESM `NamespaceElement`. Exports `getNamespaceElementFQName` (builds `model::pkg::Element` by prepending `Package`/`Model` names up `eContainer()`), `getContainingModel`, `getParentPSMNamespace` (delegates to `EsmModelExtensions`/`EsmPackageExtensions` by container kind). Returns `null`, never fails, when no `Model` encloses the element. |
+| `EsmPackageExtensions.java` | Binds lookup onto ESM `Package` across the three parallel PSM namespace trees: `getPSMEquivalent` (`SUFFIX_PACKAGE`), `getPSMGeneratedDefaultTransferObjectNamespaceEquivalent`, `getPSMExtensionNamespaceEquivalent`. Un-`@Cached` `getParentPSM*` variants recurse on a `Package` parent, switch to `EsmModelExtensions` at a `Model`. |
+| `EsmTransferObjectTypeExtensions.java` | Binds mapping/behaviour predicates onto ESM `TransferObjectType`. Exports `isMapped`, `getMappedEntity`, `isRefreshSupported`/`isDeleteSupported`/`isGetTemplateSupported` (all = mapped), `isUpdateSupported` (mapped AND some attribute not `isReadOnly()`), and the equivalence pair `getPSMEquivalent`/`getPSMTransferObjectTypeEquivalent`. → see `EsmTransferObjectTypeExtensions.java.AGENTS.md` |
+| `EsmTypeExtensions.java` | Binds PSM type resolution onto ESM `Primitive`. `getPSMEquivalent` is an ordered `instanceof` chain onto `SUFFIX_STRING_TYPE`, `SUFFIX_MEASURED_TYPE`, `SUFFIX_NUMERIC_TYPE`, date/time/enum/custom/password/binary/XML, else `ctx.equivalent()`; `MeasuredType` must stay tested before `NumericType`, which it extends. `convertDurationType` maps NANOSECOND…WEEK, else throws. |
+| `TransformationHelper.java` | Static id/creation/containment helper giving Zeta rule targets the ETL-shaped XMI ids (`(esm/<source-id>)/<RuleSuffix>`) that traces and PSM→ASM lookups key on. → see `TransformationHelper.java.AGENTS.md` |
+| `package-info.java` | Package javadoc declaring this package the ESM-side extension-method home registered with `hu.blackbelt.judo.zeta.common.ExtensionMethodRegistry`. Its `{@link}` roster is stale: it advertises `EsmEntityExtensions` and `EsmTransferObjectExtensions`, neither present here (real names carry `Type`). |
