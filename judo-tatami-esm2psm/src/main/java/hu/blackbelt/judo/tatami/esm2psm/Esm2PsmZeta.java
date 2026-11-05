@@ -58,10 +58,11 @@ import java.util.Map;
  * <ul>
  *   <li>Each thread creates its own {@link Esm2PsmZeta} instance via the static
  *       {@link #execute(Esm2PsmZetaParameter)} method</li>
- *   <li><b>Always use {@link Esm2PsmZetaParameter#parallel}=false</b> (sequential mode)</li>
+ *   <li>Rules always run sequentially: {@link Esm2PsmZetaParameter#parallel} is ignored
+ *       ({@link #effectiveParallel(boolean)})</li>
  * </ul>
  *
- * <p><b>Important:</b> When {@link Esm2PsmZetaParameter#parallel}=true (the default), the Zeta
+ * <p><b>Why:</b> with parallel rule execution the Zeta
  * framework's {@code ElementResolutionCache} has race conditions on models with enumerations.
  * The {@code EnumerationMember} rule calls {@code ctx.equivalent()} on the parent enumeration,
  * and concurrent access to the cache can cause {@link ClassCastException} errors where
@@ -72,6 +73,22 @@ import java.util.Map;
  */
 @Slf4j
 public class Esm2PsmZeta {
+
+    /**
+     * Zeta esm2psm always runs its rules sequentially. The parallel rule path races in the Zeta
+     * {@code ElementResolutionCache} (see class Javadoc): on rackinspect it lost containment adds, leaving
+     * references to elements that are not in the PSM. A {@code parallel=true} request is honoured as sequential
+     * until the framework is thread-safe; {@code Esm2PsmZetaParallelRequestTest} guards it.
+     *
+     * @param requested the caller's parallel flag
+     * @return whether rules execute in parallel (always {@code false})
+     */
+    static boolean effectiveParallel(boolean requested) {
+        if (requested) {
+            log.debug("Zeta esm2psm: parallel rule execution requested; running sequentially (parallel path is not thread-safe)");
+        }
+        return false;
+    }
 
     public Esm2PsmZeta() {
         // No-op: instance fields are not used; all state is created fresh per execute() call
@@ -230,7 +247,7 @@ public class Esm2PsmZeta {
         TransformationExecutor executor = TransformationExecutor.builder()
                 .registry(registry)
                 .context(ctx)
-                .parallel(parameter.getParallel())
+                .parallel(effectiveParallel(Boolean.TRUE.equals(parameter.getParallel())))
                 .etlCompatibilityMode(true)
                 .build();
 

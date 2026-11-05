@@ -43,3 +43,8 @@ script set.
   default) the Zeta `ElementResolutionCache` races on models containing enumerations —
   the `EnumerationMember` rule calls `ctx.equivalent()` on its parent enumeration, and
   concurrent cache access can surface as `ClassCastException`.
+
+## Parallel rule execution (2026-11-05)
+- `effectiveParallel(boolean)` always returns false; `parallel` parameter ignored (debug log when requested).
+- Why: parallel path races in Zeta `ElementResolutionCache`; rackinspect lost containment adds (QueryCustomizerType of `SelectableValue` referenced 10× but absent → PSM load "Unresolved reference"; downstream unnamed ASM EReference NPE in asm2rdbms).
+- Guard: `Esm2PsmZetaParallelRequestTest`. Same treatment as esm2ui (`Esm2UiZetaTransformation.effectiveParallel`) and judo-tatami-base Zeta stages (`.parallel(false)`). See change: split-etl-artifacts.
