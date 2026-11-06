@@ -7,3 +7,5 @@ Drives `EsmDefaultWorkflow` from `esmModelFile`, or from a reflective no-arg cal
 Installs `URLClassLoader` over project+plugin classpath as thread context loader first.
 
 On `IllegalStateException` it still saves models, then rethrows.
+
+Parameter `ignoreAsm2Query` (default `false`) forwarded to `DefaultWorkflowSetupParameters`. See change: persisted-query-model.

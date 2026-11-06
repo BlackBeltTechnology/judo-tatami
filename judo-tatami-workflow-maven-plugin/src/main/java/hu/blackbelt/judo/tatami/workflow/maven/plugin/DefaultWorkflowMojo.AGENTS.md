@@ -40,3 +40,4 @@ Contracts a caller can violate:
   `rdbmsJunctionTablePrefix` are trimmed and stripped of `-` before reaching the workflow.
 - `useCache` declares `defaultValue = "false"` but the field initialiser is `true`; the field wins
   when the parameter is not set explicitly in the POM.
+- `ignoreAsm2Query` (default `false`) switches the query stage off; with the stage on `-query.model` is saved next to the expression model. A preloaded `expression` is not extracted in this run, so the stage skips with a WARN for it (same parameter on `EsmDefaultWorkflowMojo`, `PsmDefaultWorkflowMojo`). See change: persisted-query-model.

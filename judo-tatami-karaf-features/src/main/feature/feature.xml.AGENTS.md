@@ -21,4 +21,10 @@ Declares Karaf feature repositories and bundle sets for `judo-tatami-meta-*`, `j
 - `pom.xml` verify list gained all of the above.
 - Karaf mode switch + late ETL install proven by `judo-tatami-osgi-itest`.
 
-See change: split-etl-artifacts.
+## Query model features
+
+- `judo-tatami-meta-query` — modelled on `judo-tatami-meta-asm`: `eclipse-emf`, `osgi-utils`, `guava-30`, the three `judo.zeta` bundles, `hu.blackbelt.judo.meta.query.osgi` (`${judo-meta-query-version}`).
+- `judo-tatami-asm2query` — modelled on `judo-tatami-asm2expression`: meta asm / query / expression / measure / jql, core, `judo-tatami-meta-expression-asm`, `judo-tatami-asm2expression`, bundle `judo-tatami-asm2query` (`${judo-tatami-base-version}`). No `osgi.service` capability: the work only fills the context.
+- `judo-tatami-workflow` requires `judo-tatami-asm2query` (the workflow bundle imports `hu.blackbelt.judo.meta.query.runtime`). `pom.xml` verify list and bundle dependencies gained both. Platform keeps its own copy (D9).
+
+See change: split-etl-artifacts, persisted-query-model.

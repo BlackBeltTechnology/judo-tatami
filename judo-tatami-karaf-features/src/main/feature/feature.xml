@@ -36,6 +36,17 @@
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.asm.osgi/${judo-meta-asm-version}</bundle>
     </feature>
 
+    <feature name="judo-tatami-meta-query" version="${project.version}" description="JUDO Tatami, Query Model " install="false">
+        <!-- same closure as judo-tatami-meta-asm: the query meta bundle imports emf, osgi-utils and hu.blackbelt.judo.zeta.* -->
+        <feature>eclipse-emf</feature>
+        <feature>osgi-utils</feature>
+        <feature>guava-30</feature>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
+        <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.query.osgi/${judo-meta-query-version}</bundle>
+    </feature>
+
     <feature name="judo-tatami-meta-esm" version="${project.version}" description="JUDO Tatami, Editor Model " install="false">
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
@@ -381,6 +392,18 @@
         <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2expression/${judo-tatami-base-version}</bundle>
     </feature>
 
+    <feature name="judo-tatami-asm2query" version="${project.version}" description="JUDO Tatami, ASM to Query" install="false">
+        <feature>judo-tatami-meta-asm</feature>
+        <feature>judo-tatami-meta-query</feature>
+        <feature>judo-tatami-meta-expression</feature>
+        <feature>judo-tatami-meta-measure</feature>
+        <feature>judo-tatami-meta-jql</feature>
+        <feature>judo-tatami-core</feature>
+        <feature>judo-tatami-meta-expression-asm</feature>
+        <feature>judo-tatami-asm2expression</feature>
+        <bundle>mvn:hu.blackbelt.judo.tatami/judo-tatami-asm2query/${judo-tatami-base-version}</bundle>
+    </feature>
+
     <feature name="judo-tatami-asm2script" version="${project.version}" description="JUDO Tatami, ASM to Script" install="false">
         <capability>osgi.service;effective:=active;objectClass=hu.blackbelt.judo.meta.script.runtime.ScriptModel</capability>
         <feature>judo-tatami-meta-asm</feature>
@@ -506,6 +529,7 @@
         <feature>judo-tatami-psm2asm</feature>
         <feature>judo-tatami-psm2measure</feature>
         <feature>judo-tatami-asm2expression</feature>
+        <feature>judo-tatami-asm2query</feature>
         <feature>judo-tatami-asm2script</feature>
         <feature>judo-tatami-asm2rdbms</feature>
         <feature>judo-tatami-rdbms2liquibase</feature>

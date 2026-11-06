@@ -95,6 +95,7 @@
                                     <features>
                                         <feature>judo-tatami-java-compiler</feature>
                                         <feature>judo-tatami-meta-asm</feature>
+                                        <feature>judo-tatami-meta-query</feature>
                                         <feature>judo-tatami-meta-esm</feature>
                                         <feature>judo-tatami-meta-psm</feature>
                                         <feature>judo-tatami-meta-jql</feature>
@@ -113,6 +114,7 @@
                                         <feature>judo-tatami-asm2rdbms</feature>
                                         <feature>judo-tatami-asm2keycloak</feature>
                                         <feature>judo-tatami-asm2expression</feature>
+                                        <feature>judo-tatami-asm2query</feature>
                                         <feature>judo-tatami-asm2script</feature>
                                         <feature>judo-tatami-script2operation</feature>
                                         <feature>judo-tatami-rdbms2liquibase</feature>
@@ -337,6 +339,11 @@
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.query.osgi</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.rdbms.osgi</artifactId>
         </dependency>
 
@@ -359,6 +366,11 @@
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-asm2expression</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-asm2query</artifactId>
         </dependency>
 
         <dependency>

@@ -84,6 +84,7 @@
         <judo-meta-expression-asm-version>1.0.5.20261103_234238_a5901cf7_feature_JNG_6349_AddZetaValidatiob</judo-meta-expression-asm-version>
         <judo-meta-expression-esm-version>1.0.2.20261105_085918_4a9cba84_feature_JNG_6349_AddZetaValidatiob</judo-meta-expression-esm-version>
         <judo-meta-expression-psm-version>1.0.5.20261103_234230_459f4e35_feature_JNG_6349_AddZetaValidatiob</judo-meta-expression-psm-version>
+        <judo-meta-query-version>1.0.3.20261103_233303_0a513a0c_feature_JNG_6349_AddZetaValidatiob</judo-meta-query-version>
         <judo-meta-measure-version>1.0.2.20261103_233614_dd7c37db_feature_JNG_6349_AddZetaValidatiob</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.2.20261103_233219_79331be6_feature_JNG_6349_AddZetaValidatiob</judo-meta-liquibase-version>
         <judo-meta-keycloak-version>1.0.1.20261103_233212_f93e1fba_feature_JNG_6349_AddZetaValidatiob</judo-meta-keycloak-version>
@@ -473,6 +474,16 @@
                 <artifactId>hu.blackbelt.judo.meta.measure.osgi</artifactId>
                 <version>${judo-meta-measure-version}</version>
             </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.meta</groupId>
+                <artifactId>hu.blackbelt.judo.meta.query.model</artifactId>
+                <version>${judo-meta-query-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.meta</groupId>
+                <artifactId>hu.blackbelt.judo.meta.query.osgi</artifactId>
+                <version>${judo-meta-query-version}</version>
+            </dependency>
 
             <dependency>
                 <groupId>hu.blackbelt.judo.meta</groupId>
@@ -541,6 +552,12 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-asm2expression</artifactId>
+                <version>${judo-tatami-base-version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-asm2query</artifactId>
                 <version>${judo-tatami-base-version}</version>
             </dependency>
 
