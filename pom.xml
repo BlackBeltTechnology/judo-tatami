@@ -67,7 +67,7 @@
 
         <judo-tatami-core-version>1.1.4.20261103_232959_4c567754_feature_JNG_6349_AddZetaValidatiob</judo-tatami-core-version>
         <judo-tatami-util-version>1.0.0.20261103_233047_7989f58f_feature_JNG_6349_AddZetaValidatiob</judo-tatami-util-version>
-        <judo-tatami-base-version>1.1.6.20261104_004642_efa27143_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
+        <judo-tatami-base-version>1.1.6.20261106_090712_e62f8fd8_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
 
         <!-- Zeta framework version - using SNAPSHOT for local development -->
         <judo-zeta-version>1.0.0.20261103_232955_e4f2b661_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
@@ -84,7 +84,7 @@
         <judo-meta-expression-asm-version>1.0.5.20261103_234238_a5901cf7_feature_JNG_6349_AddZetaValidatiob</judo-meta-expression-asm-version>
         <judo-meta-expression-esm-version>1.0.2.20261105_085918_4a9cba84_feature_JNG_6349_AddZetaValidatiob</judo-meta-expression-esm-version>
         <judo-meta-expression-psm-version>1.0.5.20261103_234230_459f4e35_feature_JNG_6349_AddZetaValidatiob</judo-meta-expression-psm-version>
-        <judo-meta-query-version>1.0.3.20261103_233303_0a513a0c_feature_JNG_6349_AddZetaValidatiob</judo-meta-query-version>
+        <judo-meta-query-version>1.0.3.20261106_090222_aac14ef6_feature_JNG_6349_AddZetaValidatiob</judo-meta-query-version>
         <judo-meta-measure-version>1.0.2.20261103_233614_dd7c37db_feature_JNG_6349_AddZetaValidatiob</judo-meta-measure-version>
         <judo-meta-liquibase-version>1.0.2.20261103_233219_79331be6_feature_JNG_6349_AddZetaValidatiob</judo-meta-liquibase-version>
         <judo-meta-keycloak-version>1.0.1.20261103_233212_f93e1fba_feature_JNG_6349_AddZetaValidatiob</judo-meta-keycloak-version>
