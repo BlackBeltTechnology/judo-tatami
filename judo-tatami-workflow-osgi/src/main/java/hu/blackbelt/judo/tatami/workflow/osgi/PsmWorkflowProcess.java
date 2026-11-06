@@ -78,6 +78,7 @@ public class PsmWorkflowProcess {
         workflowSetupParameters.ignorePsm2Measure(config.ignorePsm2Measure());
 
         workflowSetupParameters.ignoreAsm2Expression(config.ignoreAsm2Expression());
+        workflowSetupParameters.ignoreAsm2Query(config.ignoreAsm2Query());
         workflowSetupParameters.ignoreAsm2Rdbms(config.ignoreAsm2Rdbms());
         workflowSetupParameters.ignoreAsm2Keycloak(config.ignoreAsm2Keycloak());
         workflowSetupParameters.ignoreAsm2Script(config.ignoreAsm2Script());

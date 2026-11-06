@@ -20,8 +20,6 @@ package hu.blackbelt.judo.tatami.asm2script.osgi;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.impl.LogLevel;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
@@ -31,7 +29,6 @@ import org.osgi.service.component.annotations.Component;
 
 import static hu.blackbelt.judo.tatami.asm2script.Asm2Script.executeAsm2Script;
 import static hu.blackbelt.judo.tatami.core.AnsiColor.red;
-import static hu.blackbelt.judo.tatami.core.AnsiColor.yellow;
 
 @Component(immediate = true, service = Asm2ScriptTranformationSerivce.class)
 @Slf4j
@@ -43,17 +40,17 @@ public class Asm2ScriptTranformationSerivce {
                 .version(asmModel.getVersion())
                 .build();
 
-        StringBuilderLogger logger = new StringBuilderLogger(LogLevel.determinateLogLevel(log));
-
+        // The former Epsilon StringBuilderLogger was never passed to the transformation (always-empty buffer);
+        // plain SLF4J logging, Epsilon-free. See change: split-etl-artifacts.
         try {
             executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
                     .asmModel(asmModel)
                     .measureModel(measureModel)
                     .scriptModel(scriptModel));
 
-            log.info(yellow("{}"), logger.getBuffer());
+            log.debug("ASM to script transformation completed for model {}", asmModel.getName());
         } catch (Exception e) {
-            log.info(red("{}"), logger.getBuffer());
+            log.error(red("ASM to script transformation failed for model {}"), asmModel.getName(), e);
             throw e;
         }
         return scriptModel;

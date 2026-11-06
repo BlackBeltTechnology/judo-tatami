@@ -1,0 +1,7 @@
+# `judo-tatami-asm2script/src/main/java/hu/blackbelt/judo/tatami/asm2script` — ASM → Script (JCL) extraction entry points
+
+| File | Purpose |
+|---|---|
+| `Asm2Script.java` | Runs JCL extraction turning an `AsmModel` into a `ScriptModel`. Exports `Asm2ScriptParameter` (builder `asm2ScriptParameter()`, `@NonNull` asmModel and scriptModel, optional measureModel) and two `executeAsm2Script` overloads. Builds `AsmJclExtractor` over the three `ResourceSet`s, calls `extractScripts()`; a null measureModel is replaced by `MeasureModelResourceSupport.createMeasureResourceSet()`, never passed through. |
+| `Asm2ScriptWork.java` | `AbstractTransformationWork` step wiring asm2script into a `TransformationContext`. Exports `Asm2ScriptWorkParameter` (`transformationMode` defaults `TransformationMode.ZETA`). `execute()` throws `IllegalArgumentException` when no `AsmModel` in context, builds and re-puts `ScriptModel` from ASM name/version when absent, dispatches `ETL`/`ZETA`/`DUAL`. `ZETA` falls back to ETL on any exception; `DUAL` only logs Zeta failure. |
+| `Asm2ScriptZeta.java` | Placeholder Zeta stub. This stage runs no ETL (`Asm2Script` is Java `AsmJclExtractor`; pom has no Epsilon dependency). Exports `Asm2ScriptZetaParameter` with hand-written builder `asm2ScriptZetaParameter()` (asmModel, measureModel, scriptModel, log) and `executeAsm2ScriptTransformation`. Logs the ASM model name then always throws `UnsupportedOperationException` pending judo-zeta deps — callers must catch it, as `Asm2ScriptWork` does. See change: split-etl-artifacts. |

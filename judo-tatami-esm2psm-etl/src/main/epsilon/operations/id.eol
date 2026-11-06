@@ -1,0 +1,41 @@
+/**
+ * Normalizes a compound OperationBody implementation ID by sorting its segments.
+ * Delegates to the Java TransformationHelper for reliable string manipulation.
+ */
+operation normalizeCompoundImplId(baseId: String, subClassId: String): String {
+    var helper = Native("hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.TransformationHelper");
+    return helper.normalizeCompoundImplId(baseId, subClassId);
+}
+
+operation Any setId(id: String) {
+ 	if (id.isUndefined()) {
+ 		throw "ID is not defined" + self;
+ 	}
+ 	if (self.isUndefined()) {
+ 		throw "Could not determinate ID of " + self;
+ 	}
+ 	var r = self.eResource;
+    if (r.isUndefined()) {
+    	throw "Object is not added to resource " + self;
+    }
+    if (__originalMap.containsKey(self)) {
+    	__originalMap.put(self, id);
+    }
+    if (__cacheMap.containsKey(self.getId())) {
+	    __cacheMap.remove(self.getId());
+	    __cacheMap.put(id, self);
+    }
+    r.setId(self, id);
+}
+
+operation Any getId() : String {
+ 	if (self.isUndefined()) {
+ 		throw "Could not determinate ID of " + self;
+ 	}
+ 	var r = self.eResource;
+    if (r.isUndefined()) {
+    	throw "Object is not added to resource " + self;
+    }
+
+    return r.getId(self);
+}
