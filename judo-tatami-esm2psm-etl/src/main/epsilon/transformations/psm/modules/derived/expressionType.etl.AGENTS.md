@@ -1,0 +1,4 @@
+# `expressionType.etl`
+
+Transforms ESM constraints and accessors into JUDOPSM expression types. Exports rules `CreateLogicalExpressionTypeForInvariantConstraint`, `CreateGetterExpressionForDataProperty`, `CreateGetterExpressionForStaticData`, `CreateGetterExpressionForTransferAttributeDefaultValue`, `CreateGetterExpressionForNavigationProperty`, `CreateGetterExpressionForTransferObjectRelationDerivedRange`, `CreateGetterExpressionForTransferObjectRelationAnyRange`, `CreateGetterExpressionForInputParameterDerivedRange`, `CreateGetterExpressionForInputParameterAnyRange`, `CreateGetterExpressionForTransferObjectRelationBinding`, `CreateGetterExpressionForAccessTransferObjectRelationWithBinding`, `CreateGetterExpressionForExposedGraphSelector`, `CreateGetterExpressionForStaticDataAsTransferAttributeBinding`, and `CreateFilterExpressionForMappedActorType`.
+Contract: callers require non-empty expression strings for guarded getter rules.

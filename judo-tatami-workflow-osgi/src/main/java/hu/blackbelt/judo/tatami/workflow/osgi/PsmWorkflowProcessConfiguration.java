@@ -43,6 +43,13 @@ public @interface PsmWorkflowProcessConfiguration {
     @AttributeDefinition
     boolean ignoreAsm2Expression() default false;
 
+    /**
+     * The persisted query model stage is off in Karaf: the models are in memory and the runtime component builds the
+     * query model once anyway. Set to {@code false} to run the stage (and dump its artifact with the other models).
+     */
+    @AttributeDefinition
+    boolean ignoreAsm2Query() default true;
+
     @AttributeDefinition
     boolean ignoreAsm2Rdbms() default false;
 

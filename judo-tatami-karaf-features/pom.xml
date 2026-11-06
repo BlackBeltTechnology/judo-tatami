@@ -95,6 +95,7 @@
                                     <features>
                                         <feature>judo-tatami-java-compiler</feature>
                                         <feature>judo-tatami-meta-asm</feature>
+                                        <feature>judo-tatami-meta-query</feature>
                                         <feature>judo-tatami-meta-esm</feature>
                                         <feature>judo-tatami-meta-psm</feature>
                                         <feature>judo-tatami-meta-jql</feature>
@@ -113,6 +114,7 @@
                                         <feature>judo-tatami-asm2rdbms</feature>
                                         <feature>judo-tatami-asm2keycloak</feature>
                                         <feature>judo-tatami-asm2expression</feature>
+                                        <feature>judo-tatami-asm2query</feature>
                                         <feature>judo-tatami-asm2script</feature>
                                         <feature>judo-tatami-script2operation</feature>
                                         <feature>judo-tatami-rdbms2liquibase</feature>
@@ -123,6 +125,19 @@
                                         <feature>judo-tatami-validation-expression-psm</feature>
                                         <feature>judo-tatami-validation-expression-esm</feature>
                                         <feature>judo-tatami-workflow</feature>
+                                        <feature>judo-tatami-psm2asm-etl</feature>
+                                        <feature>judo-tatami-psm2measure-etl</feature>
+                                        <feature>judo-tatami-asm2rdbms-etl</feature>
+                                        <feature>judo-tatami-asm2keycloak-etl</feature>
+                                        <feature>judo-tatami-rdbms2liquibase-etl</feature>
+                                        <feature>judo-tatami-validation-psm-etl</feature>
+                                        <feature>judo-tatami-validation-asm-etl</feature>
+                                        <feature>judo-tatami-validation-esm-etl</feature>
+                                        <feature>judo-tatami-validation-expression-asm-etl</feature>
+                                        <feature>judo-tatami-validation-expression-psm-etl</feature>
+                                        <feature>judo-tatami-validation-expression-esm-etl</feature>
+                                        <feature>judo-tatami-esm2psm-etl</feature>
+                                        <feature>judo-tatami-etl</feature>
                                         <feature>judo-tatami-example-northwind-psm</feature>
                                         <feature>judo-tatami-example-northwind-esm</feature>
                                         <feature>judo-tatami-example-northwind-esm-sdk</feature>
@@ -324,6 +339,11 @@
 
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.query.osgi</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.rdbms.osgi</artifactId>
         </dependency>
 
@@ -346,6 +366,11 @@
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-asm2expression</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-asm2query</artifactId>
         </dependency>
 
         <dependency>
@@ -376,6 +401,24 @@
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-esm2psm</artifactId>
+        </dependency>
+
+        <!-- Zeta transformation framework -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.transformation-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.validation-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
         </dependency>
 
         <dependency>
