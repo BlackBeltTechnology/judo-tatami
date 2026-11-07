@@ -12,9 +12,7 @@ Transforms Editor Specific Models (ESM) into Platform Specific Models (PSM) usin
 - `Esm2PsmTransformationService` — OSGi `@Component` for automatic transformation when ESM models are registered.
 - `Esm2PsmTransformationEsmModelTracker` — Extends `AbstractModelTracker<EsmModel>`; detects ESM model registration in OSGi and triggers transformation.
 - Epsilon scripts reside in `src/main/epsilon/` and are packaged under `tatami/` in the JAR. Key scripts include `_importAll.eol`, type-specific operations, accessor generators, and constraint handlers.
-
 ## Requirements
-
 ### Requirement: ESM to PSM transformation execution
 
 The system SHALL transform a valid ESM model into a corresponding PSM model using Epsilon EOL scripts.
@@ -31,17 +29,22 @@ The system SHALL transform a valid ESM model into a corresponding PSM model usin
 
 ### Requirement: Transformation trace creation
 
-The system SHALL optionally produce a transformation trace mapping ESM elements to PSM elements.
+The system SHALL optionally produce a transformation trace mapping ESM elements to PSM elements. The trace format depends on the transformation mode: Zeta produces JSON-format traces, ETL produces XMI-format traces.
 
 #### Scenario: Trace creation enabled
 - **GIVEN** `createTrace` is set to `true` in `Esm2PsmParameter`
 - **WHEN** transformation completes successfully
 - **THEN** an `Esm2PsmTransformationTrace` is produced and stored in the `TransformationContext`
 
-#### Scenario: Trace serialization
-- **GIVEN** a completed `Esm2PsmTransformationTrace`
+#### Scenario: Trace serialization (ETL)
+- **GIVEN** a completed `Esm2PsmTransformationTrace` produced by ETL transformation
 - **WHEN** `save(OutputStream)` is called
-- **THEN** the trace is serialized to the output stream and can be restored via `resolveEsm2PsmTrace()`
+- **THEN** the trace is serialized as XMI to the output stream and can be restored via `fromModelsAndTrace()`
+
+#### Scenario: Trace serialization (Zeta)
+- **GIVEN** a completed `Esm2PsmTransformationTrace` produced by Zeta transformation
+- **WHEN** `save(OutputStream)` is called
+- **THEN** the trace is serialized as JSON to the output stream and can be restored via `fromModelsAndTrace()`
 
 ### Requirement: Workflow engine integration
 
@@ -69,3 +72,4 @@ The `Esm2PsmTransformationService` SHALL automatically trigger transformation wh
 - **GIVEN** the OSGi bundle is active and `Esm2PsmTransformationService` is registered
 - **WHEN** an `EsmModel` service is registered
 - **THEN** `install(EsmModel)` is called and the ESM-to-PSM transformation executes
+
