@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 /**
  * EVL (Epsilon) ESM validation engine, contributed by the optional {@code judo-tatami-esm-validation-etl} add-on.
  * EsmValidationWork looks it up via {@link hu.blackbelt.judo.tatami.core.etl.EtlEngineRegistry} for ValidationMode EPSILON,
- * DUAL and the Zeta-to-Epsilon fallback only. See change: split-etl-artifacts.
+ * and DUAL only (ZETA never falls back to EVL). See change: split-etl-artifacts.
  */
 public interface EsmValidationEtlEngine {
 

@@ -31,9 +31,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Optional;
 
 /**
- * ESM validation work. ValidationMode ZETA (default) runs in this (Epsilon-free) artifact; EPSILON, DUAL and the
- * Zeta-to-Epsilon fallback delegate to the optional {@link EsmValidationEtlEngine} add-on ({@code judo-tatami-esm-validation-etl}).
- * See change: split-etl-artifacts.
+ * ESM validation work. ValidationMode ZETA (default) runs {@link EsmValidationZeta} in this (Epsilon-free) artifact and
+ * never falls back to EVL; EPSILON and DUAL delegate to the optional {@link EsmValidationEtlEngine} add-on
+ * ({@code judo-tatami-esm-validation-etl}). See change: split-etl-artifacts.
  */
 @Slf4j
 public class EsmValidationWork extends AbstractTransformationWork {
@@ -90,17 +90,13 @@ public class EsmValidationWork extends AbstractTransformationWork {
     }
 
     private void executeZeta(EsmModel esmModel) throws Exception {
-        try {
-            EsmValidationZeta.validateEsm(
-                    EsmValidationZeta.EsmValidationZetaParameter.esmValidationZetaParameter()
-                            .esmModel(esmModel)
-                            .log(log)
-                            .build()
-            );
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta validation not yet implemented, falling back to Epsilon: {}", e.getMessage());
-            executeEpsilon(esmModel);
-        }
+        // No EVL fallback: Zeta is complete (EVL parity verified), and a fallback would hide Zeta rule failures.
+        EsmValidationZeta.validateEsm(
+                EsmValidationZeta.EsmValidationZetaParameter.esmValidationZetaParameter()
+                        .esmModel(esmModel)
+                        .log(log)
+                        .build()
+        );
     }
 
     private void executeDual(EsmModel esmModel) throws Exception {
@@ -108,7 +104,7 @@ public class EsmValidationWork extends AbstractTransformationWork {
         log.info("Executing Epsilon ESM validation");
         executeEpsilon(esmModel);
 
-        // Try Zeta for comparison (when available)
+        // Run Zeta as well; its failures are reported but do not fail DUAL (EVL is authoritative here)
         try {
             log.info("Executing Zeta ESM validation for comparison");
             EsmValidationZeta.validateEsm(
@@ -117,9 +113,6 @@ public class EsmValidationWork extends AbstractTransformationWork {
                             .log(log)
                             .build()
             );
-            // TODO: Add comparison logic when Zeta is implemented
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta validation not yet implemented for dual mode comparison: {}", e.getMessage());
         } catch (Exception e) {
             log.warn("Zeta validation failed in dual mode: {}", e.getMessage());
         }

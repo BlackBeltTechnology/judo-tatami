@@ -32,8 +32,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Optional;
 
 /**
- * expression-on-ESM validation work. ValidationMode ZETA (default) runs in this (Epsilon-free) artifact; EPSILON, DUAL and the
- * Zeta-to-Epsilon fallback delegate to the optional {@link ExpressionValidationOnEsmEtlEngine} add-on ({@code judo-tatami-expression-esm-validation-etl}).
+ * expression-on-ESM validation work. ValidationMode ZETA (default) runs {@link ExpressionValidationOnEsmZeta} in this
+ * (Epsilon-free) artifact and never falls back to EVL; EPSILON and DUAL delegate to the optional
+ * {@link ExpressionValidationOnEsmEtlEngine} add-on ({@code judo-tatami-expression-esm-validation-etl}).
  * See change: split-etl-artifacts.
  */
 @Slf4j
@@ -100,19 +101,15 @@ public class ExpressionValidationOnEsmWork extends AbstractTransformationWork {
     }
 
     private void executeZeta(EsmModel esmModel, ExpressionModel expressionModel) throws Exception {
-        try {
-            ExpressionValidationOnEsmZeta.validateExpressionOnEsm(
-                    ExpressionValidationOnEsmZeta.ExpressionValidationOnEsmZetaParameter
-                            .expressionValidationOnEsmZetaParameter()
-                            .esmModel(esmModel)
-                            .expressionModel(expressionModel)
-                            .log(log)
-                            .build()
-            );
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta validation not yet implemented, falling back to Epsilon: {}", e.getMessage());
-            executeEpsilon(esmModel, expressionModel);
-        }
+        // No EVL fallback: a fallback would hide Zeta rule failures behind EVL (or EtlEngineMissingException).
+        ExpressionValidationOnEsmZeta.validateExpressionOnEsm(
+                ExpressionValidationOnEsmZeta.ExpressionValidationOnEsmZetaParameter
+                        .expressionValidationOnEsmZetaParameter()
+                        .esmModel(esmModel)
+                        .expressionModel(expressionModel)
+                        .log(log)
+                        .build()
+        );
     }
 
     private void executeDual(EsmModel esmModel, ExpressionModel expressionModel) throws Exception {
@@ -120,7 +117,7 @@ public class ExpressionValidationOnEsmWork extends AbstractTransformationWork {
         log.info("Executing Epsilon Expression ESM validation");
         executeEpsilon(esmModel, expressionModel);
 
-        // Try Zeta for comparison (when available)
+        // Run Zeta as well; its failures are reported but do not fail DUAL (EVL is authoritative here)
         try {
             log.info("Executing Zeta Expression ESM validation for comparison");
             ExpressionValidationOnEsmZeta.validateExpressionOnEsm(
@@ -131,9 +128,6 @@ public class ExpressionValidationOnEsmWork extends AbstractTransformationWork {
                             .log(log)
                             .build()
             );
-            // TODO: Add comparison logic when Zeta is implemented
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta validation not yet implemented for dual mode comparison: {}", e.getMessage());
         } catch (Exception e) {
             log.warn("Zeta validation failed in dual mode: {}", e.getMessage());
         }
