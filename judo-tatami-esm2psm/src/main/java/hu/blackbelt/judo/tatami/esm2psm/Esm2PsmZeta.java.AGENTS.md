@@ -48,3 +48,9 @@ script set.
 - `effectiveParallel(boolean)` always returns false; `parallel` parameter ignored (debug log when requested).
 - Why: parallel path races in Zeta `ElementResolutionCache`; rackinspect lost containment adds (QueryCustomizerType of `SelectableValue` referenced 10× but absent → PSM load "Unresolved reference"; downstream unnamed ASM EReference NPE in asm2rdbms).
 - Guard: `Esm2PsmZetaParallelRequestTest`. Same treatment as esm2ui (`Esm2UiZetaTransformation.effectiveParallel`) and judo-tatami-base Zeta stages (`.parallel(false)`). See change: split-etl-artifacts.
+
+## Deterministic output (2026-11-09, JNG-6431)
+- Run-to-run PSM reorder came from hash-ordered iteration over model objects (identity hashes differ per JVM process), not threads (`effectiveParallel` is always false). Repeated runs inside one JVM agree, so the guard test forks JVMs.
+- `Esm2PsmCanonicalOrder.apply(...)` between `executor.transform` and `applyPendingXmiIds`: lists canonical, so pass-2 positional ids are stable too.
+- Pass 2 warns on ids matching `/<Feature>/<index>` (`isPositionalId`); every rule target must call `setElementId`. `getLastPositionalIds()` returns them (empty on Northwind and rackinspect).
+- Guard: `Esm2PsmZetaDeterminismTest` (two JVMs → byte-identical PSM; fails without the order: Northwind 5261 / rackinspect 45797 lines). See change: deterministic-zeta-esm2psm
