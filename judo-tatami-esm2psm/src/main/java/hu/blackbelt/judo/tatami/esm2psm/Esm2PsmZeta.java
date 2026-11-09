@@ -22,6 +22,7 @@ package hu.blackbelt.judo.tatami.esm2psm;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
+import hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmCanonicalOrder;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.Esm2PsmPostProcessor;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.extensions.*;
 import hu.blackbelt.judo.tatami.esm2psm.zeta.rules.*;
@@ -42,6 +43,7 @@ import org.slf4j.Logger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -261,6 +263,11 @@ public class Esm2PsmZeta {
         // Execute transformation
         executor.transform(sourceElements);
 
+        // Parallel rules append to shared containment lists in completion order: put every list into a canonical,
+        // run-independent order BEFORE ids are applied (pass 2 derives ids from containment positions).
+        int reordered = Esm2PsmCanonicalOrder.apply(ctx, sourceElements, parameter.getPsmModel().getResource());
+        logger.debug("Canonical order applied, {} containment lists reordered", reordered);
+
         // Apply all pending XMI IDs (needed especially for sequential mode)
         applyPendingXmiIds(ctx, parameter.getPsmModel().getResource());
 
@@ -353,6 +360,7 @@ public class Esm2PsmZeta {
         int derivedSamples = 0;
         int needsReplacement = 0;
         int cannotDerive = 0;
+        List<String> positionalIds = new ArrayList<>();
         while (allContents.hasNext()) {
             EObject element = allContents.next();
             String currentId = xmiResource.getID(element);
@@ -362,6 +370,9 @@ public class Esm2PsmZeta {
                 if (derivedId != null) {
                     xmiResource.setID(element, derivedId);
                     derivedCount++;
+                    if (isPositionalId(derivedId)) {
+                        positionalIds.add(derivedId);
+                    }
                 } else {
                     cannotDerive++;
                     if (cannotDerive <= 5) {
@@ -374,6 +385,13 @@ public class Esm2PsmZeta {
         log.debug("PASS 2: {} elements needed ID, derived {}, cannot derive {}", needsReplacement, derivedCount, cannotDerive);
 
         log.info("Applied XMI IDs: {} from pending, {} derived from parent", pendingCount, derivedCount);
+        if (!positionalIds.isEmpty()) {
+            // A rule target without an explicit setElementId(...) falls back to "<ancestor id>/<Feature>/<index>":
+            // the id then depends on list order instead of the source element (ETL parity / trace / diff breakage).
+            log.warn("{} XMI ids derived from containment positions (missing setElementId in a Zeta rule?), e.g. {}",
+                    positionalIds.size(), positionalIds.subList(0, Math.min(5, positionalIds.size())));
+        }
+        lastPositionalIds = List.copyOf(positionalIds);
     }
 
     /**
@@ -403,6 +421,22 @@ public class Esm2PsmZeta {
      * @param xmiResource the XMI resource
      * @return the derived ID, or null if no ancestor with structured ID exists
      */
+    /** Matches a containment-index path segment ({@code /<Feature>/<index>}) of a derived XMI id. */
+    private static final java.util.regex.Pattern POSITIONAL_SEGMENT =
+            java.util.regex.Pattern.compile("/[A-Z][A-Za-z]*/\\d+(/|$)");
+
+    /**
+     * XMI ids derived from containment positions by the last {@link #execute} call (for tests and diagnostics).
+     * Should be empty: every list member must get a rule-based id.
+     */
+    @Getter
+    private volatile List<String> lastPositionalIds = List.of();
+
+    static boolean isPositionalId(String id) {
+        int ruleIdEnd = id.indexOf(')');
+        return POSITIONAL_SEGMENT.matcher(ruleIdEnd < 0 ? id : id.substring(ruleIdEnd)).find();
+    }
+
     private String deriveStructuredIdFromAncestor(EObject element, XMIResource xmiResource) {
         // Find nearest ancestor with a structured ID (starts with "(esm/")
         EObject ancestor = element;

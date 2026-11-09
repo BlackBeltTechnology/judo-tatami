@@ -283,7 +283,7 @@ public class EsmAccesspoint2PsmAccesspointTest {
         assertEquals(actorType.get(), psmAccess1.get().eContainer());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmAccess1Target = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
-                .filter(t -> t.getName().contains(entityTypeForAccess1.getName()))
+                .filter(t -> t.getName().equals(entityTypeForAccess1.getName()))
                 .findAny();
         assertTrue(psmAccess1Target.isPresent());
 
@@ -295,7 +295,7 @@ public class EsmAccesspoint2PsmAccesspointTest {
         assertEquals(actorType.get(), psmAccess2.get().eContainer());
 
         final Optional<hu.blackbelt.judo.meta.psm.service.TransferObjectType> psmAccess2Target = allPsm(hu.blackbelt.judo.meta.psm.service.TransferObjectType.class)
-                .filter(t -> t.getName().contains(entityTypeForAccess2.getName()))
+                .filter(t -> t.getName().equals(entityTypeForAccess2.getName()))
                 .findAny();
         assertTrue(psmAccess2Target.isPresent());
 
