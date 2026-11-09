@@ -375,6 +375,13 @@ public final class Esm2PsmTransformationRuleNames {
     public static final String SUFFIX_REMOVE_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT = "RemoveReferenceTransferOperationForRelationFeature/Input";
     public static final String SUFFIX_REMOVE_REFERENCE_TRANSFER_OPERATION_FOR_RELATION_INPUT_CARDINALITY = "RemoveReferenceTransferOperationForRelationFeature/Input/Cardinality";
 
+    // ExportOperationForRelation (BoundOperation on the entity)
+    public static final String SUFFIX_EXPORT_OPERATION_FOR_RELATION = "ExportOperationForRelation";
+    public static final String SUFFIX_EXPORT_OPERATION_FOR_RELATION_INPUT = "ExportOperationForRelation/Input";
+    public static final String SUFFIX_EXPORT_OPERATION_FOR_RELATION_INPUT_CARDINALITY = "ExportOperationForRelation/Input/Cardinality";
+    public static final String SUFFIX_EXPORT_OPERATION_FOR_RELATION_OUTPUT = "ExportOperationForRelation/Output";
+    public static final String SUFFIX_EXPORT_OPERATION_FOR_RELATION_OUTPUT_CARDINALITY = "ExportOperationForRelation/Output/Cardinality";
+
     // ExportTransferOperation
     public static final String SUFFIX_EXPORT_TRANSFER_OPERATION_FOR_RELATION = "ExportTransferOperationForRelation";
     public static final String SUFFIX_EXPORT_TRANSFER_OPERATION_FOR_RELATION_BEHAVIOUR = "ExportTransferOperationForRelation/Behaviour";
