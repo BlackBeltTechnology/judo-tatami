@@ -90,68 +90,21 @@ public class Asm2ScriptWork extends AbstractTransformationWork {
 
         TransformationMode mode = workParam.getTransformationMode();
 
-        switch (mode) {
-            case ETL:
-                executeEtl(asmModel.get(), measureModel.orElse(null), scriptModel);
-                break;
-            case ZETA:
-                executeZeta(asmModel.get(), measureModel.orElse(null), scriptModel);
-                break;
-            case DUAL:
-                executeDual(asmModel.get(), measureModel.orElse(null), scriptModel);
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown transformation mode: " + mode);
+        // ASM to Script is implemented in Java only (no ETL, no Zeta transformation): every mode runs the same
+        // implementation exactly once.
+        if (mode == TransformationMode.DUAL) {
+            log.debug("ASM to Script has a single (Java) implementation; DUAL mode runs it once, no comparison");
+        } else if (mode != TransformationMode.ETL && mode != TransformationMode.ZETA) {
+            throw new IllegalArgumentException("Unknown transformation mode: " + mode);
         }
+        executeJava(asmModel.get(), measureModel.orElse(null), scriptModel);
     }
 
-    private void executeEtl(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
+    private void executeJava(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
+        log.info("Executing ASM to Script (Java implementation)");
         executeAsm2Script(Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
                 .asmModel(asmModel)
                 .measureModel(measureModel)
                 .scriptModel(scriptModel));
-    }
-
-    private void executeZeta(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
-        try {
-            Asm2ScriptZeta.executeAsm2ScriptTransformation(
-                    Asm2ScriptZeta.Asm2ScriptZetaParameter.asm2ScriptZetaParameter()
-                            .asmModel(asmModel)
-                            .measureModel(measureModel)
-                            .scriptModel(scriptModel)
-                            .log(log)
-                            .build()
-            );
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented, falling back to ETL: {}", e.getMessage());
-            executeEtl(asmModel, measureModel, scriptModel);
-        } catch (Exception e) {
-            log.error("Zeta transformation failed, falling back to ETL", e);
-            executeEtl(asmModel, measureModel, scriptModel);
-        }
-    }
-
-    private void executeDual(AsmModel asmModel, MeasureModel measureModel, ScriptModel scriptModel) {
-        // Execute Epsilon first
-        log.info("Executing Epsilon ASM to Script transformation");
-        executeEtl(asmModel, measureModel, scriptModel);
-        
-        // Try Zeta for comparison (when available)
-        try {
-            log.info("Executing Zeta ASM to Script transformation for comparison");
-            Asm2ScriptZeta.executeAsm2ScriptTransformation(
-                    Asm2ScriptZeta.Asm2ScriptZetaParameter.asm2ScriptZetaParameter()
-                            .asmModel(asmModel)
-                            .measureModel(measureModel)
-                            .scriptModel(scriptModel)
-                            .log(log)
-                            .build()
-            );
-            // TODO: Add comparison logic when Zeta is implemented
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented for dual mode comparison: {}", e.getMessage());
-        } catch (Exception e) {
-            log.warn("Zeta transformation failed in dual mode: {}", e.getMessage());
-        }
     }
 }

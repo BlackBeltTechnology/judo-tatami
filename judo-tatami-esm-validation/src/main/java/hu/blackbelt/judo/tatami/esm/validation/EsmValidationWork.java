@@ -31,8 +31,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Optional;
 
 /**
- * ESM validation work. ValidationMode ZETA (default) runs in this (Epsilon-free) artifact; EPSILON, DUAL and the
- * Zeta-to-Epsilon fallback delegate to the optional {@link EsmValidationEtlEngine} add-on ({@code judo-tatami-esm-validation-etl}).
+ * ESM validation work. ValidationMode ZETA (default) runs in this (Epsilon-free) artifact; EPSILON and DUAL
+ * delegate to the optional {@link EsmValidationEtlEngine} add-on ({@code judo-tatami-esm-validation-etl}).
  * See change: split-etl-artifacts.
  */
 @Slf4j
@@ -90,17 +90,12 @@ public class EsmValidationWork extends AbstractTransformationWork {
     }
 
     private void executeZeta(EsmModel esmModel) throws Exception {
-        try {
-            EsmValidationZeta.validateEsm(
-                    EsmValidationZeta.EsmValidationZetaParameter.esmValidationZetaParameter()
-                            .esmModel(esmModel)
-                            .log(log)
-                            .build()
-            );
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta validation not yet implemented, falling back to Epsilon: {}", e.getMessage());
-            executeEpsilon(esmModel);
-        }
+        EsmValidationZeta.validateEsm(
+                EsmValidationZeta.EsmValidationZetaParameter.esmValidationZetaParameter()
+                        .esmModel(esmModel)
+                        .log(log)
+                        .build()
+        );
     }
 
     private void executeDual(EsmModel esmModel) throws Exception {
