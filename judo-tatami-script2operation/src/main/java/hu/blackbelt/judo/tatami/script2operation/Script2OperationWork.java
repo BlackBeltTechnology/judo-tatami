@@ -84,73 +84,24 @@ public class Script2OperationWork extends AbstractTransformationWork {
 
         TransformationMode mode = workParam.getTransformationMode();
 
-        InputStream script2OperationBundle;
-        switch (mode) {
-            case ETL:
-                script2OperationBundle = executeEtl(scriptModel.get());
-                break;
-            case ZETA:
-                script2OperationBundle = executeZeta(scriptModel.get());
-                break;
-            case DUAL:
-                script2OperationBundle = executeDual(scriptModel.get());
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown transformation mode: " + mode);
+        // Script to Operation is implemented in Java only (no ETL, no Zeta transformation): every mode runs the same
+        // implementation exactly once. Exceptions from it propagate.
+        if (mode == TransformationMode.DUAL) {
+            log.debug("Script to Operation has a single (Java) implementation; DUAL mode runs it once, no comparison");
+        } else if (mode != TransformationMode.ETL && mode != TransformationMode.ZETA) {
+            throw new IllegalArgumentException("Unknown transformation mode: " + mode);
         }
+        InputStream script2OperationBundle = executeJava(scriptModel.get());
 
         checkState(script2OperationBundle != null, "No InputStream created");
         getTransformationContext().put(OPERATION_OUTPUT, script2OperationBundle);
     }
 
-    private InputStream executeEtl(ScriptModel scriptModel) throws Exception {
+    private InputStream executeJava(ScriptModel scriptModel) throws Exception {
+        log.info("Executing Script to Operation (Java implementation)");
         return executeScript2OperationGeneration(Script2Operation.Script2OperationParameter
                 .script2OperationParameter()
                 .scriptModel(scriptModel)
                 .metricsCollector(metricsCollector));
-    }
-
-    private InputStream executeZeta(ScriptModel scriptModel) throws Exception {
-        try {
-            return Script2OperationZeta.executeScript2OperationTransformation(
-                    Script2OperationZeta.Script2OperationZetaParameter.script2OperationZetaParameter()
-                            .scriptModel(scriptModel)
-                            .metricsCollector(metricsCollector)
-                            .log(log)
-                            .build()
-            );
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented, falling back to ETL: {}", e.getMessage());
-            return executeEtl(scriptModel);
-        }
-    }
-
-    private InputStream executeDual(ScriptModel scriptModel) throws Exception {
-        // Execute Epsilon first as the primary result
-        log.info("Executing Epsilon Script to Operation transformation");
-        InputStream epsilonResult = executeEtl(scriptModel);
-        
-        // Try Zeta for comparison (when available)
-        try {
-            log.info("Executing Zeta Script to Operation transformation for comparison");
-            InputStream zetaResult = Script2OperationZeta.executeScript2OperationTransformation(
-                    Script2OperationZeta.Script2OperationZetaParameter.script2OperationZetaParameter()
-                            .scriptModel(scriptModel)
-                            .metricsCollector(metricsCollector)
-                            .log(log)
-                            .build()
-            );
-            // TODO: Add comparison logic when Zeta is implemented
-            // For now, close the Zeta result and return Epsilon result
-            if (zetaResult != null) {
-                zetaResult.close();
-            }
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented for dual mode comparison: {}", e.getMessage());
-        } catch (Exception e) {
-            log.warn("Zeta transformation failed in dual mode: {}", e.getMessage());
-        }
-        
-        return epsilonResult;
     }
 }

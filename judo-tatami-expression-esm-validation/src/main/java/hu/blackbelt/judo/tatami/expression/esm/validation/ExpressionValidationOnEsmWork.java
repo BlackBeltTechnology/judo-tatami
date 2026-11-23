@@ -100,19 +100,14 @@ public class ExpressionValidationOnEsmWork extends AbstractTransformationWork {
     }
 
     private void executeZeta(EsmModel esmModel, ExpressionModel expressionModel) throws Exception {
-        try {
-            ExpressionValidationOnEsmZeta.validateExpressionOnEsm(
-                    ExpressionValidationOnEsmZeta.ExpressionValidationOnEsmZetaParameter
-                            .expressionValidationOnEsmZetaParameter()
-                            .esmModel(esmModel)
-                            .expressionModel(expressionModel)
-                            .log(log)
-                            .build()
-            );
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta validation not yet implemented, falling back to Epsilon: {}", e.getMessage());
-            executeEpsilon(esmModel, expressionModel);
-        }
+        ExpressionValidationOnEsmZeta.validateExpressionOnEsm(
+                ExpressionValidationOnEsmZeta.ExpressionValidationOnEsmZetaParameter
+                        .expressionValidationOnEsmZetaParameter()
+                        .esmModel(esmModel)
+                        .expressionModel(expressionModel)
+                        .log(log)
+                        .build()
+        );
     }
 
     private void executeDual(EsmModel esmModel, ExpressionModel expressionModel) throws Exception {
