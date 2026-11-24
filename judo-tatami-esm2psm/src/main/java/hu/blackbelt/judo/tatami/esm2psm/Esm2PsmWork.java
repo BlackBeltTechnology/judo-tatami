@@ -128,28 +128,23 @@ public class Esm2PsmWork extends AbstractTransformationWork {
     }
 
     private void executeZeta(EsmModel esmModel, PsmModel psmModel, Esm2PsmWorkParameter workParam) throws Exception {
-        try {
-            Esm2PsmTransformationTrace esm2PsmTransformationTrace = Esm2PsmZeta.executeEsm2PsmTransformation(
-                    Esm2PsmZeta.Esm2PsmZetaParameter.esm2PsmZetaParameter()
-                            .esmModel(esmModel)
-                            .psmModel(psmModel)
-                            .stringMaxLength(workParam.stringMaxLength)
-                            .log(getTransformationContext().getByClass(Logger.class).orElse(log))
-                            .createTrace(workParam.createTrace)
-                            .useCache(workParam.useCache)
-                            .parallel(workParam.parallel)
-                            .generateActors(workParam.generateActors)
-                            .generateOperations(workParam.generateOperations)
-                            .generateBehaviours(workParam.generateBehaviours)
-                            .generateTransferObjectTypes(workParam.generateTransferObjectTypes)
-                            .generateDefaultTransferObjectTypes(workParam.generateDefaultTransferObjectTypes)
-                            .build()
-            );
-            getTransformationContext().put(esm2PsmTransformationTrace);
-        } catch (UnsupportedOperationException e) {
-            log.warn("Zeta transformation not yet implemented, falling back to ETL: {}", e.getMessage());
-            executeEtl(esmModel, psmModel, workParam);
-        }
+        Esm2PsmTransformationTrace esm2PsmTransformationTrace = Esm2PsmZeta.executeEsm2PsmTransformation(
+                Esm2PsmZeta.Esm2PsmZetaParameter.esm2PsmZetaParameter()
+                        .esmModel(esmModel)
+                        .psmModel(psmModel)
+                        .stringMaxLength(workParam.stringMaxLength)
+                        .log(getTransformationContext().getByClass(Logger.class).orElse(log))
+                        .createTrace(workParam.createTrace)
+                        .useCache(workParam.useCache)
+                        .parallel(workParam.parallel)
+                        .generateActors(workParam.generateActors)
+                        .generateOperations(workParam.generateOperations)
+                        .generateBehaviours(workParam.generateBehaviours)
+                        .generateTransferObjectTypes(workParam.generateTransferObjectTypes)
+                        .generateDefaultTransferObjectTypes(workParam.generateDefaultTransferObjectTypes)
+                        .build()
+        );
+        getTransformationContext().put(esm2PsmTransformationTrace);
     }
 
     public static void main(String[] args) throws Exception {

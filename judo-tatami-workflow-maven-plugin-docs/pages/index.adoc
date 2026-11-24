@@ -225,7 +225,14 @@ Default: `false`
 +
 Default: `true`
 
-<42> (Optional) Validate model on load and save
+<42> (Optional) Validate the models. When `true` the ESM input is validated, and the PSM that the ESM to PSM
+transformation produced is validated too, before the PSM to ASM transformation (a PSM input is validated once,
+before the PSM to ASM transformation). A PSM validation error stops the workflow; no ASM is produced.
+Set `false` to skip the PSM validation of ESM input.
++
+In `ETL` transformation mode (system property `judo.transformation.mode=ETL`) the PSM validation runs the EVL
+implementation, which needs the `hu.blackbelt.judo.tatami:judo-tatami-psm-validation-etl` artifact as a plugin
+dependency. The default `ZETA` mode runs the Java implementation and needs no extra artifact.
 +
 Default: `false`
 

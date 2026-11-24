@@ -65,6 +65,7 @@
 							<esmGeneratorMethodName>fullDemo</esmGeneratorMethodName>
 							<destination>${basedir}/target/classes/esm/general</destination>
 							<dialectList>hsqldb,postgresql</dialectList>
+							<validateModels>true</validateModels>
 						</configuration>
 					</execution>
 
@@ -78,6 +79,7 @@
 							<esmModelFile>${basedir}/target/classes/esm/northwind-esm.model</esmModelFile>
 							<destination>${basedir}/target/classes/esm/file</destination>
 							<dialectList>hsqldb,postgresql</dialectList>
+							<validateModels>true</validateModels>
 						</configuration>
 					</execution>
 
@@ -118,6 +120,7 @@
 							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/strip</destination>
 							<dialectList>hsqldb,postgresql</dialectList>
+							<validateModels>true</validateModels>
 							<generateActors>false</generateActors>
 							<generateOperations>false</generateOperations>
 							<generateBehaviours>false</generateBehaviours>
