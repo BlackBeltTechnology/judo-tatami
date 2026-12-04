@@ -10,9 +10,7 @@ Transforms Architecture Specific Models (ASM) into Script models by extracting J
 - `Asm2ScriptWork` — Extends `AbstractTransformationWork`; integrates into the workflow engine via `TransformationContext`.
 - `Asm2ScriptTranformationSerivce` — OSGi `@Component` for automatic transformation when ASM + Measure model pairs are registered.
 - `Asm2ScriptTransformationModelServiceTracker` — Extends `AbstractModelPairTracker<AsmModel, MeasureModel>`; detects model pair registration and triggers transformation.
-
 ## Requirements
-
 ### Requirement: ASM to Script transformation
 
 The system SHALL extract JCL code from ASM model elements and produce a `ScriptModel`.
@@ -39,3 +37,21 @@ The system SHALL automatically trigger transformation when both `AsmModel` and `
 - **GIVEN** the bundle is active and `Asm2ScriptTransformationModelServiceTracker` is watching
 - **WHEN** an `AsmModel` and `MeasureModel` with the same name are registered
 - **THEN** `install()` is called and the ASM-to-Script transformation executes
+
+### Requirement: One Java implementation, run once in every mode
+`Asm2ScriptWork` SHALL call the Java implementation (`Asm2Script.executeAsm2Script`) exactly once in `ETL`, `ZETA`
+and `DUAL` mode, SHALL log it at INFO as the Java implementation, and SHALL NOT log a fallback. Exceptions from the
+implementation SHALL propagate. `DUAL` mode SHALL log at DEBUG that the stage has one implementation.
+
+#### Scenario: Default ZETA mode
+- **GIVEN** an ASM and a measure model in the context
+- **WHEN** `Asm2ScriptWork` runs in its default mode
+- **THEN** the script model is populated
+- **AND** the INFO line "Executing ASM to Script (Java implementation)" is logged once
+- **AND** no WARN or ERROR line containing "falling back" is logged
+
+#### Scenario: ETL and DUAL mode
+- **WHEN** `Asm2ScriptWork` runs in `ETL` and in `DUAL` mode on the same models
+- **THEN** both script models have the same content count as the ZETA one
+- **AND** no Zeta comparison WARN is logged
+
