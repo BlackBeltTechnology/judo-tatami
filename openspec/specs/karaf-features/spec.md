@@ -18,9 +18,7 @@ The `feature.xml` file defines 30+ Karaf features organized into layers:
 **Validation features** — `judo-tatami-validation-psm`, `judo-tatami-validation-asm`, `judo-tatami-validation-esm`, `judo-tatami-validation-expression-asm`, `judo-tatami-validation-expression-psm`, `judo-tatami-validation-expression-esm`.
 
 **Master feature** — `judo-tatami-workflow` aggregates all transformation and validation features.
-
 ## Requirements
-
 ### Requirement: Modular feature installation
 
 Each Karaf feature SHALL be independently installable with its required dependencies.
@@ -47,3 +45,26 @@ Each feature SHALL declare its required dependencies so Karaf resolves the full 
 - **GIVEN** a feature depending on metamodel features
 - **WHEN** the feature is installed
 - **THEN** all required metamodel features are automatically resolved and installed first
+
+### Requirement: ASM to Query feature
+
+The feature repository SHALL define a `judo-tatami-asm2query` feature, modelled on its `judo-tatami-asm2expression`
+feature. It SHALL install the meta ASM, expression, expression-asm, measure, JQL and query features plus
+`judo-tatami-core`, and the `judo-tatami-asm2query` bundle at `${judo-tatami-base-version}`. A
+`judo-tatami-meta-query` feature, modelled on `judo-tatami-meta-asm`, SHALL carry the query metamodel bundle.
+
+#### Scenario: Query feature installs
+- **GIVEN** a running Karaf container with the feature repository registered
+- **WHEN** `feature:install judo-tatami-asm2query` is executed
+- **THEN** the `judo-tatami-asm2query` bundle and the query metamodel bundle are installed and resolve
+
+### Requirement: Workflow feature depends on the query feature
+
+The `judo-tatami-workflow` feature SHALL depend on the `judo-tatami-asm2query` feature, as it depends on
+`judo-tatami-asm2expression`, so the workflow bundle resolves the `hu.blackbelt.judo.tatami.asm2query` package.
+
+#### Scenario: Workflow feature resolves the query bundle
+- **GIVEN** a running Karaf container with the feature repository registered
+- **WHEN** `feature:install judo-tatami-workflow` is executed
+- **THEN** the `judo-tatami-asm2query` feature is installed and the workflow bundle resolves
+

@@ -11,9 +11,7 @@ Generates Java operation classes from a Script model, compiles them at runtime u
 - `Script2OperationService` — OSGi `@Component` that installs generated bundles into the OSGi framework via `BundleContext`.
 - `Script2OperationScriptModelTracker` — Extends `AbstractModelTracker<ScriptModel>`.
 - Constants: `SCRIPT_COMPILE` and `SCRIPT_PACKAGE` for metrics tracking phases.
-
 ## Requirements
-
 ### Requirement: Java code generation from Script model
 
 The system SHALL generate compilable Java source files from Script model entries.
@@ -59,3 +57,21 @@ The system SHALL package compiled classes into an OSGi-compliant JAR with manife
 - **GIVEN** a generated operation bundle `InputStream`
 - **WHEN** `install(ScriptModel, BundleContext)` is called
 - **THEN** the bundle is installed and started in the OSGi container
+
+### Requirement: One Java implementation, run once in every mode
+`Script2OperationWork` SHALL call the Java implementation (`Script2Operation.executeScript2OperationGeneration`)
+exactly once in `ETL`, `ZETA` and `DUAL` mode, SHALL log it at INFO as the Java implementation, and SHALL NOT log a
+fallback or a Zeta comparison. `DUAL` mode SHALL log at DEBUG that the stage has one implementation.
+
+#### Scenario: Default ZETA mode
+- **GIVEN** the script model of a Northwind ASM in the context
+- **WHEN** `Script2OperationWork` runs in its default mode
+- **THEN** the operation bundle stream is stored in the context
+- **AND** the INFO line "Executing Script to Operation (Java implementation)" is logged once
+- **AND** no WARN line containing "falling back" is logged
+
+#### Scenario: DUAL mode
+- **WHEN** `Script2OperationWork` runs in `DUAL` mode
+- **THEN** the Java implementation runs once
+- **AND** no Zeta comparison WARN is logged
+
