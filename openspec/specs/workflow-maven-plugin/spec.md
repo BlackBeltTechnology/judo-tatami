@@ -14,9 +14,7 @@ Exposes the JUDO Tatami transformation workflows as Maven plugin goals, enabling
 ### Shared Parameters
 
 All Mojos accept: `ignoreEsm2Psm`, `ignorePsm2Asm`, `ignoreAsm2Rdbms`, `ignoreAsm2Keycloak`, `ignoreAsm2Script`, `ignoreScript2Operation`, `ignoreRdbms2Liquibase`, `ignoreAsm2Expression`, `validateModels`, `runInParallel`, `enableMetrics`, `useCache`, `stringMaxLength`, `dialectList`, RDBMS naming/prefix configuration, and generation flags.
-
 ## Requirements
-
 ### Requirement: ESM workflow Maven goal
 
 The `esm-default-workflow` goal SHALL execute the full ESM-based transformation pipeline during Maven compile phase.
@@ -58,6 +56,11 @@ All Maven plugin parameters SHALL be correctly mapped to `DefaultWorkflowSetupPa
 - **WHEN** the goal executes
 - **THEN** the ASM→Script transformation step is skipped
 
+#### Scenario: Query ignore flag
+- **GIVEN** `ignoreAsm2Query` is set to `true` in the plugin configuration
+- **WHEN** the goal executes
+- **THEN** the ASM→Query transformation step is skipped
+
 ### Requirement: Classpath handling
 
 ESM and PSM generator Mojos SHALL set up the correct classloader including project dependencies.
@@ -66,3 +69,18 @@ ESM and PSM generator Mojos SHALL set up the correct classloader including proje
 - **GIVEN** a generator class defined in a project dependency
 - **WHEN** `setContextClassLoader()` is called
 - **THEN** the generator class is loadable from the thread's context classloader
+
+### Requirement: Query model stage parameter
+
+All workflow Mojos (`DefaultWorkflowMojo`, `EsmDefaultWorkflowMojo`, `PsmDefaultWorkflowMojo`) SHALL accept an `ignoreAsm2Query` parameter, default `false`, and map it to `DefaultWorkflowSetupParameters`.
+
+#### Scenario: Default build writes the query file
+- **GIVEN** `ignoreAsm2Query` is not configured
+- **WHEN** `mvn compile` executes a workflow goal
+- **THEN** the `destination` directory contains `<name>-query.model` next to the ASM and expression models
+
+#### Scenario: Query stage disabled
+- **GIVEN** `ignoreAsm2Query` is set to `true`
+- **WHEN** the goal executes
+- **THEN** no query model is built and no `<name>-query.model` is written
+
