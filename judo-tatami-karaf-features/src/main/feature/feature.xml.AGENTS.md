@@ -5,7 +5,7 @@ Declares Karaf feature repositories and bundle sets for `judo-tatami-meta-*`, `j
 ## Epsilon-free core
 
 - `epsilon-runtime` removed from `judo-tatami-core` and all `judo-tatami-meta-*` (incl. `judo-tatami-meta-psm`, 3-space indent).
-- Explicit prerequisites replace what `epsilon-runtime` pulled transitively: meta features `eclipse-emf` + `guava-30` (`meta-keycloak` also `jackson-core`); core `eclipse-emf`, `guava-30`, `jackson-core`, `apache-commons-io`, `apache-commons-lang3`.
+- Explicit prerequisites replace what `epsilon-runtime` pulled transitively: meta features `eclipse-emf` + `guava-33` (`meta-keycloak` also `jackson-core`); core `eclipse-emf`, `guava-33`, `jackson-core`, `apache-commons-io`, `apache-commons-lang3`.
 - `judo-tatami-meta-script-asm` no longer requires `epsilon-runtime`: judo-meta-script adapter-script-asm/-esm manifests dropped 6 unused Epsilon Import-Package entries; built bundles import no Epsilon. Needs judo-meta-script build with that fix (released 1.0.2.20260511 develop still imports Epsilon mandatory).
 - `epsilon-runtime` remains only on the `-etl` features.
 - Closure: `judo-tatami-psm2asm`, `-core`, `-esm2psm`, `-workflow`, `-meta-script-asm` have no Epsilon; only `-etl` features / `judo-tatami-etl` umbrella bring it.
@@ -23,8 +23,10 @@ Declares Karaf feature repositories and bundle sets for `judo-tatami-meta-*`, `j
 
 ## Query model features
 
-- `judo-tatami-meta-query` — modelled on `judo-tatami-meta-asm`: `eclipse-emf`, `osgi-utils`, `guava-30`, the three `judo.zeta` bundles, `hu.blackbelt.judo.meta.query.osgi` (`${judo-meta-query-version}`).
+- `judo-tatami-meta-query` — modelled on `judo-tatami-meta-asm`: `eclipse-emf`, `osgi-utils`, `guava-33`, the three `judo.zeta` bundles, `hu.blackbelt.judo.meta.query.osgi` (`${judo-meta-query-version}`).
 - `judo-tatami-asm2query` — modelled on `judo-tatami-asm2expression`: meta asm / query / expression / measure / jql, core, `judo-tatami-meta-expression-asm`, `judo-tatami-asm2expression`, bundle `judo-tatami-asm2query` (`${judo-tatami-base-version}`). No `osgi.service` capability: the work only fills the context.
 - `judo-tatami-workflow` requires `judo-tatami-asm2query` (the workflow bundle imports `hu.blackbelt.judo.meta.query.runtime`). `pom.xml` verify list and bundle dependencies gained both. Platform keeps its own copy (D9).
 
 See change: split-etl-artifacts, persisted-query-model.
+
+- **JNG-6488** Guava/Guice features: `guava-33` (was `guava-30`), `guice` = `guice-6`.
