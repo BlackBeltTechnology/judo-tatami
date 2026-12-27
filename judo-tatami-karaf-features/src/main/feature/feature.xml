@@ -28,7 +28,7 @@
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <!-- ASM meta bundle imports hu.blackbelt.judo.zeta.* -->
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
@@ -40,7 +40,7 @@
         <!-- same closure as judo-tatami-meta-asm: the query meta bundle imports emf, osgi-utils and hu.blackbelt.judo.zeta.* -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.validation-core/${judo-zeta-version}</bundle>
@@ -51,7 +51,7 @@
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.esm.osgi/${judo-meta-esm-version}</bundle>
     </feature>
 
@@ -59,7 +59,7 @@
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <!-- PSM meta bundle imports hu.blackbelt.judo.zeta.* -->
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
@@ -73,7 +73,7 @@
         <feature>guice</feature>
         <feature>eclipse-xtext</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.jql.osgi/${judo-meta-jql-version}</bundle>
     </feature>
 
@@ -81,7 +81,7 @@
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.osgi/${judo-meta-expression-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.measure/${judo-meta-expression-version}</bundle>
     </feature>
@@ -90,7 +90,7 @@
         <feature>judo-tatami-meta-asm</feature>
         <feature>judo-tatami-meta-expression</feature>
         <feature>judo-tatami-meta-measure</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.asm/${judo-meta-expression-asm-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.builder.jql/${judo-meta-expression-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.builder.jql.asm/${judo-meta-expression-asm-version}</bundle>
@@ -99,7 +99,7 @@
     <feature name="judo-tatami-meta-expression-psm" version="${project.version}" description="JUDO Tatami, Expression Model for PSM" install="false">
         <feature>judo-tatami-meta-psm</feature>
         <feature>judo-tatami-meta-expression</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.expression.model.adapter.psm/${judo-meta-expression-psm-version}</bundle>
     </feature>
 
@@ -107,7 +107,7 @@
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <!-- Measure meta bundle imports hu.blackbelt.judo.zeta.* -->
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
@@ -119,7 +119,7 @@
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <!-- RDBMS meta bundle imports hu.blackbelt.judo.zeta.* -->
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
@@ -133,7 +133,7 @@
         <feature>eclipse-emf</feature>
         <feature>cxf-jackson</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <!-- Keycloak meta bundle imports hu.blackbelt.judo.zeta.* -->
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
@@ -145,14 +145,14 @@
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <bundle>mvn:hu.blackbelt.judo.meta/hu.blackbelt.judo.meta.liquibase.osgi/${judo-meta-liquibase-version}</bundle>
     </feature>
 
     <feature name="judo-tatami-meta-jcl" version="${project.version}" description="JUDO Tatami, JCL Model " install="false">
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <feature>judo-tatami-meta-jql</feature>
         <feature>guava</feature>
         <feature>guice</feature>
@@ -165,7 +165,7 @@
         <feature>eclipse-emf</feature>
         <feature>judo-tatami-meta-expression</feature>
         <feature>osgi-utils</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <!-- Script meta bundle imports hu.blackbelt.judo.zeta.* -->
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.annotations/${judo-zeta-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.zeta/hu.blackbelt.judo.zeta.common/${judo-zeta-version}</bundle>
@@ -204,7 +204,7 @@
         <feature>apache-commons-io</feature>
         <feature>apache-commons-lang3</feature>
         <feature>guava</feature>
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <feature>eclipse-emf</feature>
         <feature>gson</feature>
         <feature>judo-tatami-meta-asm</feature>
@@ -372,7 +372,7 @@
     </feature>
 
     <feature name="judo-tatami-java-compiler" version="${project.version}" description="JUDO Tatami Java Compiler" install="false">
-        <feature>guava-30</feature>
+        <feature>guava-33</feature>
         <feature>scr</feature>
         <bundle>mvn:hu.blackbelt.bundles.eclipse-jdt-ecj/org.eclipse.jdt.ecj/3.21.0_2</bundle>
         <bundle>mvn:hu.blackbelt/java-embedded-compiler/${java-embedded-compiler-version}</bundle>
