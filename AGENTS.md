@@ -157,7 +157,7 @@ descriptor is documented in its own directory `AGENTS.md`.
 - **Google Guava** (v30.0-jre) — Core utilities
 - **Java Embedded Compiler** (v1.1.0) — Runtime Java compilation (JDT and ECJ backends)
 - **CXF** (v3.5.6) with **Jackson** (v2.17.2) — REST/JSON support
-- **Lombok** (v1.18.34) — Boilerplate reduction
+- **Lombok** (v1.18.48) — Boilerplate reduction
 
 ### Metamodel dependencies (`judo-meta-*`)
 
@@ -180,9 +180,9 @@ model), `judo-meta-liquibase` (database migration model), `judo-meta-keycloak`
 
 - **Maven Surefire** (v3.5.1) — Test runner
 - **JUnit 5 Jupiter** (v5.5.1) — Test framework
-- **Mockito** (v4.8.0) — Mocking framework
+- **Mockito** (v5.25.0) — Mocking framework
 - **Hamcrest** — Assertion matchers
-- **JaCoCo** (v0.8.12) — Code coverage
+- **JaCoCo** (v0.8.16) — Code coverage
 - **SonarQube** (v3.9.1) — Static analysis (on `develop` branch)
 
 ## Development environment
