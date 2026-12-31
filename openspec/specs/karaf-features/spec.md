@@ -18,7 +18,9 @@ The `feature.xml` file defines 30+ Karaf features organized into layers:
 **Validation features** — `judo-tatami-validation-psm`, `judo-tatami-validation-asm`, `judo-tatami-validation-esm`, `judo-tatami-validation-expression-asm`, `judo-tatami-validation-expression-psm`, `judo-tatami-validation-expression-esm`.
 
 **Master feature** — `judo-tatami-workflow` aggregates all transformation and validation features.
+
 ## Requirements
+
 ### Requirement: Modular feature installation
 
 Each Karaf feature SHALL be independently installable with its required dependencies.
@@ -68,3 +70,17 @@ The `judo-tatami-workflow` feature SHALL depend on the `judo-tatami-asm2query` f
 - **WHEN** `feature:install judo-tatami-workflow` is executed
 - **THEN** the `judo-tatami-asm2query` feature is installed and the workflow bundle resolves
 
+### Requirement: Features resolve on Karaf 4.5 without CXF
+
+Every feature in `feature.xml` SHALL resolve on Apache Karaf 4.5. No feature SHALL depend on a CXF feature, because no
+installed bundle imports a CXF or JAX-RS package. A container that needs CXF SHALL install the CXF features itself.
+
+#### Scenario: Features are verified without a CXF repository
+- **GIVEN** the feature repositories of Karaf 4.5.1, with no CXF feature repository
+- **WHEN** the `verify` goal of `karaf-maven-plugin` runs on the feature descriptor
+- **THEN** every feature resolves
+
+#### Scenario: Transformation runs on Karaf 4.5
+- **GIVEN** a Karaf 4.5.1 container with the feature repository registered
+- **WHEN** the `judo-tatami-psm2asm` feature is installed and a PSM model is transformed
+- **THEN** the transformation produces a non-empty ASM model

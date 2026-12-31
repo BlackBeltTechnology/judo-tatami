@@ -69,7 +69,6 @@
                                         <descriptor>mvn:org.apache.karaf.features/standard/${karaf-version}/xml/features</descriptor>
                                         <descriptor>mvn:org.apache.karaf.features/enterprise/${karaf-version}/xml/features</descriptor>
                                         <descriptor>mvn:org.apache.karaf.features/spring/${karaf-version}/xml/features</descriptor>
-                                        <descriptor>mvn:org.apache.cxf.karaf/apache-cxf/${cxf-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/google-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/antlr-features/${karaf-features-version}/xml/features</descriptor>
                                         <descriptor>mvn:hu.blackbelt.karaf.features/bouncycastle-features/${karaf-features-version}/xml/features</descriptor>
@@ -178,14 +177,6 @@
                     <classifier>features</classifier>
                     <type>xml</type>
                     <version>${karaf-version}</version>
-                    <scope>provided</scope>
-                </dependency>
-                <dependency>
-                    <groupId>org.apache.cxf.karaf</groupId>
-                    <artifactId>apache-cxf</artifactId>
-                    <classifier>features</classifier>
-                    <type>xml</type>
-                    <version>${cxf-version}</version>
                     <scope>provided</scope>
                 </dependency>
 

@@ -131,7 +131,6 @@
         <feature>jackson-core</feature>
         <!-- formerly provided transitively by epsilon-runtime (split-etl-artifacts) -->
         <feature>eclipse-emf</feature>
-        <feature>cxf-jackson</feature>
         <feature>osgi-utils</feature>
         <feature>guava-33</feature>
         <!-- Keycloak meta bundle imports hu.blackbelt.judo.zeta.* -->
@@ -208,7 +207,6 @@
         <feature>eclipse-emf</feature>
         <feature>gson</feature>
         <feature>judo-tatami-meta-asm</feature>
-        <feature>cxf-jackson</feature>
         <bundle>mvn:hu.blackbelt.bundles.throwing-function/com.pivovarit.throwing-function/1.5.1_1</bundle>
         <bundle>mvn:com.fasterxml.jackson.datatype/jackson-datatype-jsr310/${jackson-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo/judo-dao-api/${judo-dao-api-version}</bundle>
