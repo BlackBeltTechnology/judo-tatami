@@ -4,7 +4,7 @@ Test-only Pax Exam module (packaging `jar`; `maven.install.skip` + `maven.deploy
 
 ## Contents
 
-- `pom.xml` — Pax Exam 4.13.5 Karaf container; `apache-karaf` zip `${karaf-version}` (4.4.7); Karaf features core API; test-scope `judo-tatami-psm2asm`; `judo-tatami-karaf-features` xml/features deps for reactor build order; `surefire-junit47`.
+- `pom.xml` — Pax Exam 4.13.5 Karaf container; `apache-karaf` zip `${karaf-version}` (4.5.1); Karaf features core API; test-scope `judo-tatami-psm2asm`; `judo-tatami-karaf-features` xml/features deps for reactor build order; `surefire-junit47`.
 - `src/test/resources/test-features.xml` — filtered. Repositories = karaf-features descriptors + epsilon features + `judo-tatami-karaf-features`. Feature `test` = `wrap`, `scr`, `config` prerequisites + `judo-tatami-psm2asm`.
 - `src/test/java/hu/blackbelt/judo/tatami/osgi/itest/` — `TransformationModeKarafITest`.
 

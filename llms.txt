@@ -7,7 +7,7 @@ Key facts:
 - Transformations implemented with Eclipse Epsilon EOL scripts
 - Pipeline flows through three abstraction layers: PSM (Platform Specific Model) -> ASM (Architecture Specific Model) -> LSM (Logical Storage Model)
 - OSGi bundles deployed in Apache Karaf containers; Maven plugin for standalone build-time use
-- Core dependencies: Google Guice, Java Embedded Compiler, Apache CXF, Jackson
+- Core dependencies: Google Guice, Java Embedded Compiler, Jackson
 - License: Eclipse Public License 2.0 (EPL-2.0)
 
 ## Docs
