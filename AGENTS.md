@@ -37,7 +37,7 @@ Position relative to its neighbours:
 
 **Repository:** BlackBeltTechnology/judo-tatami ·
 **Artifact:** `hu.blackbelt.judo.tatami:judo-tatami-parent` (aggregator POM,
-version `1.1.0-SNAPSHOT`) ·
+version `2.0.0-SNAPSHOT`) ·
 **License:** EPL-2.0 · **Java:** 21 ·
 **Build:** Maven 3.9.4 with the bundled wrapper (`./mvnw`).
 
@@ -90,8 +90,8 @@ otherwise set. Declared build order is the order below.
 | `judo-tatami-workflow-maven-plugin` | `maven-plugin` | **Build-time delivery of the same workflow.** Goals `esm-default-workflow`, `psm-default-workflow` and `default-workflow` run the pipeline during a consumer project's build; `DialectParam` selects the RDBMS dialects to generate for. This is how an application project gets generated artifacts without a running Karaf. |
 | `judo-tatami-workflow-maven-plugin-docs` | `jar` | **Documentation artifact for the plugin.** Carries no Java: it renders the plugin's AsciiDoc (and the PlantUML diagrams produced by the `generate-github-asciidoc-diagrams` profile) into a publishable jar, so goal/parameter documentation is versioned and released alongside the plugin it describes. |
 | `judo-tatami-workflow-maven-plugin-test` | `jar` | **End-to-end proof the plugin works.** Invokes the published goals against the Northwind demo ESM and PSM models and asserts the full artifact set (ASM, measure, RDBMS, Liquibase) comes out. Never installed as a library — it exists to fail the build when a mojo signature or workflow wiring regresses. |
-| `judo-tatami-karaf-features` | `feature` | **Container installation descriptor.** `src/main/feature/feature.xml` declares 30+ Karaf features covering the metamodel OSGi bundles, the Epsilon/EMF/Xtext/CXF third-party stacks, and every tatami transformation bundle, so an operator installs the whole pipeline by feature name instead of resolving bundles by hand. Packaging-only — no sources. |
-| `judo-tatami-osgi-itest` | `jar` | **Karaf Pax Exam proof of Zeta/ETL mode switch.** Test-only; install/deploy skipped. Boots Karaf 4.4.7 with feature `judo-tatami-psm2asm` (no Epsilon), then installs `judo-tatami-psm2asm-etl` late and flips the ConfigurationAdmin PID `hu.blackbelt.judo.tatami.transformation` ZETA↔ETL. See its `AGENTS.md`. |
+| `judo-tatami-karaf-features` | `feature` | **Container installation descriptor.** `src/main/feature/feature.xml` declares 30+ Karaf features covering the metamodel OSGi bundles, the Epsilon/EMF/Xtext/Jackson third-party stacks, and every tatami transformation bundle, so an operator installs the whole pipeline by feature name instead of resolving bundles by hand. Packaging-only — no sources. |
+| `judo-tatami-osgi-itest` | `jar` | **Karaf Pax Exam proof of Zeta/ETL mode switch.** Test-only; install/deploy skipped. Boots Karaf 4.5.1 with feature `judo-tatami-psm2asm` (no Epsilon), then installs `judo-tatami-psm2asm-etl` late and flips the ConfigurationAdmin PID `hu.blackbelt.judo.tatami.transformation` ZETA↔ETL. See its `AGENTS.md`. |
 
 ## Build commands
 
@@ -151,12 +151,12 @@ descriptor is documented in its own directory `AGENTS.md`.
 ### Core technologies
 
 - **Eclipse Epsilon** (v2.8.0) — Legacy ETL engine; only in `-etl` add-on modules
-- **Apache Karaf** (v4.4.7) — OSGi container for runtime deployment
+- **Apache Karaf** (v4.5.1) — OSGi container for runtime deployment
 - **Apache Felix** (`maven-bundle-plugin` v3.5.0) — OSGi bundle packaging
 - **Google Guice** (v5.1.0) — Dependency injection
 - **Google Guava** (v30.0-jre) — Core utilities
 - **Java Embedded Compiler** (v1.1.0) — Runtime Java compilation (JDT and ECJ backends)
-- **CXF** (v3.5.6) with **Jackson** (v2.17.2) — REST/JSON support
+- **Jackson** (v2.17.2) — JSON support; the Karaf features install no CXF
 - **Lombok** (v1.18.48) — Boilerplate reduction
 
 ### Metamodel dependencies (`judo-meta-*`)
@@ -199,7 +199,7 @@ the repository root via `${maven.multiModuleProjectDirectory}/logback-test.xml`.
 ## Git workflow
 
 - **Main Branch:** `develop`
-- **Versioning:** `1.1.0-SNAPSHOT` (development versions use `major.minor.qualifier.date_commitId_branch` format)
+- **Versioning:** `2.0.0-SNAPSHOT` (development versions use `major.minor.qualifier.date_commitId_branch` format)
 - **Branch naming:** `feature/JNG-NUMBER_short_summary` for features, `bugfix/JNG-NUMBER_short_summary` for fixes
 - **Every commit must reference a JIRA ticket** (e.g., `JNG-xxx`)
 - **CI:** GitHub Actions on `judong` runner, JDK 21 Zulu, 30-minute timeout

@@ -74,7 +74,7 @@ public class TransformationModeKarafITest {
 
     @Configuration
     public Option[] config() throws MalformedURLException {
-        String karafVersion = System.getProperty("karafVersion", "4.4.7");
+        String karafVersion = System.getProperty("karafVersion", "4.5.1");
         return combine(vmOptions(karafVersion),
                 karafDistributionConfiguration()
                         .frameworkUrl(maven().groupId("org.apache.karaf").artifactId("apache-karaf")
