@@ -30,3 +30,4 @@ Declares Karaf feature repositories and bundle sets for `judo-tatami-meta-*`, `j
 See change: split-etl-artifacts, persisted-query-model.
 
 - **JNG-6488** Guava/Guice features: `guava-33` (was `guava-30`), `guice` = `guice-6`.
+- **JNG-6548** Karaf 4.5/Jakarta: `cxf-jackson` removed from `judo-tatami-meta-keycloak` and `judo-tatami-core`.
